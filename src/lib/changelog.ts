@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.32.5",
+    date: "2026-11-28",
+    title: "Acta más segura",
+    quiet: true,
+    changes: [
+      { staff: "El acta del partido se guarda de una sola vez: si se corta la conexión justo al guardar, se queda el acta que había (antes podía quedarse vacía). Lo mismo al borrarla." },
+    ],
+  },
+  {
     version: "4.32.4",
     date: "2026-11-28",
     title: "Todos los partidos en tu calendario",
