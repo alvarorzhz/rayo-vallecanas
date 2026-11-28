@@ -10,6 +10,7 @@ import { removeAvatar, uploadAvatar } from "./actions";
 import { fetchMyFee } from "@/lib/squad-queries";
 import { MyFeeCard } from "@/components/squad/my-fee";
 import { ChangePassword } from "@/components/change-password";
+import { CalendarSubscribe } from "@/components/calendar-subscribe";
 
 export const metadata = { title: "Mi perfil" };
 
@@ -52,6 +53,13 @@ export default async function ProfilePage() {
             </span>
             <span className="text-rojo transition-transform duration-200 group-hover:translate-x-1">→</span>
           </Link>
+        )}
+        {s.can("matches") && (
+          <section id="calendario" className="card scroll-mt-20">
+            <h2 className="mb-1 font-bold">Partidos en tu calendario</h2>
+            <p className="mb-3 text-sm text-negro/65">Todos los partidos del Rayo en el calendario del móvil, de una vez. Si cambia una fecha o una hora, se actualiza solo.</p>
+            <CalendarSubscribe />
+          </section>
         )}
         <section className="card">
           <h2 className="mb-3 font-bold">Avisos (notificaciones)</h2>

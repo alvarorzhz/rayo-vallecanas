@@ -3,6 +3,7 @@ import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
 import { FEE_STATUS_LABEL, FEE_STATUS_TONE, feeOf, feeStatus } from "@/lib/squad";
 import type { fetchMyFee } from "@/lib/squad-queries";
 import { Ball } from "@/components/squad/ball";
+import { madridDay } from "@/lib/dates";
 
 type MyFee = NonNullable<Awaited<ReturnType<typeof fetchMyFee>>>;
 
@@ -12,7 +13,7 @@ export function MyFeeCard({ fee }: { fee: MyFee }) {
   const status = feeStatus(due, fee.paid);
   const left = due != null ? Math.max(0, due - fee.paid) : 0;
   const pct = due ? Math.min(100, Math.round((fee.paid / due) * 100)) : fee.paid > 0 ? 100 : 0;
-  const late = left > 0 && fee.plan?.due_on && fee.plan.due_on < new Date().toISOString().slice(0, 10);
+  const late = left > 0 && fee.plan?.due_on && fee.plan.due_on < madridDay();
   return (
     <section className="card" id="mi-cuota">
       <div className="mb-3 flex items-center justify-between gap-3">

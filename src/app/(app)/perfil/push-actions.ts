@@ -44,9 +44,11 @@ export async function sendTestPush() {
   return n > 0 ? { ok: "Aviso de prueba enviado" } : { error: "No se pudo enviar. Activa los avisos en este dispositivo primero." };
 }
 
-export async function setNotifySales(on: boolean) {
+export async function setNotifySales(on: boolean): Promise<{ error?: string; ok?: string }> {
   const s = await getSession();
   const supabase = await createClient();
-  await supabase.from("profiles").update({ notify_sales: on }).eq("id", s.user.id);
+  const { data, error } = await supabase.from("profiles").update({ notify_sales: on }).eq("id", s.user.id).select("id");
+  if (error || !data?.length) return { error: "No se ha guardado. Comprueba la conexión y prueba otra vez." };
   revalidatePath("/perfil");
+  return { ok: on ? "Te avisaremos de cada venta" : "Ya no te avisaremos de cada venta" };
 }

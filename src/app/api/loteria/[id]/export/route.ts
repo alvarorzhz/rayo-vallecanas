@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { fetchNumbers } from "@/lib/lottery/queries";
 import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, ranges } from "@/lib/format";
+import { madridDay } from "@/lib/dates";
 
 export const runtime = "nodejs";
 
@@ -131,7 +132,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   await supabase.rpc("lottery_log_export", { p_campaign_id: id });
   const buf = await wb.xlsx.writeBuffer();
   const slug = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
-  const file = `${raffle ? slug(c.name) : `loteria-${c.year}-${c.lottery_number}`}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const file = `${raffle ? slug(c.name) : `loteria-${c.year}-${c.lottery_number}`}-${madridDay()}.xlsx`;
   return new NextResponse(buf as ArrayBuffer, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

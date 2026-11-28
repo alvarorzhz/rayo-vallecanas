@@ -7,6 +7,7 @@ import { fetchGoalsBoard } from "@/lib/season-goals-server";
 import { PageHeader } from "@/components/ui";
 import { SeasonGoals } from "@/components/matches/season-goals";
 import { GoalForm } from "@/components/matches/goal-form";
+import { ConfirmRemove } from "@/components/confirm-remove";
 import { addSeasonGoal, removeSeasonGoal } from "../goal-actions";
 
 export const metadata = { title: "Objetivos de temporada" };
@@ -37,9 +38,8 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
                   {goals.map((g) => (
                     <li key={g.id} className="flex items-center justify-between gap-2 py-1.5">
                       <span>{g.title}</span>
-                      <form action={removeSeasonGoal.bind(null, g.id)}>
-                        <button aria-label={`Quitar «${g.title}»`} className="rounded-lg p-2 text-negro/55 ring-1 ring-black/10 hover:text-rojo"><X size={15} /></button>
-                      </form>
+                      <ConfirmRemove action={removeSeasonGoal.bind(null, g.id)} question={`¿Quitar el objetivo «${g.title}»?`} label={`Quitar «${g.title}»`}
+                        className="rounded-lg p-2 text-negro/55 ring-1 ring-black/10 hover:text-rojo"><X size={15} /></ConfirmRemove>
                     </li>
                   ))}
                 </ul>

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/session";
 import { euros, parseEuros } from "@/lib/format";
 import { splitInstallments } from "@/lib/sponsors";
+import { madridDay } from "@/lib/dates";
 
 export type SponsorState = { error?: string; ok?: string } | undefined;
 
@@ -138,7 +139,7 @@ export async function createAgreement(sponsorId: string, _: SponsorState, f: For
     if (error) throw error;
     if (row.amount_cents > 0) {
       const n = Number(str(f, "installments") || 1);
-      const first = date(f, "first_due") ?? row.starts_on ?? new Date().toISOString().slice(0, 10);
+      const first = date(f, "first_due") ?? row.starts_on ?? madridDay();
       const plan = splitInstallments(row.amount_cents, n, first).map((p) => ({ ...p, agreement_id: data.id }));
       const { error: e2 } = await supabase.from("sponsor_installments").insert(plan);
       if (e2) throw e2;
@@ -238,7 +239,7 @@ export async function registerPayment(sponsorId: string, installmentId: string, 
   try {
     amount = parseEuros(f.get("amount"));
     if (amount <= 0) throw new Error("Indica el importe");
-    const op_date = str(f, "op_date") || new Date().toISOString().slice(0, 10);
+    const op_date = str(f, "op_date") || madridDay();
     if (!DATE.test(op_date)) throw new Error("Fecha no válida");
     const method = METHODS.includes(str(f, "method")) ? str(f, "method") : "transfer";
     const [{ data: inst }, { data: cats }] = await Promise.all([

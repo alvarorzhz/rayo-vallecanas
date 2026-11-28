@@ -1,5 +1,5 @@
 "use client";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toggleWish } from "@/app/(app)/birthday-actions";
 import { Jersey } from "@/components/squad/jersey";
 
@@ -25,6 +25,7 @@ const BALLOONS = [
 /** Tarjeta de Inicio el día del cumpleaños: felicitar con un toque y ver quién ya lo ha hecho. */
 export function BirthdayCard({ b, year }: { b: BirthdayToday; year: number }) {
   const [pending, start] = useTransition();
+  const [error, setError] = useState<string>();
   const [state, setState] = useOptimistic({ wished: b.wished, n: b.wishers.length }, (_, next: { wished: boolean; n: number }) => next);
   const others = b.wishers.length;
   const names = b.wishers.slice(0, 4).join(", ") + (others > 4 ? ` y ${others - 4} más` : "");
@@ -60,14 +61,18 @@ export function BirthdayCard({ b, year }: { b: BirthdayToday; year: number }) {
         {!b.isMe && (
           <button type="button" disabled={pending} aria-pressed={state.wished}
             onClick={() => start(async () => {
+              setError(undefined);
               setState({ wished: !state.wished, n: state.n + (state.wished ? -1 : 1) });
-              await toggleWish(b.playerId, year);
+              // 4.32.4 · si no se guarda, el botón vuelve solo a como estaba y se dice por qué
+              const r = await toggleWish(b.playerId, year).catch(() => ({ error: "Sin conexión" }));
+              if (r.error) setError(`No se ha guardado la felicitación: ${r.error}`);
             })}
             className={`shrink-0 rounded-xl px-3 py-2 text-sm font-black transition active:scale-95 ${state.wished ? "bg-dorado text-negro" : "bg-rojo text-white hover:bg-rojo-oscuro"}`}>
             {state.wished ? "🎉 ¡Hecho!" : "🎉 Felicitar"}
           </button>
         )}
       </div>
+      {error && <p role="alert" className="relative mt-3 rounded-lg bg-rojo/20 px-3 py-2 text-sm font-medium text-white ring-1 ring-rojo/40">{error}</p>}
     </section>
   );
 }

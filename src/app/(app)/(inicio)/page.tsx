@@ -37,6 +37,7 @@ import { checkSeasonGoals } from "@/lib/season-goals-server";
 import { capsuleTick, fetchCapsuleHome } from "@/lib/capsule-server";
 import { untilLabel } from "@/lib/capsule";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
+import { madridDay } from "@/lib/dates";
 
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -389,7 +390,7 @@ async function fetchJustEnded(supabase: Awaited<ReturnType<typeof createClient>>
   const since = new Date(Date.now() - 21 * 86_400_000);
   const { data: recent } = await supabase.from("matches").select("league_competition, match_date")
     .in("league_competition", done.map((c) => c.competition)).eq("status", "played").lte("match_date", today)
-    .gte("match_date", since.toISOString().slice(0, 10));
+    .gte("match_date", madridDay(since));
   // La primera liga terminada (en el orden de siempre) que tenga su último partido dentro de las tres semanas
   for (const c of done) {
     const last = (recent ?? []).filter((m) => m.league_competition === c.competition).map((m) => m.match_date as string).sort().pop();
