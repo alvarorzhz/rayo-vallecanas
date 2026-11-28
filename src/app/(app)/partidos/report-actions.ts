@@ -68,24 +68,12 @@ export async function saveReport(matchId: string, _: ReportState, f: FormData): 
     m = data;
     draft = cleanDraft(JSON.parse(String(f.get("payload") ?? "{}")), data.goals_for ?? 0);
 
-    const del1 = await supabase.from("match_goals").delete().eq("match_id", matchId);
-    if (del1.error) throw del1.error;
-    const del2 = await supabase.from("match_appearances").delete().eq("match_id", matchId);
-    if (del2.error) throw del2.error;
-    const appRows = Object.entries(draft.apps).map(([player_id, a]) => ({ match_id: matchId, player_id, ...a }));
-    if (appRows.length) {
-      const { error } = await supabase.from("match_appearances").insert(appRows);
-      if (error) throw error;
-    }
+    const appRows = Object.entries(draft.apps).map(([player_id, a]) => ({ player_id, ...a }));
     const goalRows = draft.goals
-      .map((g, i) => ({ match_id: matchId, scorer_id: g.scorer && g.scorer !== "own" ? g.scorer : null, assist_id: g.assist || null, own_goal: g.scorer === "own", sort: i }))
+      .map((g, i) => ({ scorer_id: g.scorer && g.scorer !== "own" ? g.scorer : null, assist_id: g.assist || null, own_goal: g.scorer === "own", sort: i }))
       .filter((g) => g.scorer_id || g.assist_id || g.own_goal);
-    if (goalRows.length) {
-      const { error } = await supabase.from("match_goals").insert(goalRows);
-      if (error) throw error;
-    }
-    const { error } = await supabase.from("matches")
-      .update({ report_saved_at: new Date().toISOString(), report_by: s.user.id }).eq("id", matchId);
+    // 4.32.5 · Todo de una vez en la base de datos: si algo falla a medias, el acta anterior se queda como estaba
+    const { error } = await supabase.rpc("save_match_report", { p_match: matchId, p_apps: appRows, p_goals: goalRows });
     if (error) throw error;
   } catch (e) {
     return { error: errMsg(e) };
@@ -130,13 +118,10 @@ export async function deleteReport(matchId: string): Promise<ReportState> {
   const s = await getSession();
   if (!s.can("matches", "update")) return { error: "No tienes permiso para hacer esto" };
   const supabase = await createClient();
-  const a = await supabase.from("match_goals").delete().eq("match_id", matchId);
-  const b = await supabase.from("match_appearances").delete().eq("match_id", matchId);
-  // El MVP votado se queda aunque se borre el acta
-  const { data: poll } = await supabase.from("mvp_polls").select("match_id").eq("match_id", matchId).maybeSingle();
-  const c = await supabase.from("matches").update({ ...(poll ? {} : { mvp_player_id: null }), report_saved_at: null, report_by: null }).eq("id", matchId);
-  const err = a.error ?? b.error ?? c.error;
-  if (err) return { error: errMsg(err) };
+  if (!UUID.test(matchId)) return { error: "Partido no encontrado" };
+  // 4.32.5 · De una vez (el MVP votado se queda aunque se borre el acta)
+  const { error } = await supabase.rpc("delete_match_report", { p_match: matchId });
+  if (error) return { error: errMsg(error) };
   revalidatePath(`/partidos/${matchId}`);
   revalidatePath("/plantilla", "layout");
   redirect(`/partidos/${matchId}`);
