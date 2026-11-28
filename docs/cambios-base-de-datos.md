@@ -12,7 +12,7 @@ Producción: proyecto Supabase `cakmcerhielecrfxgdlk`. Para ver qué hay aplicad
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
-| `20261128000210_match_report_atomic.sql` | 4.32.5 | El acta del partido se guarda y se borra de una sola vez (`save_match_report`, `delete_match_report`): si algo falla a medias, la anterior se queda entera | Solo funciones | Pendiente |
+| `20261128000210_match_report_atomic.sql` | 4.32.5 | El acta del partido se guarda y se borra de una sola vez (`save_match_report`, `delete_match_report`): si algo falla a medias, la anterior se queda entera | Solo funciones | 2026-11-28 |
 | `20261127000200_audit_compact.sql` | 4.32.2 | Auditoría más ligera: solo los campos que cambian (columna `changed`), datos privados de jugadores ocultos, textos largos recortados y `purge_audit_log()` (2 años, la llama la copia de los lunes); compacta lo que ya había | Columna nueva + datos compactados | 2026-11-27 |
 | `20261125000190_booklet_pick.sql` | 4.31.1 | Talonarios a medida: elegir números dentro del talonario, corregir y quitar talonarios | Solo funciones | 2026-11-25 |
 | `20261125000180_app_control.sql` | 4.31.0 | Mandos de la app: tabla `app_settings`, mantenimiento, mensaje fijo, apartados, cerrar sesiones, forzar actualización | Tabla nueva | 2026-11-25 |
