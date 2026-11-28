@@ -1,6 +1,6 @@
 import type { Dato } from "@/lib/absurdo";
 import Link from "next/link";
-import { ArrowRight, CalendarPlus, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Shirt, Star, Swords, Trophy } from "lucide-react";
+import { ArrowRight, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Shirt, Star, Swords, Trophy } from "lucide-react";
 import {
   CLUB_SHORT, COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, relativeDay, rivalShort, shortDay, sides, streak,
   type MatchRow,
@@ -153,7 +153,6 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
             {!done && link && phase !== "live" && <a href={link} target="_blank" rel="noopener" className={canLive && phase === "day" ? darkBtn : "btn-primary"}><MapPin size={17} /> Cómo llegar</a>}
             {done && m.report_saved_at && <ShareImageButton url={`/api/partidos/${m.id}/imagen`} name={`resultado-${m.match_date}.png`} />}
             <Link href={`/partidos/${m.id}`} prefetch className={darkBtn}>{done ? <><ClipboardCheck size={17} /> Ver acta</> : <>Ver partido</>}</Link>
-            {(phase === "eve" || phase === "week") && <a href={`/api/partidos/${m.id}/calendario`} className={darkBtn}><CalendarPlus size={17} /> Calendario</a>}
           </div>
           {done && next && next.id !== m.id && (
             <Link href={`/partidos/${next.id}`} prefetch={false}

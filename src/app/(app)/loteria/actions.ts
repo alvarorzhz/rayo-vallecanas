@@ -196,11 +196,13 @@ export async function assignSellers(campaignId: string, f: FormData) {
   revalidatePath(`/loteria/${campaignId}/vendedores`);
 }
 
-export async function removeSeller(campaignId: string, userId: string) {
+export async function removeSeller(campaignId: string, userId: string): Promise<{ error?: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.from("lottery_campaign_sellers").delete().eq("campaign_id", campaignId).eq("user_id", userId);
-  if (error) throw new Error(error.message);
+  const { data, error } = await supabase.from("lottery_campaign_sellers").delete().eq("campaign_id", campaignId).eq("user_id", userId).select("user_id");
+  if (error) return { error: /foreign key|23503/.test(error.message) ? "No se puede quitar: tiene ventas o talonarios en este sorteo" : error.message };
+  if (!data?.length) return { error: "No se ha podido quitar: ya no estaba o no tienes permiso" };
   revalidatePath(`/loteria/${campaignId}/vendedores`);
+  return {};
 }
 
 export async function addBooklet(campaignId: string, _: ActionState, f: FormData): Promise<ActionState> {

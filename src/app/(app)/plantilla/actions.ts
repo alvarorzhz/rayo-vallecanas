@@ -10,6 +10,7 @@ import { getSession } from "@/lib/session";
 import { seasonOf } from "@/lib/finance";
 import { mergeLeagueStats } from "@/lib/league-plan";
 import { splitName, storedNewcomers } from "@/lib/newcomers";
+import { madridDay } from "@/lib/dates";
 
 export type ActionState = { error?: string; ok?: string; password?: string; name?: string; phone?: string | null; email?: string } | undefined;
 
@@ -78,7 +79,7 @@ function memberFromForm(f: FormData, prevStatus?: string) {
   if (number != null && (!Number.isInteger(number) || number < 1 || number > 99)) throw new Error("El dorsal tiene que ser del 1 al 99");
   const status = ["active", "injured", "away", "left"].includes(str(f, "status")) ? str(f, "status") : "active";
   const armband = ["captain", "vice"].includes(str(f, "armband")) ? str(f, "armband") : null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = madridDay();
   const stats: Record<string, number> = {};
   for (const k of STAT_KEYS) {
     if (!f.has(k)) continue;
@@ -110,7 +111,7 @@ export async function createPlayer(_: ActionState, f: FormData): Promise<ActionS
     const priv = privateFromForm(f);
     const steps = await Promise.all([
       priv ? supabase.from("player_private").update(priv).eq("player_id", id) : Promise.resolve({ error: null }),
-      supabase.from("squad_members").insert({ ...member, player_id: id, joined_on: new Date().toISOString().slice(0, 10) }),
+      supabase.from("squad_members").insert({ ...member, player_id: id, joined_on: madridDay() }),
     ]);
     const failed = steps.find((r) => r.error)?.error;
     if (failed) {
@@ -140,7 +141,7 @@ export async function updatePlayer(id: string, _: ActionState, f: FormData): Pro
     }
     const { error: e3 } = prev
       ? await supabase.from("squad_members").update(member).eq("id", prev.id)
-      : await supabase.from("squad_members").insert({ ...member, player_id: id, joined_on: new Date().toISOString().slice(0, 10) });
+      : await supabase.from("squad_members").insert({ ...member, player_id: id, joined_on: madridDay() });
     if (e3) throw e3;
   } catch (e) {
     return { error: errMsg(e) };
@@ -324,7 +325,7 @@ export async function prepareSeason(_: ActionState, f: FormData): Promise<Action
 export async function retirePlayer(id: string, season: string, _: ActionState, f: FormData): Promise<ActionState> {
   let left_on: string | null;
   try {
-    left_on = date(f, "left_on") ?? new Date().toISOString().slice(0, 10);
+    left_on = date(f, "left_on") ?? madridDay();
   } catch (e) {
     return { error: errMsg(e) };
   }
@@ -421,7 +422,7 @@ export async function addLeagueNewcomers(exts: string[]): Promise<ActionState> {
   if (!chosen.length) return { error: "Ese jugador ya no está en la lista. Recarga la página." };
   const supabase = await createClient();
   const season = seasonOf();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = madridDay();
   const added: string[] = [];
   const noNumber: string[] = [];
   try {

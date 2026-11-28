@@ -36,6 +36,7 @@ import { CategoryIcon, KitShirt } from "@/components/material/icons";
 import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material";
 import { createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
 import { registerFeePayment, saveFeeOverride } from "../cuotas/actions";
+import { madridDay } from "@/lib/dates";
 
 export const metadata = { title: "Ficha del jugador" };
 
@@ -64,7 +65,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   const line = member ? lineOf(member.position) : null;
   const back = `/plantilla?temporada=${seasonSlug(season)}`;
   const total = sumStats(seasons);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = madridDay();
   // Usuario vinculado y usuarios libres para vincular (solo gestores con acceso a Usuarios)
   const canUsers = s.can("users", "read") && isManager;
 

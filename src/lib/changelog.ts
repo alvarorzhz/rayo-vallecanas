@@ -17,6 +17,18 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.32.4",
+    date: "2026-11-28",
+    title: "Todos los partidos en tu calendario",
+    changes: [
+      "Nuevo en Perfil: «Partidos en tu calendario». Te suscribes una sola vez (iPhone, Google Calendar u Outlook) y salen todos los partidos del Rayo, con el resultado de los ya jugados. Si cambia una fecha o una hora, el calendario se pone al día solo. Sustituye al botón «Calendario» de cada partido.",
+      "Cerca de la medianoche ya no se apunta la fecha de ayer: el alta de un fichaje, la fecha que sale al cobrar una cuota o un patrocinio, el préstamo de material y el aviso de cuota fuera de plazo van con la hora de España.",
+      "Quitar un objetivo de la temporada o un vendedor de un sorteo pregunta antes, y si no se puede quitar lo dice.",
+      "Si felicitar un cumpleaños o la casilla «Avisarme de cada venta» no se guardan (por ejemplo, sin cobertura), ahora se avisa y vuelven a como estaban.",
+      "El escudo pesa seis veces menos: la app arranca y pinta los cromos antes con mala cobertura.",
+    ],
+  },
+  {
     version: "4.32.3",
     date: "2026-11-27",
     title: "Pantallas de fallo con el escudo",

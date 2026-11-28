@@ -15,6 +15,7 @@ import { CountUp } from "@/components/squad/count-up";
 import { FeeOverrideForm, FeePaymentForm, FeePlanForm } from "@/components/squad/fee-forms";
 import { registerFeePayment, remindFees, saveFeeOverride, saveFeePlan } from "./actions";
 import { FeeReminder } from "@/components/squad/fee-reminder";
+import { madridDay } from "@/lib/dates";
 
 export const metadata = { title: "Cuotas de la plantilla" };
 
@@ -49,7 +50,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     .filter((x) => filter === "todos" || (filter === "debe" ? x.status === "pending" || x.status === "partial" : x.status === filter))
     .sort((a, b) => Math.max(0, (b.due ?? 0) - b.paid) - Math.max(0, (a.due ?? 0) - a.paid) || (a.r.number ?? 99) - (b.r.number ?? 99));
   const pct = expected ? Math.min(100, Math.round((collected / expected) * 100)) : 0;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = madridDay();
   const canPay = s.can("finances", "create");
   const canEdit = s.can("finances", "update");
   const link = (p: { temporada?: string; filtro?: string }) => {

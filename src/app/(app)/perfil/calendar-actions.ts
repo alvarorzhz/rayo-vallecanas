@@ -1,0 +1,13 @@
+"use server";
+import { getSession } from "@/lib/session";
+import { appSecret } from "@/lib/app-secret";
+import { signCalendarToken } from "@/lib/calendar-token";
+import { siteUrl } from "@/lib/receipt";
+
+/** 4.32.4 · Enlace personal al calendario con todos los partidos (para suscribirse desde el móvil). */
+export async function calendarLink(): Promise<{ url?: string; error?: string }> {
+  const s = await getSession();
+  if (!s.can("matches")) return { error: "No tienes acceso a los partidos" };
+  const token = signCalendarToken(await appSecret("calendar_feed_secret"), s.user.id);
+  return { url: `${siteUrl()}/api/calendario/${token}.ics` };
+}

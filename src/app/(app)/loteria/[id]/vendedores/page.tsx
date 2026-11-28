@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABEL } from "@/lib/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { BookletForm, BookletRow } from "@/components/lottery/client-forms";
+import { ConfirmRemove } from "@/components/confirm-remove";
 import { addBooklet, assignSellers, deleteBooklet, removeSeller, updateBooklet } from "../../actions";
 
 export const metadata = { title: "Vendedores" };
@@ -45,9 +46,8 @@ export default async function SellersPage({ params }: { params: Promise<{ id: st
                     <div className="text-xs text-negro/65">{ROLE_LABEL[m.role]}</div>
                   </div>
                   {canEdit && (
-                    <form action={removeSeller.bind(null, id, m.id)}>
-                      <button aria-label={`Quitar a ${m.full_name}`} className="rounded-lg p-2 text-negro/60 hover:bg-rojo/10 hover:text-rojo"><X size={16} /></button>
-                    </form>
+                    <ConfirmRemove action={removeSeller.bind(null, id, m.id)} question={`¿Quitar a ${m.full_name} de los vendedores de este sorteo?`} label={`Quitar a ${m.full_name}`}
+                      className="rounded-lg p-2 text-negro/60 hover:bg-rojo/10 hover:text-rojo"><X size={16} /></ConfirmRemove>
                   )}
                 </li>
               ))}

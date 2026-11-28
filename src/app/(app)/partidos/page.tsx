@@ -176,6 +176,12 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
               </ol>
             </section>
           ))}
+          {/* 4.32.4 · todos los partidos en el calendario del móvil (sustituye al botón de cada partido) */}
+          {current && (
+            <Link href="/perfil#calendario" className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-negro/65 hover:text-rojo">
+              <CalendarDays size={16} className="text-rojo" /> Todos los partidos en tu calendario →
+            </Link>
+          )}
         </div>
       )}
     </>

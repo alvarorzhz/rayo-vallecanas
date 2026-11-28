@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarPlus, MapPin, Pencil, Radio, StickyNote, Swords } from "lucide-react";
+import { MapPin, Pencil, Radio, StickyNote, Swords } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchCallups, fetchMatch, fetchMyPlayerId, fetchReport, fetchReportPool } from "@/lib/match-queries";
@@ -95,7 +95,6 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
         subtitle={<><span className="inline-block first-letter:uppercase">{longDay(m.match_date)}</span>{m.kickoff ? ` · ${hhmm(m.kickoff)}` : ""} · {COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""} · {MATCH_STATUS_LABEL[m.status]}</>}
         back={{ href: `/partidos?temporada=${seasonSlug(m.season)}`, label: "Partidos" }}
         actions={<>
-          {m.status === "scheduled" && <a href={`/api/partidos/${m.id}/calendario`} className="btn-ghost"><CalendarPlus size={18} /> A mi calendario</a>}
           {canEdit && <Link href={`/partidos/${m.id}/editar`} prefetch className="btn-dark"><Pencil size={18} /> Editar</Link>}
         </>}
       />

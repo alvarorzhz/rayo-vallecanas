@@ -19,6 +19,7 @@ import { CountUp } from "@/components/squad/count-up";
 import { LeagueNewcomers, type NewcomerItem } from "@/components/squad/league-newcomers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { storedNewcomers } from "@/lib/newcomers";
+import { madridDay } from "@/lib/dates";
 
 export const metadata = { title: "Plantilla" };
 
@@ -36,7 +37,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
   const order = orderFromSlug(sp.orden);
 
   const canPrivate = s.can("squad_private", "read");
-  const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const in30 = madridDay(new Date(Date.now() + 30 * 864e5));
   const canCreate = s.can("squad", "create");
   const current = season === seasonOf();
   // Nuevos en la liga (4.31.5: a la vez que lo demás; antes iba después): solo para quien puede fichar (la configuración de la liga es de Partidos, se lee en el servidor)

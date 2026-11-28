@@ -361,7 +361,7 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
       results++;
       const [gf, ga] = [score.goals_for!, score.goals_against!];
       pushes.push({ id: old.id, ...resultNotice({ gf, ga, home, club: CLUB_NAME, rival: oppName }) });
-    } else if (!score && (old.match_date !== base.match_date || hhmm(old.kickoff) !== base.kickoff) && r.date >= new Date().toISOString().slice(0, 10)) {
+    } else if (!score && (old.match_date !== base.match_date || hhmm(old.kickoff) !== base.kickoff) && r.date >= madridDay()) {
       pushes.push({ id: old.id, title: "🔁 Cambio en el partido", body: `${vs} · ahora el ${longDay(r.date)}${r.time ? ` a las ${r.time}` : ""}` });
     }
   }

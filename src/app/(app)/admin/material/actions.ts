@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { CATEGORIES, CONDITIONS, missingNumbers, normalizeSize, type Condition, type MaterialCategory, type MaterialLot } from "@/lib/material";
+import { madridDay } from "@/lib/dates";
 
 export type MaterialState = { error?: string; ok?: string } | undefined;
 type DB = Awaited<ReturnType<typeof createClient>>;
@@ -121,7 +122,7 @@ function lotFromForm(f: FormData): LotFields {
     size: normalizeSize(str(f, "size") === "__other" ? str(f, "size_other") : str(f, "size")),
     number,
     holder_player_id,
-    lent_on: holder_player_id ? (DATE.test(lent) ? lent : new Date().toISOString().slice(0, 10)) : null,
+    lent_on: holder_player_id ? (DATE.test(lent) ? lent : madridDay()) : null,
     notes: opt(f, "notes", 200),
   };
 }
@@ -253,7 +254,7 @@ export async function fillFromSquad(itemId: string, _: MaterialState, f: FormDat
     const members = (squad ?? []) as { number: number | null; player_id: string }[];
     const nums = missingNumbers(members.map((m) => m.number), (lots ?? []) as Pick<MaterialLot, "number" | "condition">[]);
     if (!nums.length) throw new Error("Todos los dorsales de la plantilla ya tienen la suya");
-    const today = new Date().toISOString().slice(0, 10);
+    const today = madridDay();
     const rows = nums.map((number) => {
       const holder = lend ? members.find((m) => m.number === number)?.player_id ?? null : null;
       return { item_id: itemId, qty: 1, condition, number, size: normalizeSize(str(f, "size")), holder_player_id: holder, lent_on: holder ? today : null };

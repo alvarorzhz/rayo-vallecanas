@@ -35,10 +35,13 @@ export async function addSeasonGoal(season: string, _: GoalState, f: FormData): 
   return { ok: "Objetivo añadido" };
 }
 
-export async function removeSeasonGoal(id: string): Promise<void> {
+export async function removeSeasonGoal(id: string): Promise<{ error?: string }> {
   const s = await getSession();
-  if (!s.can("matches", "update")) return;
+  if (!s.can("matches", "update")) return { error: "No tienes permiso para hacer esto" };
   const supabase = await createClient();
-  await supabase.from("season_goals").delete().eq("id", id);
+  const { data, error } = await supabase.from("season_goals").delete().eq("id", id).select("id");
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "No se ha podido quitar: ya no estaba o no tienes permiso" };
   refresh();
+  return {};
 }

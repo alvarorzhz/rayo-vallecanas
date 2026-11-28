@@ -43,8 +43,15 @@ export function PushSettings({ isManager, notifySales }: { isManager: boolean; n
       {state === "unsupported" && <p className="text-sm text-negro/60">Este navegador no admite avisos. Prueba con Chrome, Safari o Edge actualizados.</p>}
       {isManager && (
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" defaultChecked={notifySales} className="mt-1 accent-rojo"
-            onChange={(e) => start(() => setNotifySales(e.target.checked))} />
+          <input type="checkbox" defaultChecked={notifySales} disabled={pending} className="mt-1 accent-rojo"
+            onChange={(e) => {
+              const box = e.currentTarget, on = box.checked;
+              start(async () => {
+                const r = await setNotifySales(on).catch(() => ({ error: "No se ha guardado. Comprueba la conexión y prueba otra vez." }));
+                if (r.error) box.checked = !on; // vuelve a como estaba
+                setMsg(r);
+              });
+            }} />
           <span>Avisarme de cada venta nueva <span className="text-negro/65">(si hay muchas ventas, puedes quitarlo)</span></span>
         </label>
       )}

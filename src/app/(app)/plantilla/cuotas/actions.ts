@@ -8,6 +8,7 @@ import { fetchFees, fetchRoster } from "@/lib/squad-queries";
 import { parseEuros, phoneE164 } from "@/lib/format";
 import { feeOf, fullName, shirtName } from "@/lib/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
+import { madridDay } from "@/lib/dates";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const SEASON = /^\d{4}\/\d{2}$/;
@@ -69,7 +70,7 @@ export async function registerFeePayment(season: string, playerId: string, _: Ac
   try {
     amount = parseEuros(f.get("amount"));
     if (amount <= 0) throw new Error("Indica el importe");
-    const op_date = str(f, "op_date") || new Date().toISOString().slice(0, 10);
+    const op_date = str(f, "op_date") || madridDay();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(op_date)) throw new Error("Fecha no válida");
     const method = METHODS.includes(str(f, "method")) ? str(f, "method") : "cash";
     const [{ data: player }, { data: cats }] = await Promise.all([
