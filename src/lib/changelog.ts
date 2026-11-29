@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.1",
+    date: "2026-11-29",
+    title: "Sanciones en la ficha",
+    changes: [
+      "Si el comité sanciona a un jugador, su ficha lo dice bien claro: «Sancionado» y cuántos partidos le quedan. Se descuenta sola con cada partido de liga o copa que se juega.",
+      "La ficha tiene menos apartados: «Partidos y convocatorias» van juntos, igual que contacto, documentos y observaciones en «Datos personales».",
+      { staff: "Las sanciones las apuntan los gestores y el superadministrador en la ficha, en «Situación» (ahí van también la baja y eliminar ficha). Al preparar la convocatoria, el sancionado sale marcado y no entra solo en «Todos los disponibles»." },
+    ],
+  },
+  {
     version: "4.38.0",
     date: "2026-11-29",
     title: "Don Rayo tira de estadística",

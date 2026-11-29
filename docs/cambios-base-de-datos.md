@@ -12,6 +12,7 @@ Producción: proyecto Supabase `cakmcerhielecrfxgdlk`. Para ver qué hay aplicad
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261129000230_player_suspensions.sql` | 4.38.1 | Sanciones del comité apuntadas a mano en la ficha: `player_suspensions` (partidos y motivo) y `is_manager_role()` (solo gestores y superadmin la apuntan) | Tabla nueva + función | 2026-11-29 |
 | `20261128000220_birthday_plus.sql` | 4.35.0 | Cumpleaños: dedicatoria en `birthday_wishes.message` (se puede editar), `birthday_wishers` la devuelve, y `birthday_greetings` (la felicitación de Don Rayo, una por jugador y año, la escribe el servidor) | Columna + tabla nueva + función | 2026-11-29 |
 | `20261128000210_match_report_atomic.sql` | 4.32.5 | El acta del partido se guarda y se borra de una sola vez (`save_match_report`, `delete_match_report`): si algo falla a medias, la anterior se queda entera | Solo funciones | 2026-11-28 |
 | `20261127000200_audit_compact.sql` | 4.32.2 | Auditoría más ligera: solo los campos que cambian (columna `changed`), datos privados de jugadores ocultos, textos largos recortados y `purge_audit_log()` (2 años, la llama la copia de los lunes); compacta lo que ya había | Columna nueva + datos compactados | 2026-11-27 |

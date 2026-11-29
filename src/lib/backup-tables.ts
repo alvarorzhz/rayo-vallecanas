@@ -60,6 +60,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["usage_daily", "Uso de la app"],
   ["lottery_handovers", "Sorteos · entregas de los vendedores"],
   ["season_goals", "Partidos · objetivos de temporada"],
+  ["player_suspensions", "Plantilla · sanciones"],
   ["app_errors", "Uso de la app · fallos"],
   ["time_capsules", "Cápsula del tiempo"],
   ["capsule_predictions", "Cápsula · predicciones"],

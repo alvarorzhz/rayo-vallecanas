@@ -59,6 +59,7 @@ export const TABLE_GROUPS: { label: string; tables: Record<string, string> }[] =
       player_documents: "Documento",
       squad_fee_plans: "Cuota de temporada",
       squad_fee_overrides: "Cuota especial",
+      player_suspensions: "Sanción",
     },
   },
   {

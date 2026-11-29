@@ -32,9 +32,12 @@ import { Streaks } from "@/components/squad/streaks";
 import { fetchDiscipline } from "@/lib/discipline-queries";
 import { CardCycle } from "@/components/squad/card-cycle";
 import { FoldCard } from "@/components/squad/fold-card";
+import { fetchSuspensions } from "@/lib/suspension-queries";
+import { partidos } from "@/lib/suspensions";
+import { RemoveSuspensionForm, SuspensionForm } from "@/components/squad/suspension-forms";
 import { CategoryIcon, KitShirt } from "@/components/material/icons";
 import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material";
-import { createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
+import { addSuspension, createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, removeSuspension, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
 import { registerFeePayment, saveFeeOverride } from "../cuotas/actions";
 import { madridDay } from "@/lib/dates";
 
@@ -74,7 +77,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   type HeldLot = Pick<MaterialLot, "id" | "item_id" | "qty" | "condition" | "size" | "number" | "lent_on"> & { item: HeldItem | HeldItem[] | null };
   // 4.21.1 · Todo lo demás se pide a la vez (antes iba de una en una: ~9 viajes seguidos a la base de datos)
   type GoalRow = { match_id: string; scorer_id: string | null; assist_id: string | null };
-  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes] = await Promise.all([
+  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes, suspMap] = await Promise.all([
     canPrivate ? supabase.from("player_private").select("*").eq("player_id", id).maybeSingle<PlayerPrivate>() : Promise.resolve({ data: null }),
     showDocs
       ? supabase.from("player_documents").select("*").eq("player_id", id).order("created_at", { ascending: false }).returns<PlayerDocument[]>()
@@ -107,6 +110,8 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       ? supabase.from("material_lots").select("id, item_id, qty, condition, size, number, lent_on, item:material_items(name, category)")
         .eq("holder_player_id", id).returns<HeldLot[]>()
       : Promise.resolve({ data: [] as HeldLot[] }),
+    // 4.38.1 · Sanciones del comité apuntadas a mano
+    fetchSuspensions(supabase, [id]),
   ]);
   const held = (materialRes.data ?? []).map((l) => ({ ...l, item: Array.isArray(l.item) ? l.item[0] ?? null : l.item }))
     .sort((a, b) => (a.item?.name ?? "").localeCompare(b.item?.name ?? "", "es"));
@@ -135,6 +140,10 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
     line === "GK",
   );
   const cycle = disc?.byPlayer.get(id) ?? null;
+  // 4.38.1 · Sanciones: las ven todos; solo gestores y superadmin las apuntan
+  const susp = suspMap.get(id) ?? { active: null, all: [] };
+  const hasNotes = !!(canPrivate && priv && (priv.sport_notes || priv.internal_notes));
+  const canSuspend = s.profile.role === "admin" || s.profile.role === "superadmin";
   const feeDue = fees ? feeOf(fees.plan, fees.overrides.get(id)) : null;
   const feePaid = fees?.paid.get(id) ?? 0;
 
@@ -218,6 +227,21 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         </div>
       </section>
 
+      {susp.active && (
+        <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl bg-rojo p-4 text-white shadow-lg">
+          <span aria-hidden className="text-2xl leading-none">⛔</span>
+          <div className="min-w-0">
+            <p className="sport text-xl font-black leading-tight">
+              {isMe ? "Estás sancionado" : "Sancionado"} · {susp.active.left === 1 ? "le queda 1 partido" : `le quedan ${susp.active.left} partidos`}
+            </p>
+            <p className="mt-0.5 text-sm text-white/85">
+              {partidos(susp.active.matches)} del comité{susp.active.reason ? `: ${susp.active.reason}` : ""} · apuntada el {fecha(susp.active.created_at.slice(0, 10))}.
+              {" "}Se descuenta sola con cada partido de liga o copa que se juegue.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Estadísticas de la temporada */}
       {member && (
         <section className="mb-6">
@@ -249,8 +273,13 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
-          {log.length > 0 && (
-            <FoldCard title={<>Sus partidos {season}</>} meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{log.length}</span>}>
+          {(log.length > 0 || callupLog.length > 0) && (
+            <FoldCard title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Partidos y convocatorias {season}</>}
+              meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{log.length} PJ</span>}>
+              <div className="space-y-5">
+              {log.length > 0 && (
+              <div>
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Sus partidos · {log.length}</h3>
               <ol className="space-y-1.5">
                 {log.map((a) => {
                   const g = gOf(a.match_id), as = aOf(a.match_id), m = a.match;
@@ -273,11 +302,11 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                   );
                 })}
               </ol>
-            </FoldCard>
-          )}
-
-          {callupLog.length > 0 && (
-            <FoldCard title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Sus convocatorias {season}</>} meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{callupLog.length}</span>}>
+              </div>
+              )}
+              {callupLog.length > 0 && (
+              <div className={log.length > 0 ? "border-t border-black/5 pt-5" : ""}>
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Sus convocatorias · {callupLog.length}</h3>
               <p className="mb-3 text-sm text-negro/65">
                 Convocado <b className="text-negro">{callupLog.length} {callupLog.length === 1 ? "vez" : "veces"}</b>
                 {cRec.called > 0 && <> · dijo «Voy» en <b className="text-negro">{cRec.yes}</b> de {cRec.called} partidos jugados</>}
@@ -302,6 +331,9 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                   );
                 })}
               </ol>
+              </div>
+              )}
+              </div>
             </FoldCard>
           )}
 
@@ -355,38 +387,44 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
             )}
           </FoldCard>
 
-          {/* Contacto: gestores y el propio jugador */}
-          {contact && (canPrivate || isMe) && (
-            <FoldCard title={isMe && !canPrivate ? "Mis datos" : "Contacto"}>
-              <p className="mb-4 text-xs text-negro/65">Solo lo ven los gestores con permiso de datos personales{isMe ? " y tú" : " y el propio jugador"}.</p>
-              {isMe && !canPrivate ? (
-                <MyContactForm action={updateMyContact} data={contact} />
-              ) : (
-                <div className="grid gap-3 text-sm sm:grid-cols-2">
-                  <Field label="Teléfono" value={contact.phone} actions={contact.phone && <PhoneLinks phone={contact.phone} />} />
-                  <Field label="Email" value={contact.email} actions={contact.email && <a href={`mailto:${contact.email}`} className="btn-ghost px-2.5 py-1.5" aria-label="Enviar email"><Mail size={15} /></a>} />
-                  <Field label="Fecha de nacimiento" value={contact.birth_date ? `${fecha(contact.birth_date)}${age != null ? ` (${age} años)` : ""}` : null} />
-                  <Field label="Emergencia" icon={<ShieldAlert size={14} className="text-rojo" />}
-                    value={contact.emergency_name || contact.emergency_phone ? [contact.emergency_name, contact.emergency_phone].filter(Boolean).join(" · ") : null}
-                    actions={contact.emergency_phone && <a href={`tel:${contact.emergency_phone}`} className="btn-ghost px-2.5 py-1.5" aria-label="Llamar"><Phone size={15} /></a>} />
+          {/* Datos personales, juntos (4.38.1): contacto, documentos y observaciones. Gestores con permiso y el propio jugador */}
+          {((contact && (canPrivate || isMe)) || showDocs || hasNotes) && (
+            <FoldCard title={<><FolderLock size={20} className="shrink-0 text-rojo" /> {isMe && !canPrivate ? "Mis datos" : "Datos personales"}</>}
+              meta={(docs?.length ?? 0) > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/55">{docs!.length} {docs!.length === 1 ? "doc." : "docs."}</span>}>
+              <p className="mb-4 text-xs text-negro/65">Privados: solo los ven los gestores con permiso de datos personales{isMe ? " y tú" : " y el propio jugador"}.</p>
+              <div className="space-y-5">
+              {contact && (canPrivate || isMe) && (
+                <div>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Contacto</h3>
+                  {isMe && !canPrivate ? (
+                    <MyContactForm action={updateMyContact} data={contact} />
+                  ) : (
+                    <div className="grid gap-3 text-sm sm:grid-cols-2">
+                      <Field label="Teléfono" value={contact.phone} actions={contact.phone && <PhoneLinks phone={contact.phone} />} />
+                      <Field label="Email" value={contact.email} actions={contact.email && <a href={`mailto:${contact.email}`} className="btn-ghost px-2.5 py-1.5" aria-label="Enviar email"><Mail size={15} /></a>} />
+                      <Field label="Fecha de nacimiento" value={contact.birth_date ? `${fecha(contact.birth_date)}${age != null ? ` (${age} años)` : ""}` : null} />
+                      <Field label="Emergencia" icon={<ShieldAlert size={14} className="text-rojo" />}
+                        value={contact.emergency_name || contact.emergency_phone ? [contact.emergency_name, contact.emergency_phone].filter(Boolean).join(" · ") : null}
+                        actions={contact.emergency_phone && <a href={`tel:${contact.emergency_phone}`} className="btn-ghost px-2.5 py-1.5" aria-label="Llamar"><Phone size={15} /></a>} />
+                    </div>
+                  )}
                 </div>
               )}
-            </FoldCard>
-          )}
-
-          {showDocs && (
-            <FoldCard title={<><FolderLock size={20} className="shrink-0 text-rojo" /> {isMe && !canPrivate ? "Mis documentos" : "Documentos"}</>} meta={(docs?.length ?? 0) > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/55">{docs!.length}</span>}>
-              <p className="mb-3 text-xs text-negro/65">Privados: solo los ven los gestores con permiso de datos personales{isMe ? " y tú" : " y el propio jugador"}.</p>
-              <PlayerDocs playerId={id} docs={docs ?? []} canUpload={s.can("squad_private", "create") || isMe} deletable={deletable}
-                save={savePlayerDoc.bind(null, id)} remove={deletePlayerDoc} />
-            </FoldCard>
-          )}
-
-          {canPrivate && priv && (priv.sport_notes || priv.internal_notes) && (
-            <FoldCard title="Observaciones">
-              <p className="mb-3 text-xs text-negro/65">Solo para gestores.</p>
-              {priv.sport_notes && <><h3 className="text-xs font-bold uppercase tracking-wide text-negro/65">Deportivas</h3><p className="mb-3 whitespace-pre-line text-sm">{priv.sport_notes}</p></>}
-              {priv.internal_notes && <><h3 className="text-xs font-bold uppercase tracking-wide text-negro/65">Internas</h3><p className="whitespace-pre-line text-sm">{priv.internal_notes}</p></>}
+              {showDocs && (
+                <div className="border-t border-black/5 pt-5">
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">{isMe && !canPrivate ? "Mis documentos" : "Documentos"}</h3>
+                  <PlayerDocs playerId={id} docs={docs ?? []} canUpload={s.can("squad_private", "create") || isMe} deletable={deletable}
+                    save={savePlayerDoc.bind(null, id)} remove={deletePlayerDoc} />
+                </div>
+              )}
+              {hasNotes && (
+                <div className="border-t border-black/5 pt-5">
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Observaciones · solo gestores</h3>
+                  {priv!.sport_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/55">Deportivas</h4><p className="mb-3 whitespace-pre-line text-sm">{priv!.sport_notes}</p></>}
+                  {priv!.internal_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/55">Internas</h4><p className="whitespace-pre-line text-sm">{priv!.internal_notes}</p></>}
+                </div>
+              )}
+              </div>
             </FoldCard>
           )}
         </div>
@@ -466,15 +504,60 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
             </FoldCard>
           )}
 
-          {isManager && member && (
-            <FoldCard title={<>Situación en {member.season}</>}>
-              <p className="mb-3 text-sm text-negro/60">
-                {member.status === "left"
-                  ? <>Se fue del equipo{member.left_on ? <> el <b>{fecha(member.left_on)}</b></> : ""}. Sus estadísticas y su historia se conservan.</>
-                  : "Si deja el equipo, dale de baja: deja libre su dorsal y su historia se conserva."}
-              </p>
-              <RetireForm retire={retirePlayer.bind(null, id, member.season)} rejoin={rejoinPlayer.bind(null, id, member.season)}
-                left={member.status === "left"} today={today} />
+          {/* Situación (4.38.1): sanciones, baja y eliminar ficha en un solo apartado */}
+          {((isManager && member) || canSuspend || susp.all.length > 0 || s.can("squad", "delete")) && (
+            <FoldCard title={<>Situación{member ? ` en ${member.season}` : ""}</>}
+              meta={susp.active && <span className="badge bg-rojo text-white">⛔ Sancionado</span>}>
+              <div className="space-y-5">
+                {(canSuspend || susp.all.length > 0) && (
+                  <div>
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Sanciones del comité</h3>
+                    {susp.all.length > 0 ? (
+                      <ul className="mb-3 space-y-1.5">
+                        {susp.all.map((x) => (
+                          <li key={x.id} className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm ${x.left > 0 ? "bg-rojo/5 ring-1 ring-rojo/30" : "bg-gris"}`}>
+                            <span className="min-w-0 flex-1">
+                              <b>{partidos(x.matches)}</b>{x.reason ? ` · ${x.reason}` : ""}
+                              <span className="block text-xs text-negro/65">
+                                Apuntada el {fecha(x.created_at.slice(0, 10))} · {x.left > 0 ? `le ${x.left === 1 ? "queda" : "quedan"} ${partidos(x.left)}` : "cumplida"}
+                              </span>
+                            </span>
+                            {canSuspend && <RemoveSuspensionForm action={removeSuspension.bind(null, x.id, id)} />}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mb-3 text-sm text-negro/60">Sin sanciones. La web de la liga no las publica: cuando salga una del comité, apúntala aquí.</p>
+                    )}
+                    {canSuspend && (
+                      <details open={susp.all.length === 0 || undefined}>
+                        <summary className="cursor-pointer text-sm font-bold text-rojo">Apuntar sanción</summary>
+                        <div className="mt-2"><SuspensionForm action={addSuspension.bind(null, id)} /></div>
+                        <p className="mt-2 text-xs text-negro/65">Se descuenta sola con cada partido de liga o copa jugado después de apuntarla. Sale en la convocatoria y no entra solo en «Todos los disponibles».</p>
+                      </details>
+                    )}
+                  </div>
+                )}
+                {isManager && member && (
+                  <div className={canSuspend || susp.all.length > 0 ? "border-t border-black/5 pt-5" : ""}>
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Baja del equipo</h3>
+                    <p className="mb-3 text-sm text-negro/60">
+                      {member.status === "left"
+                        ? <>Se fue del equipo{member.left_on ? <> el <b>{fecha(member.left_on)}</b></> : ""}. Sus estadísticas y su historia se conservan.</>
+                        : "Si deja el equipo, dale de baja: deja libre su dorsal y su historia se conserva."}
+                    </p>
+                    <RetireForm retire={retirePlayer.bind(null, id, member.season)} rejoin={rejoinPlayer.bind(null, id, member.season)}
+                      left={member.status === "left"} today={today} />
+                  </div>
+                )}
+                {s.can("squad", "delete") && (
+                  <div className="border-t border-black/5 pt-5">
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Eliminar ficha</h3>
+                    <p className="mb-3 text-sm text-negro/60">Solo para fichas creadas por error. Si se va del equipo, márcalo como <b>baja definitiva</b> y se conserva su historia.</p>
+                    <DeletePlayerForm action={deletePlayer.bind(null, id)} />
+                  </div>
+                )}
+              </div>
             </FoldCard>
           )}
 
@@ -526,12 +609,6 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
             </FoldCard>
           )}
 
-          {s.can("squad", "delete") && (
-            <FoldCard title="Eliminar ficha">
-              <p className="mb-3 text-sm text-negro/60">Solo para fichas creadas por error. Si se va del equipo, márcalo como <b>baja definitiva</b> y se conserva su historia.</p>
-              <DeletePlayerForm action={deletePlayer.bind(null, id)} />
-            </FoldCard>
-          )}
         </div>
       </div>
     </>

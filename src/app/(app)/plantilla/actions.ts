@@ -481,3 +481,35 @@ export async function ignoreLeagueNewcomer(ext: string): Promise<ActionState> {
   refresh();
   return { ok: `${n.name} no saldrá más en la lista.` };
 }
+
+// ------------------------------------------------------------------ Sanciones (4.38.1)
+
+const MANAGER_ROLES = new Set(["admin", "superadmin"]);
+
+/** Apunta una sanción del comité. Solo gestores y superadmin (lo vuelve a comprobar RLS). */
+export async function addSuspension(playerId: string, _: ActionState, f: FormData): Promise<ActionState> {
+  const s = await getSession();
+  if (!MANAGER_ROLES.has(s.profile.role)) return { error: "Solo los gestores pueden apuntar sanciones" };
+  const matches = Number(str(f, "matches"));
+  if (!Number.isInteger(matches) || matches < 1 || matches > 20) return { error: "Elige cuántos partidos" };
+  const reason = opt(f, "reason")?.slice(0, 200) ?? null;
+  const supabase = await createClient();
+  const { error } = await supabase.from("player_suspensions").insert({ player_id: playerId, matches, reason });
+  if (error) return { error: errMsg(error) };
+  refresh(playerId);
+  revalidatePath("/partidos", "layout");
+  return { ok: `Sanción apuntada: ${matches} ${matches === 1 ? "partido" : "partidos"}.` };
+}
+
+/** Quita una sanción apuntada por error (o que el comité ha retirado). */
+export async function removeSuspension(id: string, playerId: string): Promise<ActionState> {
+  const s = await getSession();
+  if (!MANAGER_ROLES.has(s.profile.role)) return { error: "Solo los gestores pueden quitar sanciones" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("player_suspensions").delete().eq("id", id).select("id");
+  if (error) return { error: errMsg(error) };
+  if (!data?.length) return { error: "No tienes permiso para hacer esto" };
+  refresh(playerId);
+  revalidatePath("/partidos", "layout");
+  return { ok: "Sanción quitada." };
+}
