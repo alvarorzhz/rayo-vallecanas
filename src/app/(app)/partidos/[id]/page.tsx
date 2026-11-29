@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { MapPin, Pencil, Radio, StickyNote, Swords } from "lucide-react";
 import { requirePerm } from "@/lib/session";
@@ -18,6 +19,7 @@ import { DeleteButton, ResultForm, StatusForm } from "@/components/matches/match
 import { Crest } from "@/components/matches/crest";
 import { CallupSection, callupOpen } from "@/components/matches/callup-section";
 import { ReportSection } from "@/components/matches/report-section";
+import { PostMatchBoard } from "@/components/matches/post-match";
 import { MvpSection } from "@/components/matches/mvp-section";
 import { RatingsSection } from "@/components/matches/ratings-section";
 import { PorraSection } from "@/components/matches/porra";
@@ -116,6 +118,9 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
           {m.status === "played" && <RatingsSection m={m} board={ratings} mvp={mvp} pool={mvpPool} />}
 
           {report && <ReportSection m={m} report={report} canEdit={canEdit} hideMvp={!!mvp} />}
+
+          {/* 4.36.0 · La jornada y los hitos (solo del último partido jugado) */}
+          {played && <Suspense fallback={null}><PostMatchBoard m={m} report={report} className="" /></Suspense>}
 
           {callupClosed(m)
             ? <CallupHistory m={m} rows={callups} report={report} myPlayerId={myPlayerId} />
