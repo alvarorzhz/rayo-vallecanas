@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeBanner, backAtLabel, isoToMadridLocal, madridLocalToIso, needsReload, normalizeSettings, DEFAULT_SETTINGS } from "../app-settings.ts";
+import { activeBanner, backAtLabel, isoToMadridLocal, madridLocalToIso, needsReload, needsVersionReload, normalizeSettings, DEFAULT_SETTINGS } from "../app-settings.ts";
 
 test("sin fila (SQL sin ejecutar) la app sigue como siempre", () => {
   assert.deepEqual(normalizeSettings(null), DEFAULT_SETTINGS);
@@ -40,4 +40,12 @@ test("forzar actualización: recarga solo si la marca es nueva para ese móvil",
   assert.equal(needsReload("2026-11-25T17:00:00Z", "2026-11-25T17:00:00Z"), false);
   assert.equal(needsReload("2026-11-25T16:00:00Z", "2026-11-25T17:00:00Z"), true);
   assert.equal(needsReload("0", null), false);
+});
+
+test("versión nueva publicada: se recarga una sola vez por versión", () => {
+  assert.equal(needsVersionReload("4.38.3", "4.38.4", null), true);
+  assert.equal(needsVersionReload("4.38.3", "4.38.4", "4.38.4"), false, "ya lo intentó: sin bucles");
+  assert.equal(needsVersionReload("4.38.4", "4.38.4", null), false);
+  assert.equal(needsVersionReload("4.38.3", null, null), false, "servidor sin versión (antiguo)");
+  assert.equal(needsVersionReload("4.38.3", "4.38.5", "4.38.4"), true, "otra más nueva");
 });

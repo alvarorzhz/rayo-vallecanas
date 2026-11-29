@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.4",
+    date: "2026-11-29",
+    title: "La app se pone al día sola",
+    changes: [
+      "Cuando sale una versión nueva, la app se actualiza sola al abrirla, al volver a ella o al cambiar de pantalla, y te sale esta ventana con las novedades. Desde 4.38.2 podía quedarse con la versión vieja hasta cerrarla del todo.",
+      { staff: "Las versiones marcadas como retoque (sin importancia) siguen sin abrir la ventana: salen solo en el historial de Novedades." },
+    ],
+  },
+  {
     version: "4.38.3",
     date: "2026-11-29",
     title: "Imágenes y páginas públicas más ligeras",

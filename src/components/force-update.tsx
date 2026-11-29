@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { needsReload } from "@/lib/app-settings";
+import { needsReload, needsVersionReload } from "@/lib/app-settings";
+import { APP_VERSION } from "@/lib/changelog";
 
 const KEY = "rv_reload_seen";
 const EVERY = 60_000;
+const VERSION_KEY = "rv_version_try";
 
 /** Borra las cachés de la app y recarga con la última versión. */
 async function hardReload() {
@@ -14,6 +16,17 @@ async function hardReload() {
     if ("caches" in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
   } catch { /* recarga igualmente */ }
   location.reload();
+}
+
+/** 4.38.4 · ¿Hay versión nueva publicada? Se apunta para intentarlo una sola vez por versión. */
+function newVersion(server: string | null | undefined): boolean {
+  try {
+    if (!needsVersionReload(APP_VERSION, server, sessionStorage.getItem(VERSION_KEY))) return false;
+    sessionStorage.setItem(VERSION_KEY, server!);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Guarda la marca vista y dice si hay que recargar. Sin almacenamiento, nunca (mejor que recargar en bucle). */
@@ -31,6 +44,7 @@ function check(reloadAt: string | null): boolean {
  * 4.31.0 · Los mandos llegan a cada móvil sin esperar:
  * · «Forzar actualización»: si la marca es nueva para este móvil, se recarga con la última versión.
  * · Cualquier otro cambio (mensaje fijo, apartados apagados…): se refresca la pantalla por detrás.
+ * · 4.38.4: si hay versión nueva publicada, se recarga para cogerla (y sale la ventana de Novedades).
  * Se mira al abrir la app, al cambiar de pantalla y al volver a la app (como mucho cada minuto).
  */
 export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stamp: string | null }) {
@@ -53,8 +67,11 @@ export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stam
       try {
         const r = await fetch("/api/app-status", { cache: "no-store" });
         if (!r.ok) return;
-        const st = (await r.json()) as { reload_at: string | null; updated_at: string | null };
+        const st = (await r.json()) as { reload_at: string | null; updated_at: string | null; version?: string };
         if (check(st.reload_at) && location.pathname !== "/admin/mandos") return void hardReload();
+        // 4.38.4 · Versión nueva publicada: se recarga al abrir, cambiar de pantalla o volver a la app (nunca a mitad
+        // de escribir algo) y al cargar la nueva sale la ventana de Novedades
+        if (newVersion(st.version)) return void hardReload();
         const t = (x: string | null) => (x ? new Date(x).getTime() : 0);
         if (st.updated_at && t(st.updated_at) !== t(stampRef.current)) router.refresh();
       } catch { /* sin conexión: ya mirará en la siguiente */ }
