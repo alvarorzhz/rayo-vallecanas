@@ -74,3 +74,22 @@ test("4.34.0 · datos de calendario: la luna, el horario y los festivos de Salam
   assert.equal(d?.text, "Con luna llena (o casi), el Rayo gana siempre: 3 de 3.");
   assert.equal(d?.now, "Y el próximo es con luna llena 🌕👀");
 });
+
+test("4.38.0 · el dato para Don Rayo: en la previa, el de la previa y sin emojis", async () => {
+  const { datoDonRayo } = await import("../absurdo.ts");
+  const d = datoDonRayo(hist, { ...up, firstYes: "pitu" }, names, "previa");
+  assert.equal(d, "Cuando Pitu contesta «Voy» el primero, el Rayo no conoce la derrota: 2 victorias y 1 empate en 3 partidos. Y ojo: esta vez Pitu ya ha contestado el primero.");
+  assert.doesNotMatch(d!, /\p{Extended_Pictographic}/u);
+  // Aunque la previa no enseñe dato ese día, Don Rayo siempre tiene uno si lo hay
+  assert.ok(datoDonRayo(hist, { ...up, id: "sin-suerte" }, names, "previa"));
+  assert.equal(datoDonRayo(hist.slice(0, 2), up, names, "previa"), null);
+});
+
+test("4.38.0 · el dato para Don Rayo en la crónica: mejor uno que se ha vuelto a cumplir hoy", async () => {
+  const { datoDonRayo } = await import("../absurdo.ts");
+  // Hoy (partido 6) Pitu contestó el primero y se ganó: la racha sigue
+  const today = m("6", "2026-11-07", 2, 0, { firstYes: "pitu" });
+  const d = datoDonRayo([...hist, today], { id: "6", date: today.date, kickoff: today.kickoff, rival: today.rival, firstYes: "pitu" }, names, "cronica");
+  assert.ok(d);
+  assert.match(d, /Y hoy se ha vuelto a cumplir\.$/);
+});

@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.0",
+    date: "2026-11-29",
+    title: "Don Rayo tira de estadística",
+    changes: [
+      "Don Rayo ya tiene su propio departamento de estadística: en la previa y en la rueda de prensa de la crónica suelta, muy en serio, algún dato sacado de nuestros partidos que no tiene ningún sentido (la luna, el día de la semana, quién dice «Voy» el primero…).",
+      "Si ganamos, la ciencia no falla; si no, ya tiene la excusa perfecta.",
+      { staff: "En las crónicas ya hechas, «Otra versión» le hace hablar con su dato." },
+    ],
+  },
+  {
     version: "4.37.1",
     date: "2026-11-29",
     title: "Pitido final sin acta y más tiempo para el MVP",

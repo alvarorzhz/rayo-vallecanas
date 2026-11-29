@@ -8,6 +8,7 @@ import { sendPush } from "@/lib/push";
 import { buildPrompt, buildQuestionsPrompt, interviewNotes, interviewToBody, kindOf, mergeAnswers, newsSlug, parseAiReply, parseQuestions, readDraft, readQuestions, KIND_LABEL, NEWS_NAME, teaser, type InterviewQA, type SponsorFacts } from "@/lib/news";
 import { fetchInterview, fetchInterviewById, fetchMatchSheet, fetchPlayerFacts, sponsorCards } from "@/lib/news-queries";
 import { askGemini, speakWithGemini } from "@/lib/gemini";
+import { fetchDatoDonRayo } from "@/lib/match-queries";
 import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
 import { shirtName } from "@/lib/squad";
 import { REACTIONS, type Reaction } from "@/lib/news";
@@ -317,7 +318,9 @@ export async function writePress(id: string): Promise<PressState> {
   if ("error" in p) return { error: p.error };
   const sheet = await fetchMatchSheet(p.supabase, p.a.match_id!);
   if (!sheet?.facts.played) return { error: "El partido aún no tiene resultado" };
-  const r = await askGemini(buildPressPrompt(sheet.facts), { maxTokens: 1024 });
+  // 4.38.0 · Y el dato del Departamento de Estadística Absurda, si sale alguno
+  const absurdo = await fetchDatoDonRayo(p.supabase, sheet.m, "cronica");
+  const r = await askGemini(buildPressPrompt(sheet.facts, { absurdo }), { maxTokens: 1024 });
   // 4.27.2 · El aviso de «falta la clave» manda a «Copiar instrucciones para la IA», que solo existe en el editor
   if (!r.text) return { error: (r.error ?? "La IA no ha podido escribirlo.").replace(/\s*Mientras, usa «Copiar instrucciones para la IA»\./, " Sin ella Don Rayo no puede hablar.") };
   const text = parsePress(r.text);

@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/gemini";
 import { buildPreviaPressPrompt, parsePress, pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/president";
 import { fetchMatchSheet } from "@/lib/news-queries";
+import { fetchDatoDonRayo } from "@/lib/match-queries";
 import { getStandings } from "@/lib/league-table";
 import { rivalRow, stakes } from "@/lib/standings";
 import { todayMadrid } from "@/lib/matches";
@@ -60,16 +61,18 @@ export async function ensurePreviaPress(matchId: string): Promise<"ok" | "busy" 
 
   const { m, facts } = sheet;
   // La última vez contra este rival y qué nos jugamos (lo mismo que enseña la previa)
-  const [{ data: last }, st] = await Promise.all([
+  const [{ data: last }, st, absurdo] = await Promise.all([
     admin.from("matches").select("goals_for, goals_against").eq("rival_id", m.rival_id).eq("status", "played").neq("id", m.id)
       .not("goals_for", "is", null).order("match_date", { ascending: false }).limit(1).returns<{ goals_for: number; goals_against: number }[]>(),
     m.competition === "league" ? getStandings(db).catch(() => null) : Promise.resolve(null),
+    // 4.38.0 · El dato del Departamento de Estadística Absurda (el mismo de la previa, si sale)
+    fetchDatoDonRayo(db, m, "previa"),
   ]);
   const l = last?.[0];
   const lastVsRival = l ? `${l.goals_for > l.goals_against ? "ganamos" : l.goals_for < l.goals_against ? "perdimos" : "empatamos"} ${l.goals_for}-${l.goals_against}` : null;
   const stake = st ? stakes(st.table.rows, st.us, rivalRow(st.table.rows, m.rival), m.rival.name) : null;
   const when = m.match_date === todayMadrid() ? "hoy" : "mañana";
-  const r = await askGemini(buildPreviaPressPrompt(facts, { lastVsRival, stake, when }), { maxTokens: 1024 });
+  const r = await askGemini(buildPreviaPressPrompt(facts, { lastVsRival, stake, when, absurdo }), { maxTokens: 1024 });
   const text = r.text ? parsePress(r.text) : null;
   if (!text) return "error";
 

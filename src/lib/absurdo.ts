@@ -134,8 +134,10 @@ export function hash(s: string) {
 }
 
 /** Todos los datos que salen con los partidos que hay, del más gracioso al menos. Mínimo 3 partidos. */
-export function datosAbsurdos(hist: HistMatch[], up: Upcoming, names: Map<string, string>): (Dato & { key: string; score: number })[] {
-  const out: (Dato & { key: string; score: number })[] = [];
+export function datosAbsurdos(hist: HistMatch[], up: Upcoming, names: Map<string, string>): (Dato & { key: string; score: number; today: boolean | null })[] {
+  const out: (Dato & { key: string; score: number; today: boolean | null })[] = [];
+  // 4.38.0 · Si el partido ya se jugó (la crónica), si también se cumplió ese día
+  const played = hist.find((m) => m.id === up.id);
   for (const c of conditions(hist, names)) {
     const known = hist.filter((m) => c.test(m) != null);
     const yes = known.filter((m) => c.test(m));
@@ -151,7 +153,7 @@ export function datosAbsurdos(hist: HistMatch[], up: Upcoming, names: Map<string
     if (!text) continue;
     const now = c.now(up);
     const score = r.n + (now ? 10 : 0) + (c.person ? 3 : 0) + (r.w === r.n ? 2 : 0);
-    out.push({ key: c.key, text, now, score });
+    out.push({ key: c.key, text, now, score, today: played ? c.test(played) : null });
   }
   return out.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
 }
@@ -168,4 +170,28 @@ export function datoAbsurdo(hist: HistMatch[], up: Upcoming, names: Map<string, 
   const pool = all[0].now ? all.filter((x) => x.now) : all.slice(0, 3);
   const pick = pool[h % pool.length];
   return { text: pick.text, now: pick.now };
+}
+
+/** Quita los emojis y espacios de sobra: Don Rayo lo dice en voz alta. */
+const plain = (s: string) => s.replace(/[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{FE0F}]/gu, "").replace(/\s+/g, " ").trim();
+
+/**
+ * 4.38.0 · El dato absurdo que le pasa la redacción a Don Rayo para su rueda de prensa, en texto llano.
+ * Previa: el mismo que se ve en la previa si hay; si no, el mejor (y mejor si se cumple también ahora).
+ * Crónica (el partido ya está en `hist`): mejor uno que se ha vuelto a cumplir hoy, que da para presumir
+ * («la ciencia no falla») o para la excusa («mala suerte, no hay otra explicación»).
+ */
+export function datoDonRayo(hist: HistMatch[], up: Upcoming, names: Map<string, string>, phase: "previa" | "cronica"): string | null {
+  const all = datosAbsurdos(hist, up, names);
+  if (!all.length) return null;
+  if (phase === "previa") {
+    const d = datoAbsurdo(hist, up, names) ?? all[0];
+    const now = d.now ? plain(d.now).replace(/^Y\b/, "Y ojo:") : null;
+    return plain(now ? `${d.text} ${now}.` : d.text);
+  }
+  const h = hash(up.id);
+  const hoy = all.filter((x) => x.today);
+  const pool = hoy.length ? hoy.slice(0, 3) : all.slice(0, 3);
+  const pick = pool[h % pool.length];
+  return plain(pick.today ? `${pick.text} Y hoy se ha vuelto a cumplir.` : pick.text);
 }
