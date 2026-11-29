@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.37.0",
+    date: "2026-11-29",
+    title: "Don Rayo calienta el partido",
+    changes: [
+      "La víspera y el día del partido, Don Rayo da su rueda de prensa en la previa de Inicio: con su voz, pica al rival, presume de lo que nos jugamos y vacila con cariño a algún convocado.",
+      "La escribe la IA con los datos de la previa (solo apodos) y se graba una sola vez por partido. Si un día la voz gratis de Google no responde, lo vuelve a intentar unas horas después.",
+    ],
+  },
+  {
     version: "4.36.0",
     date: "2026-11-29",
     title: "El post partido, con la jornada y los hitos",

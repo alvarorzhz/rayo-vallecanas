@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPressPrompt, envelope, parsePress, pressCues, rateOf, readCues, sentenceCues, speakableText, speechScript, splitSentences, wavFile, PRESS_MAX } from "../president.ts";
+import { buildPressPrompt, buildPreviaPressPrompt, envelope, parsePress, pressCues, rateOf, readCues, sentenceCues, speakableText, speechScript, splitSentences, wavFile, PRESS_MAX } from "../president.ts";
 import type { MatchFacts } from "../news.ts";
 
 const facts: MatchFacts = {
@@ -97,4 +97,21 @@ test("el WAV lleva su cabecera y la frecuencia de Gemini", () => {
   assert.equal(rateOf("audio/L16;codec=pcm;rate=24000"), 24000);
   assert.equal(rateOf("audio/l16; rate=16000; channels=1"), 16000);
   assert.equal(rateOf(undefined), 24000);
+});
+
+test("4.37.0 · la previa de Don Rayo: partido sin jugar, cuándo, qué nos jugamos y la última vez contra ellos", () => {
+  const previa: MatchFacts = { ...facts, played: false, goalsFor: null, goalsAgainst: null, scorers: [], mvp: null, callup: ["Fuentes", "Dani"], form: "VVEDV" };
+  const p = buildPreviaPressPrompt(previa, { when: "mañana", stake: "Si ganamos, podemos subir al 3º", lastVsRival: "ganamos 3-1" });
+  assert.match(p, /El partido es mañana/);
+  assert.match(p, /Convocados que han confirmado: Fuentes y Dani/);
+  assert.match(p, /Lo que nos jugamos: Si ganamos, podemos subir al 3º/);
+  assert.match(p, /La última vez contra el Alfareros: ganamos 3-1/);
+  assert.match(p, /no digas cómo acaba/);
+  assert.match(p, /sin insultar/);
+  assert.doesNotMatch(p, /Resultado final/);
+  // Sin datos opcionales, no salen líneas vacías
+  const q = buildPreviaPressPrompt(previa, { when: "hoy" });
+  assert.match(q, /El partido es hoy/);
+  assert.doesNotMatch(q, /La última vez|Lo que nos jugamos/);
+  assert.match(speechScript("¡Buenas! Mañana guerra contra todos ellos.", "previa"), /antes del partido/);
 });
