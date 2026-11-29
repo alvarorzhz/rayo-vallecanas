@@ -73,14 +73,14 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Estadísticas" subtitle={<>Temporada <b>{season}</b> · {played.length} {plural(played.length, "partido jugado", "partidos jugados")} · {withReport} con acta</>}
         back={{ href: `/partidos?temporada=${ss}`, label: "Partidos" }}
         actions={<>
-          <Link href={`/partidos/resumen?de=${ss}`} prefetch className="btn-ghost"><Award size={18} /> Resumen de temporada</Link>
-          {!sess.off("porra") && <Link href={`/partidos/porra?temporada=${ss}`} prefetch className="btn-ghost"><Target size={18} /> Porra</Link>}
+          <Link href={`/partidos/resumen?de=${ss}`} className="btn-ghost"><Award size={18} /> Resumen de temporada</Link>
+          {!sess.off("porra") && <Link href={`/partidos/porra?temporada=${ss}`} className="btn-ghost"><Target size={18} /> Porra</Link>}
         </>} />
 
       {seasons.length > 1 && (
         <nav aria-label="Temporadas" className="mb-4 flex flex-wrap gap-2">
           {seasons.map((x) => (
-            <Link key={x} href={`/partidos/estadisticas?temporada=${seasonSlug(x)}`} prefetch
+            <Link key={x} href={`/partidos/estadisticas?temporada=${seasonSlug(x)}`}
               className={`sport rounded-full px-3 py-1 text-sm font-black ring-1 ${x === season ? "tab-on bg-negro text-white ring-negro" : "bg-white ring-black/10"}`}>{x}</Link>
           ))}
         </nav>
@@ -286,7 +286,7 @@ function Leader({ title, what, icon, list, unit, line, share, ss }: {
         <h3 className="sport text-xl font-black uppercase italic leading-none">{title}</h3>
         <p className="ml-auto text-right text-xs text-negro/60">{what}</p>
       </div>
-      <Link href={`/plantilla/${top.row.player_id}?temporada=${ss}`} prefetch className="group flex items-center gap-4 px-4 pb-3 pt-2.5">
+      <Link href={`/plantilla/${top.row.player_id}?temporada=${ss}`} className="group flex items-center gap-4 px-4 pb-3 pt-2.5">
         <LeaderCromo r={top.row} />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-1.5">
@@ -312,7 +312,7 @@ function Leader({ title, what, icon, list, unit, line, share, ss }: {
         <ol className="border-t border-black/5 px-4 py-1.5">
           {rest.map((x) => (
             <li key={x.row.id}>
-              <Link href={`/plantilla/${x.row.player_id}?temporada=${ss}`} prefetch className="flex items-center gap-2.5 rounded-lg py-1.5 transition hover:bg-gris">
+              <Link href={`/plantilla/${x.row.player_id}?temporada=${ss}`} className="flex items-center gap-2.5 rounded-lg py-1.5 transition hover:bg-gris">
                 <span className="sport w-5 text-center text-lg font-black italic text-negro/45">{x.pos}</span>
                 <Jersey number={x.row.number} goalkeeper={lineOf(x.row.position) === "GK"} size={24} />
                 <span className="w-24 min-w-0 truncate font-bold">{shirtName(x.row.player)}</span>
@@ -346,7 +346,7 @@ function Mini({ title, what, icon, list, foot, fmt, tone, ss }: {
       <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${TONE[tone]}`} />
       <h3 className="sport flex items-center gap-1.5 text-base font-black uppercase italic leading-none">{icon}{title}</h3>
       <p className="mt-1 min-h-[2rem] text-[11px] leading-tight text-negro/60">{what}</p>
-      <Link href={`/plantilla/${top.row.player_id}?temporada=${ss}`} prefetch className="group mt-1.5 flex items-center gap-1.5">
+      <Link href={`/plantilla/${top.row.player_id}?temporada=${ss}`} className="group mt-1.5 flex items-center gap-1.5">
         <Jersey number={top.row.number} goalkeeper={lineOf(top.row.position) === "GK"} size={26} />
         <span className="min-w-0 flex-1 truncate font-bold group-hover:text-rojo">
           {leaderNames(leaders)}
@@ -375,7 +375,7 @@ function Cards({ list, ss }: { list: Ranked<Row>[]; ss: string }) {
       <ol className="mt-1.5 space-y-1">
         {list.map((x) => (
           <li key={x.row.id}>
-            <Link href={`/plantilla/${x.row.player_id}?temporada=${ss}`} prefetch className="group flex items-center gap-1.5">
+            <Link href={`/plantilla/${x.row.player_id}?temporada=${ss}`} className="group flex items-center gap-1.5">
               <Jersey number={x.row.number} goalkeeper={lineOf(x.row.position) === "GK"} size={24} />
               <span className="min-w-0 flex-1 truncate font-bold group-hover:text-rojo">{shirtName(x.row.player)}</span>
               <span className="flex items-center gap-1" aria-label={`${x.row.yellows} amarillas y ${x.row.reds} rojas`}>

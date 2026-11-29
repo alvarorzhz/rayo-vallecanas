@@ -67,7 +67,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       {seasons.length > 1 && (
         <div className="mb-4 flex flex-wrap gap-1">
           {seasons.map((t) => (
-            <Link key={t} href={link({ temporada: seasonSlug(t) })} prefetch
+            <Link key={t} href={link({ temporada: seasonSlug(t) })}
               className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>{t}</Link>
           ))}
         </div>
@@ -112,7 +112,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
       <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [scrollbar-width:none]">
         {FILTERS.map((f) => (
-          <Link key={f.key} href={link({ filtro: f.key })} prefetch
+          <Link key={f.key} href={link({ filtro: f.key })}
             className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold transition ${filter === f.key ? "tab-on bg-negro text-white" : "bg-white text-negro/70 ring-1 ring-black/10 hover:ring-negro/30"}`}>
             {f.label}{f.key === "debe" ? ` · ${owing.length}` : ""}
           </Link>

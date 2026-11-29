@@ -21,7 +21,7 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Votaciones" subtitle="Preguntas de sí o no para decidir entre todos."
-        actions={canManage ? <Link href="/admin/avisos?tipo=votacion" prefetch className="btn-primary"><Plus size={16} /> Nueva votación</Link> : undefined} />
+        actions={canManage ? <Link href="/admin/avisos?tipo=votacion" className="btn-primary"><Plus size={16} /> Nueva votación</Link> : undefined} />
       {nueva && <div className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800">¡Votación lanzada! Les ha llegado el aviso a quienes lo tienen activado.</div>}
 
       <section aria-label="Abiertas" className="mb-8 space-y-4">

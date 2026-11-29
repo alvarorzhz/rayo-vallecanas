@@ -125,7 +125,7 @@ export function LegendCard({ href, legend, className, style, children }: {
   }
 
   return (
-    <Link href={href} prefetch style={style} draggable={false}
+    <Link href={href} style={style} draggable={false}
       aria-label={on ? `${legend.name}, cromo Leyenda. Toca para darle la vuelta` : undefined}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={clear}
       onPointerLeave={() => { if (start.current) clear(); if (on) { setTilting(false); setTilt(0.5, 0.5); } }}

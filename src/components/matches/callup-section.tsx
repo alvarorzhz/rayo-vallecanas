@@ -80,7 +80,7 @@ export function CallupSection({ m, rows, myPlayerId, canEdit }: { m: MatchRow; r
         <div className="flex flex-wrap gap-2">
           {published && t.yes > 0 && <ShareImageButton url={`/api/partidos/${m.id}/imagen/convocatoria`} name={`convocatoria-${m.match_date}.jpg`} title="Imagen de la convocatoria" />}
           {canEdit && !closed && (
-            <Link href={`/partidos/${m.id}/convocatoria`} prefetch className={rows.length ? "btn-ghost px-3 py-1.5 text-sm" : "btn-primary"}>
+            <Link href={`/partidos/${m.id}/convocatoria`} className={rows.length ? "btn-ghost px-3 py-1.5 text-sm" : "btn-primary"}>
               {rows.length ? <><Pencil size={15} /> Editar</> : <><ClipboardList size={16} /> Preparar convocatoria</>}
             </Link>
           )}

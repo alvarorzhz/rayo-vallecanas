@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.2",
+    date: "2026-11-29",
+    title: "La app gasta menos",
+    quiet: true,
+    changes: [
+      "La app pide menos cosas al servidor por detrás: ya no se precargan pantallas enteras que a lo mejor no abres, y al volver a una pantalla se ponen al día si han pasado más de dos minutos.",
+      "La votación en directo se actualiza cada 30 segundos y, el día del partido, la portada mira cada minuto si ya ha empezado.",
+      { staff: "Los cambios de Mandos llegan a cada móvil como mucho en un minuto (antes 15 s). Todo para no pasarnos del límite gratuito de Vercel." },
+    ],
+  },
+  {
     version: "4.38.1",
     date: "2026-11-29",
     title: "Sanciones en la ficha",

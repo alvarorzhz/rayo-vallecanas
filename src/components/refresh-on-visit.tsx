@@ -19,7 +19,7 @@ export function RefreshOnVisit() {
   useEffect(() => {
     const prev = seen.get(key);
     seen.set(key, Date.now());
-    if (prev && Date.now() - prev > 3000) {
+    if (prev && Date.now() - prev > 120_000) {
       lastRefresh = Date.now();
       router.refresh();
     }
@@ -27,7 +27,7 @@ export function RefreshOnVisit() {
 
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === "visible" && Date.now() - lastRefresh > 30000) {
+      if (document.visibilityState === "visible" && Date.now() - lastRefresh > 120_000) {
         lastRefresh = Date.now();
         router.refresh();
       }

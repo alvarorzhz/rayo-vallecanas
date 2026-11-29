@@ -111,7 +111,7 @@ export function MySeason({ entry, squad, log, season }: { entry: RosterEntry; sq
               )}
             </div>
           )}
-          <Link href={href} prefetch className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-dorado hover:underline">Ver tu ficha completa <ArrowRight size={15} /></Link>
+          <Link href={href} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-dorado hover:underline">Ver tu ficha completa <ArrowRight size={15} /></Link>
         </div>
       </div>
     </section>

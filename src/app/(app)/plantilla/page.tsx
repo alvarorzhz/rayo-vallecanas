@@ -81,7 +81,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       <PageHeader
         title="Plantilla"
         subtitle={<>Temporada <b>{season}</b>{current ? " · actual" : ""}</>}
-        actions={canCreate && <Link href={`/plantilla/nuevo?temporada=${seasonSlug(season)}`} prefetch className="btn-primary"><Plus size={18} /> Fichar</Link>}
+        actions={canCreate && <Link href={`/plantilla/nuevo?temporada=${seasonSlug(season)}`} className="btn-primary"><Plus size={18} /> Fichar</Link>}
       />
       {sp.preparada && (
         <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">
@@ -151,7 +151,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5">
           {([["cromos", "Cromos", LayoutGrid], ["campo", "Campo", Shirt], ["lista", "Lista", List]] as const).map(([v, label, Icon]) => (
-            <Link key={v} href={link({ vista: v })} prefetch
+            <Link key={v} href={link({ vista: v })}
               className={`sport flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-black transition ${view === v ? "tab-on bg-negro text-white" : "text-negro/60 hover:text-negro"}`}>
               <Icon size={15} /> {label}
             </Link>
@@ -160,7 +160,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
         {view !== "campo" && (
           <div className="flex gap-1" role="group" aria-label="Ordenar">
             {SQUAD_ORDERS.map((o) => (
-              <Link key={o.key} href={link({ orden: o.key })} prefetch aria-current={order === o.key ? "true" : undefined}
+              <Link key={o.key} href={link({ orden: o.key })} aria-current={order === o.key ? "true" : undefined}
                 className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${order === o.key ? "tab-on bg-negro text-white" : "bg-white text-negro/70 ring-1 ring-black/10 hover:ring-negro/30"}`}>
                 {o.label}
               </Link>
@@ -170,7 +170,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
         {seasons.length > 1 && (
           <div className="flex flex-wrap gap-1">
             {seasons.map((t) => (
-              <Link key={t} href={link({ temporada: seasonSlug(t) })} prefetch
+              <Link key={t} href={link({ temporada: seasonSlug(t) })}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
                 {t}
               </Link>
@@ -231,7 +231,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
                 <tr key={r.id} className="anim-rise hover:bg-gris/60" style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}>
                   <td className="text-center"><span className="sport text-xl font-black">{r.number ?? "–"}</span></td>
                   <td>
-                    <Link href={hrefFor(r.player_id)} prefetch className="flex items-center gap-3 font-semibold hover:text-rojo">
+                    <Link href={hrefFor(r.player_id)} className="flex items-center gap-3 font-semibold hover:text-rojo">
                       {r.player.photo_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={r.player.photo_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-dorado" />
@@ -290,7 +290,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
 
 function Chip({ href, on, dot, children }: { href: string; on: boolean; dot?: string; children: React.ReactNode }) {
   return (
-    <Link href={href} prefetch
+    <Link href={href}
       className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold transition ${on ? "tab-on bg-negro text-white" : "bg-white text-negro/70 ring-1 ring-black/10 hover:ring-negro/30"}`}>
       {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}{children}
     </Link>

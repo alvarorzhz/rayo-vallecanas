@@ -39,7 +39,7 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
         actions={
           <>
             {s.can("lottery_sell", "create") && (
-              <Link href="/mis-ventas" prefetch className="btn-dark">
+              <Link href="/mis-ventas" className="btn-dark">
                 <ShoppingBag size={16} /> Mis ventas
               </Link>
             )}
@@ -124,7 +124,7 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
                       <ShoppingCart size={16} /> Nueva venta
                     </Link>
                   )}
-                  <Link href={`/loteria/${c.id}`} prefetch className="btn-ghost flex-1">Ver panel</Link>
+                  <Link href={`/loteria/${c.id}`} className="btn-ghost flex-1">Ver panel</Link>
                 </div>
                 </div>
               </div>

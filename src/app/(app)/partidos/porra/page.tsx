@@ -30,7 +30,7 @@ export default async function PorraPage({ searchParams }: { searchParams: Promis
       {seasons.length > 1 && (
         <nav aria-label="Temporadas" className="mb-4 flex flex-wrap gap-2">
           {seasons.map((x) => (
-            <Link key={x} href={`/partidos/porra?temporada=${seasonSlug(x)}`} prefetch
+            <Link key={x} href={`/partidos/porra?temporada=${seasonSlug(x)}`}
               className={`sport rounded-full px-3 py-1 text-sm font-black ring-1 ${x === season ? "tab-on bg-negro text-white ring-negro" : "bg-white ring-black/10"}`}>{x}</Link>
           ))}
         </nav>

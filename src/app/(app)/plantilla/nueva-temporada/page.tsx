@@ -52,7 +52,7 @@ export default async function PrepareSeasonPage({ searchParams }: { searchParams
       ) : (
         <p className="text-sm text-negro/60">No hay jugadores que copiar.</p>
       )}
-      <Link href={`/partidos/capsula?temporada=${seasonSlug(to)}${capsule ? "" : "&nueva=1"}`} prefetch
+      <Link href={`/partidos/capsula?temporada=${seasonSlug(to)}${capsule ? "" : "&nueva=1"}`}
         className="group franja relative mx-auto mt-6 flex max-w-2xl items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
         <CapsuleVault size={56} className="relative" />
         <span className="relative min-w-0 flex-1">

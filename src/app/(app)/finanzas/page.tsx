@@ -50,8 +50,8 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
           <>
             {s.can("finances", "create") && (
               <>
-                <Link href="/finanzas/nuevo?tipo=ingreso" prefetch className="btn-primary !bg-green-700 hover:!bg-green-800"><Plus size={18} /> Ingreso</Link>
-                <Link href="/finanzas/nuevo?tipo=gasto" prefetch className="btn-primary"><Minus size={18} /> Gasto</Link>
+                <Link href="/finanzas/nuevo?tipo=ingreso" className="btn-primary !bg-green-700 hover:!bg-green-800"><Plus size={18} /> Ingreso</Link>
+                <Link href="/finanzas/nuevo?tipo=gasto" className="btn-primary"><Minus size={18} /> Gasto</Link>
               </>
             )}
           </>
@@ -90,7 +90,7 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
       {result < 0 && <p className="-mt-3 mb-6 text-xs font-semibold text-rojo">Esta temporada se ha gastado más de lo ingresado.</p>}
       {/* 4.30.0 · Los patrocinadores, con el dinero. 4.31.2 · Y las cuotas de los jugadores, que antes estaban en Plantilla */}
       <div className="mb-6 grid gap-3 sm:max-w-3xl sm:grid-cols-2">
-        <Link href={`/plantilla/cuotas?temporada=${season.replace("/", "-")}`} prefetch className="card group flex items-center gap-3">
+        <Link href={`/plantilla/cuotas?temporada=${season.replace("/", "-")}`} className="card group flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gris text-rojo ring-1 ring-black/5 transition group-hover:bg-rojo group-hover:text-white"><Wallet size={22} /></span>
           <span className="min-w-0 flex-1">
             <span className="sport block text-lg font-black leading-tight group-hover:text-rojo">Cuotas</span>
@@ -99,7 +99,7 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
           <span aria-hidden className="text-negro/30 transition group-hover:translate-x-0.5 group-hover:text-rojo">→</span>
         </Link>
         {canSponsors && (
-        <Link href="/finanzas/patrocinadores" prefetch className="card group flex items-center gap-3">
+        <Link href="/finanzas/patrocinadores" className="card group flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gris text-rojo ring-1 ring-black/5 transition group-hover:bg-rojo group-hover:text-white"><Handshake size={22} /></span>
           <span className="min-w-0 flex-1">
             <span className="sport block text-lg font-black leading-tight group-hover:text-rojo">Patrocinadores</span>
@@ -116,7 +116,7 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
         <section className="card min-w-0">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="sport text-xl font-black">Últimos movimientos</h2>
-            <Link href={`/finanzas/movimientos?t=${encodeURIComponent(season)}`} prefetch className="flex items-center gap-1 text-sm font-bold text-rojo"><List size={16} /> Ver todos</Link>
+            <Link href={`/finanzas/movimientos?t=${encodeURIComponent(season)}`} className="flex items-center gap-1 text-sm font-bold text-rojo"><List size={16} /> Ver todos</Link>
           </div>
           {latest?.length ? <MovementsTable rows={latest} /> : <Empty>Aún no hay movimientos en esta temporada.</Empty>}
         </section>
@@ -143,9 +143,9 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
               )}
             </section>
           ))}
-          <Link href={`/finanzas/informes?t=${encodeURIComponent(season)}`} prefetch className="btn-dark w-full"><BarChart3 size={16} /> Informes y exportar</Link>
+          <Link href={`/finanzas/informes?t=${encodeURIComponent(season)}`} className="btn-dark w-full"><BarChart3 size={16} /> Informes y exportar</Link>
           {s.can("finances", "update") && (
-            <Link href="/finanzas/ajustes" prefetch className="btn-ghost w-full"><Settings2 size={16} /> Saldo inicial y categorías</Link>
+            <Link href="/finanzas/ajustes" className="btn-ghost w-full"><Settings2 size={16} /> Saldo inicial y categorías</Link>
           )}
         </aside>
       </div>

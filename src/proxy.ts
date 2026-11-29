@@ -48,8 +48,10 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// 4.38.2 · Las consultas automáticas (marcas de los mandos y marcador en directo) no pasan por aquí: la de directo
+// ya comprueba la sesión ella sola y app-status es público. Cada paso por el proxy gasta CPU de Vercel.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp)$).*)",
+    "/((?!_next/static|_next/image|api/app-status|api/partidos/.+/directo|favicon.ico|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp)$).*)",
   ],
 };

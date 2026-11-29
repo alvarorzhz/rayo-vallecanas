@@ -45,7 +45,7 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Material" subtitle="El almacén del club: qué hay, en qué estado está y quién tiene cada cosa."
-        actions={canCreate && items.length > 0 ? <Link href="/admin/material/nuevo" prefetch className="btn-primary"><Plus size={18} /> Nuevo artículo</Link> : undefined} />
+        actions={canCreate && items.length > 0 ? <Link href="/admin/material/nuevo" className="btn-primary"><Plus size={18} /> Nuevo artículo</Link> : undefined} />
 
       {!items.length ? (
         <section className="card stock-tag overflow-hidden">
@@ -133,7 +133,7 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
                     const sizes = sizeSummary(its);
                     return (
                       <li key={it.id} className="anim-rise" style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-                        <Link href={`/admin/material/${it.id}`} prefetch
+                        <Link href={`/admin/material/${it.id}`}
                           className={`card stock-tag group flex h-full flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:ring-rojo/40 ${short ? "ring-2 ring-amber-300" : ""}`}>
                           <div className="flex items-center gap-3 pr-5">
                             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gris text-negro ring-1 ring-black/5 transition group-hover:bg-rojo group-hover:text-white">

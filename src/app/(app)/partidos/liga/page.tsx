@@ -35,7 +35,7 @@ export default async function LeaguePage() {
   return (
     <>
       <PageHeader title="Liga" subtitle="Trae el calendario, los campos, los rivales con su escudo, los resultados y la plantilla de la web de la liga" back={{ href: "/partidos", label: "Partidos" }}
-        actions={<Link href="/partidos/rivales" prefetch className="btn-ghost"><Shield size={16} /> Rivales y escudos</Link>} />
+        actions={<Link href="/partidos/rivales" className="btn-ghost"><Shield size={16} /> Rivales y escudos</Link>} />
       {sum && <div className="mb-6"><LeagueProblem summary={sum} /></div>}
       {(over || next) && (
         <section className="mb-6 flex items-start gap-3 rounded-2xl bg-dorado/15 p-4 ring-1 ring-dorado/50" data-testid="league-over">

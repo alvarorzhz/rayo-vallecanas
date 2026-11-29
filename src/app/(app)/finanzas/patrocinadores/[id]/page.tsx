@@ -119,7 +119,7 @@ export default async function SponsorPage({ params }: { params: Promise<{ id: st
                           </p>
                         </div>
                         {i.payment && seeFinances && (
-                          <Link href={`/finanzas/${i.payment.movement_id}`} prefetch className="shrink-0 text-xs font-bold text-rojo">Ver en Finanzas →</Link>
+                          <Link href={`/finanzas/${i.payment.movement_id}`} className="shrink-0 text-xs font-bold text-rojo">Ver en Finanzas →</Link>
                         )}
                       </div>
                       {!i.payment && (canPay || canEdit) && (

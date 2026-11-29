@@ -20,7 +20,7 @@ export function DeskNav({ drawers }: { drawers: DeskDrawer[] }) {
   if (!drawer) return null;
   return (
     <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-3">
-      <Link href="/admin" prefetch
+      <Link href="/admin"
         className="group inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-2 pr-3 text-[13px] font-bold text-negro/70 ring-1 ring-black/10 transition hover:text-rojo hover:ring-rojo/40 active:scale-95">
         <span aria-hidden className="transition-transform duration-200 group-hover:-translate-x-0.5">←</span> Despacho
       </Link>
@@ -29,7 +29,7 @@ export function DeskNav({ drawers }: { drawers: DeskDrawer[] }) {
           {drawer.pages.map((p) => {
             const on = isOn(path, p);
             return (
-              <Link key={p.href} href={p.href} prefetch replace scroll={false} aria-current={on ? "page" : undefined}
+              <Link key={p.href} href={p.href} replace scroll={false} aria-current={on ? "page" : undefined}
                 className={`flex-1 whitespace-nowrap rounded-lg px-4 py-1.5 text-center text-sm font-bold transition sm:flex-none ${
                   on ? "tab-on bg-negro text-white shadow" : "text-negro/65 hover:text-rojo"
                 }`}>

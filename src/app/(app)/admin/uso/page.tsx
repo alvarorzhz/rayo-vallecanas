@@ -103,7 +103,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
 
       <nav aria-label="Periodo" className="mb-4 flex w-full gap-1 rounded-xl bg-black/5 p-1 text-sm font-bold sm:w-max">
         {PERIODS.map((p) => (
-          <Link key={p} href={`?d=${p}`} prefetch aria-current={p === days ? "page" : undefined}
+          <Link key={p} href={`?d=${p}`} aria-current={p === days ? "page" : undefined}
             className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-center transition sm:flex-none ${p === days ? "bg-white text-negro shadow" : "text-negro/60 hover:text-rojo"}`}>
             Últimos {p} días
           </Link>

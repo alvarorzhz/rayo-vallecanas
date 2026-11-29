@@ -16,7 +16,7 @@ export function HomeFront({ lead, others, count }: { lead: ArticleCard; others: 
           {others.map((a) => <StoryLine key={a.id} a={a} />)}
         </div>
       )}
-      <Link href="/la-voz" prefetch className="mt-2 inline-block text-sm font-bold text-rojo hover:underline">Leer {NEWS_NAME} →</Link>
+      <Link href="/la-voz" className="mt-2 inline-block text-sm font-bold text-rojo hover:underline">Leer {NEWS_NAME} →</Link>
     </section>
   );
 }
@@ -27,7 +27,7 @@ export function HomeLatest({ a, pending }: { a: ArticleCard | null; pending: { i
   return (
     <section aria-label={NEWS_NAME} className="paper mb-6 flex flex-col gap-3 rounded-sm px-4 py-3 shadow-sm ring-1 ring-black/5 sm:flex-row sm:items-center">
       {a ? (
-        <Link href={`/la-voz/${a.id}`} prefetch className="group flex min-w-0 flex-1 items-center gap-3">
+        <Link href={`/la-voz/${a.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#141210] text-white"><Newspaper size={18} /></span>
           <span className="min-w-0">
             <span className="news-kicker block text-[11px]">{NEWS_NAME} · {kickerOf(a)} · {newsDate(a.published_at)}</span>
@@ -41,7 +41,7 @@ export function HomeLatest({ a, pending }: { a: ArticleCard | null; pending: { i
         </span>
       )}
       {pending && (
-        <Link href={`/la-voz/nueva?tipo=cronica&partido=${pending.id}`} prefetch className="btn-dark shrink-0 !py-2 text-sm">
+        <Link href={`/la-voz/nueva?tipo=cronica&partido=${pending.id}`} className="btn-dark shrink-0 !py-2 text-sm">
           <Sparkles size={16} /> Escribir la crónica vs {pending.rival}
         </Link>
       )}

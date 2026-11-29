@@ -49,7 +49,7 @@ export function SectionShortcuts({ label, items }: { label: string; items: Short
             <div className="anim-rise absolute right-0 top-full z-40 mt-2 w-64 space-y-1 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/10">{x.menu}</div>
           </details>
         ) : (
-          <Link key={x.label} href={x.href!} prefetch className={TILE}><Inner {...x} /></Link>
+          <Link key={x.label} href={x.href!} className={TILE}><Inner {...x} /></Link>
         ),
       )}
     </nav>

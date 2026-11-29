@@ -60,7 +60,7 @@ export async function PorraSection({ m, inlineShown }: { m: MatchRow; inlineShow
     <section className="card space-y-3" id="porra">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2"><Target size={18} className="text-rojo" /> La porra</h2>
-        <Link href={`/partidos/porra?temporada=${seasonSlug(m.season)}`} prefetch className="flex items-center gap-1 text-sm font-bold text-rojo hover:underline"><Trophy size={15} /> Clasificación</Link>
+        <Link href={`/partidos/porra?temporada=${seasonSlug(m.season)}`} className="flex items-center gap-1 text-sm font-bold text-rojo hover:underline"><Trophy size={15} /> Clasificación</Link>
       </div>
       <p className="text-sm text-negro/70">
         {!played ? `${board.picks.length} ${board.picks.length === 1 ? "pronóstico" : "pronósticos"}. Los puntos, en cuanto entre el resultado.`

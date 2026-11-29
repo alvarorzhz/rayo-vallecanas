@@ -97,7 +97,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
         subtitle={<><span className="inline-block first-letter:uppercase">{longDay(m.match_date)}</span>{m.kickoff ? ` · ${hhmm(m.kickoff)}` : ""} · {COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""} · {MATCH_STATUS_LABEL[m.status]}</>}
         back={{ href: `/partidos?temporada=${seasonSlug(m.season)}`, label: "Partidos" }}
         actions={<>
-          {canEdit && <Link href={`/partidos/${m.id}/editar`} prefetch className="btn-dark"><Pencil size={18} /> Editar</Link>}
+          {canEdit && <Link href={`/partidos/${m.id}/editar`} className="btn-dark"><Pencil size={18} /> Editar</Link>}
         </>}
       />
       {sp.nuevo && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">¡Partido añadido al calendario!</p>}
@@ -166,7 +166,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
 
         <aside className="space-y-4">
           {canEdit && m.status === "scheduled" && m.match_date === today && (
-            <Link href={`/partidos/${m.id}/directo`} prefetch className="franja relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+            <Link href={`/partidos/${m.id}/directo`} className="franja relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
               <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rojo"><Radio size={22} /></span>
               <span className="relative min-w-0 flex-1">
                 <span className="sport block text-xl font-black leading-tight">{m.live_started_at ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</span>

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 let last = 0;
 
 /**
- * Votación en directo: mientras la pantalla está a la vista, pide los votos nuevos cada 15 s.
+ * Votación en directo: mientras la pantalla está a la vista, pide los votos nuevos cada 30 s.
  * Si hay varias tarjetas en directo, se refresca una sola vez (comparten la hora del último refresco).
  */
-export function LiveRefresh({ every = 15_000 }: { every?: number }) {
+export function LiveRefresh({ every = 30_000 }: { every?: number }) {
   const router = useRouter();
   useEffect(() => {
     const id = setInterval(() => {

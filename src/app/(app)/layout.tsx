@@ -73,11 +73,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
           <div className="relative flex shrink-0 items-center gap-2">
             {newsOn && (
-              <Link href="/la-voz" prefetch aria-label="La Voz del Rayo" data-tour="/la-voz" className="rounded-lg bg-black/30 p-2 text-white/85 hover:text-dorado">
+              <Link href="/la-voz" aria-label="La Voz del Rayo" data-tour="/la-voz" className="rounded-lg bg-black/30 p-2 text-white/85 hover:text-dorado">
                 <Newspaper size={18} />
               </Link>
             )}
-            <Link href="/perfil" prefetch aria-label="Mi perfil" data-tour="/perfil">
+            <Link href="/perfil" aria-label="Mi perfil" data-tour="/perfil">
               <Avatar name={s.profile.full_name} url={s.profile.avatar_url} size={34} />
             </Link>
             <form action={signOut}>
