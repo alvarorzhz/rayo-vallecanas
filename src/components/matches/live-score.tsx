@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { clockLabel, KIND_ICON, liveClock } from "@/lib/live";
+import { clockLabel, clockText, KIND_ICON, liveClock, liveOverAt } from "@/lib/live";
 import type { LiveView } from "@/lib/live-queries";
 import { GoalBurst, OUR_SHORT, type Burst } from "@/components/matches/goal-burst";
 import { goalCall } from "@/lib/commentator";
@@ -119,8 +119,9 @@ export function LiveScoreBox({ matchId, initial, home }: { matchId: string; init
 }
 
 /** Minuto de juego y las jugadas apuntadas, debajo del marcador. */
-export function LiveFeed({ matchId, initial }: { matchId: string; initial: LiveView }) {
+export function LiveFeed({ matchId, initial, kickoff = null }: { matchId: string; initial: LiveView; kickoff?: string | null }) {
   const v = useLive(matchId, initial);
+  const router = useRouter();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -128,13 +129,30 @@ export function LiveFeed({ matchId, initial }: { matchId: string; initial: LiveV
     return () => clearInterval(t);
   }, []);
   const clock = now ? liveClock({ live_started_at: v.started, live_second_at: v.second }, now) : null;
+  // 4.37.1 · Pasado el tiempo del partido, deja de estar «en directo»: ha acabado y se espera el acta.
+  // Si la portada estaba abierta al cruzar esa hora, se pone al día para cambiar también el título.
+  const overAt = liveOverAt({ kickoff, started: v.started, second: v.second });
+  const over = !!now && !!overAt && now.getTime() >= overAt.getTime();
+  const wasOver = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!now) return;
+    if (wasOver.current === false && over) router.refresh();
+    wasOver.current = over;
+  }, [now, over, router]);
   const shown = v.events.slice(-6).reverse();
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-2">
-      <p className="sport flex items-center gap-2 text-2xl font-black text-white">
-        <span className="md-live-dot" aria-hidden /> {clock ? `En directo · ${clock.half === 2 ? "2ª parte" : "1ª parte"} · ${clock.minute}'` : "Partido en juego · ¡vamos Rayo!"}
-      </p>
-      {!v.played && <LocutorToggle />}
+      {over ? (
+        <div className="flex flex-col items-center gap-1 text-center">
+          <p className="sport flex items-center gap-2 text-2xl font-black text-white"><span aria-hidden>⏳</span> Partido terminado</p>
+          <p className="text-sm text-white/75">Este es el marcador que se apuntó en la banda. Falta el acta oficial.</p>
+        </div>
+      ) : (
+        <p className="sport flex items-center gap-2 text-2xl font-black text-white">
+          <span className="md-live-dot" aria-hidden /> {clock ? `En directo · ${clockText(clock)}` : "Partido en juego · ¡vamos Rayo!"}
+        </p>
+      )}
+      {!v.played && !over && <LocutorToggle />}
       {shown.length > 0 && (
         <ol className="w-full space-y-1 rounded-2xl bg-white/[0.08] p-2 text-left text-sm ring-1 ring-white/15" aria-label="Jugadas del partido">
           {shown.map((e) => (
@@ -155,8 +173,16 @@ export function LiveFeed({ matchId, initial }: { matchId: string; initial: LiveV
  * (y la pantalla ¡GOOOL!) no salía hasta recargar. Este vigilante mira cada 15 segundos, solo con la
  * pantalla a la vista, y en cuanto quien lleva el acta da el pitido inicial, pone la portada al día.
  */
-export function LiveWaiter({ matchId }: { matchId: string }) {
+export function LiveWaiter({ matchId, refreshAt = null }: { matchId: string; refreshAt?: string | null }) {
   const router = useRouter();
+  // 4.37.1 · Si nadie lleva el directo, a la hora en que el partido ya ha acabado la portada pasa sola a «Pitido final»
+  useEffect(() => {
+    if (!refreshAt) return;
+    const ms = new Date(refreshAt).getTime() - Date.now();
+    if (ms <= 0 || ms > 6 * 3600_000) return;
+    const t = setTimeout(() => router.refresh(), ms + 1000);
+    return () => clearTimeout(t);
+  }, [refreshAt, router]);
   useEffect(() => {
     let done = false;
     const check = async () => {

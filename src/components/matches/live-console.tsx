@@ -5,7 +5,7 @@ import { Flag, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { Crest } from "@/components/matches/crest";
 import { addLiveEvent, deleteLiveEvent, finishLive, resetLive, startHalf, type LiveState } from "@/app/(app)/partidos/live-actions";
-import { clockLabel, KIND_ICON, liveClock, type LiveKind } from "@/lib/live";
+import { clockLabel, clockText, KIND_ICON, liveClock, type LiveKind } from "@/lib/live";
 import type { LiveView } from "@/lib/live-queries";
 import { CLUB_SHORT, rivalShort, type Rival } from "@/lib/matches";
 import { CYCLE } from "@/lib/discipline";
@@ -78,7 +78,7 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
               <span className="sport text-6xl font-black tabular-nums leading-none">{b.goals}</span>
             </div>
             <span className="sport mt-2 flex items-center gap-1.5 rounded-md bg-rojo px-2 py-0.5 text-lg font-black">
-              {clock ? <><span className="md-live-dot" aria-hidden /> {clock.half === 2 ? "2ª parte" : "1ª parte"} · {clock.minute}&apos;</> : "Sin empezar"}
+              {clock ? <><span className="md-live-dot" aria-hidden /> {clockText(clock)}</> : "Sin empezar"}
             </span>
           </div>
         </div>

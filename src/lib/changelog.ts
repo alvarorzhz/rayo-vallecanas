@@ -17,6 +17,18 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.37.1",
+    date: "2026-11-29",
+    title: "Pitido final sin acta y más tiempo para el MVP",
+    changes: [
+      "Cuando ya ha pasado el tiempo de un partido (80 minutos desde el pitido inicial, o 45 desde el de la segunda parte) y aún no ha salido el resultado, la portada de Inicio deja de decir «En juego»: pasa a «Pitido final» y avisa de que se espera el acta.",
+      "El minutero del directo ya no se dispara: se para en el 35 de cada parte y enseña «35'+».",
+      "Con el partido terminado se apaga el locutor.",
+      "Votación del MVP: si el acta sale pasadas las 18:00, se vota hasta las 23:59 del día siguiente (antes, solo si quedaban menos de 2 horas). Y el post partido sigue en Inicio hasta que se pueda ver la gala del ganador.",
+      { staff: "Si el acta en vivo se quedó sin pitido final, el botón de la portada pasa a «Cerrar el acta en vivo»; si nadie la empezó, ya no se ofrece llevarla." },
+    ],
+  },
+  {
     version: "4.37.0",
     date: "2026-11-29",
     title: "Don Rayo calienta el partido",

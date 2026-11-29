@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clockLabel, draftFromLive, liveClock, liveScore, type LiveEvent } from "../live.ts";
+import { clockLabel, clockText, draftFromLive, liveClock, liveOver, liveOverAt, liveScore, type LiveEvent } from "../live.ts";
 
 let t = 0;
 const ev = (kind: LiveEvent["kind"], player_id: string | null = null, extra: Partial<LiveEvent> = {}): LiveEvent => ({
@@ -20,6 +20,27 @@ test("minuto de cada parte", () => {
   assert.deepEqual(liveClock({ live_started_at: start, live_second_at: "2026-11-14T10:40:00Z" }, new Date("2026-11-14T10:45:10Z")), { half: 2, minute: 6 });
   assert.equal(clockLabel({ half: 2, minute: 6 }), "6' 2ª");
   assert.equal(clockLabel({ half: 1, minute: 13 }), "13'");
+});
+
+test("el minutero no pasa de lo que dura una parte", () => {
+  const start = "2026-11-29T15:00:00Z";
+  const c = liveClock({ live_started_at: start }, new Date("2026-11-29T17:29:00Z"));
+  assert.deepEqual(c, { half: 1, minute: 35, extra: true });
+  assert.equal(clockText(c!), "1ª parte · 35'+");
+  assert.equal(clockText(liveClock({ live_started_at: start }, new Date("2026-11-29T15:34:10Z"))!), "1ª parte · 35'");
+});
+
+test("el partido se da por acabado pasado su tiempo aunque no haya resultado", () => {
+  const kickoff = "2026-11-29T15:00:00Z";
+  // Sin acta en vivo: 80 minutos desde la hora del partido
+  assert.equal(liveOver({ kickoff }, new Date("2026-11-29T16:19:00Z")), false);
+  assert.equal(liveOver({ kickoff }, new Date("2026-11-29T16:20:00Z")), true);
+  // El pitido inicial manda sobre la hora
+  assert.equal(liveOver({ kickoff, started: "2026-11-29T15:10:00Z" }, new Date("2026-11-29T16:25:00Z")), false);
+  // Con la segunda parte en marcha, 45 minutos desde su pitido
+  assert.equal(liveOver({ kickoff, started: kickoff, second: "2026-11-29T15:50:00Z" }, new Date("2026-11-29T16:30:00Z")), false);
+  assert.equal(liveOverAt({ kickoff, started: kickoff, second: "2026-11-29T15:50:00Z" })?.toISOString(), "2026-11-29T16:35:00.000Z");
+  assert.equal(liveOver({}), false);
 });
 
 test("el acta sale rellena: convocados, tarjetas, goles con asistencia y encajados del portero", () => {

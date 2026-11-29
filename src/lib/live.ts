@@ -18,7 +18,15 @@ export type LiveEvent = {
   created_at: string;
 };
 
-export type LiveClock = { half: 1 | 2; minute: number };
+/** extra: ya va pasado de lo que dura una parte (se enseña «35'+»). */
+export type LiveClock = { half: 1 | 2; minute: number; extra?: true };
+
+/** 4.37.1 · Fútbol 7: partes de 25-30 minutos. El minutero se para aquí y enseña «35'+» (con el añadido). */
+export const HALF_MAX = 35;
+/** Minutos desde el pitido inicial (o la hora del partido) en los que damos el partido por acabado: dos partes, descanso y margen. */
+export const MATCH_OVER_MIN = 80;
+/** Si se ha dado el pitido de la segunda parte, minutos desde ese pitido para darlo por acabado. */
+export const SECOND_OVER_MIN = 45;
 
 /** Marcador según lo apuntado: nuestros goles y los del rival. */
 export function liveScore(events: Pick<LiveEvent, "kind">[]) {
@@ -33,7 +41,26 @@ export function liveClock(m: { live_started_at?: string | null; live_second_at?:
   const from = m.live_second_at ?? m.live_started_at;
   if (!from) return null;
   const minute = Math.max(0, Math.floor((now.getTime() - new Date(from).getTime()) / 60_000)) + 1;
-  return { half: m.live_second_at ? 2 : 1, minute: Math.min(minute, 150) };
+  return { half: m.live_second_at ? 2 : 1, minute: Math.min(minute, HALF_MAX), ...(minute > HALF_MAX ? { extra: true as const } : {}) };
+}
+
+/** «1ª parte · 13'» o «2ª parte · 35'+». */
+export const clockText = (c: LiveClock) => `${c.half === 2 ? "2ª parte" : "1ª parte"} · ${c.minute}'${c.extra ? "+" : ""}`;
+
+/**
+ * 4.37.1 · Cuándo damos el partido por acabado aunque aún no haya resultado (esperando el acta de futormes
+ * o a que quien lleva el directo dé el pitido final): 80 minutos desde el pitido inicial (o la hora del
+ * partido si nadie lo ha dado) o 45 desde el de la segunda parte. null si no hay forma de saberlo.
+ */
+export function liveOverAt(t: { kickoff?: string | null; started?: string | null; second?: string | null }): Date | null {
+  if (t.second) return new Date(new Date(t.second).getTime() + SECOND_OVER_MIN * 60_000);
+  const from = t.started ?? t.kickoff;
+  return from ? new Date(new Date(from).getTime() + MATCH_OVER_MIN * 60_000) : null;
+}
+
+export function liveOver(t: Parameters<typeof liveOverAt>[0], now: Date = new Date()): boolean {
+  const at = liveOverAt(t);
+  return !!at && now.getTime() >= at.getTime();
 }
 
 export const clockLabel = (c: Pick<LiveEvent, "half" | "minute">) =>
