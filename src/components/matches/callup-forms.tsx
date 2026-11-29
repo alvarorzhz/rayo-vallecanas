@@ -12,9 +12,12 @@ import { CYCLE, type Discipline } from "@/lib/discipline";
 import { VoyShot } from "@/components/fx/voy-shot";
 
 type A = (s: CallupState, f: FormData) => Promise<CallupState>;
+/** 4.38.1 · Sanción del comité apuntada en la ficha. */
+type Suspended = Record<string, { left: number; reason: string | null }>;
 
 /** Etiqueta del ciclo de amarillas junto al jugador: solo si está a una o le toca sanción. */
-function CardChip({ d }: { d?: Discipline }) {
+function CardChip({ d, s }: { d?: Discipline; s?: Suspended[string] }) {
+  if (s) return <span title={s.reason ?? "Sanción del comité"} className="badge shrink-0 bg-rojo text-white">⛔ Sancionado</span>;
   if (!d || d.status === "ok") return null;
   return d.status === "banned"
     ? <span title={d.reason ?? ""} className="badge shrink-0 bg-rojo text-white">⛔ Sanción</span>
@@ -22,12 +25,17 @@ function CardChip({ d }: { d?: Discipline }) {
 }
 
 /** Aviso arriba de la convocatoria: quién podría estar sancionado y quién está a una amarilla. */
-function CardsAlert({ roster, cards }: { roster: RosterEntry[]; cards: Record<string, Discipline> }) {
-  const banned = roster.filter((r) => cards[r.player_id]?.status === "banned");
-  const warn = roster.filter((r) => cards[r.player_id]?.status === "warn");
-  if (!banned.length && !warn.length) return null;
+function CardsAlert({ roster, cards, suspended }: { roster: RosterEntry[]; cards: Record<string, Discipline>; suspended: Suspended }) {
+  const susp = roster.filter((r) => suspended[r.player_id]);
+  const banned = roster.filter((r) => !suspended[r.player_id] && cards[r.player_id]?.status === "banned");
+  const warn = roster.filter((r) => !suspended[r.player_id] && cards[r.player_id]?.status === "warn");
+  if (!susp.length && !banned.length && !warn.length) return null;
   return (
     <div role="note" className="space-y-1.5 rounded-xl bg-amber-50 p-3 text-sm ring-1 ring-amber-200">
+      {susp.map((r) => {
+        const x = suspended[r.player_id];
+        return <p key={r.player_id}><b>⛔ {shirtName(r.player)}</b> está sancionado{x.reason ? ` (${x.reason})` : ""}: {x.left === 1 ? "le queda 1 partido" : `le quedan ${x.left} partidos`}. No entra solo en la convocatoria.</p>;
+      })}
       {banned.map((r) => (
         <p key={r.player_id}><b>⛔ {shirtName(r.player)}</b>: {cards[r.player_id].reason?.toLowerCase()}. Podría tener que cumplir sanción este partido: compruébalo en la federación.</p>
       ))}
@@ -48,19 +56,21 @@ function meetDefault(kickoff: string | null) {
 }
 
 /** Preparar la convocatoria: convocados, quedada, sistema y alineación. */
-export function CallupEditor({ action, match, roster, initial, cards = {} }: {
+export function CallupEditor({ action, match, roster, initial, cards = {}, suspended = {} }: {
   action: A;
   match: MatchRow;
   roster: RosterEntry[];
   initial: { player_id: string; slot: number | null }[];
   /** Ciclo de amarillas de la liga (solo en partidos de liga). */
   cards?: Record<string, Discipline>;
+  /** Sancionados por el comité (liga y copa): no entran solos. */
+  suspended?: Suspended;
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const [pending, start] = useTransition();
   const isNew = initial.length === 0;
   const [chosen, setChosen] = useState<Set<string>>(() =>
-    new Set(isNew ? roster.filter((r) => r.status === "active").map((r) => r.player_id) : initial.map((c) => c.player_id)));
+    new Set(isNew ? roster.filter((r) => r.status === "active" && !suspended[r.player_id]).map((r) => r.player_id) : initial.map((c) => c.player_id)));
   const [formation, setFormation] = useState(match.formation ?? DEFAULT_FORMATION);
   const [slots, setSlots] = useState<Record<number, string>>(() =>
     Object.fromEntries(initial.filter((c) => c.slot != null).map((c) => [c.slot!, c.player_id])));
@@ -91,12 +101,12 @@ export function CallupEditor({ action, match, roster, initial, cards = {} }: {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2>Convocados <span className="sport ml-1 rounded-md bg-negro px-2 py-0.5 text-base text-white tabular-nums">{chosen.size}</span></h2>
             <div className="flex gap-2">
-              <button type="button" className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setChosen(new Set(roster.filter((r) => r.status === "active").map((r) => r.player_id)))}>Todos los disponibles</button>
+              <button type="button" className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setChosen(new Set(roster.filter((r) => r.status === "active" && !suspended[r.player_id]).map((r) => r.player_id)))}>Todos los disponibles</button>
               <button type="button" className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setChosen(new Set())}>Ninguno</button>
             </div>
           </div>
           {roster.length === 0 && <p className="text-sm text-negro/65">No hay jugadores en la plantilla de esta temporada.</p>}
-          <CardsAlert roster={roster} cards={cards} />
+          <CardsAlert roster={roster} cards={cards} suspended={suspended} />
           {LINES.map((l) => {
             const rows = roster.filter((r) => lineOf(r.position) === l.key);
             if (!rows.length) return null;
@@ -115,7 +125,7 @@ export function CallupEditor({ action, match, roster, initial, cards = {} }: {
                             <span className="block truncate font-bold">{shirtName(r.player)}</span>
                             <span className="block text-xs text-negro/65">{r.position}{r.status !== "active" ? ` · ${STATUS_LABEL[r.status]}` : ""}</span>
                           </span>
-                          <CardChip d={cards[r.player_id]} />
+                          <CardChip d={cards[r.player_id]} s={suspended[r.player_id]} />
                         </label>
                       </li>
                     );

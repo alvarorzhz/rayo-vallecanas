@@ -83,6 +83,7 @@ erDiagram
   players ||--o{ squad_members : "cascade (una fila por temporada)"
   players ||--o{ player_documents : "cascade"
   players ||--o{ squad_fee_overrides : "cascade"
+  players ||--o{ player_suspensions : "cascade"
   rivals ||--o{ matches : "rival_id (restrict)"
   matches ||--o{ match_callups : "cascade"
   matches ||--o{ match_appearances : "cascade"
@@ -100,6 +101,7 @@ erDiagram
 - `squad_fee_plans` (cuota de cada temporada) no apunta a nadie; `squad_fee_overrides` son las cuotas especiales por jugador.
 - `league_competitions` y `league_sync` guardan qué competiciones de futormes se siguen y la última sincronización. `matches.league_competition` dice a qué liga pertenece cada partido (Apertura, Clausura…).
 - `season_goals`: objetivos de la temporada.
+- `player_suspensions` (4.38.1): sanciones del comité apuntadas a mano en la ficha; la app descuenta los partidos de liga y copa jugados después. Solo gestores y superadmin escriben (`is_manager_role()`).
 
 ### La Voz del Rayo, votaciones, cápsula y material
 
