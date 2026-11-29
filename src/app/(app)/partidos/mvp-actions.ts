@@ -3,9 +3,13 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMatch } from "@/lib/match-queries";
-import { announceMvpOpen, finishMvp } from "@/lib/mvp-server";
+import { activeUsers, announceMvpOpen, finishMvp, scoreLine } from "@/lib/mvp-server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { mvpClosesAt, untilLabel } from "@/lib/mvp";
+import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp";
+import { closesAt } from "@/lib/polls";
+import { sendPush } from "@/lib/push";
+import { fecha } from "@/lib/format";
+import { shirtName, type Player } from "@/lib/squad";
 import { validScore } from "@/lib/ratings";
 
 export type MvpState = { error?: string; ok?: string } | undefined;
@@ -42,18 +46,29 @@ export async function pickMvp(matchId: string, playerId: string): Promise<MvpSta
 }
 
 /**
+ * 4.38.7–4.38.8 · Palancas solo del superadministrador (y no mientras «ve la app como» otro perfil).
+ * Devuelve su cliente de Supabase o el error que hay que enseñar.
+ */
+async function superOnly(matchId: string, what: string) {
+  const s = await getSession();
+  const no = `Solo el superadministrador puede ${what}`;
+  if (s.realRole !== "superadmin" || s.viewingAs) return no;
+  if (!UUID.test(matchId)) return "Partido no válido";
+  const supabase = await createClient();
+  const { data: isSuper } = await supabase.rpc("is_superadmin");
+  return isSuper ? { db: supabase, me: s.user.id } : no;
+}
+
+/**
  * 4.38.7 · El superadministrador cierra ya la votación del MVP (y con ella las notas, que cierran a la vez):
  * adelanta la hora de cierre a ahora y hace el recuento con las reglas de siempre (votos → nota → goles → gestor).
  * La hora se cambia con la clave de servicio (la tabla solo se puede leer); el recuento va con su sesión,
  * así en Auditoría sale quién lo cerró.
  */
 export async function closeMvpNow(matchId: string): Promise<MvpState> {
-  const s = await getSession();
-  if (s.realRole !== "superadmin" || s.viewingAs) return { error: "Solo el superadministrador puede cerrar la votación" };
-  if (!UUID.test(matchId)) return { error: "Partido no válido" };
-  const supabase = await createClient();
-  const { data: isSuper } = await supabase.rpc("is_superadmin");
-  if (!isSuper) return { error: "Solo el superadministrador puede cerrar la votación" };
+  const su = await superOnly(matchId, "cerrar la votación");
+  if (typeof su === "string") return { error: su };
+  const supabase = su.db;
   const now = new Date().toISOString();
   const admin = createAdminClient();
   const { data: poll } = await admin.from("mvp_polls").select("closes_at, closed_at").eq("match_id", matchId).maybeSingle();
@@ -106,4 +121,102 @@ export async function rateMatchPlayer(matchId: string, playerId: string, score: 
   const { error } = await supabase.rpc("rating_set", { p_match: matchId, p_player: playerId, p_score: score });
   if (error) return { error: error.message };
   return { ok: "Nota guardada" };
+}
+
+type PollRow = { closes_at: string; closed_at: string | null; winner_id: string | null };
+const isOpen = (p: PollRow, now = new Date()) => !p.closed_at && new Date(p.closes_at) > now;
+
+/** Lee la hora que llega del formulario (hora de Madrid) y la comprueba. */
+function parseUntil(until: string): Date | string {
+  const at = closesAt({ until: until.trim() });
+  return checkMvpClose(at) ?? at!;
+}
+
+/**
+ * 4.38.8 · Cambia la hora de cierre de una votación abierta (para alargarla o acortarla).
+ * Las notas cierran a la vez, así que también cambian. Con `notify`, aviso al equipo.
+ */
+export async function setMvpClose(matchId: string, until: string, notify: boolean): Promise<MvpState> {
+  const su = await superOnly(matchId, "cambiar la hora de cierre");
+  if (typeof su === "string") return { error: su };
+  const at = parseUntil(until);
+  if (typeof at === "string") return { error: at };
+  const admin = createAdminClient();
+  const { data: poll } = await admin.from("mvp_polls").select("closes_at, closed_at, winner_id").eq("match_id", matchId).maybeSingle<PollRow>();
+  if (!poll) return { error: "Este partido no tiene votación del MVP" };
+  if (!isOpen(poll)) return { error: "La votación ya está cerrada: usa «Reabrir la votación»" };
+  const { data: done, error } = await admin.from("mvp_polls").update({ closes_at: at.toISOString() })
+    .eq("match_id", matchId).is("closed_at", null).gt("closes_at", new Date().toISOString()).select("match_id");
+  if (error) return { error: error.message };
+  if (!done?.length) return { error: "La votación se acaba de cerrar: usa «Reabrir la votación»" };
+  if (notify) {
+    const m = await fetchMatch(su.db, matchId);
+    if (m) await sendPush(await activeUsers(su.me), {
+      title: "⏰ Cambia el cierre del MVP",
+      body: `${scoreLine(m)} · Ahora se vota (y se ponen notas) hasta el ${fecha(at.toISOString(), true)}.`,
+      url: `/partidos/${matchId}#mvp`,
+      tag: `mvp-${matchId}`,
+    });
+  }
+  refresh(matchId);
+  return { ok: `Listo: la votación se cierra el ${fecha(at.toISOString(), true)}.` };
+}
+
+/**
+ * 4.38.8 · Reabre una votación ya cerrada hasta la hora elegida. Se quedan los votos y las notas que había
+ * (cada uno puede cambiarlos); se quita el ganador, también del partido, hasta el nuevo recuento.
+ * Al volver a cerrarse sale otra vez la gala, ya con el ganador nuevo.
+ */
+export async function reopenMvp(matchId: string, until: string, notify: boolean): Promise<MvpState> {
+  const su = await superOnly(matchId, "reabrir la votación");
+  if (typeof su === "string") return { error: su };
+  const at = parseUntil(until);
+  if (typeof at === "string") return { error: at };
+  const admin = createAdminClient();
+  const { data: poll } = await admin.from("mvp_polls").select("closes_at, closed_at, winner_id").eq("match_id", matchId).maybeSingle<PollRow>();
+  if (!poll) return { error: "Este partido no tiene votación del MVP" };
+  if (isOpen(poll)) return { error: "La votación ya está abierta: cambia la hora de cierre" };
+  const { error } = await admin.from("mvp_polls")
+    .update({ closes_at: at.toISOString(), closed_at: null, winner_id: null, tie_ids: null, picked_by: null })
+    .eq("match_id", matchId);
+  if (error) return { error: error.message };
+  const { error: e2 } = await admin.from("matches").update({ mvp_player_id: null }).eq("id", matchId);
+  if (e2) return { error: e2.message };
+  if (notify) {
+    const m = await fetchMatch(su.db, matchId);
+    if (m) await announceMvpOpen(m, `hasta el ${fecha(at.toISOString(), true)}`, { except: su.me, reopened: true });
+  }
+  refresh(matchId);
+  revalidatePath("/plantilla", "layout");
+  return { ok: `¡Votación reabierta hasta el ${fecha(at.toISOString(), true)}!${notify ? " Ya le ha llegado el aviso al equipo." : ""}` };
+}
+
+/**
+ * 4.38.8 · Repite la gala del MVP: a todos les vuelve a salir sola al entrar (en Inicio o en la ficha).
+ * La gala se marca como vista por partido y hora de cierre, así que basta con mover la hora de cierre
+ * (ya pasada) a ahora: la votación sigue cerrada y el ganador, los votos y las notas no cambian.
+ */
+export async function replayMvpGala(matchId: string, notify: boolean): Promise<MvpState> {
+  const su = await superOnly(matchId, "repetir la gala");
+  if (typeof su === "string") return { error: su };
+  const admin = createAdminClient();
+  const { data: poll } = await admin.from("mvp_polls").select("closes_at, closed_at, winner_id").eq("match_id", matchId).maybeSingle<PollRow>();
+  if (!poll?.closed_at || !poll.winner_id) return { error: "La gala sale cuando la votación está cerrada y hay ganador" };
+  const { error } = await admin.from("mvp_polls").update({ closes_at: new Date().toISOString() })
+    .eq("match_id", matchId).not("closed_at", "is", null);
+  if (error) return { error: error.message };
+  if (notify) {
+    const [m, { data: p }] = await Promise.all([
+      fetchMatch(su.db, matchId),
+      admin.from("players").select("*").eq("id", poll.winner_id).maybeSingle<Player>(),
+    ]);
+    if (m) await sendPush(await activeUsers(su.me), {
+      title: "🎬 ¡Otra vez la gala del MVP!",
+      body: `${scoreLine(m)} · Entra y vuelve a ver cómo sale el cromo de ${p ? shirtName(p) : "el MVP"}.`,
+      url: `/partidos/${matchId}#mvp`,
+      tag: `mvp-gala-${matchId}`,
+    });
+  }
+  refresh(matchId);
+  return { ok: notify ? "¡Gala lista! A todos les saldrá al entrar y ya les ha llegado el aviso." : "¡Gala lista! A todos les saldrá otra vez al entrar." };
 }

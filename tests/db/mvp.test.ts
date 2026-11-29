@@ -155,4 +155,57 @@ describe("desempate del MVP", () => {
     assert.equal(match.mvp_player_id, A);
     await admin.from("matches").delete().eq("id", m);
   });
+  test("4.38.8 · reabrir, volver a cerrar con otro ganador y repetir la gala", async () => {
+    const rival = ok(await admin.from("rivals").select("id").limit(1).single()) as { id: string };
+    const m = (ok(await admin.from("matches").insert({
+      match_date: "2031-03-16", kickoff: "11:00", rival_id: rival.id, competition: "friendly", status: "played", goals_for: 0, goals_against: 0,
+    }).select("id").single()) as { id: string }).id;
+    ok(await admin.from("mvp_polls").insert({ match_id: m, candidates: [A, B, C], closes_at: new Date(Date.now() + 3600_000).toISOString() }));
+    const voters = Object.values(people);
+    ok(await admin.from("mvp_votes").insert([A, A, B].map((c, i) => ({ match_id: m, voter_id: voters[i], candidate_id: c }))));
+    ok(await admin.from("mvp_polls").update({ closes_at: new Date(Date.now() - 60_000).toISOString() }).eq("match_id", m));
+    const superadmin = await as("superadmin");
+    const first = ok(await superadmin.db.rpc("mvp_finish", { p_match: m })) as Finish;
+    assert.equal(first.winner_id, A);
+
+    // Lo que hace «Reabrir la votación» (clave de servicio): nueva hora, sin recuento ni ganador, también en el partido
+    ok(await admin.from("mvp_polls").update({ closes_at: new Date(Date.now() + 2 * 3600_000).toISOString(), closed_at: null, winner_id: null, tie_ids: null, picked_by: null }).eq("match_id", m));
+    ok(await admin.from("matches").update({ mvp_player_id: null }).eq("id", m));
+    const dani = await as("dani");
+    const open = ok(await dani.db.rpc("mvp_board", { p_match: m })) as { open: boolean; counted: boolean; voters: number; tally: unknown };
+    assert.equal(open.open, true);
+    assert.equal(open.counted, false);
+    assert.equal(open.voters, 3, "se quedan los votos que había");
+    assert.equal(open.tally, null, "abierta, el recuento vuelve a ser secreto");
+    // Se puede volver a votar (y cambiar el voto) y poner notas
+    const javi = await as("javi");
+    const gestor = await as("gestor");
+    ok(await javi.db.rpc("mvp_vote", { p_match: m, p_candidate: B }));
+    ok(await gestor.db.rpc("mvp_vote", { p_match: m, p_candidate: B }));
+    ok(await dani.db.rpc("rating_set", { p_match: m, p_player: C, p_score: 8 }));
+
+    // Se vuelve a cerrar: ahora gana B
+    ok(await admin.from("mvp_polls").update({ closes_at: new Date().toISOString() }).eq("match_id", m).is("closed_at", null));
+    const second = ok(await superadmin.db.rpc("mvp_finish", { p_match: m })) as Finish;
+    assert.equal(second.just_closed, true);
+    assert.equal(second.winner_id, B);
+    assert.equal(second.votes, 3);
+    const match = ok(await admin.from("matches").select("mvp_player_id").eq("id", m).single()) as { mvp_player_id: string | null };
+    assert.equal(match.mvp_player_id, B);
+
+    // «Repetir la gala»: la hora de cierre (ya pasada) pasa a ahora; sigue cerrada, con el mismo ganador
+    const before = ok(await admin.from("mvp_polls").select("closes_at, closed_at").eq("match_id", m).single()) as { closes_at: string; closed_at: string };
+    await new Promise((r) => setTimeout(r, 20));
+    ok(await admin.from("mvp_polls").update({ closes_at: new Date().toISOString() }).eq("match_id", m).not("closed_at", "is", null));
+    const after = ok(await dani.db.rpc("mvp_board", { p_match: m })) as { open: boolean; counted: boolean; winner_id: string; closes_at: string };
+    assert.equal(after.open, false);
+    assert.equal(after.counted, true);
+    assert.equal(after.winner_id, B);
+    assert.notEqual(after.closes_at, before.closes_at, "cambia la marca de la gala");
+    const again = ok(await superadmin.db.rpc("mvp_finish", { p_match: m })) as Finish;
+    assert.equal(again.just_closed, false, "no se hace otro recuento ni sale otro aviso");
+    await rejects(dani.db.rpc("rating_set", { p_match: m, p_player: C, p_score: 9 }), /cerradas/);
+    await rejects(dani.db.rpc("mvp_vote", { p_match: m, p_candidate: C }), /cerrada/);
+    await admin.from("matches").delete().eq("id", m);
+  });
 });

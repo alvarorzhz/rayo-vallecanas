@@ -279,7 +279,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
               <p className="sport flex items-center gap-1 text-xs font-black tracking-widest text-dorado"><Star size={13} className="fill-dorado" /> MVP del partido</p>
               <p className="sport truncate text-3xl font-black leading-tight">{shirtName(report.mvp.player)}</p>
             </div>
-            {gala && gala.entry.player_id === report.mvp.player_id && <span className="relative ml-auto"><MvpGala matchId={m.id} {...gala} dark /></span>}
+            {gala && gala.entry.player_id === report.mvp.player_id && <span className="relative ml-auto"><MvpGala matchId={m.id} {...gala} stamp={mvp?.closes_at} dark /></span>}
           </div>
         ) : (
           <div className="card anim-rise flex items-center gap-3 text-sm text-negro/70">

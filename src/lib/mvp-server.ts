@@ -12,7 +12,7 @@ type DB = Awaited<ReturnType<typeof createClient>> | ReturnType<typeof createAdm
 
 type FinishResult = { just_closed: boolean; winner_id?: string | null; votes?: number; tie?: boolean };
 
-const scoreLine = (m: Pick<MatchRow, "is_home" | "goals_for" | "goals_against"> & { rival: { name: string } }) =>
+export const scoreLine = (m: Pick<MatchRow, "is_home" | "goals_for" | "goals_against"> & { rival: { name: string } }) =>
   m.is_home ? `${CLUB_NAME} ${m.goals_for}-${m.goals_against} ${m.rival.name}` : `${m.rival.name} ${m.goals_against}-${m.goals_for} ${CLUB_NAME}`;
 
 /** Personas activas de la app (todas pueden votar). */
@@ -78,10 +78,11 @@ async function announceMvp(matchId: string, r: FinishResult) {
 }
 
 /** Aviso al abrir la votación (con el resumen del acta si se pidió «Avisar»). */
-export async function announceMvpOpen(m: MatchRow, until: string, opts: { except?: string; scorers?: string } = {}) {
-  const body = [scoreLine(m), opts.scorers && `⚽ ${opts.scorers}`, `Vota al MVP y ponles nota a tus compañeros ${until}.`].filter(Boolean).join(" · ");
+export async function announceMvpOpen(m: MatchRow, until: string, opts: { except?: string; scorers?: string; reopened?: boolean } = {}) {
+  const ask = opts.reopened ? `Se reabre: vota (o cambia tu voto) y las notas ${until}.` : `Vota al MVP y ponles nota a tus compañeros ${until}.`;
+  const body = [scoreLine(m), opts.scorers && `⚽ ${opts.scorers}`, ask].filter(Boolean).join(" · ");
   return sendPush(await activeUsers(opts.except), {
-    title: "⭐ Vota al MVP del partido",
+    title: opts.reopened ? "⭐ Se reabre la votación del MVP" : "⭐ Vota al MVP del partido",
     body,
     url: `/partidos/${m.id}#mvp`,
     tag: `mvp-${m.id}`,
