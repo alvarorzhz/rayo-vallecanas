@@ -4,6 +4,7 @@ import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fetchRoster, fetchSeasons } from "@/lib/squad-queries";
+import { fetchSuspensions } from "@/lib/suspension-queries";
 import {
   FOOT_LABEL, LINES, LINE_TONE, SQUAD_ORDERS, STATUSES, STATUS_LABEL, STATUS_TONE, POSITION_LABEL,
   fullName, groupByLine, preparingTime, lineFromSlug, lineOf, nextSeason, orderFromSlug, orderRoster, prevSeason, seasonFromSlug, seasonSlug, shirtName, statusFromSlug,
@@ -11,7 +12,7 @@ import {
 import { Empty, PageHeader } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { todayMadrid } from "@/lib/matches";
-import { Armband, PlayerCard, PositionChip } from "@/components/squad/player-card";
+import { Armband, PlayerCard, PositionChip, SuspendedCard } from "@/components/squad/player-card";
 import { Pitch } from "@/components/squad/pitch";
 import { Jersey } from "@/components/squad/jersey";
 import { Ball } from "@/components/squad/ball";
@@ -46,7 +47,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       .then((r) => storedNewcomers(r.data?.last_summary as Record<string, unknown> | null).newcomers
         .map((n) => ({ extId: n.extId, name: n.name, number: n.number, line: n.line, returning: !!n.playerId, apps: n.apps, goals: n.goals, seenAt: n.seenAt })))
     : Promise.resolve([]);
-  const [roster, seasons, stats, docAlerts, lastMvp, newcomers] = await Promise.all([
+  const [roster, seasons, stats, docAlerts, lastMvp, newcomers, suspMap] = await Promise.all([
     fetchRoster(supabase, season),
     fetchSeasons(supabase),
     supabase.rpc("squad_season_stats", { p_season: season }).then((r) => r.data as { avg_age: number | null; with_birth: number } | null),
@@ -58,7 +59,10 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       .order("match_date", { ascending: false }).order("kickoff", { ascending: false, nullsFirst: false }).limit(1)
       .then((r) => (r.data?.[0]?.mvp_player_id as string | null | undefined) ?? null),
     newcomersP,
+    // 4.38.4 · Sancionados: tarjeta roja en el cromo (solo en la temporada en curso)
+    current ? fetchSuspensions(supabase) : Promise.resolve(null),
   ]);
+  const suspLeft = (id: string) => suspMap?.get(id)?.active?.left;
 
   const inSquad = roster.filter((r) => r.status !== "left");
   const shown = orderRoster(roster.filter(
@@ -246,6 +250,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
                         </span>
                       </span>
                       <Armband kind={r.armband} />
+                      {suspLeft(r.player_id) && <SuspendedCard left={suspLeft(r.player_id)!} />}
                     </Link>
                   </td>
                   <td><PositionChip code={r.position} /> <span className="hidden text-xs text-negro/60 md:inline">{POSITION_LABEL[r.position]}</span></td>
@@ -270,14 +275,14 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
                 <span aria-hidden className="h-0.5 flex-1 bg-[linear-gradient(90deg,var(--color-dorado),transparent)]" />
               </div>
               <div className={CARD_GRID}>
-                {rows.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} />)}
+                {rows.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} />)}
               </div>
             </section>
           ))}
         </div>
       ) : (
         <div className={CARD_GRID}>
-          {shown.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} />)}
+          {shown.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} />)}
         </div>
       )}
 

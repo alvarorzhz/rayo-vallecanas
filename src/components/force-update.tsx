@@ -18,7 +18,7 @@ async function hardReload() {
   location.reload();
 }
 
-/** 4.38.4 · ¿Hay versión nueva publicada? Se apunta para intentarlo una sola vez por versión. */
+/** 4.38.5 · ¿Hay versión nueva publicada? Se apunta para intentarlo una sola vez por versión. */
 function newVersion(server: string | null | undefined): boolean {
   try {
     if (!needsVersionReload(APP_VERSION, server, sessionStorage.getItem(VERSION_KEY))) return false;
@@ -44,7 +44,7 @@ function check(reloadAt: string | null): boolean {
  * 4.31.0 · Los mandos llegan a cada móvil sin esperar:
  * · «Forzar actualización»: si la marca es nueva para este móvil, se recarga con la última versión.
  * · Cualquier otro cambio (mensaje fijo, apartados apagados…): se refresca la pantalla por detrás.
- * · 4.38.4: si hay versión nueva publicada, se recarga para cogerla (y sale la ventana de Novedades).
+ * · 4.38.5: si hay versión nueva publicada, se recarga para cogerla (y sale la ventana de Novedades).
  * Se mira al abrir la app, al cambiar de pantalla y al volver a la app (como mucho cada minuto).
  */
 export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stamp: string | null }) {
@@ -69,7 +69,7 @@ export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stam
         if (!r.ok) return;
         const st = (await r.json()) as { reload_at: string | null; updated_at: string | null; version?: string };
         if (check(st.reload_at) && location.pathname !== "/admin/mandos") return void hardReload();
-        // 4.38.4 · Versión nueva publicada: se recarga al abrir, cambiar de pantalla o volver a la app (nunca a mitad
+        // 4.38.5 · Versión nueva publicada: se recarga al abrir, cambiar de pantalla o volver a la app (nunca a mitad
         // de escribir algo) y al cargar la nueva sale la ventana de Novedades
         if (newVersion(st.version)) return void hardReload();
         const t = (x: string | null) => (x ? new Date(x).getTime() : 0);

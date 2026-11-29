@@ -104,7 +104,7 @@ export function needsReload(seen: string | null, reloadAt: string | null): boole
 }
 
 /**
- * 4.38.4 · ¿Hay una versión nueva publicada que este móvil aún no tiene? Con los refrescos más espaciados de 4.38.2
+ * 4.38.5 · ¿Hay una versión nueva publicada que este móvil aún no tiene? Con los refrescos más espaciados de 4.38.2
  * la app abierta podía seguir días con la versión vieja (y sin la ventana de Novedades). Se recarga una sola vez por
  * versión (`tried`), para no entrar en bucle si el servidor aún contesta con la vieja.
  */

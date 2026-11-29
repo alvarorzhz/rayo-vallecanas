@@ -47,5 +47,5 @@ test("versión nueva publicada: se recarga una sola vez por versión", () => {
   assert.equal(needsVersionReload("4.38.3", "4.38.4", "4.38.4"), false, "ya lo intentó: sin bucles");
   assert.equal(needsVersionReload("4.38.4", "4.38.4", null), false);
   assert.equal(needsVersionReload("4.38.3", null, null), false, "servidor sin versión (antiguo)");
-  assert.equal(needsVersionReload("4.38.3", "4.38.5", "4.38.4"), true, "otra más nueva");
+  assert.equal(needsVersionReload("4.38.3", "4.38.6", "4.38.5"), true, "otra más nueva");
 });

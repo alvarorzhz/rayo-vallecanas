@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * 4.31.0 · Marcas de los mandos (forzar actualización y último cambio), que la app mira al cambiar de pantalla.
- * 4.38.4 · Y la versión publicada, para que el móvil se ponga al día (y salga la ventana de Novedades).
+ * 4.38.5 · Y la versión publicada, para que el móvil se ponga al día (y salga la ventana de Novedades).
  */
 export async function GET() {
   const st = await getPublicStatus();
