@@ -5,6 +5,7 @@ import { addDays } from "@/lib/matchday";
 import { fetchMatchWeather, skyOf } from "@/lib/weather";
 import { gapLabel } from "@/lib/standings";
 import { loadAssets, type Format } from "@/lib/result-image";
+import { imageResponse } from "@/lib/image-cache";
 import { drawMatchdayPoster, type Sky } from "@/lib/match-posters";
 import { competitionLabel, mainSponsorLogos, posterDay, posterTeams, within } from "@/lib/poster-sources";
 
@@ -55,7 +56,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     .map((x) => outcomeOf(x)).filter((x): x is Outcome => !!x).slice(-5);
   const sky = weather ? skyOf(weather) : null;
 
-  const { body, type } = await drawMatchdayPoster({
+  const data = {
     title: matchdayTitle(m.match_date, today),
     competition: competitionLabel(m),
     day: posterDay(m.match_date),
@@ -68,6 +69,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     form,
     gap: ranks ? gapLabel(ranks.us, ranks.rival) : null,
     weather: weather && sky ? { temp: Math.round(weather.temp), text: sky.text, kind: skyKind(weather.code) } : null,
-  }, format);
-  return new Response(new Uint8Array(body), { headers: { "Content-Type": type, "Cache-Control": "private, max-age=60" } });
+  };
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/image-cache.ts)
+  return imageResponse(req, `hoy-${format}`, data, () => drawMatchdayPoster(data, format), "private, max-age=60");
 }

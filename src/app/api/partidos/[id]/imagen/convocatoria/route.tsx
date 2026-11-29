@@ -3,6 +3,7 @@ import { fetchCallups, fetchMatch } from "@/lib/match-queries";
 import { hhmm } from "@/lib/matches";
 import { lineOf, shirtName } from "@/lib/squad";
 import { loadAssets, type Format } from "@/lib/result-image";
+import { imageResponse } from "@/lib/image-cache";
 import { PHOTO_BOX, drawCallupPoster } from "@/lib/match-posters";
 import { competitionLabel, embed, mainSponsorLogos, posterDay, posterTeams } from "@/lib/poster-sources";
 
@@ -34,7 +35,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     Promise.all(rows.map((r) => (lineOf(r.position) === "GK" ? null : embed(r.player.photo_url, ["player-photos"], { max: 0, photo: PHOTO_BOX })))),
   ]);
 
-  const { body, type } = await drawCallupPoster({
+  const data = {
     competition: competitionLabel(m),
     day: posterDay(m.match_date),
     kickoff: hhmm(m.kickoff),
@@ -44,6 +45,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     crest,
     sponsors,
     players: rows.map((r, i) => ({ name: shirtName(r.player), number: r.number, line: lineOf(r.position), photo: photos[i] })),
-  }, format);
-  return new Response(new Uint8Array(body), { headers: { "Content-Type": type, "Cache-Control": "private, max-age=60" } });
+  };
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/image-cache.ts)
+  return imageResponse(req, `convocatoria-${format}`, data, () => drawCallupPoster(data, format), "private, max-age=60");
 }

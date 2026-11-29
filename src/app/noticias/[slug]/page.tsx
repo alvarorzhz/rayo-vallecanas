@@ -5,7 +5,13 @@ import { loadPublicArticle, loadPublicList } from "@/lib/news-public";
 import { ArticleView } from "@/components/news/article-view";
 import { ShareButton } from "@/components/news/share-button";
 
-export const dynamic = "force-dynamic";
+// 4.38.3 · Página pública: se guarda hecha 5 min (cada visita no gasta servidor). Al vender, sortear o
+// publicar se renueva al momento (revalidatePath en las acciones).
+export const revalidate = 300;
+/** Ninguna se hace al construir: cada una se hace la primera vez que alguien la abre y luego se guarda. */
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await loadPublicArticle((await params).slug);

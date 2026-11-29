@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { COMPETITION_LABEL, hhmm, longDay, type Competition, type MatchRow } from "@/lib/matches";
 import { POSITION_LABEL } from "@/lib/squad";
 import { isNewsSlug, type NewsKind } from "@/lib/news";
@@ -77,7 +77,7 @@ function toSheet(r: PublicRow): MatchSheet | null {
 
 export const loadPublicArticle = cache(async (slug: string): Promise<PublicArticle | null> => {
   if (!isNewsSlug(slug)) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase.rpc("news_public", { p_slug: slug });
   if (error || !data) return null;
   const r = data as PublicRow;
@@ -90,7 +90,7 @@ export const loadPublicArticle = cache(async (slug: string): Promise<PublicArtic
 });
 
 export const loadPublicList = cache(async (limit = 30): Promise<ArticleCard[]> => {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.rpc("news_public_list", { p_limit: limit });
   return withPublicSponsors(((data ?? []) as PublicRow[]).map(toCard));
 });

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadAssets, type Format } from "@/lib/result-image";
 import { mainSponsorLogos } from "@/lib/poster-sources";
 import { drawSummaryPoster, summaryPosterData } from "@/lib/summary-poster";
+import { imageResponse } from "@/lib/image-cache";
 import { loadWrapped } from "@/lib/wrapped-server";
 
 export const runtime = "nodejs";
@@ -17,6 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ jugador:
 
   const [w, { crest }, sponsors] = await Promise.all([loadWrapped(supabase, jugador, alcance, auth.claims.sub), loadAssets(), mainSponsorLogos(supabase)]);
   if (!w) return new Response("No encontrado", { status: 404 });
-  const { body, type } = await drawSummaryPoster(await summaryPosterData(w, crest, sponsors), format);
-  return new Response(new Uint8Array(body), { headers: { "Content-Type": type, "Cache-Control": "private, no-store" } });
+  const data = await summaryPosterData(w, crest, sponsors);
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar; el móvil pregunta siempre si ha cambiado (ver lib/image-cache.ts)
+  return imageResponse(req, `resumen-${format}`, data, () => drawSummaryPoster(data, format), "private, no-cache");
 }

@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.3",
+    date: "2026-11-29",
+    title: "Imágenes y páginas públicas más ligeras",
+    quiet: true,
+    changes: [
+      "Las imágenes para compartir (resultado, «Hoy jugamos», convocatoria y tu temporada) no se vuelven a dibujar si no ha cambiado nada: salen antes y gastan menos.",
+      "La rifa y las noticias públicas se guardan hechas unos minutos. Al vender, anular, sortear o publicar se ponen al día al momento.",
+      { staff: "Todo para no pasarnos del límite gratuito de Vercel." },
+    ],
+  },
+  {
     version: "4.38.2",
     date: "2026-11-29",
     title: "La app gasta menos",
