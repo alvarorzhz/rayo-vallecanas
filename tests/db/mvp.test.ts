@@ -5,7 +5,7 @@
  */
 import { before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { admin, as, ok, PEOPLE } from "./helpers.ts";
+import { admin, as, ok, PEOPLE, rejects } from "./helpers.ts";
 
 type Finish = { just_closed: boolean; winner_id: string | null; votes: number; tie: boolean };
 
@@ -122,6 +122,37 @@ describe("desempate del MVP", () => {
     ok(await gestor.db.rpc("mvp_pick", { p_match: m, p_player: B }));
     const match = ok(await admin.from("matches").select("mvp_player_id").eq("id", m).single()) as { mvp_player_id: string | null };
     assert.equal(match.mvp_player_id, B);
+    await admin.from("matches").delete().eq("id", m);
+  });
+
+  test("4.38.7 · cerrar ya: con la hora adelantada, el recuento sale al momento y las notas se cierran", async () => {
+    const rival = ok(await admin.from("rivals").select("id").limit(1).single()) as { id: string };
+    const m = (ok(await admin.from("matches").insert({
+      match_date: "2031-03-09", kickoff: "11:00", rival_id: rival.id, competition: "friendly", status: "played", goals_for: 0, goals_against: 0,
+    }).select("id").single()) as { id: string }).id;
+    ok(await admin.from("mvp_polls").insert({ match_id: m, candidates: [A, B, C], closes_at: new Date(Date.now() + 6 * 3600_000).toISOString() }));
+    const voters = Object.values(people);
+    ok(await admin.from("mvp_votes").insert([A, A, B].map((c, i) => ({ match_id: m, voter_id: voters[i], candidate_id: c }))));
+    const superadmin = await as("superadmin");
+    const dani = await as("dani");
+    // Abierta: el recuento no se adelanta solo
+    const early = ok(await superadmin.db.rpc("mvp_finish", { p_match: m })) as Finish;
+    assert.equal(early.just_closed, false);
+    // Lo que hace «Cerrar la votación ya»: la hora de cierre pasa a ahora (con la clave de servicio)
+    // y el recuento lo hace el superadministrador con su sesión
+    ok(await admin.from("mvp_polls").update({ closes_at: new Date().toISOString() }).eq("match_id", m).is("closed_at", null));
+    const r = ok(await superadmin.db.rpc("mvp_finish", { p_match: m })) as Finish;
+    assert.equal(r.just_closed, true);
+    assert.equal(r.winner_id, A);
+    assert.equal(r.votes, 2);
+    await rejects(dani.db.rpc("rating_set", { p_match: m, p_player: C, p_score: 8 }), /cerradas/);
+    await rejects(dani.db.rpc("mvp_vote", { p_match: m, p_candidate: C }), /cerrada/);
+    // Sin la clave de servicio nadie puede tocar la hora de cierre
+    const g = await as("gestor");
+    const { data: touched } = await g.db.from("mvp_polls").update({ closes_at: new Date().toISOString() }).eq("match_id", m).select("match_id");
+    assert.equal((touched ?? []).length, 0);
+    const match = ok(await admin.from("matches").select("mvp_player_id").eq("id", m).single()) as { mvp_player_id: string | null };
+    assert.equal(match.mvp_player_id, A);
     await admin.from("matches").delete().eq("id", m);
   });
 });

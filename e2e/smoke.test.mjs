@@ -6,7 +6,9 @@
 //   E2E_URL=http://localhost:3001 npm run test:e2e
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { createClient } from "@supabase/supabase-js";
 
 const BASE = process.env.E2E_URL ?? "http://localhost:3000";
 const PASSWORD = "Rayo1234!";
@@ -234,5 +236,67 @@ describe("sin iniciar sesión", () => {
     assert.equal(res?.status(), 404);
     assert.ok(await page.getByText("Fuera de juego").isVisible(), "la noticia que no existe no enseña la pantalla del club");
     await ctx.close();
+  });
+});
+
+/** Supabase local con la clave de servicio (de .env.local, como la app), para preparar datos de una prueba. */
+function serviceDb() {
+  const env = { ...process.env };
+  try {
+    for (const line of readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n")) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m && !env[m[1]]) env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
+  } catch { /* sin .env.local */ }
+  const url = env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(url) || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return createClient(url, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+describe("4.38.7 · cerrar ya la votación del MVP", () => {
+  const db = serviceDb();
+  let matchId;
+  before(async () => {
+    if (!db) return;
+    const { data: rival } = await db.from("rivals").select("id").limit(1).single();
+    const { data: m, error } = await db.from("matches").insert({
+      match_date: "2031-04-06", kickoff: "11:00", rival_id: rival.id, competition: "friendly", status: "played", goals_for: 2, goals_against: 1,
+    }).select("id").single();
+    assert.ifError(error);
+    matchId = m.id;
+    const { data: ps } = await db.from("players").select("id").order("created_at").limit(3);
+    const [A, B] = ps.map((p) => p.id);
+    await db.from("mvp_polls").insert({ match_id: matchId, candidates: ps.map((p) => p.id), closes_at: new Date(Date.now() + 6 * 3600_000).toISOString() });
+    const { data: voters } = await db.from("profiles").select("id").in("email", ["ruben@rayo.test", "dani@rayo.test", "javi@rayo.test"]);
+    await db.from("mvp_votes").insert([A, A, B].map((c, i) => ({ match_id: matchId, voter_id: voters[i].id, candidate_id: c })));
+  });
+  after(async () => { if (db && matchId) await db.from("matches").delete().eq("id", matchId); });
+
+  test("un gestor no ve el botón", { skip: !db && "sin Supabase local" }, async () => {
+    const s = await signIn("ruben@rayo.test");
+    await s.page.goto(`${BASE}/partidos/${matchId}`, { waitUntil: "networkidle" });
+    assert.ok(await s.page.getByText("¿Quién ha sido el mejor?").isVisible(), "no sale la votación abierta");
+    assert.equal(await s.page.getByRole("button", { name: /Cerrar la votación ya/ }).count(), 0);
+    await s.ctx.close();
+  });
+
+  test("el superadministrador la cierra, sale el ganador y la gala", { skip: !db && "sin Supabase local" }, async () => {
+    const s = await signIn("alvaro@rayo.test");
+    await s.page.goto(`${BASE}/partidos/${matchId}`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    const close = s.page.getByRole("button", { name: /Cerrar la votación ya/ });
+    assert.ok(await close.isVisible(), "no sale el botón para cerrar");
+    let asked = "";
+    s.page.once("dialog", (d) => { asked = d.message(); d.accept(); });
+    await close.click();
+    await s.page.locator("#rv-gala").waitFor({ state: "visible", timeout: 20_000 });
+    assert.match(asked, /Cerrar ya la votación del MVP y las notas/);
+    const { data: poll } = await db.from("mvp_polls").select("closed_at, winner_id").eq("match_id", matchId).single();
+    assert.ok(poll.closed_at && poll.winner_id, "la votación no ha quedado cerrada con ganador");
+    await s.page.reload({ waitUntil: "networkidle" });
+    assert.ok(await s.page.getByText("MVP DEL PARTIDO").first().isVisible(), "no sale el ganador");
+    assert.equal(await s.page.getByRole("button", { name: /Cerrar la votación ya/ }).count(), 0);
+    assert.deepEqual(s.errors.filter((e) => !HYDRATION_RETRY.test(e)), []);
+    await s.ctx.close();
   });
 });
