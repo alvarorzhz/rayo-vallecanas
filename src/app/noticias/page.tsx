@@ -4,7 +4,9 @@ import { loadPublicList } from "@/lib/news-public";
 import { Masthead } from "@/components/news/masthead";
 import { LeadStory, StoryCard, StoryLine } from "@/components/news/story";
 
-export const dynamic = "force-dynamic";
+// 4.38.3 · Página pública: se guarda hecha 5 min (cada visita no gasta servidor). Al vender, sortear o
+// publicar se renueva al momento (revalidatePath en las acciones).
+export const revalidate = 300;
 export const metadata: Metadata = {
   title: `${NEWS_NAME} · Rayo Vallecañas`,
   description: "Crónicas, previas, entrevistas y comunicados del Rayo Vallecañas, equipo de fútbol 7 de Salamanca.",

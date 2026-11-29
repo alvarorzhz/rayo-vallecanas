@@ -19,6 +19,8 @@ function refresh(id?: string) {
   revalidatePath("/la-voz", "layout");
   if (id) revalidatePath(`/la-voz/${id}`);
   revalidatePath("/");
+  // 4.38.3 · Las noticias públicas se guardan hechas unos minutos: cualquier cambio las renueva al momento
+  revalidatePath("/noticias", "layout");
 }
 
 /** La portada solo puede ser una foto subida a la carpeta de La Voz del Rayo. */

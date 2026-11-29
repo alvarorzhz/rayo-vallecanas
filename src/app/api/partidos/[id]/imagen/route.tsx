@@ -5,6 +5,7 @@ import { shirtName } from "@/lib/squad";
 import { mainSponsorLogos, rivalCrest, within, embed } from "@/lib/poster-sources";
 import { fetchMvpBoard } from "@/lib/mvp-server";
 import { getLeagueTable } from "@/lib/league-table";
+import { imageResponse } from "@/lib/image-cache";
 import { drawPoster, loadAssets, type Format, type PosterData } from "@/lib/result-image";
 
 export const runtime = "nodejs";
@@ -107,6 +108,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     sponsors,
   };
 
-  const { body, type } = await drawPoster(data, format);
-  return new Response(new Uint8Array(body), { headers: { "Content-Type": type, "Cache-Control": "private, max-age=60" } });
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/image-cache.ts)
+  return imageResponse(req, `resultado-${format}`, data, () => drawPoster(data, format), "private, max-age=60");
 }

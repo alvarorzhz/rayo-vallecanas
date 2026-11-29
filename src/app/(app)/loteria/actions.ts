@@ -16,6 +16,11 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const errMsg = (e: unknown) =>
   e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: string }).message) : String(e);
 
+/** 4.38.3 · La rifa pública se guarda hecha 2 min: lo que cambia lo que ve el comprador la renueva al momento. */
+function refreshPublic() {
+  revalidatePath("/rifa", "layout");
+}
+
 // ---------------------------------------------------------------- Campañas
 function campaignFromForm(f: FormData) {
   const kind = str(f, "kind") === "raffle" ? "raffle" : "lottery";
@@ -72,6 +77,7 @@ export async function updateCampaign(id: string, _: ActionState, f: FormData): P
   } catch (e) {
     return { error: errMsg(e) };
   }
+  refreshPublic();
   revalidatePath(`/loteria/${id}`);
   redirect(`/loteria/${id}`);
 }
@@ -86,6 +92,7 @@ export async function archiveCampaign(id: string, archive: boolean) {
   }
   const { error } = await supabase.from("lottery_campaigns").update(patch).eq("id", id);
   if (error) throw new Error(error.message);
+  refreshPublic();
   revalidatePath(`/loteria/${id}`);
   revalidatePath("/loteria");
   revalidatePath("/");
@@ -95,6 +102,7 @@ export async function deleteCampaign(id: string, _: ActionState, f: FormData): P
   const supabase = await createClient();
   const { error } = await supabase.rpc("lottery_delete_campaign", { p_campaign_id: id, p_confirm_name: str(f, "confirm_name") });
   if (error) return { error: errMsg(error) };
+  refreshPublic();
   revalidatePath("/loteria");
   revalidatePath("/");
   redirect("/loteria?eliminada=1");
@@ -115,6 +123,7 @@ export async function setCampaignStatus(id: string, status: string) {
       });
     });
   }
+  refreshPublic();
   revalidatePath(`/loteria/${id}`);
   revalidatePath("/loteria");
 }
@@ -136,6 +145,7 @@ export async function setRafflePublic(id: string, enabled: boolean) {
   }
   const { error } = await supabase.from("lottery_campaigns").update(patch).eq("id", id);
   if (error) throw new Error(error.message);
+  refreshPublic();
   revalidatePath(`/loteria/${id}`);
 }
 
@@ -146,6 +156,7 @@ export async function setWinningPrize(id: string, f: FormData) {
     .update({ winning_prize_cents: parseEuros(f.get("prize")), status: "drawn" })
     .eq("id", id);
   if (error) throw new Error(error.message);
+  refreshPublic();
   revalidatePath(`/loteria/${id}`);
 }
 
@@ -174,6 +185,7 @@ export async function drawRaffle(id: string, _: ActionState, f: FormData): Promi
         url: `/loteria/${id}`,
       });
     });
+    refreshPublic();
     revalidatePath(`/loteria/${id}`);
     return { ok: `Número ganador: ${w.winning_number}${w.buyer_name ? ` · ${w.buyer_name}` : " · no estaba vendido"}` };
   } catch (e) {
@@ -331,6 +343,7 @@ export async function registerSale(campaignId: string, _: ActionState, f: FormDa
     const r = await deliverReceipt(saleId, channel as "email" | "whatsapp");
     sent = r.ok ? `&enviado=${channel}` : `&envio_error=${encodeURIComponent(r.error ?? "")}`;
   }
+  refreshPublic();
   revalidatePath(`/loteria/${campaignId}`);
   redirect(`/loteria/venta/${saleId}?nueva=1${sent}`);
 }
@@ -351,6 +364,7 @@ export async function addPayment(saleId: string, _: ActionState, f: FormData): P
   } catch (e) {
     return { error: errMsg(e) };
   }
+  refreshPublic();
   revalidatePath(`/loteria/venta/${saleId}`);
   return { ok: "Cobro registrado" };
 }
@@ -367,6 +381,7 @@ export async function cancelSale(saleId: string, _: ActionState, f: FormData): P
   } catch (e) {
     return { error: errMsg(e) };
   }
+  refreshPublic();
   revalidatePath(`/loteria/venta/${saleId}`);
   return { ok: "Venta anulada" };
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { normalizeSettings, type AppSettings } from "@/lib/app-settings";
 
 /** Los mandos de la app (una fila). Cacheado por petición; si falla, la app sigue como siempre. */
@@ -20,7 +21,8 @@ export type PublicStatus = { maintenance: boolean; message: string | null; until
 const CLOSED_NOT: PublicStatus = { maintenance: false, message: null, until: null, public_closed: false, reload_at: null, updated_at: null };
 export const getPublicStatus = cache(async (): Promise<PublicStatus> => {
   try {
-    const supabase = await createClient();
+    // 4.38.3 · Sin cookies: así la rifa y las noticias públicas pueden guardarse hechas unos minutos
+    const supabase = createPublicClient();
     const { data } = await supabase.rpc("app_public_status");
     const row = (Array.isArray(data) ? data[0] : data) as PublicStatus | null;
     return row ?? CLOSED_NOT;
