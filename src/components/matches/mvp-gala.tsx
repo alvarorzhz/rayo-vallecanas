@@ -5,7 +5,7 @@ import { Sparkles, Star, X } from "lucide-react";
 import { FutCard } from "@/components/squad/player-card";
 import { Confetti } from "@/components/matches/matchday-fx";
 import { shirtName, type RosterEntry } from "@/lib/squad";
-import { votesLabel } from "@/lib/mvp";
+import { galaKey, galaSeen, votesLabel } from "@/lib/mvp";
 
 const KEY = "rv-mvp-gala";
 /** Momentos de la gala (ms). */
@@ -123,23 +123,25 @@ const markSeen = (me: string, id: string) => {
 };
 
 /**
- * La gala del MVP. `auto`: sale sola la primera vez que se entra tras el recuento (una vez por partido
- * y persona, también si se ve desde Inicio). `button`: botón «Ver la gala» para repetirla.
+ * La gala del MVP. `auto`: sale sola la primera vez que se entra tras el recuento (una vez por partido,
+ * hora de cierre (`stamp`) y persona, también si se ve desde Inicio). `button`: botón «Ver la gala» para repetirla.
  */
-export function MvpGala({ matchId, auto, button = true, dark = false, ...props }: Props & { matchId: string; auto: boolean; button?: boolean; dark?: boolean }) {
+export function MvpGala({ matchId, auto, stamp, button = true, dark = false, ...props }: Props & { matchId: string; auto: boolean; stamp?: string | null; button?: boolean; dark?: boolean }) {
   const [open, setOpen] = useState(false);
+  // 4.38.8 · Vista por partido y hora de cierre: si el superadministrador repite la gala, sale otra vez
+  const key = galaKey(matchId, stamp);
   useEffect(() => {
-    if (!auto || seen(props.me).includes(matchId)) return;
+    if (!auto || galaSeen(seen(props.me), matchId, stamp)) return;
     // Espera a que no haya otra ventana encima (tutorial, novedades, fichajes, avisos)
     let t: ReturnType<typeof setTimeout>;
     const go = () => {
       if (document.querySelector("#rv-tour, #whats-new-title, #rv-fichaje, #rv-avisos, #rv-bombo, [role=dialog][aria-modal=true]")) t = setTimeout(go, 900);
-      else { markSeen(props.me, matchId); setOpen(true); }
+      else { markSeen(props.me, key); setOpen(true); }
     };
     t = setTimeout(go, 900);
     return () => clearTimeout(t);
-  }, [auto, matchId, props.me]);
-  const close = useCallback(() => { markSeen(props.me, matchId); setOpen(false); }, [props.me, matchId]);
+  }, [auto, matchId, stamp, key, props.me]);
+  const close = useCallback(() => { markSeen(props.me, key); setOpen(false); }, [props.me, key]);
   return (
     <>
       {button && (

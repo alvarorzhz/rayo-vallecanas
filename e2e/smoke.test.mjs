@@ -304,3 +304,97 @@ describe("4.38.7 · cerrar ya la votación del MVP", () => {
     await s.ctx.close();
   });
 });
+
+describe("4.38.8 · reabrir, cambiar la hora y repetir la gala del MVP", () => {
+  const db = serviceDb();
+  let matchId, A, B;
+  /** Si sale la gala sola, se cierra (Escape) y se espera a que se vaya. */
+  const shutGala = async (page) => {
+    const g = page.locator("#rv-gala");
+    if (await g.waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false)) {
+      await page.keyboard.press("Escape");
+      await g.waitFor({ state: "detached", timeout: 5_000 });
+    }
+  };
+  before(async () => {
+    if (!db) return;
+    const { data: rival } = await db.from("rivals").select("id").limit(1).single();
+    const ayer = new Date(Date.now() - 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+    const { data: m, error } = await db.from("matches").insert({
+      match_date: ayer, kickoff: "12:00", rival_id: rival.id, competition: "friendly", status: "played", goals_for: 1, goals_against: 0,
+    }).select("id, season").single();
+    assert.ifError(error);
+    matchId = m.id;
+    const { data: roster } = await db.from("squad_members_full").select("player_id").eq("season", m.season).limit(3);
+    const ids = roster.map((r) => r.player_id);
+    [A, B] = ids;
+    // Votación ya cerrada, con A de MVP
+    await db.from("mvp_polls").insert({ match_id: matchId, candidates: ids, closes_at: new Date(Date.now() - 3600_000).toISOString(), closed_at: new Date(Date.now() - 3500_000).toISOString(), winner_id: A });
+    const { data: voters } = await db.from("profiles").select("id").in("email", ["ruben@rayo.test", "dani@rayo.test", "javi@rayo.test"]);
+    await db.from("mvp_votes").insert([A, A, B].map((c, i) => ({ match_id: matchId, voter_id: voters[i].id, candidate_id: c })));
+    await db.from("matches").update({ mvp_player_id: A }).eq("id", matchId);
+  });
+  after(async () => { if (db && matchId) await db.from("matches").delete().eq("id", matchId); });
+
+  test("un gestor no ve las palancas", { skip: !db && "sin Supabase local" }, async () => {
+    const s = await signIn("ruben@rayo.test");
+    await s.page.goto(`${BASE}/partidos/${matchId}`, { waitUntil: "networkidle" });
+    await shutGala(s.page);
+    assert.ok(await s.page.getByText("MVP DEL PARTIDO").first().isVisible(), "no sale el ganador");
+    for (const name of [/Reabrir la votación/, /Repetir la gala/]) assert.equal(await s.page.getByRole("button", { name }).count(), 0);
+    await s.ctx.close();
+  });
+
+  test("el superadministrador la reabre, cambia la hora, la cierra y repite la gala", { skip: !db && "sin Supabase local" }, async () => {
+    const s = await signIn("alvaro@rayo.test");
+    const page = s.page;
+    await page.goto(`${BASE}/partidos/${matchId}`, { waitUntil: "networkidle" });
+    await shutGala(page);
+    const mvp = page.locator("#mvp");
+
+    // Reabrir hasta mañana a las 23:59, sin aviso
+    await mvp.getByRole("button", { name: "Reabrir la votación" }).click();
+    const reopen = mvp.locator("form");
+    await reopen.getByRole("button", { name: "Mañana a las 23:59" }).click();
+    await reopen.getByLabel(/Avisar al equipo/).uncheck();
+    await reopen.getByRole("button", { name: "Reabrir la votación" }).click();
+    await page.getByText("¿Quién ha sido el mejor?").waitFor({ timeout: 20_000 });
+    let { data: poll } = await db.from("mvp_polls").select("closes_at, closed_at, winner_id").eq("match_id", matchId).single();
+    assert.equal(poll.closed_at, null);
+    assert.equal(poll.winner_id, null);
+    const manana = new Date(Date.now() + 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+    assert.equal(new Date(poll.closes_at).toLocaleString("sv-SE", { timeZone: "Europe/Madrid" }).slice(0, 16), `${manana} 23:59`);
+    const { data: match } = await db.from("matches").select("mvp_player_id").eq("id", matchId).single();
+    assert.equal(match.mvp_player_id, null, "el partido se queda sin MVP hasta el nuevo recuento");
+
+    // Cambiar la hora: +3 horas
+    await mvp.getByRole("button", { name: "Cambiar la hora" }).click();
+    await mvp.locator("form").getByRole("button", { name: "+3 horas" }).click();
+    await mvp.locator("form").getByRole("button", { name: "Guardar la hora" }).click();
+    await mvp.getByText(/Listo: la votación se cierra el/).waitFor({ timeout: 20_000 });
+    ({ data: poll } = await db.from("mvp_polls").select("closes_at").eq("match_id", matchId).single());
+    const left = new Date(poll.closes_at).getTime() - Date.now();
+    assert.ok(left > 2.5 * 3600_000 && left < 3.1 * 3600_000, `cierre a ${left / 60000} min`);
+
+    // Cerrar ya: sale la gala del ganador (A sigue con más votos)
+    page.once("dialog", (d) => d.accept());
+    await mvp.getByRole("button", { name: /Cerrar la votación ya/ }).click();
+    await page.locator("#rv-gala").waitFor({ state: "visible", timeout: 20_000 });
+    await page.keyboard.press("Escape");
+    await page.locator("#rv-gala").waitFor({ state: "detached" });
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await page.locator("#rv-gala").isVisible(), false, "la gala ya vista no vuelve a salir sola");
+
+    // Repetir la gala: al entrar otra vez, sale sola
+    await mvp.getByRole("button", { name: "Repetir la gala" }).click();
+    await mvp.locator("form").getByLabel(/Avisar al equipo/).uncheck();
+    await mvp.locator("form").getByRole("button", { name: "Repetir la gala" }).click();
+    await mvp.getByText(/Gala lista/).waitFor({ timeout: 20_000 });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#rv-gala").waitFor({ state: "visible", timeout: 10_000 });
+    ({ data: poll } = await db.from("mvp_polls").select("closed_at, winner_id").eq("match_id", matchId).single());
+    assert.ok(poll.closed_at && poll.winner_id === A, "la gala no cambia el ganador");
+    assert.deepEqual(s.errors.filter((e) => !HYDRATION_RETRY.test(e)), []);
+    await s.ctx.close();
+  });
+});
