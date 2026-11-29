@@ -8,6 +8,7 @@ import { rivalShort, type MatchRow } from "@/lib/matches";
 import { seasonSlug } from "@/lib/squad";
 import { savePorra } from "@/app/(app)/partidos/porra-actions";
 import { PorraBox } from "@/components/matches/porra-box";
+import { FoldCard } from "@/components/squad/fold-card";
 
 /** La porra dentro de la tarjeta negra «¡Estás convocado!», justo debajo de «Voy / No voy». */
 export async function PorraInline({ m }: { m: MatchRow }) {
@@ -57,11 +58,9 @@ export async function PorraSection({ m, inlineShown }: { m: MatchRow; inlineShow
   const winners = played ? board.picks.filter((p) => p.points === 3) : [];
   const score = (gf: number, ga: number) => (m.is_home ? `${gf}-${ga}` : `${ga}-${gf}`);
   return (
-    <section className="card space-y-3" id="porra">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2"><Target size={18} className="text-rojo" /> La porra</h2>
-        <Link href={`/partidos/porra?temporada=${seasonSlug(m.season)}`} className="flex items-center gap-1 text-sm font-bold text-rojo hover:underline"><Trophy size={15} /> Clasificación</Link>
-      </div>
+    <FoldCard id="porra" title={<><Target size={18} className="shrink-0 text-rojo" /> La porra</>}
+      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{board.picks.length} {board.picks.length === 1 ? "pronóstico" : "pronósticos"}</span>}>
+      <div className="space-y-3">
       <p className="text-sm text-negro/70">
         {!played ? `${board.picks.length} ${board.picks.length === 1 ? "pronóstico" : "pronósticos"}. Los puntos, en cuanto entre el resultado.`
           : winners.length ? `🎯 ${winners.length === 1 ? `${winners[0].name} lo clavó` : `Lo clavaron ${winners.map((w) => w.name).join(", ")}`}: ${score(m.goals_for!, m.goals_against!)}.`
@@ -78,6 +77,8 @@ export async function PorraSection({ m, inlineShown }: { m: MatchRow; inlineShow
           </li>
         ))}
       </ul>
-    </section>
+      <Link href={`/partidos/porra?temporada=${seasonSlug(m.season)}`} className="inline-flex items-center gap-1 text-sm font-bold text-rojo hover:underline"><Trophy size={15} /> Clasificación de la porra</Link>
+      </div>
+    </FoldCard>
   );
 }

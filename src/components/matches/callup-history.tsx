@@ -1,5 +1,6 @@
 import { ClipboardList, History, StickyNote, UserPlus } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
+import { FoldCard } from "@/components/squad/fold-card";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
 import { MeetLine } from "@/components/matches/callup-section";
 import {
@@ -30,17 +31,15 @@ export function CallupHistory({ m, rows, report, myPlayerId }: { m: MatchRow; ro
   const answered = rows.length - t.pending;
 
   return (
-    <section id="convocatoria" className="card scroll-mt-24 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2">
-          <ClipboardList size={18} className="text-rojo" /> Convocatoria
-          <span className="badge bg-dorado/20 text-negro"><History size={12} className="mr-1 inline" />Historial</span>
-        </h2>
-        <p className="text-xs text-negro/65">
-          {published ? <>Publicada el {fecha(m.callup_published_at, true)}</> : "No se llegó a publicar"}
-          {m.status === "cancelled" && " · Partido suspendido"}
-        </p>
-      </div>
+    <FoldCard id="convocatoria"
+      title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Convocatoria
+        <span className="badge bg-dorado/20 text-negro"><History size={12} className="mr-1 inline" />Historial</span></>}
+      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{t.yes} «Voy»</span>}>
+      <div className="space-y-4">
+      <p className="text-xs text-negro/65">
+        {published ? <>Publicada el {fecha(m.callup_published_at, true)}</> : "No se llegó a publicar"}
+        {m.status === "cancelled" && " · Partido suspendido"}
+      </p>
 
       <MeetLine m={m} />
       {m.callup_notes && <p className="flex gap-2 rounded-xl bg-gris p-3 text-sm"><StickyNote size={16} className="mt-0.5 shrink-0 text-dorado" /> <span className="whitespace-pre-line">{m.callup_notes}</span></p>}
@@ -98,7 +97,8 @@ export function CallupHistory({ m, rows, report, myPlayerId }: { m: MatchRow; ro
           <p className="text-sm">{cross.extras.map((a) => shirtName(a.player)).join(", ")}</p>
         </div>
       )}
-    </section>
+      </div>
+    </FoldCard>
   );
 }
 

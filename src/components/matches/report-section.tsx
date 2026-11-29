@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ClipboardCheck, Pencil, Star } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
-import { ShareImageButton } from "@/components/matches/share-image";
 import { lineOf, shirtName } from "@/lib/squad";
 import type { MatchRow } from "@/lib/matches";
 import type { ReportView } from "@/lib/reports";
@@ -31,10 +30,7 @@ export function ReportSection({ m, report, canEdit, hideMvp = false }: { m: Matc
     <section id="acta" className="card scroll-mt-24 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2"><ClipboardCheck size={18} className="text-rojo" /> Acta</h2>
-        <div className="flex flex-wrap gap-2">
-          <ShareImageButton url={`/api/partidos/${m.id}/imagen`} name={`resultado-${m.match_date}.png`} />
-          {canEdit && <Link href={`/partidos/${m.id}/acta`} className="btn-ghost px-3 py-1.5 text-sm"><Pencil size={15} /> Editar</Link>}
-        </div>
+        {canEdit && <Link href={`/partidos/${m.id}/acta`} className="btn-ghost px-3 py-1.5 text-sm"><Pencil size={15} /> Editar</Link>}
       </div>
 
       {report.mvp && !hideMvp && (

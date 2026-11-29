@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Clock, ClipboardList, Pencil, StickyNote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
-import { ShareImageButton } from "@/components/matches/share-image";
 import { RemindButton, ReplyBox, ReplyForSelect } from "@/components/matches/callup-forms";
 import { remindPending, replyCallup, setReplyFor } from "@/app/(app)/partidos/callup-actions";
 import { REPLY_LABEL, REPLY_TONE, tally, type CallupRow, type Reply } from "@/lib/callups";
@@ -78,7 +77,6 @@ export function CallupSection({ m, rows, myPlayerId, canEdit }: { m: MatchRow; r
           {!published && rows.length > 0 && <span className="badge bg-amber-100 text-amber-800">Borrador</span>}
         </h2>
         <div className="flex flex-wrap gap-2">
-          {published && t.yes > 0 && <ShareImageButton url={`/api/partidos/${m.id}/imagen/convocatoria`} name={`convocatoria-${m.match_date}.jpg`} title="Imagen de la convocatoria" />}
           {canEdit && !closed && (
             <Link href={`/partidos/${m.id}/convocatoria`} className={rows.length ? "btn-ghost px-3 py-1.5 text-sm" : "btn-primary"}>
               {rows.length ? <><Pencil size={15} /> Editar</> : <><ClipboardList size={16} /> Preparar convocatoria</>}

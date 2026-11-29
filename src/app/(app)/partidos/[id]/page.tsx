@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { MapPin, Pencil, Radio, StickyNote, Swords } from "lucide-react";
+import { MapPin, Pencil, Radio, Settings2, StickyNote, Swords } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchCallups, fetchMatch, fetchMyPlayerId, fetchReport, fetchReportPool } from "@/lib/match-queries";
@@ -14,6 +14,8 @@ import {
 } from "@/lib/matches";
 import { seasonSlug } from "@/lib/squad";
 import { PageHeader } from "@/components/ui";
+import { FoldCard } from "@/components/squad/fold-card";
+import { OpenFoldOnHash } from "@/components/squad/fold-hash";
 import { MatchLine, Scoreboard } from "@/components/matches/match-bits";
 import { DeleteButton, ResultForm, StatusForm } from "@/components/matches/match-forms";
 import { Crest } from "@/components/matches/crest";
@@ -105,9 +107,17 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
       {sp.convocatoria && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">{sp.convocatoria === "publicada" ? "¡Convocatoria publicada! Los convocados ya pueden contestar." : "Convocatoria guardada."}</p>}
       {sp.guardado && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Cambios guardados.</p>}
 
+      <OpenFoldOnHash />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
-          <Scoreboard m={m} ranks={ranks} />
+          <div className="space-y-3">
+            <Scoreboard m={m} ranks={ranks} />
+            {/* 4.38.9 · Lo único de «Dónde y cuándo» que no sale ya en el marcador: cómo llegar y las notas */}
+            {!played && link && <a href={link} target="_blank" rel="noopener" className="btn-primary w-full justify-center sm:w-auto"><MapPin size={16} /> Cómo llegar a {m.venue ?? "el campo"}</a>}
+            {m.notes && (
+              <p className="flex gap-2 rounded-xl bg-white p-3 text-sm shadow-sm ring-1 ring-black/5"><StickyNote size={16} className="mt-0.5 shrink-0 text-dorado" /> <span className="whitespace-pre-line">{m.notes}</span></p>
+            )}
+          </div>
 
           {odds && <MatchOdds odds={odds} />}
 
@@ -130,38 +140,35 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
 
           <ShareImages m={m} hasCallup={!!m.callup_published_at && callups.some((c) => c.reply === "yes")} />
 
-          <section className="card space-y-3">
-            <h2>Dónde y cuándo</h2>
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-xs font-bold uppercase tracking-wider text-negro/65">Fecha</dt><dd className="font-semibold first-letter:uppercase">{longDay(m.match_date)}</dd></div>
-              <div><dt className="text-xs font-bold uppercase tracking-wider text-negro/65">Hora</dt><dd className="font-semibold">{hhmm(m.kickoff) ?? "Por confirmar"}</dd></div>
-              <div><dt className="text-xs font-bold uppercase tracking-wider text-negro/65">Campo</dt><dd className="font-semibold">{m.venue ?? "Por confirmar"}</dd></div>
-              <div><dt className="text-xs font-bold uppercase tracking-wider text-negro/65">Juega</dt><dd className="font-semibold">{m.is_home ? "En casa 🏠" : "Fuera 🚌"}</dd></div>
-            </dl>
-            {link && <a href={link} target="_blank" rel="noopener" className="btn-primary"><MapPin size={16} /> Cómo llegar</a>}
-            {m.notes && (
-              <p className="flex gap-2 rounded-xl bg-gris p-3 text-sm"><StickyNote size={16} className="mt-0.5 shrink-0 text-dorado" /> <span className="whitespace-pre-line">{m.notes}</span></p>
-            )}
-          </section>
-
-          <section className="card">
-            <h2 className="mb-3 flex items-center gap-2"><Swords size={18} className="text-rojo" /> Contra {m.rival.name}</h2>
-            {h2h.length === 0 ? (
-              <p className="text-sm text-negro/65">Es la primera vez que nos enfrentamos (en la app).</p>
-            ) : (
-              <>
-                {h2hRec.played > 0 && (
-                  <div className="mb-3 flex flex-wrap gap-2 text-sm">
-                    <span className="badge bg-green-100 text-green-800">{h2hRec.W} {h2hRec.W === 1 ? "victoria" : "victorias"}</span>
-                    <span className="badge bg-black/10 text-negro/70">{h2hRec.D} {h2hRec.D === 1 ? "empate" : "empates"}</span>
-                    <span className="badge bg-rojo/10 text-rojo">{h2hRec.L} {h2hRec.L === 1 ? "derrota" : "derrotas"}</span>
-                    <span className="badge bg-gris text-negro">Goles {h2hRec.gf}-{h2hRec.ga}</span>
-                  </div>
-                )}
-                <ol className="space-y-2">{h2h.slice(0, 5).map((x) => <li key={x.id}><MatchLine m={x} /></li>)}</ol>
-              </>
-            )}
-          </section>
+          <FoldCard id="rival" open={!played}
+            title={<><Swords size={18} className="shrink-0 text-rojo" /> Contra {m.rival.name}</>}
+            meta={h2hRec.played > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/55">{h2hRec.played} {h2hRec.played === 1 ? "partido" : "partidos"}</span>}>
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <Crest rival={m.rival} size={44} />
+                <div className="min-w-0 flex-1 text-sm">
+                  <div className="truncate font-bold">{m.rival.name}</div>
+                  {m.rival.home_venue && <div className="truncate text-xs text-negro/65">Su campo: {m.rival.home_venue}</div>}
+                  {m.rival.notes && <div className="mt-1 text-xs text-negro/70">{m.rival.notes}</div>}
+                </div>
+              </div>
+              {h2h.length === 0 ? (
+                <p className="text-sm text-negro/65">Es la primera vez que nos enfrentamos (en la app).</p>
+              ) : (
+                <>
+                  {h2hRec.played > 0 && (
+                    <div className="flex flex-wrap gap-2 text-sm">
+                      <span className="badge bg-green-100 text-green-800">{h2hRec.W} {h2hRec.W === 1 ? "victoria" : "victorias"}</span>
+                      <span className="badge bg-black/10 text-negro/70">{h2hRec.D} {h2hRec.D === 1 ? "empate" : "empates"}</span>
+                      <span className="badge bg-rojo/10 text-rojo">{h2hRec.L} {h2hRec.L === 1 ? "derrota" : "derrotas"}</span>
+                      <span className="badge bg-gris text-negro">Goles {h2hRec.gf}-{h2hRec.ga}</span>
+                    </div>
+                  )}
+                  <ol className="space-y-2">{h2h.slice(0, 5).map((x) => <li key={x.id}><MatchLine m={x} /></li>)}</ol>
+                </>
+              )}
+            </div>
+          </FoldCard>
         </div>
 
         <aside className="space-y-4">
@@ -174,28 +181,28 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
               </span>
             </Link>
           )}
-          {canScore && (
-            <section className="card">
-              <h2 className="mb-3">{m.status === "played" ? "Resultado" : "Resultado final"}</h2>
-              <ResultForm action={saveResult.bind(null, m.id)} match={m} rivalName={m.rival.name} />
-            </section>
-          )}
-          {canEdit && (
-            <section className="card">
-              <h2 className="mb-3">{m.status === "played" ? "Estado" : "Aplazar o cambiar"}</h2>
-              <StatusForm action={setMatchStatus.bind(null, m.id)} match={m} />
-            </section>
-          )}
-          <section className="card flex items-center gap-3">
-            <Crest rival={m.rival} size={44} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-bold">{m.rival.name}</div>
-              {m.rival.home_venue && <div className="truncate text-xs text-negro/65">Su campo: {m.rival.home_venue}</div>}
-              {m.rival.notes && <div className="mt-1 text-xs text-negro/70">{m.rival.notes}</div>}
-            </div>
-          </section>
-          {s.can("matches", "delete") && (
-            <DeleteButton action={deleteMatch.bind(null, m.id)} label="Eliminar partido" confirmText={`¿Eliminar el partido contra ${m.rival.name}? No se puede deshacer.`} />
+          {/* 4.38.9 · Resultado, aplazar/suspender y eliminar, juntos y plegados (solo gestores) */}
+          {(canEdit || s.can("matches", "delete")) && (
+            <FoldCard id="gestionar" open={canScore && !played}
+              title={<><Settings2 size={18} className="shrink-0 text-rojo" /> Gestionar el partido</>}>
+              <div className="space-y-5">
+                {canScore && (
+                  <div>
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/65">{played ? "Corregir el resultado" : "Resultado final"}</h3>
+                    <ResultForm action={saveResult.bind(null, m.id)} match={m} rivalName={m.rival.name} />
+                  </div>
+                )}
+                {canEdit && (
+                  <div>
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/65">{played ? "Estado" : "Aplazar o cambiar"}</h3>
+                    <StatusForm action={setMatchStatus.bind(null, m.id)} match={m} />
+                  </div>
+                )}
+                {s.can("matches", "delete") && (
+                  <DeleteButton action={deleteMatch.bind(null, m.id)} label="Eliminar partido" confirmText={`¿Eliminar el partido contra ${m.rival.name}? No se puede deshacer.`} />
+                )}
+              </div>
+            </FoldCard>
           )}
         </aside>
       </div>
