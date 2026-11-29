@@ -30,7 +30,8 @@ export function DeskNav({ drawers }: { drawers: DeskDrawer[] }) {
             const on = isOn(path, p);
             return (
               <Link key={p.href} href={p.href} replace scroll={false} aria-current={on ? "page" : undefined}
-                className={`flex-1 whitespace-nowrap rounded-lg px-4 py-1.5 text-center text-sm font-bold transition sm:flex-none ${
+                className={`flex-1 whitespace-nowrap rounded-lg py-1.5 text-center font-bold transition sm:flex-none sm:px-4 sm:text-sm ${
+                  drawer.pages.length > 4 ? "px-1.5 text-[13px]" : "px-4 text-sm"} ${
                   on ? "tab-on bg-negro text-white shadow" : "text-negro/65 hover:text-rojo"
                 }`}>
                 {p.label}

@@ -6,6 +6,9 @@ import { namesFor } from "@/lib/audit-names";
 import { Empty, PageHeader } from "@/components/ui";
 import { Pager } from "@/components/pager";
 import { AuditTabs } from "@/components/audit/audit-tabs";
+import { UndoButton } from "@/components/audit/undo-button";
+import { planUndo, undoQuestion } from "@/lib/audit-undo";
+import { undoAudit } from "@/app/(app)/admin/auditoria/actions";
 
 const PAGE = 40;
 
@@ -45,7 +48,13 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
     supabase.from("member_directory").select("id, full_name").order("full_name"),
   ]);
   const rows = (data ?? []) as AuditRow[];
-  const names = await namesFor(supabase, collectIds(rows));
+  // 4.39.0 · Cambios ya deshechos (para no ofrecer deshacerlos otra vez)
+  const changeIds = rows.filter((r) => ["INSERT", "UPDATE", "DELETE"].includes(r.action)).map((r) => String(r.id));
+  const [names, { data: undoneRows }] = await Promise.all([
+    namesFor(supabase, collectIds(rows)),
+    changeIds.length ? supabase.from("audit_log").select("new_data").eq("action", "UNDO").in("new_data->>of", changeIds) : Promise.resolve({ data: [] }),
+  ]);
+  const undone = new Set((undoneRows ?? []).map((u) => String((u.new_data as { of?: string } | null)?.of)));
 
   const params = new URLSearchParams(Object.entries(sp).filter(([k, v]) => k !== "p" && v) as [string, string][]);
   const href = (p: number) => `?${new URLSearchParams([...params, ["p", String(p)]])}`;
@@ -160,6 +169,15 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
                       </dl>
                     </details>
                   )}
+
+                  {(() => {
+                    if (undone.has(String(r.id))) return <p className="mt-1.5 text-xs font-bold text-violet-700">↩ Deshecho</p>;
+                    const plan = planUndo(r);
+                    if (!plan.ok) return null;
+                    const label = plan.op === "update" ? "Volver a como estaba" : plan.op === "restore" ? "Recuperar lo borrado" : "Deshacer el alta";
+                    const thing = `${(TABLE_LABEL[r.table_name] ?? r.table_name).toLowerCase()}${what ? ` «${what}»` : ""}`;
+                    return <UndoButton label={label} question={undoQuestion(plan.op, thing)} action={undoAudit.bind(null, r.id)} />;
+                  })()}
 
                   {r.record_id && !sp.r && ["INSERT", "UPDATE", "DELETE"].includes(r.action) && (
                     <Link href={`?t=${r.table_name}&r=${encodeURIComponent(r.record_id)}`} className="mt-1.5 inline-block text-xs font-bold text-rojo/80 hover:text-rojo">

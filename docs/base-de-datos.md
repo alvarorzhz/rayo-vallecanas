@@ -34,6 +34,7 @@ erDiagram
 ```
 
 - `role_permissions` no apunta a nadie: clave `(role, module)` con `can_read/create/update/delete`.
+- `cron_runs` (4.39.0) apunta cada vuelta de una tarea automática (cuándo, cuánto tardó, si fue bien, resumen y quién la lanzó si fue a mano). La escribe solo el servidor (`src/lib/cron-log.ts`), la lee el superadministrador en *Gestión → Salud* y se guarda 60 días.
 - `app_settings` (una sola fila) guarda los *Mandos*: mantenimiento, mensaje fijo, apartados apagados, «forzar actualización».
 - `app_secrets` guarda las claves del servidor (VAPID de los avisos, firma de los tokens). **No entra en las copias.**
 

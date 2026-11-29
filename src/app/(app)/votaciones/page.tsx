@@ -4,6 +4,8 @@ import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, PageHeader } from "@/components/ui";
 import { PollCard } from "@/components/polls/poll-card";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { SuperVote } from "@/components/polls/poll-forms";
 import type { Poll } from "@/lib/polls";
 
 export const metadata = { title: "Votaciones" };
@@ -15,6 +17,18 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
   const supabase = await createClient();
   const { data } = await supabase.rpc("poll_board", { p_limit: 50 });
   const polls = (data ?? []) as Poll[];
+  // 4.39.0 · El superadministrador puede quitar votos: quién ha votado (y qué, salvo en las secretas)
+  const isSuper = s.realRole === "superadmin" && !s.viewingAs;
+  const superVotes = new Map<string, SuperVote[]>();
+  if (isSuper && polls.length) {
+    const { data: votes } = await createAdminClient().from("poll_votes").select("poll_id, user_id, vote, voted_at, who:profiles(full_name)")
+      .in("poll_id", polls.map((p) => p.id)).order("voted_at", { ascending: false });
+    const secret = new Set(polls.filter((p) => p.anonymous).map((p) => p.id));
+    for (const p of polls) superVotes.set(p.id, []);
+    for (const v of (votes ?? []) as unknown as { poll_id: string; user_id: string; vote: boolean; who: { full_name: string } | null }[])
+      superVotes.get(v.poll_id)?.push({ user_id: v.user_id, name: v.who?.full_name ?? "Antiguo miembro", vote: secret.has(v.poll_id) ? null : v.vote });
+  }
+  const sv = (id: string) => (isSuper ? superVotes.get(id) ?? [] : null);
   const open = polls.filter((p) => p.open);
   const closed = polls.filter((p) => !p.open);
 
@@ -27,7 +41,7 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
       <section aria-label="Abiertas" className="mb-8 space-y-4">
         <h2 className="text-xs font-bold uppercase tracking-wider text-negro/65">Abiertas · {open.length}</h2>
         {open.length ? (
-          <div className="grid gap-4 lg:grid-cols-2">{open.map((p) => <PollCard key={p.id} p={p} canManage={canManage} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2">{open.map((p) => <PollCard key={p.id} p={p} canManage={canManage} superVotes={sv(p.id)} />)}</div>
         ) : (
           <Empty>No hay ninguna votación abierta ahora mismo.</Empty>
         )}
@@ -36,7 +50,7 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
       {closed.length > 0 && (
         <section aria-label="Cerradas" className="space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-wider text-negro/65">Cerradas</h2>
-          <div className="grid gap-4 lg:grid-cols-2">{closed.map((p) => <PollCard key={p.id} p={p} canManage={canManage} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2">{closed.map((p) => <PollCard key={p.id} p={p} canManage={canManage} superVotes={sv(p.id)} />)}</div>
         </section>
       )}
     </>

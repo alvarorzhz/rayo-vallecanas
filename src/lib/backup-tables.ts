@@ -62,6 +62,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["season_goals", "Partidos · objetivos de temporada"],
   ["player_suspensions", "Plantilla · sanciones"],
   ["app_errors", "Uso de la app · fallos"],
+  ["cron_runs", "Tareas automáticas"],
   ["time_capsules", "Cápsula del tiempo"],
   ["capsule_predictions", "Cápsula · predicciones"],
   ["capsule_messages", "Cápsula · mensajes"],

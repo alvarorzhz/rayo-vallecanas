@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.39.0",
+    date: "2026-11-30",
+    title: "Más mandos para el superadministrador",
+    changes: [
+      { staff: "Auditoría: en cada cambio, «Volver a como estaba» (una modificación), «Recuperar lo borrado» (un borrado) o «Deshacer el alta» (registros sueltos, como un gol o un movimiento). No pisa nada que se haya cambiado después, y lo de la rifa, los datos privados y los textos largos recortados no se deshacen desde aquí. Cada vez queda apuntado como «Cambio deshecho»." },
+      { staff: "Votaciones sí/no: el superadministrador puede cambiar la hora de cierre, reabrir una ya cerrada (se quedan los votos) y quitar el voto de alguien. Al reabrir puede avisar al equipo. Quitar un voto queda en la auditoría." },
+      { staff: "Gestión → Control → Salud: cómo van las tareas que la app hace sola (resultado, MVP, convocatorias, cumpleaños, fichajes, cápsula, liga y copia): la última vez, si fue bien, cuánto tardó y un botón para lanzarlas a mano. También los fallos de la semana y la última copia. Si alguna falla, sale en «Para hoy» del despacho." },
+    ],
+  },
+  {
     version: "4.38.8",
     date: "2026-11-29",
     title: "Más mandos en la votación del MVP",

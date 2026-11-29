@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/cron";
+import { cronRoute } from "@/lib/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push";
 import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
@@ -18,7 +19,7 @@ export const maxDuration = 30;
  * De paso, avisa a los gestores de los plazos de patrocinio sin cobrar y de los acuerdos que vencen,
  * y al equipo de los cumpleaños del día.
  */
-export async function GET(req: Request) {
+async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   const admin = createAdminClient();
@@ -55,3 +56,6 @@ export async function GET(req: Request) {
   const birthdays = await birthdayPushes(today);
   return NextResponse.json({ ok: true, matches: matches?.length ?? 0, sent, sponsors, birthdays });
 }
+
+/** 4.39.0 · Cada vez que corre queda apuntada en el panel de salud. */
+export const GET = cronRoute("convocatorias", run);
