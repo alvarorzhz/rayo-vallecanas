@@ -115,6 +115,7 @@ erDiagram
   material_items ||--o{ material_lots : "cascade"
   players ||--o{ material_lots : "holder_player_id (set null)"
   players ||--o{ birthday_wishes : "cascade"
+  players ||--o{ birthday_greetings : "cascade"
 ```
 
 - `capsule_predictions` y `capsule_messages` están **bajo llave** hasta que se abre la cápsula: ni RLS ni la copia de seguridad las enseñan antes.

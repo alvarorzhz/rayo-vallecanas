@@ -1,0 +1,60 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/gemini";
+import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
+import { fetchPlayerFacts } from "@/lib/news-queries";
+
+const BUCKET = "news-press";
+/** Si otro lo está creando, se espera este rato antes de volver a intentarlo. */
+const BUSY_MS = 10 * 60_000;
+/** Si falló (sin voz o sin texto), no se reintenta hasta pasado este rato: las voces gratis son pocas al día. */
+const RETRY_MS = 3 * 3600_000;
+
+type Row = { text: string | null; audio_url: string | null; tried_at: string };
+
+/**
+ * 4.33.0 · La felicitación de Don Rayo para quien cumple años: la escribe la IA (solo apodo y cifras de la
+ * temporada) y la pone en voz una sola vez por jugador y año. La lanza la tarea de cada mañana y, por si
+ * falló, Inicio por detrás. Sin clave de Gemini no hace nada (la tarjeta sale sin Don Rayo).
+ */
+export async function ensureBirthdayGreeting(playerId: string, year: number): Promise<"ok" | "busy" | "skip" | "error"> {
+  if (!geminiConfigured()) return "skip";
+  const admin = createAdminClient();
+  const { data: row } = await admin.from("birthday_greetings").select("text, audio_url, tried_at").eq("player_id", playerId).eq("year", year).maybeSingle<Row>();
+  if (row?.audio_url) return "ok";
+  const age = row ? Date.now() - Date.parse(row.tried_at) : Infinity;
+  if (row && age < (row.text ? RETRY_MS : BUSY_MS)) return "busy";
+
+  // Se aparta (si dos lo intentan a la vez, solo sigue uno)
+  const now = new Date().toISOString();
+  if (row) {
+    const { data } = await admin.from("birthday_greetings").update({ tried_at: now }).eq("player_id", playerId).eq("year", year).eq("tried_at", row.tried_at).select("player_id");
+    if (!data?.length) return "busy";
+  } else {
+    const { error } = await admin.from("birthday_greetings").insert({ player_id: playerId, year, tried_at: now });
+    if (error) return "busy";
+  }
+
+  let text = row?.text ?? null;
+  if (!text) {
+    const facts = await fetchPlayerFacts(admin as unknown as Parameters<typeof fetchPlayerFacts>[0], playerId);
+    if (!facts) return "error";
+    const r = await askGemini(buildBirthdayPrompt(facts), { maxTokens: 1024 });
+    text = r.text ? parsePress(r.text) : null;
+    if (!text) return "error";
+    await admin.from("birthday_greetings").update({ text }).eq("player_id", playerId).eq("year", year);
+  }
+
+  const v = await speakWithGemini(speechScript(text, "birthday"));
+  if (!v.pcm) return "error";
+  const rate = rateOf(v.mime);
+  const samples = new Int16Array(v.pcm.buffer, v.pcm.byteOffset, Math.floor(v.pcm.byteLength / 2));
+  const cues = pressCues(samples, rate, text);
+  if (cues.duration < 2) return "error";
+  const path = `cumple/${playerId}/${year}-${Date.now()}.wav`;
+  const { error: up } = await admin.storage.from(BUCKET).upload(path, wavFile(v.pcm, rate), { contentType: "audio/wav", cacheControl: "31536000" });
+  if (up) return "error";
+  const url = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  await admin.from("birthday_greetings").update({ audio_url: url, cues }).eq("player_id", playerId).eq("year", year);
+  return "ok";
+}
