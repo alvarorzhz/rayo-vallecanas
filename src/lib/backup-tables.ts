@@ -46,6 +46,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["match_predictions", "Partidos · porra"],
   ["match_live_events", "Partidos · directo"],
   ["birthday_wishes", "Plantilla · felicitaciones"],
+  ["birthday_greetings", "Plantilla · felicitaciones de Don Rayo"],
   ["polls", "Votaciones"],
   ["poll_votes", "Votaciones · votos"],
   ["news_articles", "La Voz del Rayo · noticias"],

@@ -172,6 +172,8 @@ export type MatchFacts = {
   rivalRank: { pos: number; points: number; total: number } | null;
   callup: string[];        // convocados que van (previa)
   form: string | null;     // «VVEDV», del más antiguo al más reciente
+  /** 4.35.0 · Jugadores de la plantilla que cumplen años el día del partido (apodos). */
+  birthdays?: string[];
 };
 
 export type PlayerFacts = {
@@ -220,6 +222,7 @@ export function matchLines(m: MatchFacts, club: string): string[] {
   } else {
     if (m.callup.length) l.push(`- Convocados que han confirmado: ${list(m.callup)}.`);
   }
+  if (m.birthdays?.length) l.push(`- Cumple${m.birthdays.length > 1 ? "n" : ""} años el día del partido: ${list(m.birthdays)}. Es un partido de cumpleaños.`);
   if (m.usRank) l.push(`- Clasificación del ${club}: ${m.usRank.pos}º de ${m.usRank.total} equipos, con ${m.usRank.points} puntos.`);
   if (m.rivalRank) l.push(`- Clasificación del ${m.rival}: ${m.rivalRank.pos}º con ${m.rivalRank.points} puntos.`);
   if (m.form) l.push(`- Últimos resultados del ${club} (del más antiguo al más reciente, V=victoria, E=empate, D=derrota): ${m.form}.`);

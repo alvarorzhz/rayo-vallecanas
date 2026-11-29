@@ -5,7 +5,7 @@
  * Aquí va lo que no depende del servidor (con pruebas): el prompt del texto, el guion para la voz,
  * cómo se lee la respuesta de la IA y cómo se sacan de la voz la boca y los subtítulos.
  */
-import { matchLines, type MatchFacts } from "./news.ts";
+import { matchLines, type MatchFacts, type PlayerFacts } from "./news.ts";
 
 export const PRESIDENT = "Don Rayo";
 /** Como mucho, lo que cabe en ~35 s de voz. */
@@ -74,11 +74,39 @@ export function splitSentences(text: string): string[] {
   return out;
 }
 
+/**
+ * 4.35.0 · La felicitación de cumpleaños de Don Rayo a un jugador: 3 o 4 frases con sus números de la temporada.
+ * Solo el apodo y las cifras: nunca la edad ni la fecha (no se le mandan).
+ */
+export function buildBirthdayPrompt(p: PlayerFacts, club = "Rayo Vallecañas"): string {
+  const s = p.stats;
+  const l: string[] = [];
+  l.push(`Eres ${PRESIDENT}, el presidente del ${club}, un equipo amateur de fútbol 7 de Salamanca (colores rojo, negro y dorado).`);
+  l.push("Eres un presidente de los de antes: unos setenta años, castizo, chulesco y vacilón, con mucha retranca y un corazón que no enseñas.");
+  l.push(`Hoy es el cumpleaños de un jugador de tu equipo y le grabas una felicitación muy corta para el vestuario.`);
+  l.push("");
+  l.push("DATOS DEL JUGADOR (son los únicos datos reales: no inventes otros):");
+  l.push(`- Nombre: ${p.name}.`);
+  l.push(`- Posición: ${p.position}${p.number != null ? `, dorsal ${p.number}` : ""}.`);
+  l.push(`- Esta temporada (${p.season}): ${s.apps} partidos, ${s.goals} goles, ${s.assists} asistencias, ${s.mvps} veces MVP.`);
+  l.push("");
+  l.push("REGLAS:");
+  l.push("- Entre 3 y 4 frases cortas, como mucho 65 palabras en total. Se va a leer en voz alta.");
+  l.push("- Felicítale por su nombre con chulería y cariño. Saca alguno de sus números para vacilarle (si marca poco, que a ver si este año le regala un gol al presidente; si marca mucho, que no se le suba, que no le vas a subir el sueldo) y acaba con un deseo de cumpleaños fanfarrón para el equipo.");
+  l.push("- No digas su edad ni cuántos años cumple: no la sabes. Sin bromas sobre el físico, la vida privada o la familia de nadie. Sin tacos.");
+  l.push("- En español de España. Sin emojis, sin hashtags, sin comillas y sin acotaciones.");
+  l.push("");
+  l.push("DEVUELVE SOLO LO QUE DICE, en un único párrafo, sin nada antes ni después.");
+  return l.join("\n");
+}
+
 /** El guion para la voz de Gemini: quién habla, cómo y, al final, lo que dice. */
-export function speechScript(text: string): string {
+export function speechScript(text: string, scene: "press" | "birthday" = "press"): string {
   return [
     `# PERFIL DE AUDIO: ${PRESIDENT}, presidente de un club de fútbol 7 de barrio, setenta años.`,
-    "## ESCENA: sala de prensa justo después del partido, flashes de cámaras.",
+    scene === "birthday"
+      ? "## ESCENA: vestuario del club con globos, grabando una felicitación de cumpleaños con el móvil."
+      : "## ESCENA: sala de prensa justo después del partido, flashes de cámaras.",
     "### NOTAS DE DIRECCIÓN",
     "Acento: español de España, castizo.",
     "Estilo: voz grave y chulesca de presidente fanfarrón, vacilona y provocadora, con retintín y una sonrisa pícara; remarca las pullas y deja una pausa breve antes de cada remate.",

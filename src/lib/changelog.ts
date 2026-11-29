@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.35.0",
+    date: "2026-11-29",
+    title: "Cumpleaños con más fiesta",
+    changes: [
+      "Al felicitar un cumpleaños ya puedes escribirle una dedicatoria (como mucho 140 letras). Las dedicatorias salen en su tarjeta de Inicio ese día, y la tuya la puedes cambiar.",
+      "El que cumple años tiene una tarta con una vela por cada felicitación: un toque y las sopla, con confeti y un «cumpleaños feliz» de grada.",
+      "Don Rayo, el presidente, graba una felicitación con su voz para quien cumple años, con sus números de la temporada (y con gorro de fiesta).",
+      "La víspera de un cumpleaños llega un aviso al equipo: «Mañana cumple…». Si ese día hay partido, lo dice, y la previa del partido lo anuncia como «partido de cumpleaños».",
+    ],
+  },
+  {
     version: "4.34.0",
     date: "2026-11-29",
     title: "Pequeños retoques",

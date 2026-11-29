@@ -55,6 +55,7 @@ export const NOTICE_CATALOG: NoticeKind[] = [
 
   { area: "squad", title: "🎂 Hoy cumple…", when: "La mañana del cumpleaños de un jugador de la plantilla (con su fecha de nacimiento en la ficha), a las 9:00 (10:00 en verano). Una vez al año.", who: "Todo el equipo menos el que cumple.", how: "auto" },
   { area: "squad", title: "🎂 ¡Feliz cumpleaños!", when: "La misma mañana de su cumpleaños.", who: "El jugador que cumple años.", how: "auto" },
+  { area: "squad", title: "🎂 Mañana cumple…", when: "La víspera del cumpleaños, a la misma hora. Si ese día hay partido, lo dice («¿quién lleva la tarta?»). Una vez al año.", who: "Todo el equipo menos el que cumple.", how: "auto" },
 
   { area: "news", title: "🗞️ La Voz del Rayo", when: "Al publicar una pieza por primera vez, si se deja marcado «Avisar al equipo». Lleva el titular y el principio del texto.", who: "Todo el que puede leer La Voz del Rayo (menos quien publica).", how: "opt" },
   { area: "news", title: "🎙️ La Voz del Rayo quiere entrevistarte", when: "Al mandarle las preguntas de una entrevista (o al volver a mandárselas).", who: "El jugador entrevistado.", how: "manual" },

@@ -8,7 +8,7 @@ import { ENV_FPS, PRESIDENT, splitSentences, type PressCues } from "@/lib/presid
  * y van saliendo los subtítulos. Con audio (la voz de Gemini, creada una vez), la boca sigue al audio;
  * sin audio, habla con la voz del propio móvil. Nada se manda fuera.
  */
-export function DonRayo({ text, audioUrl, cues, score, children }: {
+export function DonRayo({ text, audioUrl, cues, score, children, birthday }: {
   text: string;
   audioUrl: string | null;
   cues: PressCues | null;
@@ -16,6 +16,8 @@ export function DonRayo({ text, audioUrl, cues, score, children }: {
   score: string | null;
   /** Herramientas de la redacción (solo quien puede editar). */
   children?: React.ReactNode;
+  /** 4.35.0 · Felicitación de cumpleaños (con gorro de fiesta): el nombre de quien cumple. */
+  birthday?: string;
 }) {
   const sentences = splitSentences(text);
   const uid = useId().replace(/:/g, "");
@@ -143,26 +145,27 @@ export function DonRayo({ text, audioUrl, cues, score, children }: {
 
   const sub = line >= 0 ? sentences[line] : null;
   return (
-    <section id="don-rayo" aria-label={`Rueda de prensa de ${PRESIDENT}`} className="donrayo relative -mx-4 mt-8 overflow-hidden bg-negro px-4 py-5 text-white sm:mx-0 sm:rounded-sm sm:px-5">
+    <section id={birthday ? undefined : "don-rayo"} aria-label={birthday ? `Felicitación de ${PRESIDENT} a ${birthday}` : `Rueda de prensa de ${PRESIDENT}`}
+      className={birthday ? "donrayo relative mt-3 overflow-hidden rounded-xl bg-negro px-3 py-4 text-white ring-1 ring-dorado/30" : "donrayo relative -mx-4 mt-8 overflow-hidden bg-negro px-4 py-5 text-white sm:mx-0 sm:rounded-sm sm:px-5"}>
       <span aria-hidden className="donrayo-slash" />
       <div className="relative z-[1] flex items-end justify-between gap-3">
         <div>
-          <p className="sport text-[13px] font-black uppercase italic tracking-[0.2em] text-dorado">Sala de prensa</p>
-          <h2 className="news-head mt-1 text-[1.7rem] font-black leading-none">Habla <em className="text-dorado">{PRESIDENT}</em></h2>
+          <p className="sport text-[13px] font-black uppercase italic tracking-[0.2em] text-dorado">{birthday ? "Felicitación oficial" : "Sala de prensa"}</p>
+          <h2 className="news-head mt-1 text-[1.7rem] font-black leading-none">{birthday ? <><em className="text-dorado">{PRESIDENT}</em> felicita a {birthday}</> : <>Habla <em className="text-dorado">{PRESIDENT}</em></>}</h2>
         </div>
-        {cues && <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em]">🎙 {Math.round(cues.duration)} s</span>}
+        {cues && <span className="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em]">🎙 {Math.round(cues.duration)} s</span>}
       </div>
 
       <div className="donrayo-stage relative z-[1] mt-3.5 overflow-hidden rounded-[14px] ring-2 ring-dorado/55">
-        <Stage uid={uid} svgRef={svg} score={score} />
+        <Stage uid={uid} svgRef={svg} score={score} party={!!birthday} />
         {sub && (
           <p key={line} className="donrayo-sub" aria-live="polite">{sub}</p>
         )}
         <span className="donrayo-bar" style={{ width: `${progress * 100}%` }} />
         {!playing && (
-          <button type="button" onClick={toggle} className="donrayo-play" aria-label={started ? "Escuchar otra vez" : "Escuchar al presidente"}>
+          <button type="button" onClick={toggle} className="donrayo-play" aria-label={started ? "Escuchar otra vez" : birthday ? "Escuchar la felicitación" : "Escuchar al presidente"}>
             <span className="donrayo-play-dot"><Play size={30} fill="currentColor" className="ml-1" /></span>
-            <span className="donrayo-play-label">{started ? "Otra vez" : "Escuchar al presidente"}</span>
+            <span className="donrayo-play-label">{started ? "Otra vez" : birthday ? "Escuchar la felicitación" : "Escuchar al presidente"}</span>
           </button>
         )}
       </div>
@@ -180,7 +183,9 @@ export function DonRayo({ text, audioUrl, cues, score, children }: {
         <p className="news-body mt-2 italic leading-relaxed text-white/90">«{text}»</p>
       </details>
       <p className="relative z-[1] mt-2.5 text-[11.5px] leading-snug text-white/55">
-        {PRESIDENT} es un personaje de broma de La Voz del Rayo. Sus palabras las escribe la IA con los datos del acta y las revisa la redacción.
+        {birthday
+          ? `${PRESIDENT} es un personaje de broma de La Voz del Rayo. Esta felicitación la escribe la IA con los números de la temporada.`
+          : `${PRESIDENT} es un personaje de broma de La Voz del Rayo. Sus palabras las escribe la IA con los datos del acta y las revisa la redacción.`}
       </p>
       {useAudio && <audio ref={audio} src={audioUrl!} preload="none" onEnded={() => { stopAll(); pose(0, 0, false); setProgress(1); }} />}
       {children}
@@ -217,10 +222,10 @@ function MiniFace() {
 }
 
 /** La sala de prensa entera, dibujada en un único SVG que escala con el móvil. */
-function Stage({ uid, svgRef, score }: { uid: string; svgRef: React.RefObject<SVGSVGElement | null>; score: string | null }) {
+function Stage({ uid, svgRef, score, party = false }: { uid: string; svgRef: React.RefObject<SVGSVGElement | null>; score: string | null; party?: boolean }) {
   const id = (s: string) => `${s}-${uid}`;
   return (
-    <svg ref={svgRef} viewBox="0 0 720 900" className="block h-auto w-full" role="img" aria-label="Don Rayo en la sala de prensa">
+    <svg ref={svgRef} viewBox="0 0 720 900" className="block h-auto w-full" role="img" aria-label={party ? "Don Rayo con gorro de fiesta" : "Don Rayo en la sala de prensa"}>
       <defs>
         <linearGradient id={id("wall")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#171513" /><stop offset="1" stopColor="#0b0a09" /></linearGradient>
         <radialGradient id={id("spot")} cx="0.48" cy="0.42" r="0.5"><stop offset="0" stopColor="rgba(255,236,190,0.16)" /><stop offset="1" stopColor="rgba(255,236,190,0)" /></radialGradient>
@@ -247,7 +252,7 @@ function Stage({ uid, svgRef, score }: { uid: string; svgRef: React.RefObject<SV
       <g transform="translate(28 26)">
         <rect width="196" height="36" fill="#000" x="4" y="4" /><rect width="196" height="36" fill="#D20D17" />
         <circle cx="18" cy="18" r="5" fill="#fff" />
-        <text x="32" y="26" className="donrayo-badge">RUEDA DE PRENSA</text>
+        <text x={party ? 26 : 32} y="26" className="donrayo-badge">{party ? "FELICITACIÓN" : "RUEDA DE PRENSA"}</text>
         <text x="0" y="66" className="donrayo-voz">LA VOZ <tspan fill="#D5AF32">⚡</tspan> DEL RAYO</text>
       </g>
       {score && (
@@ -305,6 +310,14 @@ function Stage({ uid, svgRef, score }: { uid: string; svgRef: React.RefObject<SV
             <path d="M260 230 C246 222 222 222 206 236 C194 246 190 262 176 262 C190 276 220 262 236 252 C246 246 254 244 260 246 C266 244 274 246 284 252 C300 262 330 276 344 262 C330 262 326 246 314 236 C298 222 274 222 260 230 Z" fill="#ece8e0" stroke="#a9a399" strokeWidth="2.5" />
             <path d="M224 240 C232 236 244 236 252 240 M268 240 C276 236 288 236 296 240" stroke="#bdb7ad" strokeWidth="2" fill="none" />
           </g>
+          {party && (
+            <g aria-hidden>
+              <path d="M214 72 L306 62 L272 -34 Z" fill="#D20D17" stroke="#111" strokeWidth="3" strokeLinejoin="round" />
+              <path d="M231 48 L297 40 M246 14 L287 9" stroke="#D5AF32" strokeWidth="9" strokeLinecap="round" />
+              <circle cx="272" cy="-38" r="13" fill="#D5AF32" stroke="#111" strokeWidth="3" />
+              <path d="M210 74 C240 82 280 78 310 64" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" />
+            </g>
+          )}
         </g>
       </g>
 
