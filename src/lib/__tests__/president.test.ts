@@ -115,3 +115,17 @@ test("4.37.0 · la previa de Don Rayo: partido sin jugar, cuándo, qué nos juga
   assert.doesNotMatch(q, /La última vez|Lo que nos jugamos/);
   assert.match(speechScript("¡Buenas! Mañana guerra contra todos ellos.", "previa"), /antes del partido/);
 });
+
+test("4.38.0 · Don Rayo suelta el dato del Departamento de Estadística Absurda (solo si lo hay)", () => {
+  const dato = "Con luna llena (o casi), el Rayo gana siempre: 3 de 3.";
+  const p = buildPressPrompt(facts, { absurdo: dato });
+  assert.match(p, /DEPARTAMENTO DE ESTADÍSTICA ABSURDA/);
+  assert.ok(p.includes(`- ${dato}`));
+  assert.match(p, /la ciencia no falla/);
+  assert.doesNotMatch(buildPressPrompt(facts), /ESTADÍSTICA ABSURDA/);
+  const previa: MatchFacts = { ...facts, played: false, goalsFor: null, goalsAgainst: null, scorers: [], mvp: null };
+  const q = buildPreviaPressPrompt(previa, { when: "mañana", absurdo: dato });
+  assert.ok(q.includes(`- ${dato}`));
+  assert.match(q, /meter miedo al rival/);
+  assert.doesNotMatch(buildPreviaPressPrompt(previa, { when: "hoy", absurdo: null }), /ESTADÍSTICA ABSURDA/);
+});

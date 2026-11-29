@@ -4,7 +4,7 @@ import { seasonOf } from "@/lib/finance";
 import { byKickoff, todayMadrid, type Match, type MatchRow, type Rival } from "@/lib/matches";
 import { sortCallups, type Callup, type CallupRow } from "@/lib/callups";
 import { shirtName, sortRoster, type Player, type SquadStatus } from "@/lib/squad";
-import { datoAbsurdo, type Dato, type HistMatch } from "@/lib/absurdo";
+import { datoAbsurdo, datoDonRayo, type Dato, type HistMatch, type Upcoming } from "@/lib/absurdo";
 import type { Appearance, MatchGoal, ReportPlayer, ReportView } from "@/lib/reports";
 import { getStandings } from "@/lib/league-table";
 import { matchRanks, stakes } from "@/lib/standings";
@@ -99,6 +99,21 @@ export async function fetchMatchdayPreview(supabase: DB, m: MatchRow) {
 
 /** 4.30.2 · El dato del Departamento de Estadística Absurda para la previa (sorpresa, sin anunciar). */
 async function fetchDatoAbsurdo(supabase: DB, m: MatchRow): Promise<Dato | null> {
+  const x = await fetchAbsurdoInput(supabase, m);
+  return x && datoAbsurdo(x.hist, x.up, x.names);
+}
+
+/**
+ * 4.38.0 · El dato absurdo para lo que dice Don Rayo (previa o crónica), en texto llano, o null si no sale
+ * ninguno. Nunca rompe la rueda de prensa: si falla, Don Rayo habla sin él.
+ */
+export async function fetchDatoDonRayo(supabase: DB, m: Pick<MatchRow, "id" | "match_date" | "kickoff"> & { rival: Pick<MatchRow["rival"], "name"> }, phase: "previa" | "cronica"): Promise<string | null> {
+  const x = await fetchAbsurdoInput(supabase, m).catch(() => null);
+  return x ? datoDonRayo(x.hist, x.up, x.names, phase) : null;
+}
+
+/** Los partidos jugados (los 80 últimos) con lo que miran los datos absurdos, y el partido de ahora. */
+async function fetchAbsurdoInput(supabase: DB, m: Pick<MatchRow, "id" | "match_date" | "kickoff"> & { rival: Pick<MatchRow["rival"], "name"> }): Promise<{ hist: HistMatch[]; up: Upcoming; names: Map<string, string> } | null> {
   const { data: played } = await supabase.from("matches").select("id, match_date, kickoff, goals_for, goals_against, rival:rivals!inner(name)")
     .eq("status", "played").not("goals_for", "is", null).not("goals_against", "is", null)
     .order("match_date", { ascending: false }).limit(80)
@@ -132,7 +147,7 @@ async function fetchDatoAbsurdo(supabase: DB, m: MatchRow): Promise<Dato | null>
     ? await supabase.from("players").select("id, first_name, last_name, nickname").in("id", [...people]).returns<Pick<Player, "id" | "first_name" | "last_name" | "nickname">[]>()
     : { data: [] as Pick<Player, "id" | "first_name" | "last_name" | "nickname">[] };
   const names = new Map((ps ?? []).map((p) => [p.id, shirtName(p)]));
-  return datoAbsurdo(hist, { id: m.id, date: m.match_date, kickoff: m.kickoff, rival: m.rival.name, firstYes: first.get(m.id)?.player_id ?? null }, names);
+  return { hist, up: { id: m.id, date: m.match_date, kickoff: m.kickoff, rival: m.rival.name, firstYes: first.get(m.id)?.player_id ?? null }, names };
 }
 
 /** Lo justo para la tira «Hoy jugamos» de todas las páginas. */

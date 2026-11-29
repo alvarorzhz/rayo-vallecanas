@@ -24,7 +24,7 @@ export type PressCues = {
 };
 
 /** Las instrucciones para que la IA escriba la rueda de prensa. Solo apodos y datos del acta. */
-export function buildPressPrompt(m: MatchFacts, club = "Rayo Vallecañas"): string {
+export function buildPressPrompt(m: MatchFacts, x: { absurdo?: string | null } = {}, club = "Rayo Vallecañas"): string {
   const l: string[] = [];
   l.push(`Eres ${PRESIDENT}, el presidente del ${club}, un equipo amateur de fútbol 7 de Salamanca (colores rojo, negro y dorado).`);
   l.push("Eres un presidente de los de antes: unos setenta años, castizo, chulesco y vacilón, orgulloso de su equipo hasta la fanfarronería, con mucha retranca y la lengua muy suelta. Te encanta provocar y que se hable de ti en el barrio.");
@@ -32,9 +32,11 @@ export function buildPressPrompt(m: MatchFacts, club = "Rayo Vallecañas"): stri
   l.push("");
   l.push("DATOS DEL PARTIDO (son los únicos datos reales: no inventes otros):");
   l.push(...matchLines(m, club));
+  l.push(...absurdoLines(x.absurdo));
   l.push("");
   l.push("REGLAS:");
   l.push("- Entre 4 y 5 frases cortas, como mucho 80 palabras en total. Se va a leer en voz alta.");
+  if (x.absurdo) l.push(ABSURDO_RULE_CRONICA);
   l.push("- Empieza saludando a la prensa con chulería. Di el resultado y nombra a los goleadores y al MVP si los hay, y la posición en la liga si la hay.");
   l.push("- Sé picantón y provocativo: cada frase lleva su pulla o su fanfarronada. Vacila al rival con retintín y doble sentido (que si corrieron mucho pero detrás del balón, que vuelvan cuando aprendan, que les mandas el vídeo para que estudien), y reta a los de arriba de la tabla o al rival a la revancha.");
   l.push("- Si se gana, fanfarronea sin freno; si se empata o se pierde, no reconozcas nada: excusas exageradas y absurdas (el césped, la luna, el bocadillo del descanso) y amenaza con la venganza en el próximo partido. Nunca le eches la culpa a nadie del equipo.");
@@ -46,6 +48,22 @@ export function buildPressPrompt(m: MatchFacts, club = "Rayo Vallecañas"): stri
   l.push("DEVUELVE SOLO LO QUE DICE, en un único párrafo, sin nada antes ni después.");
   return l.join("\n");
 }
+
+/**
+ * 4.38.0 · El Departamento de Estadística Absurda del club le pasa un dato a Don Rayo: real (sale de los partidos)
+ * pero sin ningún sentido. Él se lo cree a pies juntillas y lo suelta como si fuera ciencia.
+ */
+function absurdoLines(absurdo: string | null | undefined): string[] {
+  if (!absurdo) return [];
+  return [
+    "",
+    "DEPARTAMENTO DE ESTADÍSTICA ABSURDA DEL CLUB (un dato real de nuestros partidos, pero sin ningún sentido; no cambies sus números):",
+    `- ${absurdo}`,
+  ];
+}
+const ABSURDO_RULE = "Dilo muy en serio, como si fuera ciencia de la NASA o un estudio de la universidad (puedes presumir de tu Departamento de Estadística Absurda), con sus números tal cual.";
+const ABSURDO_RULE_PREVIA = `- Una de las frases tiene que ser el dato del Departamento de Estadística Absurda. ${ABSURDO_RULE} Úsalo para meter miedo al rival o para fanfarronear.`;
+const ABSURDO_RULE_CRONICA = `- Una de las frases tiene que ser el dato del Departamento de Estadística Absurda. ${ABSURDO_RULE} Si hemos ganado, que la ciencia no falla; si no, úsalo como excusa definitiva.`;
 
 /** Limpia lo que devuelve la IA: sin comillas, etiquetas, acotaciones ni saltos de línea, y con tope. */
 export function parsePress(raw: string): string | null {
@@ -108,6 +126,8 @@ export type PreviaExtras = {
   stake?: string | null;
   /** «mañana» o «hoy». */
   when: "mañana" | "hoy";
+  /** 4.38.0 · El dato del Departamento de Estadística Absurda (texto llano), si sale alguno. */
+  absurdo?: string | null;
 };
 
 /**
@@ -124,9 +144,11 @@ export function buildPreviaPressPrompt(m: MatchFacts, x: PreviaExtras, club = "R
   l.push(...matchLines(m, club));
   if (x.lastVsRival) l.push(`- La última vez contra el ${m.rival}: ${x.lastVsRival}.`);
   if (x.stake) l.push(`- Lo que nos jugamos: ${x.stake}.`);
+  l.push(...absurdoLines(x.absurdo));
   l.push("");
   l.push("REGLAS:");
   l.push("- Entre 4 y 5 frases cortas, como mucho 80 palabras en total. Se va a leer en voz alta.");
+  if (x.absurdo) l.push(ABSURDO_RULE_PREVIA);
   l.push(`- Empieza saludando a la prensa con chulería. Di contra quién se juega y cuándo (${x.when}), y usa uno o dos de los datos de arriba (la clasificación, la racha, lo que nos jugamos, la última vez contra ellos o algún convocado por su nombre).`);
   l.push("- Sé picantón y provocativo: cada frase lleva su pulla o su fanfarronada. Vacila al rival con retintín y doble sentido (que vayan calentando, que les recomiendas traer linterna para buscar el balón, que ya tienes preparado el vídeo para que estudien) y promete guerra en el campo.");
   l.push("- Si venimos de perder o vamos mal en la tabla, no lo reconozcas: excusas exageradas y absurdas y promesas de remontada. Si vamos bien, fanfarronea sin freno. Nunca le eches la culpa a nadie del equipo.");
