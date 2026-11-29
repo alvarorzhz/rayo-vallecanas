@@ -28,6 +28,16 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.38.8",
+    date: "2026-11-29",
+    title: "Más mandos en la votación del MVP",
+    changes: [
+      { staff: "El superadministrador puede reabrir una votación del MVP ya cerrada hasta el día y la hora que elija (con atajos: +1 hora, +3 horas, hoy o mañana a las 23:59). Se quedan los votos y las notas que había y cada uno puede cambiarlos; hasta el nuevo recuento el partido no tiene MVP, y al cerrarse sale otra vez la gala." },
+      { staff: "Con la votación abierta, el superadministrador puede cambiar la hora de cierre para alargarla o acortarla (las notas cierran a la vez). Al reabrir o cambiar la hora puede avisar al equipo con una notificación, o no." },
+      { staff: "«Repetir la gala»: a todo el equipo le vuelve a salir sola la gala del MVP al entrar, como el primer día, sin tocar el ganador, los votos ni las notas. Opcionalmente con aviso." },
+    ],
+  },
+  {
     version: "4.38.7",
     date: "2026-11-29",
     title: "Cerrar ya la votación del MVP",

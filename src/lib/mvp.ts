@@ -78,3 +78,51 @@ export function galaFresh(b: Pick<MvpBoard, "counted" | "winner_id" | "closes_at
   const ago = now.getTime() - new Date(b.closes_at).getTime();
   return ago >= -86400_000 && ago <= GALA_DAYS * 86400_000;
 }
+
+/* ---------- 4.38.8 · Palancas del superadministrador ---------- */
+
+/** Como mucho, una votación del MVP puede quedarse abierta 7 días desde ahora. */
+export const MVP_MAX_DAYS = 7;
+
+/** Nueva hora de cierre (reabrir o cambiarla): al menos 15 minutos desde ahora y como mucho 7 días. */
+export function checkMvpClose(at: Date | null, now = new Date()): string | null {
+  if (!at || Number.isNaN(at.getTime())) return "Elige el día y la hora de cierre";
+  const ms = at.getTime() - now.getTime();
+  if (ms < 15 * 60_000) return "La hora de cierre tiene que ser dentro de 15 minutos o más";
+  if (ms > MVP_MAX_DAYS * 86400_000) return `Como mucho, ${MVP_MAX_DAYS} días desde ahora`;
+  return null;
+}
+
+const inputFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** Instante → valor de un <input type="datetime-local"> en hora de Madrid («2026-11-29T23:59»). */
+export function madridInput(at: Date | string): string {
+  return inputFmt.format(new Date(at)).replace(" ", "T").slice(0, 16);
+}
+
+/** Atajos para elegir la hora de cierre (hora de Madrid, para el campo de fecha). */
+export function closeShortcuts(now = new Date()): { label: string; value: string }[] {
+  const end = (day: string) => { const [y, m, d] = day.split("-").map(Number); return madridToUtc(y, m, d, 23, 59); };
+  const today = end(madridDay(now));
+  const tomorrow = end(madridDay(new Date(today.getTime() + 3600_000)));
+  const out = [
+    { label: "+1 hora", at: new Date(now.getTime() + 3600_000) },
+    { label: "+3 horas", at: new Date(now.getTime() + 3 * 3600_000) },
+    { label: "Hoy a las 23:59", at: today },
+    { label: "Mañana a las 23:59", at: tomorrow },
+  ];
+  return out.filter((s) => !checkMvpClose(s.at, now)).map((s) => ({ label: s.label, value: madridInput(s.at) }));
+}
+
+/** Desde esta versión la gala se marca como vista por partido Y hora de cierre: al repetirla o al reabrir y volver a cerrar, sale otra vez. */
+export const GALA_STAMP_SINCE = "2026-11-30T00:00:00Z";
+
+/**
+ * ¿Ya vio esta gala? `seen` es la lista guardada en el móvil. Antes de 4.38.8 se guardaba solo el partido:
+ * esas marcas valen para las galas de antes, para que no le salga a nadie otra vez al actualizar.
+ */
+export function galaSeen(seen: string[], matchId: string, stamp?: string | null): boolean {
+  if (!stamp) return seen.includes(matchId);
+  if (seen.includes(`${matchId}@${stamp}`)) return true;
+  return seen.includes(matchId) && new Date(stamp).getTime() < new Date(GALA_STAMP_SINCE).getTime();
+}
+export const galaKey = (matchId: string, stamp?: string | null) => (stamp ? `${matchId}@${stamp}` : matchId);

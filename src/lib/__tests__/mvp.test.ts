@@ -47,3 +47,44 @@ test("la gala del MVP sale sola solo con ganador y en los días siguientes al ci
   assert.equal(galaFresh({ ...b, winner_id: null }, new Date("2026-11-09T10:00:00Z")), false);
   assert.equal(galaFresh({ ...b, counted: false }, new Date("2026-11-09T10:00:00Z")), false);
 });
+
+test("4.38.8 · nueva hora de cierre: al menos 15 minutos y como mucho 7 días", async () => {
+  const { checkMvpClose } = await import("../mvp.ts");
+  const now = new Date("2026-11-29T20:00:00Z");
+  assert.equal(checkMvpClose(null, now), "Elige el día y la hora de cierre");
+  assert.match(checkMvpClose(new Date("2026-11-29T20:10:00Z"), now)!, /15 minutos/);
+  assert.equal(checkMvpClose(new Date("2026-11-29T20:15:00Z"), now), null);
+  assert.equal(checkMvpClose(new Date("2026-12-06T20:00:00Z"), now), null);
+  assert.match(checkMvpClose(new Date("2026-12-06T20:01:00Z"), now)!, /7 días/);
+});
+
+test("4.38.8 · el campo de fecha va en hora de Madrid y los atajos se pueden elegir", async () => {
+  const { closeShortcuts, madridInput } = await import("../mvp.ts");
+  const { closesAt } = await import("../polls.ts");
+  assert.equal(madridInput("2026-11-29T22:59:59Z"), "2026-11-29T23:59");
+  assert.equal(madridInput("2027-05-02T21:59:00Z"), "2027-05-02T23:59");
+  // Ida y vuelta: lo que se escribe en el campo es la misma hora
+  assert.equal(closesAt({ until: madridInput("2026-11-29T21:30:00Z") })!.toISOString(), "2026-11-29T21:30:00.000Z");
+  // 21:00 en Madrid: +1 h, +3 h, hoy 23:59 y mañana 23:59
+  const s = closeShortcuts(new Date("2026-11-29T20:00:00Z"));
+  assert.deepEqual(s.map((x) => x.value), ["2026-11-29T22:00", "2026-11-30T00:00", "2026-11-29T23:59", "2026-11-30T23:59"]);
+  // 23:50 en Madrid: «hoy a las 23:59» ya no llega a 15 minutos y no sale
+  const late = closeShortcuts(new Date("2026-11-29T22:50:00Z"));
+  assert.equal(late.some((x) => x.label === "Hoy a las 23:59"), false);
+  assert.ok(late.some((x) => x.value === "2026-11-30T23:59"));
+});
+
+test("4.38.8 · la gala sale otra vez al repetirla, pero no a quien ya vio una de antes", async () => {
+  const { galaKey, galaSeen } = await import("../mvp.ts");
+  // Marca vieja (solo el partido) y gala de antes de esta versión: vista
+  assert.equal(galaSeen(["m1"], "m1", "2026-11-29T22:59:59Z"), true);
+  // La misma marca vieja no vale para una gala repetida después
+  assert.equal(galaSeen(["m1"], "m1", "2026-12-01T10:00:00Z"), false);
+  // Marca nueva: vale solo para esa hora de cierre
+  const k = galaKey("m1", "2026-12-01T10:00:00Z");
+  assert.equal(galaSeen([k], "m1", "2026-12-01T10:00:00Z"), true);
+  assert.equal(galaSeen([k], "m1", "2026-12-02T10:00:00Z"), false);
+  // Sin hora (pantallas que no la pasan): como antes
+  assert.equal(galaSeen(["m1"], "m1"), true);
+  assert.equal(galaKey("m1"), "m1");
+});
