@@ -113,7 +113,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
 
           {ranks && <RankDuel ranks={ranks} rival={m.rival} href={`/partidos?ver=clasificacion`} />}
 
-          {m.status === "played" && <MvpSection m={m} board={mvp} pool={mvpPool} canEdit={canEdit} gala={gala} />}
+          {m.status === "played" && <MvpSection m={m} board={mvp} pool={mvpPool} canEdit={canEdit} canClose={s.profile.role === "superadmin"} gala={gala} />}
 
           {m.status === "played" && <RatingsSection m={m} board={ratings} mvp={mvp} pool={mvpPool} />}
 

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Star, Vote } from "lucide-react";
+import { Lock, Star, Vote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { FormMessage } from "@/components/form-message";
 
@@ -69,6 +69,27 @@ export function OpenMvpButton({ action }: { action: () => Promise<S> }) {
         <Star size={16} className="fill-dorado text-dorado" /> {pending ? "Abriendo…" : "Abrir votación del MVP"}
       </button>
       <FormMessage state={state} />
+    </div>
+  );
+}
+
+/** 4.38.7 · Botón del superadministrador para cerrar ya la votación del MVP (y las notas). */
+export function CloseMvpButton({ action, voters, eligible }: { action: () => Promise<S>; voters: number; eligible: number }) {
+  const [state, setState] = useState<S>();
+  const [pending, start] = useTransition();
+  function close() {
+    const left = Math.max(0, eligible - voters);
+    const extra = left ? ` Aún faltan ${left} ${left === 1 ? "persona" : "personas"} por votar.` : "";
+    if (!confirm(`¿Cerrar ya la votación del MVP y las notas?${extra} Se hace el recuento, sale el ganador y no se puede volver a abrir.`)) return;
+    start(async () => setState(await action()));
+  }
+  return (
+    <div className="space-y-2 border-t border-white/10 pt-3">
+      <button type="button" disabled={pending} onClick={close}
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white/20 active:scale-95 disabled:opacity-60">
+        <Lock size={15} className="text-dorado" /> {pending ? "Cerrando…" : "Cerrar la votación ya"}
+      </button>
+      {state?.error ? <FormMessage state={state} /> : <p className="text-xs text-white/55">Solo lo ves tú, como superadministrador.</p>}
     </div>
   );
 }

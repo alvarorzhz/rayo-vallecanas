@@ -17,6 +17,14 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.7",
+    date: "2026-11-29",
+    title: "Cerrar ya la votación del MVP",
+    changes: [
+      { staff: "El superadministrador puede cerrar la votación del MVP cuando quiera con «Cerrar la votación ya», en la ficha del partido. Se cierran también las notas, se hace el recuento con las reglas de siempre (votos, nota, goles y, si siguen empatados, decide un gestor), llega el aviso al equipo y sale la gala del ganador." },
+    ],
+  },
+  {
     version: "4.38.6",
     date: "2026-11-29",
     title: "Repaso del ahorro",

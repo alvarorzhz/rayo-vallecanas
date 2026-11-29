@@ -1,8 +1,8 @@
 import { Clock, Lock, Star, Users } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { MvpGala } from "@/components/matches/mvp-gala";
-import { MvpChoices, OpenMvpButton, type MvpChoice } from "@/components/matches/mvp-forms";
-import { openMvp, pickMvp, voteMvp } from "@/app/(app)/partidos/mvp-actions";
+import { CloseMvpButton, MvpChoices, OpenMvpButton, type MvpChoice } from "@/components/matches/mvp-forms";
+import { closeMvpNow, openMvp, pickMvp, voteMvp } from "@/app/(app)/partidos/mvp-actions";
 import { lineOf, shirtName } from "@/lib/squad";
 import { mvpStage, ranking, votesLabel, type MvpBoard } from "@/lib/mvp";
 import { timeLeft } from "@/lib/polls";
@@ -32,7 +32,7 @@ function Winner({ p, votes, picked, gala, matchId }: { p: ReportPlayer; votes: n
  * Votación del MVP en la página del partido. Abierta: en negro, para votar.
  * Cerrada: el ganador y el recuento (sin decir quién votó a quién).
  */
-export function MvpSection({ m, board, pool, canEdit, gala = null }: { m: MatchRow; board: MvpBoard | null; pool: ReportPlayer[]; canEdit: boolean; gala?: GalaInfo | null }) {
+export function MvpSection({ m, board, pool, canEdit, canClose = false, gala = null }: { m: MatchRow; board: MvpBoard | null; pool: ReportPlayer[]; canEdit: boolean; canClose?: boolean; gala?: GalaInfo | null }) {
   if (m.status !== "played") return null;
   const by = new Map(pool.map((p) => [p.player_id, p]));
 
@@ -77,6 +77,7 @@ export function MvpSection({ m, board, pool, canEdit, gala = null }: { m: MatchR
             : <p className="text-sm text-white/80">La votación ya se ha cerrado. En un momento sale el ganador.</p>}
           <div className="text-xs text-white/70">{meta}</div>
           <p className="text-xs text-white/60">Se cierra el {fecha(board.closes_at, true)}. Nadie ve a quién has votado y el recuento sale al cerrar. <a href="#notas" className="font-bold text-dorado underline-offset-2 hover:underline">Debajo, pon nota a cada uno ↓</a></p>
+          {stage === "open" && canClose && <CloseMvpButton action={closeMvpNow.bind(null, m.id)} voters={board.voters} eligible={board.eligible} />}
         </div>
       </section>
     );
