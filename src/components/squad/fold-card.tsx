@@ -1,11 +1,11 @@
 import { ChevronDown } from "lucide-react";
 
 /** Apartado plegable de la ficha del jugador: entra cerrado y se abre tocando la cabecera. */
-export function FoldCard({ title, meta, open, className = "", children }: {
-  title: React.ReactNode; meta?: React.ReactNode; open?: boolean; className?: string; children: React.ReactNode;
+export function FoldCard({ title, meta, open, id, className = "", children }: {
+  title: React.ReactNode; meta?: React.ReactNode; open?: boolean; id?: string; className?: string; children: React.ReactNode;
 }) {
   return (
-    <details className={`card group ${className}`} open={open || undefined}>
+    <details id={id} className={`card group ${id ? "scroll-mt-24" : ""} ${className}`} open={open || undefined}>
       <summary className="-m-1 flex cursor-pointer list-none items-center gap-2 rounded-xl p-1 select-none [&::-webkit-details-marker]:hidden">
         <h2 className="flex min-w-0 flex-1 items-center gap-2">{title}</h2>
         {meta && <span className="shrink-0">{meta}</span>}

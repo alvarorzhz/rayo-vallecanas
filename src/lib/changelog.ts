@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.9",
+    date: "2026-11-29",
+    title: "La ficha del partido, más despejada",
+    changes: [
+      "La ficha del partido es más corta: el día, la hora y el campo ya salen en el marcador, y debajo queda el botón «Cómo llegar».",
+      "El rival tiene un solo apartado, con su escudo, su campo y los partidos contra él.",
+      "Cuando el partido ya se ha jugado, la convocatoria, la porra y las imágenes para compartir van plegadas: se abren tocando su título.",
+      { staff: "Resultado, aplazar o suspender y eliminar el partido van juntos en «Gestionar el partido», plegado salvo cuando falta poner el resultado. Las imágenes del acta y la convocatoria están en «Imágenes para compartir»." },
+    ],
+  },
+  {
     version: "4.38.8",
     date: "2026-11-29",
     title: "Más mandos en la votación del MVP",
