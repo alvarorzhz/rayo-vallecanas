@@ -226,7 +226,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
   hot?: HotPlayer[]; ranks?: MatchRanks | null; stake?: string | null;
   /** 4.30.2 · Sorpresa: el dato del Departamento de Estadística Absurda. */
   dato?: Dato | null;
-  /** 4.33.0 · Partido de cumpleaños: alguien de la plantilla cumple años ese día. */
+  /** 4.35.0 · Partido de cumpleaños: alguien de la plantilla cumple años ese día. */
   birthday?: string | null;
 }) {
   const formRows = [...recent].filter((x) => x.id !== m.id).slice(0, 5).reverse();

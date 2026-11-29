@@ -430,7 +430,7 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
   100% { transform: translateY(-230px) rotate(-4deg); opacity: 0; }
 }
 
-/* 4.33.0 · La tarta: velas que tiemblan y humo al soplar */
+/* 4.35.0 · La tarta: velas que tiemblan y humo al soplar */
 .bday-flame { animation: bday-flicker 0.9s ease-in-out infinite alternate; transform-box: view-box; }
 @keyframes bday-flicker { 0% { transform: scale(1, 1) rotate(-3deg); } 50% { transform: scale(0.92, 1.08) rotate(2deg); } 100% { transform: scale(1.05, 0.95) rotate(-1deg); } }
 .bday-smoke { animation: bday-smoke 1.6s ease-out forwards; opacity: 0; }
@@ -570,9 +570,17 @@ html.rv-noche { --color-gris: #E3E6F0; }
 @keyframes oraculo-aparece { 0% { opacity: 0; filter: blur(12px); transform: scale(0.6); } 100% { opacity: 1; filter: blur(0); transform: none; } }
 .oraculo-chispa { opacity: 0; animation: egg-twinkle 2.6s ease-in-out infinite; }
 
+/* 4.34.0 · Días señalados: la rana de Salamanca, la Nochevieja Universitaria y los Inocentes */
+.egg-rana { animation: egg-rana 5s ease-in-out infinite; }
+@keyframes egg-rana { 0%, 86%, 100% { transform: translateY(0) rotate(0); } 90% { transform: translateY(-6px) rotate(-8deg); } 94% { transform: translateY(0) rotate(4deg); } }
+html.egg-perjudicada main { animation: egg-perjudicada 3.5s ease-in-out 2; }
+@keyframes egg-perjudicada { 0%, 100% { transform: none; filter: none; } 25% { transform: rotate(-0.8deg) translateX(-3px); filter: blur(0.4px); } 50% { transform: rotate(0.6deg) translateX(4px); } 75% { transform: rotate(-0.4deg) translateY(2px); filter: blur(0.3px); } }
+.inocente-media { display: none; }
+html.rv-inocentes .inocente-media { display: flex; }
+
 @media (prefers-reduced-motion: reduce) {
   .noche-tarjeta { opacity: 1; transform: translate(calc(-50% + var(--x)), 0) rotate(var(--tilt)); }
-  .egg-bolt, .egg-flash, .egg-spark, .egg-twinkle, .egg-final-bg, .lg-holo, .lg-charging, .noche-z, .noche-tarjeta, .noche-cielo, .oraculo-bola, .oraculo-niebla, .oraculo-cara, .oraculo-chispa { animation: none !important; }
+  .egg-rana, .egg-bolt, .egg-flash, .egg-spark, .egg-twinkle, .egg-final-bg, .lg-holo, .lg-charging, .noche-z, .noche-tarjeta, .noche-cielo, .oraculo-bola, .oraculo-niebla, .oraculo-cara, .oraculo-chispa { animation: none !important; }
   .egg-bolt, .egg-flash, .egg-spark { display: none; }
   .egg-grito { animation: egg-grito 2.4s linear both !important; animation-duration: 2.4s !important; }
 }

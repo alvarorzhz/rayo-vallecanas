@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 /**
- * 4.33.0 · Cada mañana, antes de los avisos: Don Rayo graba la felicitación de quien cumple años hoy
+ * 4.35.0 · Cada mañana, antes de los avisos: Don Rayo graba la felicitación de quien cumple años hoy
  * (texto de la IA y su voz, una vez por jugador y año). Si falla, Inicio lo vuelve a intentar por detrás.
  */
 export async function GET(req: Request) {

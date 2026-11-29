@@ -1,5 +1,5 @@
 /**
- * 4.33.0 · Departamento de Estadística Absurda, sección Cumpleaños.
+ * 4.35.0 · Departamento de Estadística Absurda, sección Cumpleaños.
  * El día del cumple, en su tarjeta, un dato con pinta de serio y ningún sentido sacado de sus partidos de verdad:
  * «En noviembre, el mes de su cumple, Pitu marca 0,8 goles por partido. El resto del año, 0,2.»
  * Siempre sale algo: si no hay datos, el departamento «sigue investigando». Puro, con pruebas.

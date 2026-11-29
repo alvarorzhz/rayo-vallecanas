@@ -19,7 +19,7 @@ export async function toggleWish(playerId: string, year: number): Promise<{ erro
   return {};
 }
 
-/** 4.33.0 · Felicitar con dedicatoria (o cambiarla). Sin texto, la felicitación se queda sin frase. */
+/** 4.35.0 · Felicitar con dedicatoria (o cambiarla). Sin texto, la felicitación se queda sin frase. */
 export async function saveWishMessage(playerId: string, year: number, raw: string): Promise<{ error?: string; message?: string | null }> {
   const s = await getSession();
   if (!s.can("squad")) return { error: "No tienes permiso para hacer esto" };

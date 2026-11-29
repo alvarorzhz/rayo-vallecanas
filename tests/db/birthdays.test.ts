@@ -1,5 +1,5 @@
 /**
- * 4.33.0 · Cumpleaños: la dedicatoria la escribe y la cambia solo quien felicita, se ve en birthday_wishers,
+ * 4.35.0 · Cumpleaños: la dedicatoria la escribe y la cambia solo quien felicita, se ve en birthday_wishers,
  * y la felicitación de Don Rayo (birthday_greetings) solo la escribe el servidor.
  */
 import { after, before, describe, test } from "node:test";

@@ -75,7 +75,7 @@ export function splitSentences(text: string): string[] {
 }
 
 /**
- * 4.33.0 · La felicitación de cumpleaños de Don Rayo a un jugador: 3 o 4 frases con sus números de la temporada.
+ * 4.35.0 · La felicitación de cumpleaños de Don Rayo a un jugador: 3 o 4 frases con sus números de la temporada.
  * Solo el apodo y las cifras: nunca la edad ni la fecha (no se le mandan).
  */
 export function buildBirthdayPrompt(p: PlayerFacts, club = "Rayo Vallecañas"): string {

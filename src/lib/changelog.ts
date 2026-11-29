@@ -17,7 +17,7 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
-    version: "4.33.0",
+    version: "4.35.0",
     date: "2026-11-29",
     title: "Cumpleaños con más fiesta",
     changes: [
@@ -26,6 +26,13 @@ export const CHANGELOG: Release[] = [
       "Don Rayo, el presidente, graba una felicitación con su voz para quien cumple años, con sus números de la temporada (y con gorro de fiesta).",
       "La víspera de un cumpleaños llega un aviso al equipo: «Mañana cumple…». Si ese día hay partido, lo dice, y la previa del partido lo anuncia como «partido de cumpleaños».",
     ],
+  },
+  {
+    version: "4.34.0",
+    date: "2026-11-29",
+    title: "Pequeños retoques",
+    quiet: true,
+    changes: ["Pequeños retoques de diseño."],
   },
   {
     version: "4.32.5",

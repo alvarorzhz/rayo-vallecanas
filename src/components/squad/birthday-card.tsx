@@ -21,11 +21,11 @@ export type BirthdayToday = {
   /** Quiénes le han felicitado (nombres de pila) y su dedicatoria, si la dejaron. */
   wishes: { name: string; message: string | null; mine: boolean }[];
   wished: boolean;
-  /** 4.33.0 · Mi dedicatoria (si la he escrito). */
+  /** 4.35.0 · Mi dedicatoria (si la he escrito). */
   myMessage: string | null;
-  /** 4.33.0 · El dato del Departamento de Estadística Absurda, sección Cumpleaños. */
+  /** 4.35.0 · El dato del Departamento de Estadística Absurda, sección Cumpleaños. */
   dato: Dato | null;
-  /** 4.33.0 · La felicitación de Don Rayo (si ya está escrita). */
+  /** 4.35.0 · La felicitación de Don Rayo (si ya está escrita). */
   greeting: { text: string; audioUrl: string | null; cues: PressCues | null } | null;
 };
 

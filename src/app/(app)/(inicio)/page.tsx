@@ -104,7 +104,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     return birthdays(rows, today).today.map((r) => r.player_id).filter((id) => inSquad.has(id));
   });
   const wishP = bdayIdsP.then((ids) => ids.length ? supabase.rpc("birthday_wishers", { p_players: ids, p_year: year }).then((r) => r.data) : null);
-  // 4.33.0 · El día del cumple: la felicitación de Don Rayo y los partidos para el dato absurdo
+  // 4.35.0 · El día del cumple: la felicitación de Don Rayo y los partidos para el dato absurdo
   const bdayExtraP = bdayIdsP.then((ids) => ids.length ? fetchBirthdayExtras(supabase, ids, year, canMatches) : null);
   // ¿Me han convocado para el próximo partido? También durante el final y el post partido del anterior:
   // la convocatoria de la semana siguiente se publica antes de que se quite el resultado de la portada.
@@ -215,7 +215,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       };
     });
   }
-  // 4.33.0 · Partido de cumpleaños: alguien de la plantilla cumple el día del partido
+  // 4.35.0 · Partido de cumpleaños: alguien de la plantilla cumple el día del partido
   const bdayMatch = md && md.phase !== "final" && md.phase !== "post"
     ? birthdayMatchLine(birthdays(bdayRows, md.m.match_date).today.filter((r) => byId.has(r.player_id)).map((r) => shirtName(byId.get(r.player_id)!.player)), md.m.match_date === today)
     : null;
@@ -420,7 +420,7 @@ async function fetchJustEnded(supabase: Awaited<ReturnType<typeof createClient>>
   return null;
 }
 
-/** 4.33.0 · Lo que hace falta el día del cumple: la felicitación de Don Rayo y, para el dato absurdo, sus partidos y los del Rayo. */
+/** 4.35.0 · Lo que hace falta el día del cumple: la felicitación de Don Rayo y, para el dato absurdo, sus partidos y los del Rayo. */
 async function fetchBirthdayExtras(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[], year: number, canMatches: boolean) {
   const [{ data: gs }, apps, goals, team] = await Promise.all([
     supabase.from("birthday_greetings").select("player_id, text, audio_url, cues").in("player_id", ids).eq("year", year)

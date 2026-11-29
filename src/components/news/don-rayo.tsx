@@ -16,7 +16,7 @@ export function DonRayo({ text, audioUrl, cues, score, children, birthday }: {
   score: string | null;
   /** Herramientas de la redacción (solo quien puede editar). */
   children?: React.ReactNode;
-  /** 4.33.0 · Felicitación de cumpleaños (con gorro de fiesta): el nombre de quien cumple. */
+  /** 4.35.0 · Felicitación de cumpleaños (con gorro de fiesta): el nombre de quien cumple. */
   birthday?: string;
 }) {
   const sentences = splitSentences(text);

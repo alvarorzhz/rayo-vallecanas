@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Confetti } from "@/components/matches/matchday-fx";
 
 /**
- * 4.33.0 · Sopla las velas: la tarta del cumpleañero lleva una vela por cada felicitación.
+ * 4.35.0 · Sopla las velas: la tarta del cumpleañero lleva una vela por cada felicitación.
  * Un toque las apaga, salta el confeti y suena el «cumpleaños feliz» con la grada (Web Audio del
  * propio móvil, sin descargar nada). Queda soplada en este dispositivo para el resto del día.
  */

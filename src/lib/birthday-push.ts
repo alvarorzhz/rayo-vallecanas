@@ -26,7 +26,7 @@ export async function squadBirthdays(today: string, days = 1) {
 
 /**
  * Avisos de cumpleaños (los lanza el cron de cada mañana): al equipo, para que le felicite,
- * y al propio jugador. 4.33.0 · Y la víspera, al resto del equipo («¿Quién lleva la tarta?»).
+ * y al propio jugador. 4.35.0 · Y la víspera, al resto del equipo («¿Quién lleva la tarta?»).
  * Cada aviso sale una sola vez al año (se mira el registro de avisos).
  */
 export async function birthdayPushes(today: string) {

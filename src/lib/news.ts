@@ -172,7 +172,7 @@ export type MatchFacts = {
   rivalRank: { pos: number; points: number; total: number } | null;
   callup: string[];        // convocados que van (previa)
   form: string | null;     // «VVEDV», del más antiguo al más reciente
-  /** 4.33.0 · Jugadores de la plantilla que cumplen años el día del partido (apodos). */
+  /** 4.35.0 · Jugadores de la plantilla que cumplen años el día del partido (apodos). */
   birthdays?: string[];
 };
 

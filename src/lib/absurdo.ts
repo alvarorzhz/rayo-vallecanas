@@ -6,6 +6,8 @@
  * Puro, con pruebas.
  */
 
+import { easter, lunesDeAguas } from "./fiestas.ts";
+
 export type HistMatch = {
   id: string;
   date: string; // AAAA-MM-DD
@@ -33,6 +35,34 @@ const VOWELS = /^[aeiouáéíóú]/i;
 const cleanRival = (r: string) => r.replace(/^(C\.?D\.?|C\.?F\.?|U\.?D\.?|A\.?D\.?|S\.?D\.?|Club|Atlético|Real|Deportivo)\s+/i, "").trim();
 const halfPast = (k: string | null) => (k ? Number(k.slice(3, 5)) >= 15 && Number(k.slice(3, 5)) < 45 : null);
 
+// 4.34.0 · Calendario: la luna, el horario de verano, los festivos de Salamanca y el final de mes
+const SYNODIC = 29.530588853;
+const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+/** Días desde la última luna nueva (0-29,5) a mediodía de ese día. */
+export const moonAge = (date: string) => ((((Date.parse(`${date}T12:00:00Z`) - NEW_MOON) / 86400000) % SYNODIC) + SYNODIC) % SYNODIC;
+export const fullMoon = (date: string) => Math.abs(moonAge(date) - SYNODIC / 2) <= 1.5;
+export const newMoon = (date: string) => { const a = moonAge(date); return a <= 1.5 || a >= SYNODIC - 1.5; };
+const lastSunday = (y: number, m: number) => { const d = new Date(Date.UTC(y, m, 0)); return d.getUTCDate() - d.getUTCDay(); };
+/** Horario de verano en España: del último domingo de marzo al último de octubre. */
+export const summerTime = (date: string) => {
+  const y = Number(date.slice(0, 4)), md = date.slice(5);
+  const from = `03-${String(lastSunday(y, 3)).padStart(2, "0")}`, to = `10-${String(lastSunday(y, 10)).padStart(2, "0")}`;
+  return md >= from && md < to;
+};
+const FIXED_HOLIDAYS = ["01-01", "01-06", "04-23", "05-01", "06-12", "08-15", "09-08", "10-12", "11-01", "12-06", "12-08", "12-25"];
+const shift = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+/** Festivos en Salamanca (nacionales, Villalar, San Juan de Sahagún, la Vega, Semana Santa y Lunes de Aguas). */
+function holidays(y: number): string[] {
+  const e = easter(y);
+  return [...FIXED_HOLIDAYS.map((x) => `${y}-${x}`), shift(e, -3), shift(e, -2), lunesDeAguas(y)];
+}
+/** ¿A tres días o menos de un festivo? */
+export const nearHoliday = (date: string) => {
+  const y = Number(date.slice(0, 4));
+  const t = Date.parse(`${date}T12:00:00Z`);
+  return [...holidays(y - 1), ...holidays(y), ...holidays(y + 1)].some((h) => Math.abs(Date.parse(`${h}T12:00:00Z`) - t) <= 3 * 86400000);
+};
+
 type Cond = {
   key: string;
   /** Empieza en minúscula: «cuando…», «en los partidos…». */
@@ -57,6 +87,15 @@ function conditions(hist: HistMatch[], names: Map<string, string>): Cond[] {
   out.push({ key: "punto", label: "cuando el partido empieza en punto", person: false, test: (m) => (halfPast(m.kickoff) == null ? null : !halfPast(m.kickoff)), now: (u) => (halfPast(u.kickoff) === false ? "Y el próximo empieza en punto 👀" : null) });
   out.push({ key: "vocal", label: "contra equipos que empiezan por vocal", person: false, test: (m) => VOWELS.test(cleanRival(m.rival)), now: (u) => (VOWELS.test(cleanRival(u.rival)) ? `Y ${u.rival} empieza por vocal 👀` : null) });
   out.push({ key: "largo", label: "contra rivales con nombre de más de 12 letras", person: false, test: (m) => m.rival.replace(/[^\p{L}]/gu, "").length > 12, now: (u) => (u.rival.replace(/[^\p{L}]/gu, "").length > 12 ? `Y ${u.rival} tiene ${u.rival.replace(/[^\p{L}]/gu, "").length} letras 👀` : null) });
+
+  out.push({ key: "luna-llena", label: "con luna llena (o casi)", person: false, test: (m) => fullMoon(m.date), now: (u) => (fullMoon(u.date) ? "Y el próximo es con luna llena 🌕👀" : null) });
+  out.push({ key: "luna-nueva", label: "con luna nueva", person: false, test: (m) => newMoon(m.date), now: (u) => (newMoon(u.date) ? "Y el próximo es con luna nueva 🌑👀" : null) });
+  out.push({ key: "creciente", label: "con la luna creciendo", person: false, test: (m) => moonAge(m.date) < SYNODIC / 2, now: (u) => (moonAge(u.date) < SYNODIC / 2 ? "Y el próximo es con la luna creciendo 🌒👀" : null) });
+  out.push({ key: "menguante", label: "con la luna menguando", person: false, test: (m) => moonAge(m.date) >= SYNODIC / 2, now: (u) => (moonAge(u.date) >= SYNODIC / 2 ? "Y el próximo es con la luna menguando 🌘👀" : null) });
+  out.push({ key: "verano", label: "con el horario de verano", person: false, test: (m) => summerTime(m.date), now: (u) => (summerTime(u.date) ? "Y el próximo es con horario de verano 👀" : null) });
+  out.push({ key: "invierno", label: "con el horario de invierno", person: false, test: (m) => !summerTime(m.date), now: (u) => (!summerTime(u.date) ? "Y el próximo es con horario de invierno 👀" : null) });
+  out.push({ key: "festivo", label: "a tres días o menos de un festivo", person: false, test: (m) => nearHoliday(m.date), now: (u) => (nearHoliday(u.date) ? "Y el próximo cae cerca de un festivo 👀" : null) });
+  out.push({ key: "fin-mes", label: "a final de mes, cuando la cartera tiembla", person: false, test: (m) => dayOfMonth(m.date) >= 25, now: (u) => (dayOfMonth(u.date) >= 25 ? "Y el próximo cae a final de mes 👀" : null) });
 
   const people = new Set<string>();
   for (const m of hist) {

@@ -137,7 +137,7 @@ export async function fetchMatchSheet(supabase: DB, matchId: string, opts: { sta
   return { m, facts, report };
 }
 
-/** 4.33.0 · Quién de la plantilla cumple años el día del partido (solo si quien pregunta ve la plantilla). */
+/** 4.35.0 · Quién de la plantilla cumple años el día del partido (solo si quien pregunta ve la plantilla). */
 async function birthdayNames(supabase: DB, m: MatchRow): Promise<string[]> {
   const { data } = await supabase.rpc("squad_birthdays", { p_season: m.season });
   const ids = birthdays((data ?? []) as BirthdayRow[], m.match_date, 0).today.map((r) => r.player_id);

@@ -13,7 +13,7 @@ const RETRY_MS = 3 * 3600_000;
 type Row = { text: string | null; audio_url: string | null; tried_at: string };
 
 /**
- * 4.33.0 · La felicitación de Don Rayo para quien cumple años: la escribe la IA (solo apodo y cifras de la
+ * 4.35.0 · La felicitación de Don Rayo para quien cumple años: la escribe la IA (solo apodo y cifras de la
  * temporada) y la pone en voz una sola vez por jugador y año. La lanza la tarea de cada mañana y, por si
  * falló, Inicio por detrás. Sin clave de Gemini no hace nada (la tarjeta sale sin Don Rayo).
  */
