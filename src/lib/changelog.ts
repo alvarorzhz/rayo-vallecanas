@@ -17,6 +17,13 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.34.0",
+    date: "2026-11-29",
+    title: "Pequeños retoques",
+    quiet: true,
+    changes: ["Pequeños retoques de diseño."],
+  },
+  {
     version: "4.32.5",
     date: "2026-11-28",
     title: "Acta más segura",
