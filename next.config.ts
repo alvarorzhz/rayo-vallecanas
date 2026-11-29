@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // Las pantallas ya visitadas o precargadas se muestran al instante desde memoria;
     // después se refrescan sus datos en segundo plano (ver components/refresh-on-visit.tsx).
+    // 4.38.6 · dynamic va a juego con STALE_MS (lib/app-settings.ts): si se cambia uno, cambiar el otro
     staleTimes: { dynamic: 120, static: 300 },
   },
 };

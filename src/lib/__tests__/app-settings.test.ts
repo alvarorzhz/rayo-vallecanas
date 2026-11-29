@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeBanner, backAtLabel, isoToMadridLocal, madridLocalToIso, needsReload, needsVersionReload, normalizeSettings, DEFAULT_SETTINGS } from "../app-settings.ts";
+import { activeBanner, backAtLabel, isoToMadridLocal, madridLocalToIso, needsReload, needsVersionReload, needsVisitRefresh, normalizeSettings, DEFAULT_SETTINGS } from "../app-settings.ts";
 
 test("sin fila (SQL sin ejecutar) la app sigue como siempre", () => {
   assert.deepEqual(normalizeSettings(null), DEFAULT_SETTINGS);
@@ -48,4 +48,14 @@ test("versión nueva publicada: se recarga una sola vez por versión", () => {
   assert.equal(needsVersionReload("4.38.4", "4.38.4", null), false);
   assert.equal(needsVersionReload("4.38.3", null, null), false, "servidor sin versión (antiguo)");
   assert.equal(needsVersionReload("4.38.3", "4.38.6", "4.38.5"), true, "otra más nueva");
+});
+
+test("4.38.6 · volver a una pantalla: el servidor la hace una sola vez", () => {
+  const seenAt = 1_000_000;
+  const now = seenAt + 3 * 60_000;
+  assert.equal(needsVisitRefresh({ traversal: false, seenAt, lastRefresh: 0, now }), false, "por enlace ya la pide Next");
+  assert.equal(needsVisitRefresh({ traversal: true, seenAt, lastRefresh: 0, now }), true, "con atrás Next la enseña de memoria");
+  assert.equal(needsVisitRefresh({ traversal: true, seenAt, lastRefresh: seenAt + 1, now }), false, "ya se refrescó después: Next la pide");
+  assert.equal(needsVisitRefresh({ traversal: true, seenAt, lastRefresh: 0, now: seenAt + 60_000 }), false, "menos de 2 min");
+  assert.equal(needsVisitRefresh({ traversal: true, seenAt: undefined, lastRefresh: 0, now }), false, "primera vez");
 });

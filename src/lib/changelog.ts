@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.6",
+    date: "2026-11-29",
+    title: "Repaso del ahorro",
+    quiet: true,
+    changes: [
+      "Si estás escribiendo algo (una crónica, un comentario…) y sales un momento de la app, al volver ya no se recarga sola por una versión nueva y no pierdes lo escrito: se pone al día cuando cambies de pantalla.",
+      { staff: "Al volver a una pantalla pasados 2 minutos, el servidor la preparaba dos veces; ahora una sola (menos CPU de Vercel). Con el botón de atrás sigue saliendo al día." },
+    ],
+  },
+  {
     version: "4.38.5",
     date: "2026-11-29",
     title: "La app se pone al día sola",

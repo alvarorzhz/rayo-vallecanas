@@ -112,3 +112,16 @@ export function needsVersionReload(mine: string, server: string | null | undefin
   if (!server || server === mine) return false;
   return tried !== server;
 }
+
+/** 4.38.6 · Lo que tarda una pantalla guardada en memoria en darse por vieja (igual que staleTimes.dynamic en next.config.ts). */
+export const STALE_MS = 120_000;
+
+/**
+ * 4.38.6 · ¿Hay que pedir otra vez al servidor la pantalla a la que se acaba de volver?
+ * Al entrar por un enlace, Next ya la pide él solo si tiene más de 2 min: pedirla también aquí la hacía dos veces.
+ * Solo hace falta con atrás/adelante (`traversal`), que Next enseña de memoria aunque sea vieja, y no si después
+ * de verla ya se refrescó (`lastRefresh`): entonces Next borró su memoria y la pide él.
+ */
+export function needsVisitRefresh(o: { traversal: boolean; seenAt: number | undefined; lastRefresh: number; now: number }): boolean {
+  return o.traversal && o.seenAt !== undefined && o.lastRefresh < o.seenAt && o.now - o.seenAt > STALE_MS;
+}

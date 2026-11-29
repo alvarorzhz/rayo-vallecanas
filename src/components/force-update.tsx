@@ -8,6 +8,19 @@ const KEY = "rv_reload_seen";
 const EVERY = 60_000;
 const VERSION_KEY = "rv_version_try";
 
+/**
+ * 4.38.6 · ¿Ha escrito algo en esta pantalla que aún no ha enviado? Entonces la versión nueva espera a que cambie de
+ * pantalla: si no, al volver a la app (p. ej. de copiar algo en WhatsApp) se recargaba y perdía lo escrito.
+ */
+let typing = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("input", (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "TEXTAREA" || t.isContentEditable || (t.tagName === "INPUT" && !["checkbox", "radio", "range", "button", "submit"].includes((t as HTMLInputElement).type)))) typing = true;
+  }, true);
+  document.addEventListener("submit", () => { typing = false; }, true);
+}
+
 /** Borra las cachés de la app y recarga con la última versión. */
 async function hardReload() {
   try {
@@ -46,6 +59,7 @@ function check(reloadAt: string | null): boolean {
  * · Cualquier otro cambio (mensaje fijo, apartados apagados…): se refresca la pantalla por detrás.
  * · 4.38.5: si hay versión nueva publicada, se recarga para cogerla (y sale la ventana de Novedades).
  * Se mira al abrir la app, al cambiar de pantalla y al volver a la app (como mucho cada minuto).
+ * 4.38.6: la versión nueva no recarga mientras hay algo escrito sin enviar (espera al cambio de pantalla).
  */
 export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stamp: string | null }) {
   const router = useRouter();
@@ -61,6 +75,8 @@ export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stam
   }, [reloadAt, here]);
 
   useEffect(() => {
+    // Ha cambiado de pantalla: lo que estuviera escribiendo ya no está
+    typing = false;
     const look = async () => {
       if (Date.now() - last.current < EVERY) return;
       last.current = Date.now();
@@ -71,7 +87,9 @@ export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stam
         if (check(st.reload_at) && location.pathname !== "/admin/mandos") return void hardReload();
         // 4.38.5 · Versión nueva publicada: se recarga al abrir, cambiar de pantalla o volver a la app (nunca a mitad
         // de escribir algo) y al cargar la nueva sale la ventana de Novedades
-        if (newVersion(st.version)) return void hardReload();
+        // 4.38.6 · …salvo si tiene algo escrito sin enviar: se mira otra vez en cuanto cambie de pantalla
+        if (typing && st.version && st.version !== APP_VERSION) last.current = 0;
+        else if (newVersion(st.version)) return void hardReload();
         const t = (x: string | null) => (x ? new Date(x).getTime() : 0);
         if (st.updated_at && t(st.updated_at) !== t(stampRef.current)) router.refresh();
       } catch { /* sin conexión: ya mirará en la siguiente */ }
