@@ -4,6 +4,7 @@ import { Award, Mic, ShoppingCart, Ticket } from "lucide-react";
 import { fetchCallups, fetchMatchday, fetchMatchdayFocus, fetchMatchdayPreview, fetchMyPlayerId, fetchPlayerLog, fetchReport } from "@/lib/match-queries";
 import { MatchdayDetails, MatchdayHero } from "@/components/matches/matchday";
 import { PostMatchBoard } from "@/components/matches/post-match";
+import { ensurePreviaPress, readPreviaPress } from "@/lib/previa-press";
 import { fetchMatchWeather } from "@/lib/weather";
 import { MyCallupCard, callupOpen } from "@/components/matches/callup-section";
 import { PorraCard } from "@/components/matches/porra";
@@ -121,7 +122,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const mdP = matchdayP.then(([, focus]) => focus
     ? (async () => {
         const final = focus.phase === "final" || focus.phase === "post";
-        const [mvp, callups, preview, report, weather, lv, myPlayerId] = await Promise.all([
+        // 4.37.0 · Don Rayo calienta el partido (la víspera y el mismo día, antes de empezar)
+        const wantPress = (focus.phase === "eve" || focus.phase === "day") && !s.off("news");
+        const [mvp, callups, preview, report, weather, lv, myPlayerId, press] = await Promise.all([
           // Votación del MVP (si ya toca, hace el recuento antes de leer el acta)
           final ? fetchMvpBoard(supabase, focus.m.id) : Promise.resolve(null),
           final ? Promise.resolve([]) : fetchCallups(supabase, focus.m),
@@ -132,7 +135,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           // Acta en vivo: el marcador sale en la portada en cuanto quien lo lleva da el pitido inicial
           focus.phase === "live" || focus.phase === "day" ? fetchLiveView(supabase, focus.m) : Promise.resolve(null),
           myPlayerIdP,
+          wantPress ? readPreviaPress(focus.m.id).catch(() => null) : Promise.resolve(null),
         ]);
+        // Si aún no ha hablado, se le pide por detrás (una vez por partido; si falla, se reintenta más tarde)
+        if (wantPress && !press) after(() => ensurePreviaPress(focus.m.id).catch(() => null));
         if (mvp?.winner_id) focus.m.mvp_player_id = mvp.winner_id;
         // Gala del MVP: sale sola en Inicio la primera vez tras el recuento
         const galaEntry = mvp?.winner_id && galaFresh(mvp) ? await fetchRosterEntry(supabase, focus.m.season, mvp.winner_id) : null;
@@ -140,7 +146,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           ? { entry: galaEntry, me: s.user.id, rival: `${focus.m.is_home ? "vs" : "en"} ${focus.m.rival.name}`, auto: true, votes: mvp.tally?.[mvp.winner_id] ?? 0, picked: mvp.picked }
           : null;
         const live = lv && (lv.started || lv.events.length) ? lv : null;
-        return { ...focus, callups, myPlayerId, ...preview, report, weather, mvp, gala, live };
+        return { ...focus, callups, myPlayerId, ...preview, report, weather, mvp, gala, live, press };
       })()
     : null);
 
@@ -268,7 +274,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {!afterMatch && (md.phase === "eve" || md.phase === "day") && !(md.myPlayerId && md.callups.some((c) => c.player_id === md.myPlayerId) && callupOpen(md.m)) && <PorraCard m={md.m} />}
           <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
             recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}
-            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} birthday={bdayMatch} />
+            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} birthday={bdayMatch} press={md.press} />
           {/* 4.36.0 · Post partido: cómo queda la liga tras la jornada y los hitos del partido */}
           {(md.phase === "final" || md.phase === "post") && <Suspense fallback={null}><PostMatchBoard m={md.m} report={md.report} /></Suspense>}
         </>

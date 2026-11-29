@@ -8,7 +8,7 @@ import { ENV_FPS, PRESIDENT, splitSentences, type PressCues } from "@/lib/presid
  * y van saliendo los subtítulos. Con audio (la voz de Gemini, creada una vez), la boca sigue al audio;
  * sin audio, habla con la voz del propio móvil. Nada se manda fuera.
  */
-export function DonRayo({ text, audioUrl, cues, score, children, birthday }: {
+export function DonRayo({ text, audioUrl, cues, score, children, birthday, previa = false }: {
   text: string;
   audioUrl: string | null;
   cues: PressCues | null;
@@ -18,6 +18,8 @@ export function DonRayo({ text, audioUrl, cues, score, children, birthday }: {
   children?: React.ReactNode;
   /** 4.35.0 · Felicitación de cumpleaños (con gorro de fiesta): el nombre de quien cumple. */
   birthday?: string;
+  /** 4.37.0 · Rueda de prensa de la previa (en Inicio, la víspera y el día del partido). */
+  previa?: boolean;
 }) {
   const sentences = splitSentences(text);
   const uid = useId().replace(/:/g, "");
@@ -145,13 +147,13 @@ export function DonRayo({ text, audioUrl, cues, score, children, birthday }: {
 
   const sub = line >= 0 ? sentences[line] : null;
   return (
-    <section id={birthday ? undefined : "don-rayo"} aria-label={birthday ? `Felicitación de ${PRESIDENT} a ${birthday}` : `Rueda de prensa de ${PRESIDENT}`}
-      className={birthday ? "donrayo relative mt-3 overflow-hidden rounded-xl bg-negro px-3 py-4 text-white ring-1 ring-dorado/30" : "donrayo relative -mx-4 mt-8 overflow-hidden bg-negro px-4 py-5 text-white sm:mx-0 sm:rounded-sm sm:px-5"}>
+    <section id={birthday || previa ? undefined : "don-rayo"} aria-label={birthday ? `Felicitación de ${PRESIDENT} a ${birthday}` : previa ? `${PRESIDENT} calienta el partido` : `Rueda de prensa de ${PRESIDENT}`}
+      className={birthday || previa ? "donrayo relative mt-3 overflow-hidden rounded-xl bg-negro px-3 py-4 text-white ring-1 ring-dorado/30" : "donrayo relative -mx-4 mt-8 overflow-hidden bg-negro px-4 py-5 text-white sm:mx-0 sm:rounded-sm sm:px-5"}>
       <span aria-hidden className="donrayo-slash" />
       <div className="relative z-[1] flex items-end justify-between gap-3">
         <div>
-          <p className="sport text-[13px] font-black uppercase italic tracking-[0.2em] text-dorado">{birthday ? "Felicitación oficial" : "Sala de prensa"}</p>
-          <h2 className="news-head mt-1 text-[1.7rem] font-black leading-none">{birthday ? <><em className="text-dorado">{PRESIDENT}</em> felicita a {birthday}</> : <>Habla <em className="text-dorado">{PRESIDENT}</em></>}</h2>
+          <p className="sport text-[13px] font-black uppercase italic tracking-[0.2em] text-dorado">{birthday ? "Felicitación oficial" : previa ? "Rueda de prensa previa" : "Sala de prensa"}</p>
+          <h2 className="news-head mt-1 text-[1.7rem] font-black leading-none">{birthday ? <><em className="text-dorado">{PRESIDENT}</em> felicita a {birthday}</> : previa ? <><em className="text-dorado">{PRESIDENT}</em> calienta el partido</> : <>Habla <em className="text-dorado">{PRESIDENT}</em></>}</h2>
         </div>
         {cues && <span className="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em]">🎙 {Math.round(cues.duration)} s</span>}
       </div>
@@ -185,6 +187,7 @@ export function DonRayo({ text, audioUrl, cues, score, children, birthday }: {
       <p className="relative z-[1] mt-2.5 text-[11.5px] leading-snug text-white/55">
         {birthday
           ? `${PRESIDENT} es un personaje de broma de La Voz del Rayo. Esta felicitación la escribe la IA con los números de la temporada.`
+          : previa ? `${PRESIDENT} es un personaje de broma de La Voz del Rayo. Esta rueda de prensa la escribe la IA con los datos de la previa.`
           : `${PRESIDENT} es un personaje de broma de La Voz del Rayo. Sus palabras las escribe la IA con los datos del acta y las revisa la redacción.`}
       </p>
       {useAudio && <audio ref={audio} src={audioUrl!} preload="none" onEnded={() => { stopAll(); pose(0, 0, false); setProgress(1); }} />}

@@ -100,13 +100,54 @@ export function buildBirthdayPrompt(p: PlayerFacts, club = "Rayo Vallecañas"): 
   return l.join("\n");
 }
 
+/** 4.37.0 · Lo que se sabe del rival y de lo que nos jugamos, para la rueda de prensa de la previa. */
+export type PreviaExtras = {
+  /** «Ganamos 3-1» la última vez contra este rival, si ya jugamos contra él. */
+  lastVsRival?: string | null;
+  /** «Si ganamos, podemos subir al 7º». */
+  stake?: string | null;
+  /** «mañana» o «hoy». */
+  when: "mañana" | "hoy";
+};
+
+/**
+ * 4.37.0 · Don Rayo calienta el partido: rueda de prensa de la víspera (o del mismo día) con los datos de la
+ * previa. Pica al rival y promete guerra, sin faltar. Solo apodos y datos reales, igual que en la crónica.
+ */
+export function buildPreviaPressPrompt(m: MatchFacts, x: PreviaExtras, club = "Rayo Vallecañas"): string {
+  const l: string[] = [];
+  l.push(`Eres ${PRESIDENT}, el presidente del ${club}, un equipo amateur de fútbol 7 de Salamanca (colores rojo, negro y dorado).`);
+  l.push("Eres un presidente de los de antes: unos setenta años, castizo, chulesco y vacilón, orgulloso de su equipo hasta la fanfarronería, con mucha retranca y la lengua muy suelta. Te encanta provocar y que se hable de ti en el barrio.");
+  l.push(`El partido es ${x.when} y das una rueda de prensa muy corta para calentarlo, con ganas de liarla.`);
+  l.push("");
+  l.push("DATOS DEL PARTIDO (son los únicos datos reales: no inventes otros):");
+  l.push(...matchLines(m, club));
+  if (x.lastVsRival) l.push(`- La última vez contra el ${m.rival}: ${x.lastVsRival}.`);
+  if (x.stake) l.push(`- Lo que nos jugamos: ${x.stake}.`);
+  l.push("");
+  l.push("REGLAS:");
+  l.push("- Entre 4 y 5 frases cortas, como mucho 80 palabras en total. Se va a leer en voz alta.");
+  l.push(`- Empieza saludando a la prensa con chulería. Di contra quién se juega y cuándo (${x.when}), y usa uno o dos de los datos de arriba (la clasificación, la racha, lo que nos jugamos, la última vez contra ellos o algún convocado por su nombre).`);
+  l.push("- Sé picantón y provocativo: cada frase lleva su pulla o su fanfarronada. Vacila al rival con retintín y doble sentido (que vayan calentando, que les recomiendas traer linterna para buscar el balón, que ya tienes preparado el vídeo para que estudien) y promete guerra en el campo.");
+  l.push("- Si venimos de perder o vamos mal en la tabla, no lo reconozcas: excusas exageradas y absurdas y promesas de remontada. Si vamos bien, fanfarronea sin freno. Nunca le eches la culpa a nadie del equipo.");
+  l.push("- Puedes vacilar con cariño a algún jugador propio por el nombre de arriba (que a ver si mañana la mete, que como falle le pones a pagar las cañas), siempre en broma sana.");
+  l.push("- Provocar no es faltar: sin insultar, sin tacos, sin burlarte del físico, el origen o la vida de nadie, sin nombrar a jugadores del rival y sin hablar mal del árbitro.");
+  l.push("- Nombra a los jugadores solo por el nombre que aparece arriba (es su apodo). No inventes resultados, rachas, lesiones ni nombres. El partido aún no se ha jugado: no digas cómo acaba.");
+  l.push("- En español de España. Sin emojis, sin hashtags, sin comillas y sin acotaciones.");
+  l.push("");
+  l.push("DEVUELVE SOLO LO QUE DICE, en un único párrafo, sin nada antes ni después.");
+  return l.join("\n");
+}
+
 /** El guion para la voz de Gemini: quién habla, cómo y, al final, lo que dice. */
-export function speechScript(text: string, scene: "press" | "birthday" = "press"): string {
+export function speechScript(text: string, scene: "press" | "birthday" | "previa" = "press"): string {
   return [
     `# PERFIL DE AUDIO: ${PRESIDENT}, presidente de un club de fútbol 7 de barrio, setenta años.`,
     scene === "birthday"
       ? "## ESCENA: vestuario del club con globos, grabando una felicitación de cumpleaños con el móvil."
-      : "## ESCENA: sala de prensa justo después del partido, flashes de cámaras.",
+      : scene === "previa"
+        ? "## ESCENA: sala de prensa antes del partido, flashes de cámaras y ganas de pelea."
+        : "## ESCENA: sala de prensa justo después del partido, flashes de cámaras.",
     "### NOTAS DE DIRECCIÓN",
     "Acento: español de España, castizo.",
     "Estilo: voz grave y chulesca de presidente fanfarrón, vacilona y provocadora, con retintín y una sonrisa pícara; remarca las pullas y deja una pausa breve antes de cada remate.",

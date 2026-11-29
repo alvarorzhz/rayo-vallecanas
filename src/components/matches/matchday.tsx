@@ -29,6 +29,8 @@ import { Ball } from "@/components/squad/ball";
 import { LiveFeed, LiveScoreBox, LiveWaiter } from "@/components/matches/live-score";
 import type { LiveView } from "@/lib/live-queries";
 import { FlipScore } from "@/components/fx/flip-score";
+import { DonRayo } from "@/components/news/don-rayo";
+import type { PressCues } from "@/lib/president";
 
 const darkBtn = "btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20";
 
@@ -218,7 +220,7 @@ function WeatherChip({ w, time }: { w: MatchWeather; time: string | null }) {
 type Scorer = { goals: number; number: number | null; position: string; player: Player };
 
 /** Debajo de la portada: tu convocatoria, los convocados y la previa (o el resumen si ya se jugó). */
-export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent, lastH2H, topScorer, report, mvp = null, gala = null, hot = [], ranks = null, stake = null, dato = null, birthday = null }: {
+export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent, lastH2H, topScorer, report, mvp = null, gala = null, hot = [], ranks = null, stake = null, dato = null, birthday = null, press = null }: {
   m: MatchRow; phase: MatchdayPhase; callups: CallupRow[]; myPlayerId: string | null; canEdit: boolean;
   recent: MatchRow[]; lastH2H: MatchRow | null; topScorer: Scorer | null; report: ReportView | null; mvp?: MvpBoard | null;
   gala?: (GalaInfo & { votes: number; picked: boolean }) | null;
@@ -228,6 +230,8 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
   dato?: Dato | null;
   /** 4.35.0 · Partido de cumpleaños: alguien de la plantilla cumple años ese día. */
   birthday?: string | null;
+  /** 4.37.0 · Don Rayo calienta el partido: su rueda de prensa de la previa, con voz. */
+  press?: { text: string; audioUrl: string; cues: PressCues } | null;
 }) {
   const formRows = [...recent].filter((x) => x.id !== m.id).slice(0, 5).reverse();
   const run = streak(recent);
@@ -335,6 +339,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
           </p>
         )}
         {stake && <Stake text={stake} />}
+        {press && <DonRayo key={press.audioUrl} text={press.text} audioUrl={press.audioUrl} cues={press.cues} score={null} previa />}
         {ranks ? <PreviaTable ranks={ranks} m={m} /> : formRows.length > 0 && (
           <div>
             <FormStrip rows={formRows} />
