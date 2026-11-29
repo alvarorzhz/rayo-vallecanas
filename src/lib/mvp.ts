@@ -27,9 +27,12 @@ export type MvpBoard = {
 };
 
 
+/** 4.37.1 · Horas mínimas de votación: con menos (acta pasadas las 18:00), se vota hasta el día siguiente. Antes eran 2. */
+export const MVP_MIN_HOURS = 6;
+
 /**
  * Cierre de la votación: las 23:59 (hora de Madrid) del día en que se abre.
- * Si quedan menos de 2 horas (acta guardada muy tarde), dura hasta las 23:59 del día siguiente.
+ * Si quedan menos de 6 horas (el acta sale pasadas las 18:00), dura hasta las 23:59 del día siguiente.
  */
 export function mvpClosesAt(now = new Date()): Date {
   const end = (day: string) => {
@@ -37,7 +40,7 @@ export function mvpClosesAt(now = new Date()): Date {
     return new Date(madridToUtc(y, m, d, 23, 59).getTime() + 59_000);
   };
   const today = end(madridDay(now));
-  if (today.getTime() - now.getTime() >= 2 * 3600_000) return today;
+  if (today.getTime() - now.getTime() >= MVP_MIN_HOURS * 3600_000) return today;
   return end(madridDay(new Date(today.getTime() + 3600_000)));
 }
 

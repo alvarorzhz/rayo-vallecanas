@@ -43,7 +43,7 @@ export function MvpSection({ m, board, pool, canEdit, gala = null }: { m: MatchR
       <section id="mvp" className="card scroll-mt-24 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2"><Star size={18} className="fill-dorado text-dorado" /> MVP</h2>
-          <p className="text-sm text-negro/65">Abre la votación para que el equipo elija al mejor del partido hasta las 23:59. Se vota entre los que jugaron según el acta o, si no hay, entre los que dijeron «Voy».</p>
+          <p className="text-sm text-negro/65">Abre la votación para que el equipo elija al mejor del partido hasta las 23:59 (si ya es tarde, hasta las 23:59 de mañana). Se vota entre los que jugaron según el acta o, si no hay, entre los que dijeron «Voy».</p>
         </div>
         <OpenMvpButton action={openMvp.bind(null, m.id)} />
       </section>

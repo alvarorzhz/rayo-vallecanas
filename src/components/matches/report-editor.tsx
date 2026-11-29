@@ -179,7 +179,7 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
         <section className="franja relative overflow-hidden rounded-2xl bg-negro p-4 text-white">
           <div className="relative space-y-1.5">
             <h2 className="flex items-center gap-2 text-white"><Star size={18} className="fill-dorado text-dorado" /> MVP</h2>
-            <p className="text-sm text-white/80">Lo vota el equipo. Al guardar el acta se abre la votación entre los que jugaron, hasta las 23:59 de hoy, y le llega un aviso a todos.</p>
+            <p className="text-sm text-white/80">Lo vota el equipo. Al guardar el acta se abre la votación entre los que jugaron, hasta las 23:59 de hoy (si lo guardas pasadas las 18:00, hasta las 23:59 de mañana), y le llega un aviso a todos.</p>
           </div>
         </section>
 

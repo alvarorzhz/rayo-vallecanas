@@ -15,6 +15,17 @@ test("el post partido dura como mucho 24 horas después de acabar el partido", (
   assert.equal(matchdayPhase(m, at("2026-11-16T10:00:00Z")), null);
 });
 
+test("si la votación del MVP cierra al día siguiente, el post partido sigue hasta 12 horas después", () => {
+  const m = played("2026-11-29", "16:00:00"); // acaba sobre las 18:00 de Madrid (17:00 UTC)
+  const closes = "2026-11-30T22:59:59Z"; // lunes 23:59 de Madrid
+  assert.equal(matchdayPhase(m, at("2026-11-30T17:30:00Z")), null);
+  assert.equal(matchdayPhase(m, at("2026-11-30T17:30:00Z"), closes), "post");
+  assert.equal(matchdayPhase(m, at("2026-12-01T10:30:00Z"), closes), "post");
+  assert.equal(matchdayPhase(m, at("2026-12-01T11:30:00Z"), closes), null);
+  // Si cierra antes de las 24 horas de siempre, no recorta nada
+  assert.equal(matchdayPhase(m, at("2026-11-30T16:30:00Z"), "2026-11-29T22:59:59Z"), "post");
+});
+
 test("sin hora, el post partido se cuenta desde las 14:00 de Madrid", () => {
   const m = played("2026-11-14", null);
   assert.equal(matchdayPhase(m, at("2026-11-15T12:59:00Z")), "post");

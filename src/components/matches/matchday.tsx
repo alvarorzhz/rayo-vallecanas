@@ -6,7 +6,7 @@ import {
   CLUB_SHORT, COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, relativeDay, rivalShort, shortDay, sides, streak,
   type MatchRow,
 } from "@/lib/matches";
-import { PHASE_TITLE, type MatchdayPhase } from "@/lib/matchday";
+import { OVER_TITLE, PHASE_TITLE, matchOverAt, type MatchdayPhase } from "@/lib/matchday";
 import { tally, type CallupRow } from "@/lib/callups";
 import { lineOf, shirtName, type Player } from "@/lib/squad";
 import type { ReportView } from "@/lib/reports";
@@ -34,6 +34,16 @@ import type { PressCues } from "@/lib/president";
 
 const darkBtn = "btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20";
 
+/** 4.37.1 · El partido ya ha acabado pero aún no hay resultado (ni acta en vivo). */
+function WaitingResult() {
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      <p className="sport flex items-center gap-2 text-2xl font-black text-white"><span aria-hidden>⏳</span> Partido terminado</p>
+      <p className="text-sm text-white/75">Esperando el acta. En cuanto salga el resultado, lo verás aquí.</p>
+    </div>
+  );
+}
+
 /**
  * Portada de Inicio, siempre dedicada al partido: el próximo en una semana normal (week),
  * la víspera, el día de partido, en juego, el final y el post partido (hasta 24 horas después de acabar).
@@ -59,8 +69,12 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
   const ahead = phase === "week" || phase === "eve" || phase === "day";
   const run = phase === "week" ? streak(form) : null;
   const when = relativeDay(m.match_date);
+  // 4.37.1 · Pasado el tiempo del partido sin resultado, ya no está «En juego»: ha acabado y esperamos el acta
+  const overAt = phase === "live" ? matchOverAt(m) : null;
+  const over = !!overAt && Date.now() >= overAt.getTime();
+  const title = over ? OVER_TITLE : PHASE_TITLE[phase];
   const ticker = [
-    PHASE_TITLE[phase],
+    title,
     m.is_home ? `${m.rival.name} visita nuestro campo` : `Visitamos a ${m.rival.name}`,
     done ? `${a.name} ${a.goals} - ${b.goals} ${b.name}` : time ? `Pitido inicial ${time}` : longDay(m.match_date),
     phase === "week" && when ? when : null,
@@ -82,7 +96,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
   );
 
   return (
-    <section aria-label={`${PHASE_TITLE[phase]}: ${a.name} contra ${b.name}`} className="matchday relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl ring-1 ring-dorado/20">
+    <section aria-label={`${title}: ${a.name} contra ${b.name}`} className="matchday relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl ring-1 ring-dorado/20">
       {/* Fondo: focos del estadio, líneas del campo y la franja del Rayo */}
       <div aria-hidden className="absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.35),transparent_60%)]" />
@@ -106,7 +120,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
           </p>
         </div>
         <h1 className="mt-2 text-center">
-          <span className={`md-title sport block font-black leading-[0.85] ${phase === "day" || phase === "live" || phase === "final" ? "text-6xl sm:text-8xl" : "text-5xl sm:text-7xl"}`}>{PHASE_TITLE[phase]}</span>
+          <span className={`md-title sport block font-black leading-[0.85] ${phase === "day" || phase === "live" || phase === "final" ? "text-6xl sm:text-8xl" : "text-5xl sm:text-7xl"}`}>{title}</span>
           <span className="sr-only"> · {a.name} contra {b.name}</span>
         </h1>
 
@@ -132,8 +146,10 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
         <div className="mt-5 flex flex-col items-center gap-3">
           {ahead && m.kickoff && <MatchdayCountdown to={kickoffDate(m).toISOString()} />}
           {ahead && !m.kickoff && <p className="text-sm text-white/70">{phase === "week" && when ? `${when} · ` : ""}Hora por confirmar</p>}
-          {(phase === "live" || phase === "day") && !live && <LiveWaiter matchId={m.id} />}
-          {phase === "live" && (live ? <LiveFeed matchId={m.id} initial={live} /> : (
+          {(phase === "live" || phase === "day") && !live && !over && <LiveWaiter matchId={m.id} refreshAt={overAt?.toISOString() ?? null} />}
+          {phase === "live" && (live ? <LiveFeed matchId={m.id} initial={live} kickoff={m.kickoff ? kickoffDate(m).toISOString() : null} /> : over ? (
+            <WaitingResult />
+          ) : (
             <p className="sport flex items-center gap-2 text-2xl font-black text-white"><span className="md-live-dot" aria-hidden /> Partido en juego · ¡vamos Rayo!</p>
           ))}
           {done && o && (
@@ -148,10 +164,10 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
           {ahead && weather && <WeatherChip w={weather} time={time} />}
           {run && <div className="flex items-center gap-2 text-sm font-bold text-white/90"><FormStrip rows={form} label={false} /> <span>🔥 {run}</span></div>}
           {!run && phase === "week" && form.length > 0 && <FormStrip rows={form} />}
-          {!done && <MeetLine m={m} className="text-white/90" />}
+          {!done && phase !== "live" && <MeetLine m={m} className="text-white/90" />}
           <div className="flex flex-wrap justify-center gap-2 pt-1">
-            {canLive && (phase === "day" || phase === "live") && (
-              <Link href={`/partidos/${m.id}/directo`} prefetch className="btn-primary"><Radio size={17} /> {live?.started ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</Link>
+            {canLive && (phase === "day" || phase === "live") && !(over && !live?.started) && (
+              <Link href={`/partidos/${m.id}/directo`} prefetch className="btn-primary"><Radio size={17} /> {over ? "Cerrar el acta en vivo" : live?.started ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</Link>
             )}
             {!done && link && phase !== "live" && <a href={link} target="_blank" rel="noopener" className={canLive && phase === "day" ? darkBtn : "btn-primary"}><MapPin size={17} /> Cómo llegar</a>}
             {done && m.report_saved_at && <ShareImageButton url={`/api/partidos/${m.id}/imagen`} name={`resultado-${m.match_date}.png`} />}

@@ -44,7 +44,13 @@ export async function fetchMatchdayFocus(supabase: DB): Promise<{ m: MatchRow; p
   const { data } = await supabase.from("matches").select(SELECT).in("status", ["scheduled", "played"])
     .gte("match_date", addDays(today, -POST_DAYS)).lte("match_date", addDays(today, 1)).returns<MatchRow[]>();
   const now = new Date();
-  const rows = (data ?? []).sort(byKickoff).map((m) => ({ m, phase: matchdayPhase(m, now) })).filter((x): x is { m: MatchRow; phase: MatchdayPhase } => !!x.phase);
+  // 4.37.1 · El post partido dura hasta que se pueda ver el MVP (si la votación cierra al día siguiente)
+  const playedIds = (data ?? []).filter((m) => m.status === "played" && m.match_date < today).map((m) => m.id);
+  const { data: polls } = playedIds.length
+    ? await supabase.from("mvp_polls").select("match_id, closes_at").in("match_id", playedIds)
+    : { data: [] as { match_id: string; closes_at: string }[] };
+  const closes = new Map((polls ?? []).map((p) => [p.match_id as string, p.closes_at as string]));
+  const rows = (data ?? []).sort(byKickoff).map((m) => ({ m, phase: matchdayPhase(m, now, closes.get(m.id) ?? null) })).filter((x): x is { m: MatchRow; phase: MatchdayPhase } => !!x.phase);
   // Hoy manda sobre mañana; si hoy hay dos, el que aún no se ha jugado
   // La víspera manda sobre el post partido; del post partido, el más reciente
   return rows.find((x) => x.phase === "day" || x.phase === "live") ?? rows.find((x) => x.phase === "final")

@@ -1,5 +1,6 @@
 /** Especial Matchday (v3.5.0, ampliado en v3.6.0): la portada de Inicio según el momento del partido. Sin dependencias del servidor. */
 import { kickoffDate, todayMadrid, type MatchRow } from "./matches.ts";
+import { liveOverAt } from "./live.ts";
 
 /**
  * - eve: la víspera («Mañana jugamos»).
@@ -12,15 +13,23 @@ import { kickoffDate, todayMadrid, type MatchRow } from "./matches.ts";
 export type MatchdayPhase = "eve" | "day" | "live" | "final" | "post" | "week";
 
 /** Días hacia atrás en los que puede caer un post partido (para la consulta). */
-export const POST_DAYS = 1;
+export const POST_DAYS = 2;
+/** 4.37.1 · Horas que el post partido sigue en portada después de cerrarse la votación del MVP, para ver la gala. */
+const AFTER_MVP_HOURS = 12;
 /** Horas que el resultado se queda en portada después de acabar el partido (v3.24.0). */
 const POST_HOURS = 24;
 /** Lo que damos por duración del partido, desde el pitido inicial, para saber cuándo acabó. */
 const MATCH_MS = 2 * 3600_000;
 
-/** Hasta cuándo se queda el resultado en portada: 24 horas después de acabar (sin hora, se cuenta desde las 14:00). */
-function postUntil(m: Pick<MatchRow, "match_date" | "kickoff">): Date {
-  return new Date(kickoffDate(m).getTime() + MATCH_MS + POST_HOURS * 3600_000);
+/**
+ * Hasta cuándo se queda el resultado en portada: 24 horas después de acabar (sin hora, se cuenta desde las 14:00).
+ * 4.37.1 · Si la votación del MVP cierra más tarde (acta de última hora), hasta 12 horas después de que cierre,
+ * para que la gala del ganador salga en Inicio.
+ */
+function postUntil(m: Pick<MatchRow, "match_date" | "kickoff">, mvpCloses?: string | null): Date {
+  const base = kickoffDate(m).getTime() + MATCH_MS + POST_HOURS * 3600_000;
+  const mvp = mvpCloses ? new Date(mvpCloses).getTime() + AFTER_MVP_HOURS * 3600_000 : 0;
+  return new Date(Math.max(base, mvp));
 }
 
 /** "2026-11-08" + n días */
@@ -30,11 +39,11 @@ export function addDays(date: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-export function matchdayPhase(m: Pick<MatchRow, "match_date" | "kickoff" | "status" | "live_started_at">, now: Date = new Date()): MatchdayPhase | null {
+export function matchdayPhase(m: Pick<MatchRow, "match_date" | "kickoff" | "status" | "live_started_at">, now: Date = new Date(), mvpCloses: string | null = null): MatchdayPhase | null {
   const today = todayMadrid(now);
   if (m.status === "played") {
     if (m.match_date === today) return "final";
-    return m.match_date < today && now.getTime() < postUntil(m).getTime() ? "post" : null;
+    return m.match_date < today && now.getTime() < postUntil(m, mvpCloses).getTime() ? "post" : null;
   }
   if (m.status !== "scheduled") return null;
   if (m.match_date === addDays(today, 1)) return "eve";
@@ -43,6 +52,17 @@ export function matchdayPhase(m: Pick<MatchRow, "match_date" | "kickoff" | "stat
   if (m.live_started_at) return "live";
   return m.kickoff && kickoffDate(m).getTime() <= now.getTime() ? "live" : "day";
 }
+
+/**
+ * 4.37.1 · En juego, a partir de cuándo damos el partido por acabado aunque no haya resultado todavía
+ * (la portada pasa a «Pitido final» y espera el acta). Ver liveOverAt.
+ */
+export function matchOverAt(m: Pick<MatchRow, "match_date" | "kickoff" | "live_started_at" | "live_second_at">): Date | null {
+  return liveOverAt({ kickoff: m.kickoff ? kickoffDate(m).toISOString() : null, started: m.live_started_at, second: m.live_second_at });
+}
+
+/** Título de la portada cuando ya ha pasado el tiempo del partido y aún no hay resultado. */
+export const OVER_TITLE = "Pitido final";
 
 export const PHASE_TITLE: Record<MatchdayPhase, string> = {
   eve: "Mañana jugamos",
