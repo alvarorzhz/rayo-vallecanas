@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.36.0",
+    date: "2026-11-29",
+    title: "El post partido, con la jornada y los hitos",
+    changes: [
+      "Después de un partido de liga, Inicio enseña «La jornada»: cuántos puestos hemos subido o bajado, a cuántos puntos estamos del ascenso (o del de detrás), cómo ha cambiado la probabilidad de subir y los resultados del resto del grupo, con los que van cerca en negrita.",
+      "Y «Hitos del partido»: lo que se ha conseguido ese día. Debuts, primeros goles, dobletes y hat-tricks, cifras redondas de partidos, goles, asistencias, MVP y porterías a cero, quién se pone pichichi, rachas de victorias, sequías que se acaban y la mayor goleada de la temporada.",
+      "Las dos tarjetas salen también en la ficha del último partido jugado.",
+    ],
+  },
+  {
     version: "4.35.1",
     date: "2026-11-29",
     title: "Repaso de las últimas novedades",
