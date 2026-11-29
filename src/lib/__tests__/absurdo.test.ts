@@ -56,3 +56,21 @@ test("de vez en cuando: no sale en todos los partidos, y el mismo partido da sie
   assert.ok(shown.length > 10 && shown.length < 30);
   assert.deepEqual(datoAbsurdo(hist, { ...up, id: "abc" }, names), datoAbsurdo(hist, { ...up, id: "abc" }, names));
 });
+
+test("4.34.0 · datos de calendario: la luna, el horario y los festivos de Salamanca", async () => {
+  const { fullMoon, newMoon, summerTime, nearHoliday } = await import("../absurdo.ts");
+  assert.ok(fullMoon("2026-11-24"));
+  assert.ok(!fullMoon("2026-11-10"));
+  assert.ok(newMoon("2026-11-09"));
+  assert.ok(summerTime("2026-07-01"));
+  assert.ok(!summerTime("2026-11-28"));
+  assert.ok(nearHoliday("2026-06-13")); // San Juan de Sahagún
+  assert.ok(nearHoliday("2026-04-14")); // Lunes de Aguas
+  assert.ok(!nearHoliday("2026-11-20"));
+  // Con luna llena se gana siempre; sin ella, no
+  const lunas = ["2026-09-26", "2026-10-26", "2026-11-24"].map((d, i) => m(`l${i}`, d, 2, 0));
+  const otros = ["2026-10-05", "2026-10-12", "2026-11-09"].map((d, i) => m(`o${i}`, d, 0, 1));
+  const d = datosAbsurdos([...lunas, ...otros], { ...up, date: "2026-12-24" }, names).find((x) => x.key === "luna-llena");
+  assert.equal(d?.text, "Con luna llena (o casi), el Rayo gana siempre: 3 de 3.");
+  assert.equal(d?.now, "Y el próximo es con luna llena 🌕👀");
+});

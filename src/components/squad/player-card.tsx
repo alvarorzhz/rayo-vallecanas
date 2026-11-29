@@ -65,6 +65,10 @@ export function FutCard({ entry, size = "sm", form = false }: { entry: RosterEnt
           <img src="/escudo.png" alt="" className={`${lg ? "mt-1.5 w-7" : "mt-1 w-[18px] sm:w-5"} drop-shadow`} />
         </div>
         <div className={`absolute z-10 flex flex-col items-end gap-1 ${lg ? "right-[9%] top-[9%]" : "right-[8%] top-[9%]"}`}>
+          {/* 4.34.0 · Día de los Inocentes: media 12 (solo se ve con html.rv-inocentes) */}
+          <span aria-hidden className={`inocente-media sport flex-col items-center rounded-md bg-negro font-black leading-none text-dorado shadow ring-1 ring-dorado/60 ${lg ? "px-2 py-1 text-2xl" : "px-1 py-0.5 text-base"}`}>
+            12<span className={lg ? "text-[10px]" : "text-[7px]"}>MED</span>
+          </span>
           {hot && (
             <span title="En forma: MVP de la última jornada"
               className={`sport anim-trophy flex items-center gap-0.5 rounded-md bg-dorado font-black uppercase text-negro shadow ring-1 ring-black/30 ${lg ? "px-1.5 py-0.5 text-xs" : "px-1 text-[9px] leading-4 sm:text-[10px]"}`}>

@@ -2,40 +2,26 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { NightEgg, Nightcap, useMadrugada } from "@/components/night-egg";
-import { fiestaDe, fiestaForzada, madridParts, saludoDe, type DiaFiesta } from "@/lib/fiestas";
+import { CON_DATOS, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas";
+import { fiestaSaludo } from "@/app/(app)/fiesta-actions";
+import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFiesta } from "@/components/fiesta-eggs";
 
 /*
  * Sorpresas escondidas. No salen en Novedades a propósito.
  * - 7 toques seguidos al escudo de la cabecera (uno por jugador de fútbol 7): cruza un rayo,
  *   suena la grada y la app entra un rato en «modo noche de final» (negro y dorado).
- * - En Navidad, Nochevieja y Año Nuevo el escudo se viste y sale un saludo al entrar.
+ * - En los días señalados (lib/fiestas.ts) el escudo se viste y sale un saludo al entrar; algunos, con datos
+ *   del club (fiesta-actions.ts). Bromas de Inocentes y la rana de Salamanca en fiesta-eggs.tsx.
  * - De madrugada (1:00-5:59) el escudo se pone gorro de dormir y el árbitro te saca amarilla (night-egg.tsx).
  */
 
 const EVENT = "rv-rayo";
 const FINAL_KEY = "rv-final-hasta";
-const FIESTA_KEY = "rv-fiesta";
 const FINAL_MS = 5 * 60 * 1000;
 const TOQUES = 7;
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tourOpen = () => !!document.getElementById("rv-tour");
-
-function useFiesta(): DiaFiesta | null {
-  const [f, setF] = useState<DiaFiesta | null>(null);
-  useEffect(() => {
-    let forced: string | null = null;
-    try {
-      const q = new URLSearchParams(location.search).get("fiesta");
-      if (q === "off") sessionStorage.removeItem(FIESTA_KEY);
-      else if (q) sessionStorage.setItem(FIESTA_KEY, q);
-      forced = sessionStorage.getItem(FIESTA_KEY);
-    } catch {}
-    const now = new Date();
-    setF(fiestaForzada(forced, now) ?? fiestaDe(now));
-  }, []);
-  return f;
-}
 
 /** Escudo de la cabecera que cuenta los toques. Va dentro del enlace a Inicio. */
 export function CrestEgg({ width, height, className = "" }: { width: number; height: number; className?: string }) {
@@ -63,9 +49,10 @@ export function CrestEgg({ width, height, className = "" }: { width: number; hei
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img key={tap} src="/escudo.png" alt="" width={width} height={height} draggable={false}
         className={`relative select-none drop-shadow-lg ${tap ? "egg-tap" : ""}`} />
-      {fiesta?.adorno === "gorro" && <SantaHat size={width * 0.78} />}
-      {fiesta?.adorno === "purpurina" && <Glitter />}
-      {noche && fiesta?.adorno !== "gorro" && <Nightcap size={width * 0.78} />}
+      {fiesta?.adornos.includes("gorro") && <SantaHat size={width * 0.78} />}
+      {fiesta?.adornos.includes("purpurina") && <Glitter />}
+      {fiesta && <CrestAdornos adornos={fiesta.adornos} width={width} year={fiesta.year} />}
+      {noche && !fiesta?.adornos.some((a) => !["monigote", "gafas", "bufanda", "farolillos"].includes(a)) && <Nightcap size={width * 0.78} />}
     </span>
   );
 }
@@ -149,6 +136,35 @@ function playCrowd() {
   } catch {}
 }
 
+/** Lo que cae al salir cada saludo (sin nada: estrellitas doradas). */
+const PARTICLE: Partial<Record<Fiesta, string>> = {
+  navidad: "❄", invierno: "❄", sanvalentin: "❤", halloween: "🦇", otono: "🍂", primavera: "🌸", verano: "☀", nocheuni: "🎊", aguas: "💧", reyes: "✨",
+};
+
+/** 22 de diciembre: el número del club cantado como en el Teatro Real (con la voz del navegador). */
+function SingButton({ number }: { number: string }) {
+  const [on, setOn] = useState(false);
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  function sing() {
+    try {
+      const n = Number(number).toLocaleString("es-ES", { useGrouping: false });
+      const u = new SpeechSynthesisUtterance(`${n}. ¡${n}! ¡Que toque, que toque!`);
+      u.lang = "es-ES";
+      u.pitch = 1.8;
+      u.rate = 0.85;
+      u.onend = () => setOn(false);
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      setOn(true);
+    } catch {}
+  }
+  return (
+    <button onClick={sing} disabled={on} className="mt-3 rounded-lg bg-dorado px-3 py-1.5 text-sm font-bold text-negro hover:bg-dorado/90 disabled:opacity-60">
+      {on ? "🎶 Cantando…" : "🎶 Cantar nuestro número"}
+    </button>
+  );
+}
+
 const SPARKS = Array.from({ length: 14 }, (_, i) => i);
 
 /** Escucha los 7 toques y pinta el rayo, el modo final y los saludos de los días señalados. */
@@ -157,7 +173,8 @@ export function EasterEggs() {
   const [until, setUntil] = useState<number | null>(null);
   const [left, setLeft] = useState(0);
   const fiesta = useFiesta();
-  const [greet, setGreet] = useState(false);
+  const [greet, setGreet] = useState<(Texto & { f: Fiesta; number?: string | null }) | null>(null);
+  const [joke, setJoke] = useState(false);
 
   // Modo final guardado en esta pestaña (sobrevive a recargar)
   useEffect(() => {
@@ -218,35 +235,64 @@ export function EasterEggs() {
     } catch {}
   }
 
-  // Saludo de fiesta: una vez al día por dispositivo (y una vez por pestaña si se fuerza)
+  // Saludo de fiesta: el primero que no haya salido ya en este dispositivo (en pruebas, una vez por pestaña)
   useEffect(() => {
-    if (!fiesta?.saludo) return;
-    const { year, month, day } = madridParts(new Date());
-    const key = `rv-saludo-${fiesta.saludo}-${year}-${month}-${day}`;
+    if (!fiesta?.saludos.length) return;
+    let pick: Fiesta | null = null;
     try {
-      const forced = !!sessionStorage.getItem(FIESTA_KEY);
-      const store = forced ? sessionStorage : localStorage;
-      if (store.getItem(key)) return;
-      store.setItem(key, "1");
-    } catch {}
+      const store = sessionStorage.getItem(FIESTA_KEY) ? sessionStorage : localStorage;
+      for (const x of fiesta.saludos) {
+        const key = `rv-saludo-${x.key}`;
+        if (store.getItem(key)) continue;
+        store.setItem(key, "1");
+        pick = x.f;
+        break;
+      }
+    } catch {
+      pick = fiesta.saludos[0].f;
+    }
+    if (!pick) return;
+    const f = pick;
+    let alive = true;
     let t: ReturnType<typeof setTimeout>;
+    // Los de datos se piden al servidor; si no llegan, el saludo de siempre
+    const text: Promise<Texto> = CON_DATOS.includes(f)
+      ? fiestaSaludo(f).then((x) => x ?? saludoDe(f, fiesta.year)).catch(() => saludoDe(f, fiesta.year))
+      : Promise.resolve(saludoDe(f, fiesta.year));
     const go = () => {
+      if (!alive) return;
       if (tourOpen() || document.getElementById("whats-new-title") || document.getElementById("rv-fichaje") || document.getElementById("rv-gala")) t = setTimeout(go, 1000);
-      else setGreet(true);
+      else text.then((x) => alive && setGreet({ f, ...x }));
     };
     t = setTimeout(go, 900);
-    return () => clearTimeout(t);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
   }, [fiesta]);
 
+  // Los cortos se van solos; los que traen lista (carta de Reyes, parte…) se cierran a mano
   useEffect(() => {
-    if (!greet) return;
-    const t = setTimeout(() => setGreet(false), 9000);
+    if (!greet || greet.lines?.length || greet.f === "inocentes") return;
+    const t = setTimeout(() => setGreet(null), 9000);
     return () => clearTimeout(t);
+  }, [greet]);
+
+  // Nochevieja Universitaria: la app se queda un poco «perjudicada» un rato
+  useEffect(() => {
+    if (greet?.f !== "nocheuni" || reduced()) return;
+    const html = document.documentElement;
+    html.classList.add("egg-perjudicada");
+    const t = setTimeout(() => html.classList.remove("egg-perjudicada"), 7000);
+    return () => {
+      clearTimeout(t);
+      html.classList.remove("egg-perjudicada");
+    };
   }, [greet]);
 
   const mm = Math.floor(left / 60000);
   const ss = String(Math.floor(left / 1000) % 60).padStart(2, "0");
-  const s = greet && fiesta?.saludo ? saludoDe(fiesta.saludo, fiesta.year) : null;
+  const s = greet;
 
   return (
     <>
@@ -281,27 +327,51 @@ export function EasterEggs() {
         </>
       )}
 
+      <InocentesClass />
+      <InocenteToast />
+      <RanaEgg />
+
       {s && (
         <div role="status" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 mx-auto max-w-sm lg:top-6">
           {!reduced() && (
             <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
               {Array.from({ length: 36 }, (_, i) => (
-                <span key={i} className={fiesta?.saludo === "navidad" ? "egg-snow" : "egg-gold"}
+                <span key={i} className={PARTICLE[s.f] ? "egg-snow" : "egg-gold"}
                   style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.35}s`, animationDuration: `${3.5 + (i % 5) * 0.6}s` }}>
-                  {fiesta?.saludo === "navidad" ? "❄" : "✦"}
+                  {PARTICLE[s.f] ?? "✦"}
                 </span>
               ))}
             </div>
           )}
-          <div className="relative animate-pop overflow-hidden rounded-2xl border-l-4 border-dorado bg-negro p-4 pr-10 text-white shadow-2xl ring-1 ring-dorado/50">
-            <button onClick={() => setGreet(false)} aria-label="Cerrar" className="absolute right-2 top-2 rounded-lg p-1 text-white/70 hover:text-white"><X size={18} /></button>
-            <div className="relative flex items-start gap-3">
-              <span aria-hidden className="text-3xl leading-none">{s.emoji}</span>
-              <div>
-                <p className="sport text-xl font-black leading-tight text-dorado">{s.title}</p>
-                <p className="mt-1 text-sm text-white/85">{s.text}</p>
+          <div className="relative max-h-[calc(100dvh-8rem)] animate-pop overflow-y-auto rounded-2xl border-l-4 border-dorado bg-negro p-4 pr-10 text-white shadow-2xl ring-1 ring-dorado/50">
+            <button onClick={() => setGreet(null)} aria-label="Cerrar" className="absolute right-2 top-2 rounded-lg p-1 text-white/70 hover:text-white"><X size={18} /></button>
+            {s.f === "inocentes" && joke ? (
+              <div className="relative flex items-start gap-3">
+                <span aria-hidden className="w-9 shrink-0 text-center text-3xl leading-none">🎭</span>
+                <div>
+                  <p className="sport text-xl font-black leading-tight text-dorado">¡Inocente, inocente!</p>
+                  <p className="mt-1 text-sm text-white/85">Ni millones ni bocadillo: hoy es 28 de diciembre. Y no te fíes mucho de lo que veas hoy en la app… mira bien el escudo.</p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="relative flex items-start gap-3">
+                <span aria-hidden className="w-9 shrink-0 text-center text-3xl leading-none">{s.emoji}</span>
+                <div className="min-w-0">
+                  {s.f === "inocentes" && <p className="text-[10px] font-black uppercase tracking-widest text-rojo">La Voz del Rayo · exclusiva</p>}
+                  <p className="sport text-xl font-black leading-tight text-dorado">{s.title}</p>
+                  <p className="mt-1 text-sm text-white/85">{s.text}</p>
+                  {!!s.lines?.length && (
+                    <ul className="mt-2 space-y-1.5 text-sm text-white/90">
+                      {s.lines.map((l, i) => <li key={i} className="anim-rise" style={{ animationDelay: `${i * 120}ms` }}>{l}</li>)}
+                    </ul>
+                  )}
+                  {s.f === "inocentes" && (
+                    <button onClick={() => setJoke(true)} className="mt-3 rounded-lg bg-rojo px-3 py-1.5 text-sm font-bold text-white hover:bg-rojo/90">Leer la noticia</button>
+                  )}
+                  {s.f === "gordo" && s.number && <SingButton number={s.number} />}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

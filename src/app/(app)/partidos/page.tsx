@@ -21,6 +21,9 @@ import { StandingsTable, type TableRival } from "@/components/matches/league-tab
 import { LeagueOutlook } from "@/components/matches/league-outlook";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { competitionShort } from "@/lib/season-summary-queries";
+import { cookies } from "next/headers";
+import { tablaInocente } from "@/lib/fiestas-datos";
+import { InocentesSwap } from "@/components/fiesta-eggs";
 
 export const maxDuration = 60;
 export const metadata = { title: "Partidos" };
@@ -209,9 +212,13 @@ async function FullTable(p: TableProps) {
       </Empty>
     );
   }
+  // 4.34.0 · Día de los Inocentes: el Rayo líder hasta que se toca la tabla (?fiesta=inocentes para probar)
+  const day = todayMadrid().slice(5);
+  const inocentes = !p.final && (day === "12-28" || (await cookies()).get("rv-fiesta")?.value === "inocentes");
+  const real = <StandingsTable table={table} us={p.team} rivals={rivals} />;
   return (
     <>
-      <StandingsTable table={table} us={p.team} rivals={rivals} />
+      {inocentes ? <InocentesSwap fake={<StandingsTable table={{ ...table, rows: tablaInocente(table.rows, p.team) }} us={p.team} rivals={rivals} />}>{real}</InocentesSwap> : real}
       {forecast && <ForecastLine f={forecast} />}
       {!p.final && <LeagueOutlook table={table} us={p.team} />}
     </>
