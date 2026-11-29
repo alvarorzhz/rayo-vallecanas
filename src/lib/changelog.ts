@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.35.1",
+    date: "2026-11-29",
+    title: "Repaso de las últimas novedades",
+    quiet: true,
+    changes: [
+      "Calendario de partidos: si un campo o una nota llevaba punto y coma («Aldehuela; campo 2»), algunos calendarios cortaban el texto ahí. Ya sale entero.",
+      "Cumpleaños: la tarjeta dice «Te ha felicitado Dani» y «Le has felicitado» en vez de «Te han felicitado 1: Dani» o «Le ha felicitado 1 (tú también)». Si nadie ha felicitado aún, la tarta ya no dice «una vela por felicitación».",
+      "Pequeños retoques de diseño.",
+    ],
+  },
+  {
     version: "4.35.0",
     date: "2026-11-29",
     title: "Cumpleaños con más fiesta",

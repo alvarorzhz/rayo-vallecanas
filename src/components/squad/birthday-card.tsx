@@ -36,6 +36,19 @@ const BALLOONS = [
   { left: "92%", color: "#D20D17", delay: "3.4s" },
 ];
 
+/** 4.35.1 · «Te ha felicitado Dani» (antes «Te han felicitado 1: Dani»). */
+function myLine(n: number, names: string) {
+  if (!n) return "Todo el Rayo te desea un gran día. ⚡";
+  return n === 1 ? `Te ha felicitado ${names}. ⚡` : `Te han felicitado ${n}: ${names}. ⚡`;
+}
+
+/** 4.35.1 · «Le has felicitado» cuando eres el único (antes «Le ha felicitado 1 (tú también)»). */
+function theirLine(n: number, wished: boolean) {
+  if (!n) return "Sé el primero en felicitarle.";
+  if (wished) return n === 1 ? "Le has felicitado. ¡Eres el primero!" : `Le habéis felicitado ${n}, tú también.`;
+  return n === 1 ? "Le ha felicitado 1 persona." : `Le han felicitado ${n}.`;
+}
+
 /** Tarjeta de Inicio el día del cumpleaños: felicitar (con dedicatoria), soplar las velas, el dato absurdo y Don Rayo. */
 export function BirthdayCard({ b, year }: { b: BirthdayToday; year: number }) {
   const router = useRouter();
@@ -83,9 +96,7 @@ export function BirthdayCard({ b, year }: { b: BirthdayToday; year: number }) {
           <p className="sport text-xs font-black tracking-[0.2em] text-dorado">{b.isMe ? "HOY ES TU DÍA" : "HOY ES SU CUMPLE"}</p>
           <p className="sport text-2xl font-black leading-tight">{b.isMe ? `¡Feliz cumpleaños, ${b.name}!` : `¡Felicidades, ${b.name}!`}</p>
           <p className="text-sm text-white/75">
-            {b.isMe
-              ? others ? `Te han felicitado ${others}: ${names}. ⚡` : "Todo el Rayo te desea un gran día. ⚡"
-              : state.n ? `${state.n === 1 ? "Le ha felicitado" : "Le han felicitado"} ${state.n}${state.wished ? " (tú también)" : ""}.` : "Sé el primero en felicitarle."}
+            {b.isMe ? myLine(others, names) : theirLine(state.n, state.wished)}
           </p>
         </div>
         {!b.isMe && (
