@@ -17,6 +17,14 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.38.4",
+    date: "2026-11-29",
+    title: "Tarjeta roja en el cromo",
+    changes: [
+      "En la plantilla, el cromo de un jugador sancionado lleva una tarjeta roja pequeña con los partidos que le quedan. También sale en la vista de lista y en su ficha.",
+    ],
+  },
+  {
     version: "4.38.3",
     date: "2026-11-29",
     title: "Imágenes y páginas públicas más ligeras",

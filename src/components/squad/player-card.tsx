@@ -33,7 +33,17 @@ const SHAPE = "polygon(12% 0, 88% 0, 100% 7%, 100% 89%, 50% 100%, 0 89%, 0 7%)";
  * Dorado si está disponible; plateado si está lesionado o de baja.
  * «En forma» (rojo y negro, letras doradas): el MVP de la última jornada, si está disponible.
  */
-export function FutCard({ entry, size = "sm", form = false }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean }) {
+/** Tarjeta roja pequeña de sancionado (4.38.4): el número son los partidos que le quedan. */
+export function SuspendedCard({ left, lg = false }: { left: number; lg?: boolean }) {
+  return (
+    <span title={`Sancionado: ${left === 1 ? "le queda 1 partido" : `le quedan ${left} partidos`}`} aria-label="Sancionado"
+      className={`sport flex items-center justify-center rounded-[3px] bg-rojo font-black leading-none text-white shadow ring-1 ring-white/80 rotate-6 ${lg ? "h-8 w-6 text-sm" : "h-5 w-3.5 text-[10px]"}`}>
+      {left}
+    </span>
+  );
+}
+
+export function FutCard({ entry, size = "sm", form = false, suspended }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number }) {
   const { player: p } = entry;
   const line = lineOf(entry.position);
   const lg = size === "lg";
@@ -76,6 +86,7 @@ export function FutCard({ entry, size = "sm", form = false }: { entry: RosterEnt
             </span>
           )}
           <Armband kind={entry.armband} className={lg ? "h-8 min-w-8 text-sm" : "h-5 min-w-5 text-[10px]"} />
+          {!!suspended && <SuspendedCard left={suspended} lg={lg} />}
           {entry.status === "injured" && (
             <span title="Lesionado" className={`flex items-center justify-center rounded-full bg-white text-rojo shadow ${lg ? "h-8 w-8" : "h-5 w-5"}`}><Cross size={lg ? 18 : 12} strokeWidth={3} /></span>
           )}
@@ -120,7 +131,7 @@ export function FutCard({ entry, size = "sm", form = false }: { entry: RosterEnt
 }
 
 /** Cromo enlazado a la ficha del jugador (con su cara Leyenda escondida). */
-export function PlayerCard({ entry, href, index = 0, form = false }: { entry: RosterEntry; href: string; index?: number; form?: boolean }) {
+export function PlayerCard({ entry, href, index = 0, form = false, suspended }: { entry: RosterEntry; href: string; index?: number; form?: boolean; suspended?: number }) {
   const line = lineOf(entry.position);
   const legend = {
     name: shirtName(entry.player),
@@ -133,7 +144,7 @@ export function PlayerCard({ entry, href, index = 0, form = false }: { entry: Ro
   return (
     <LegendCard href={href} legend={legend} style={{ animationDelay: `${Math.min(index, 16) * 55}ms`, ["--shine-delay" as string]: `${(index % 7) * 0.8}s` }}
       className="anim-deal group block drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] transition duration-200 hover:-translate-y-1 hover:drop-shadow-[0_16px_20px_rgba(210,13,23,0.35)] active:scale-[0.98]">
-      <FutCard entry={entry} form={form} />
+      <FutCard entry={entry} form={form} suspended={suspended} />
     </LegendCard>
   );
 }

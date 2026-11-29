@@ -175,7 +175,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
           <div className="anim-deal group w-52 shrink-0 drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)] sm:w-60" style={{ animationDelay: "120ms" }}>
             {member ? (
-              <FutCard entry={{ ...member, player }} size="lg" />
+              <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} />
             ) : player.photo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={player.photo_url} alt="" className="aspect-square w-full rounded-3xl object-cover ring-4 ring-dorado" />
