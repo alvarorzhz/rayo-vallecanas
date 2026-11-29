@@ -46,7 +46,7 @@ test("el título lleva el resultado si ya se jugó y el estado si se aplazó o s
 
 test("comas, puntos y comas y saltos de línea se escapan", () => {
   const ics = matchesCalendar([m({ venue: "Polideportivo, pista 2; entrada norte", notes: "Traer\npeto" })], "https://rayo.test", NOW);
-  assert.match(ics, /LOCATION:Polideportivo\\, pista 2\; entrada norte/);
+  assert.match(ics, /LOCATION:Polideportivo\\, pista 2\x5c; entrada norte/);
   assert.match(ics, /Traer\\npeto/);
 });
 
@@ -65,4 +65,11 @@ test("un enlace del calendario tocado, con otra clave o de otro uso no vale", ()
   assert.equal(readCalendarToken(KEY, t.slice(0, -2) + "xx"), null);
   assert.equal(readCalendarToken(KEY, "v2.callup.a.b.1.2.firma"), null);
   assert.equal(readCalendarToken(KEY, signCalendarToken(KEY, USER, Date.now() + 3_600_000)), null, "emitido en el futuro");
+});
+
+test("4.35.1 · el texto escapa punto y coma, comas, barras y saltos de línea", async () => {
+  const { esc } = await import("../ics.ts");
+  assert.equal(esc("Campo 1; vestuario 3, al fondo\\pasillo\nhora"), "Campo 1\x5c; vestuario 3\\, al fondo\\\\pasillo\\nhora");
+  const ics = matchesCalendar([m({ venue: "Aldehuela; campo 2" })], "https://rayo.test", NOW);
+  assert.match(ics, /LOCATION:Aldehuela\x5c; campo 2/);
 });

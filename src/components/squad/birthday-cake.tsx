@@ -59,7 +59,7 @@ export function BirthdayCake({ candles, storageKey }: { candles: number; storage
         </svg>
       </button>
       <p className="mt-1 text-center text-sm font-bold text-dorado" aria-live="polite">
-        {blown ? "¡Deseo pedido! No lo cuentes, que no se cumple. 🤫" : `${n === 1 ? "Tu vela" : `Tus ${n} velas`}: una por felicitación. ¡Toca y sopla!`}
+        {blown ? "¡Deseo pedido! No lo cuentes, que no se cumple. 🤫" : candles < 1 ? "Tu vela. ¡Toca y sopla!" : `${n === 1 ? "Tu vela" : `Tus ${n} velas`}: una por felicitación. ¡Toca y sopla!`}
       </p>
     </div>
   );

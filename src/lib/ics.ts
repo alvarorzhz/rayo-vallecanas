@@ -6,7 +6,8 @@ import { CLUB_NAME, COMPETITION_LABEL, kickoffDate, mapsLink, type MatchRow } fr
  * si la liga cambia la fecha o la hora, el calendario se pone al día sin hacer nada.
  */
 
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+/** Texto escapado como pide el estándar (4.35.1: el «;» no se escapaba: "\\;" en vez de "\;"). */
+export const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 const day = (iso: string) => iso.replace(/-/g, "");
 
