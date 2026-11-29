@@ -8,6 +8,7 @@ import { getStandings } from "@/lib/league-table";
 import { rivalRow } from "@/lib/standings";
 import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/squad";
 import type { ReportView } from "@/lib/reports";
+import { birthdays, type BirthdayRow } from "@/lib/birthdays";
 import type { Article, InterviewQA, InterviewStatus, MatchFacts, NewsKind, PlayerFacts } from "@/lib/news";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
@@ -88,6 +89,8 @@ export async function fetchMatchSheet(supabase: DB, matchId: string, opts: { sta
       .order("match_date", { ascending: false }).limit(6).returns<MatchRow[]>(),
     opts.standings !== false && m.competition === "league" && m.season === seasonOf() ? getStandings(supabase) : Promise.resolve(null),
   ]);
+  // Solo en la previa: en la crónica ya no toca
+  const birthdays = played ? [] : await birthdayNames(supabase, m);
 
   const name = (p: { player: Player } | null | undefined) => (p ? shirtName(p.player) : null);
   const scorers = new Map<string, number>();
@@ -129,8 +132,18 @@ export async function fetchMatchSheet(supabase: DB, matchId: string, opts: { sta
     rivalRank: standings ? rank(rivalRow(rows, m.rival), rows.length) : null,
     callup: callups.filter((c) => c.reply === "yes").map((c) => shirtName(c.player)),
     form: outcomes || null,
+    birthdays,
   };
   return { m, facts, report };
+}
+
+/** 4.33.0 · Quién de la plantilla cumple años el día del partido (solo si quien pregunta ve la plantilla). */
+async function birthdayNames(supabase: DB, m: MatchRow): Promise<string[]> {
+  const { data } = await supabase.rpc("squad_birthdays", { p_season: m.season });
+  const ids = birthdays((data ?? []) as BirthdayRow[], m.match_date, 0).today.map((r) => r.player_id);
+  if (!ids.length) return [];
+  const { data: ps } = await supabase.from("players").select("*").in("id", ids).returns<Player[]>();
+  return (ps ?? []).map((p) => shirtName(p));
 }
 
 /** El entrevistado con su dorsal, su posición y sus números de la temporada. */

@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
   "crons": [
+    { "path": "/api/cron/cumple", "schedule": "30 7 * * *" },
     { "path": "/api/cron/convocatorias", "schedule": "0 8 * * *" },
     { "path": "/api/cron/liga", "schedule": "0 7 * * 1" },
     { "path": "/api/cron/fichajes", "schedule": "0 9 * * *" },

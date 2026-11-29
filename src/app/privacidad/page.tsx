@@ -56,8 +56,11 @@ export default function PrivacyPage() {
             (también en directo, si se lleva el acta en vivo), tu resultado en la porra, tus votos al MVP y las notas que pones a tus
             compañeros. El voto del MVP y las notas son secretos: nadie ve quién votó a quién ni quién puso cada nota, solo el ganador
             y la nota media. Con todo ello se calculan las estadísticas, los logros y el resumen de temporada de cada jugador.</p>
-          <p><b>Cumpleaños:</b> el día de tu cumpleaños el equipo ve una tarjeta para felicitarte y recibe un aviso. Solo se enseñan el
-            día y el mes, nunca el año ni tu edad. Guardamos quién te ha felicitado, y solo lo ves tú.</p>
+          <p><b>Cumpleaños:</b> el día de tu cumpleaños el equipo ve una tarjeta para felicitarte y recibe un aviso (y la víspera, otro
+            que avisa de que mañana es tu cumple). Solo se enseñan el día y el mes, nunca el año ni tu edad. Guardamos quién te ha
+            felicitado y las dedicatorias que te escriben: las dedicatorias las ve el equipo ese día, y la lista de quién te ha
+            felicitado solo la ves tú. Don Rayo, el presidente de broma, te graba una felicitación con la IA a partir de tu apodo y tus
+            números de la temporada.</p>
           <p><b>La Voz del Rayo:</b> las noticias del club pueden llevar tu nombre deportivo (apodo o nombre), tu foto y tus datos del
             partido. Si te hacen una entrevista, guardamos tus respuestas. Si reaccionas a una noticia, tus compañeros ven tu reacción
             con tu nombre.</p>
@@ -112,7 +115,8 @@ export default function PrivacyPage() {
             <li><b>WhatsApp</b>, cuando el vendedor te manda el justificante desde su propio WhatsApp, o un gestor te pasa tus datos de
               acceso o te recuerda la cuota.</li>
             <li><b>Google (Gemini)</b>, la inteligencia artificial que ayuda a redactar los borradores de La Voz del Rayo. Solo le
-              mandamos los apodos y los datos del partido, nunca nombres completos, teléfonos ni otros datos personales. Usamos la
+              mandamos los apodos y los datos del partido (o, para la felicitación de cumpleaños de Don Rayo, el apodo y los números de
+              la temporada), nunca nombres completos, teléfonos ni otros datos personales. Usamos la
               versión gratuita, en la que Google puede usar ese texto para mejorar sus servicios; por eso no le mandamos nada que te
               identifique.</li>
             <li>Los servicios de notificaciones de tu navegador (Google, Apple o Mozilla), solo si activas los avisos.</li>

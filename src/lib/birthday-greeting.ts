@@ -6,7 +6,7 @@ import { fetchPlayerFacts } from "@/lib/news-queries";
 
 const BUCKET = "news-press";
 /** Si otro lo está creando, se espera este rato antes de volver a intentarlo. */
-const BUSY_MS = 10 * 60_000;
+const BUSY_MS = 30 * 60_000;
 /** Si falló (sin voz o sin texto), no se reintenta hasta pasado este rato: las voces gratis son pocas al día. */
 const RETRY_MS = 3 * 3600_000;
 

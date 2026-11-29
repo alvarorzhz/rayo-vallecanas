@@ -4,6 +4,9 @@
  */
 import { hash } from "./absurdo.ts";
 
+/** Largo máximo de una dedicatoria (como en la base de datos). */
+export const WISH_MAX = 140;
+
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
 
 const EVE_MATCH = [

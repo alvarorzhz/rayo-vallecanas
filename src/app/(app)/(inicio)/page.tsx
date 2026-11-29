@@ -38,6 +38,10 @@ import { capsuleTick, fetchCapsuleHome } from "@/lib/capsule-server";
 import { untilLabel } from "@/lib/capsule";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
 import { madridDay } from "@/lib/dates";
+import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/absurdo-cumple";
+import { birthdayMatchLine } from "@/lib/birthday-texts";
+import { ensureBirthdayGreeting } from "@/lib/birthday-greeting";
+import { readCues, splitSentences } from "@/lib/president";
 
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -100,6 +104,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     return birthdays(rows, today).today.map((r) => r.player_id).filter((id) => inSquad.has(id));
   });
   const wishP = bdayIdsP.then((ids) => ids.length ? supabase.rpc("birthday_wishers", { p_players: ids, p_year: year }).then((r) => r.data) : null);
+  // 4.33.0 · El día del cumple: la felicitación de Don Rayo y los partidos para el dato absurdo
+  const bdayExtraP = bdayIdsP.then((ids) => ids.length ? fetchBirthdayExtras(supabase, ids, year, canMatches) : null);
   // ¿Me han convocado para el próximo partido? También durante el final y el post partido del anterior:
   // la convocatoria de la semana siguiente se publica antes de que se quite el resultado de la portada.
   const callupP = matchdayP.then(async ([matchday, focus]) => {
@@ -157,6 +163,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       : Promise.resolve([] as SeasonGoal[]),
     salesP, myLogP, wishP, callupP, mdP, capsuleP, oracleP,
   ]);
+  const bdayExtra = await bdayExtraP;
   // Revisa si se ha cumplido algún objetivo (por detrás, sin frenar Inicio)
   if (canMatches) after(() => checkSeasonGoals());
   // Si se acaba de abrir la cápsula, avisa al equipo (por detrás; solo una vez)
@@ -183,21 +190,35 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   let bdayToday: BirthdayToday[] = [];
   if (bdayIds.length) {
-    const wishes = (wishData ?? []) as { player_id: string; user_id: string; first_name: string }[];
+    const wishes = (wishData ?? []) as { player_id: string; user_id: string; first_name: string; message?: string | null }[];
     // El nombre de su ficha si es jugador (el apodo con el que le conoce el equipo); si no, el de pila
     const nameOf = new Map<string, string>();
     for (const r of roster) if (r.player.user_id) nameOf.set(r.player.user_id, shirtName(r.player));
     bdayToday = bdayIds.map((id) => {
       const r = byId.get(id)!;
       const mine = wishes.filter((w) => w.player_id === id);
+      const name = shirtName(r.player);
+      const bday = bd.today.find((x) => x.player_id === id)!;
+      const g = bdayExtra?.greetings.get(id);
+      // Si aún no tiene la felicitación de Don Rayo (o se quedó sin voz), se intenta por detrás
+      if (!g?.audio_url) after(() => ensureBirthdayGreeting(id, year).catch(() => null));
       return {
-        playerId: id, name: shirtName(r.player), number: r.number, photo: r.player.photo_url, gk: lineOf(r.position) === "GK",
+        playerId: id, name, number: r.number, photo: r.player.photo_url, gk: lineOf(r.position) === "GK",
         isMe: r.player.user_id === s.user.id,
-        wishers: mine.map((w) => nameOf.get(w.user_id) ?? w.first_name),
+        wishes: mine.map((w) => ({ name: nameOf.get(w.user_id) ?? w.first_name, message: w.message ?? null, mine: w.user_id === s.user.id })),
         wished: mine.some((w) => w.user_id === s.user.id),
+        myMessage: mine.find((w) => w.user_id === s.user.id)?.message ?? null,
+        dato: bdayExtra?.team
+          ? datoCumple({ playerId: id, name, month: bday.month, day: bday.day, year, number: r.number, apps: bdayExtra.apps.get(id) ?? [], team: bdayExtra.team })
+          : null,
+        greeting: g?.text ? { text: g.text, audioUrl: g.audio_url, cues: g.audio_url ? readCues(g.cues, splitSentences(g.text).length) : null } : null,
       };
     });
   }
+  // 4.33.0 · Partido de cumpleaños: alguien de la plantilla cumple el día del partido
+  const bdayMatch = md && md.phase !== "final" && md.phase !== "post"
+    ? birthdayMatchLine(birthdays(bdayRows, md.m.match_date).today.filter((r) => byId.has(r.player_id)).map((r) => shirtName(byId.get(r.player_id)!.player)), md.m.match_date === today)
+    : null;
 
   const polls = (s.off("polls") ? [] : (board.data ?? []) as Poll[])
     .filter((p) => p.open && p.can_vote)
@@ -245,7 +266,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {!afterMatch && (md.phase === "eve" || md.phase === "day") && !(md.myPlayerId && md.callups.some((c) => c.player_id === md.myPlayerId) && callupOpen(md.m)) && <PorraCard m={md.m} />}
           <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
             recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}
-            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} />
+            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} birthday={bdayMatch} />
         </>
       ) : matchday?.next ? (
         <>
@@ -397,4 +418,40 @@ async function fetchJustEnded(supabase: Awaited<ReturnType<typeof createClient>>
     if (last && Date.now() - new Date(last + "T12:00:00").getTime() < 21 * 86_400_000) return { competition: c.competition, name: competitionShort(c.name) };
   }
   return null;
+}
+
+/** 4.33.0 · Lo que hace falta el día del cumple: la felicitación de Don Rayo y, para el dato absurdo, sus partidos y los del Rayo. */
+async function fetchBirthdayExtras(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[], year: number, canMatches: boolean) {
+  const [{ data: gs }, apps, goals, team] = await Promise.all([
+    supabase.from("birthday_greetings").select("player_id, text, audio_url, cues").in("player_id", ids).eq("year", year)
+      .returns<{ player_id: string; text: string | null; audio_url: string | null; cues: unknown }[]>(),
+    canMatches
+      ? supabase.from("match_appearances").select("player_id, match_id, match:matches!inner(match_date, status, mvp_player_id)").in("player_id", ids).eq("match.status", "played")
+          .returns<{ player_id: string; match_id: string; match: { match_date: string; mvp_player_id: string | null } }[]>().then((r) => r.data ?? [])
+      : Promise.resolve([]),
+    canMatches
+      ? supabase.from("match_goals").select("match_id, scorer_id, assist_id").or(`scorer_id.in.(${ids.join(",")}),assist_id.in.(${ids.join(",")})`)
+          .returns<{ match_id: string; scorer_id: string | null; assist_id: string | null }[]>().then((r) => r.data ?? [])
+      : Promise.resolve([]),
+    canMatches
+      ? supabase.from("matches").select("match_date, goals_for, goals_against").eq("status", "played").not("goals_for", "is", null).not("goals_against", "is", null)
+          .order("match_date", { ascending: false }).limit(200)
+          .returns<{ match_date: string; goals_for: number; goals_against: number }[]>().then((r) => r.data ?? null)
+      : Promise.resolve(null),
+  ]);
+  const byPlayer = new Map<string, CumpleApp[]>();
+  for (const a of apps) {
+    const mine = goals.filter((g) => g.match_id === a.match_id);
+    byPlayer.set(a.player_id, [...(byPlayer.get(a.player_id) ?? []), {
+      date: a.match.match_date,
+      goals: mine.filter((g) => g.scorer_id === a.player_id).length,
+      assists: mine.filter((g) => g.assist_id === a.player_id).length,
+      mvp: a.match.mvp_player_id === a.player_id,
+    }]);
+  }
+  return {
+    greetings: new Map((gs ?? []).map((g) => [g.player_id, g])),
+    apps: byPlayer,
+    team: team ? team.map((m): TeamGame => ({ date: m.match_date, gf: m.goals_for, ga: m.goals_against })) : null,
+  };
 }
