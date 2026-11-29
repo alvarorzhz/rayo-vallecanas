@@ -13,7 +13,7 @@ export function SeasonGoals({ goals, season, canEdit, editHref }: { goals: GoalC
         <h2 className="sport text-2xl font-black uppercase italic leading-none">Objetivos {season.slice(2)}</h2>
         <span aria-hidden className="h-0.5 flex-1 bg-gradient-to-r from-dorado to-transparent" />
         {canEdit && editHref && (
-          <Link href={editHref} prefetch className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold ring-1 ring-black/10 hover:text-rojo">
+          <Link href={editHref} className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold ring-1 ring-black/10 hover:text-rojo">
             <Pencil size={13} /> {goals.length ? "Editar" : "Poner objetivos"}
           </Link>
         )}

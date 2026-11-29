@@ -30,7 +30,7 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
       <PageHeader
         title="Perfiles y permisos"
         subtitle="Qué hace y qué ve cada perfil en la app. Se lee directamente de los permisos configurados, así que siempre está al día."
-        actions={isSuper && <Link href="/admin/perfiles/nuevo" prefetch className="btn-primary"><Plus size={18} /> Nuevo perfil</Link>}
+        actions={isSuper && <Link href="/admin/perfiles/nuevo" className="btn-primary"><Plus size={18} /> Nuevo perfil</Link>}
       />
       {sp.guardado && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Perfil guardado. Los cambios ya se aplican a todas sus personas.</p>}
       {sp.error === "permiso" && <p className="mb-4 rounded-lg bg-rojo/10 px-3 py-2 text-sm font-medium text-rojo">Solo el superadministrador puede cambiar o crear perfiles. Aquí puedes ver qué hace cada uno.</p>}
@@ -66,7 +66,7 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
                   {isCustom && <span className="badge bg-dorado/25">A medida</span>}
                   <span className="badge bg-negro text-white">{count(role)} {count(role) === 1 ? "persona" : "personas"}</span>
                   {isSuper && role !== "superadmin" && (
-                    <Link href={`/admin/perfiles/${role}`} prefetch className="btn-ghost px-3 py-1.5 text-sm" aria-label={`Editar el perfil ${name}`}><Pencil size={15} /> Editar</Link>
+                    <Link href={`/admin/perfiles/${role}`} className="btn-ghost px-3 py-1.5 text-sm" aria-label={`Editar el perfil ${name}`}><Pencil size={15} /> Editar</Link>
                   )}
                 </div>
               </div>

@@ -96,7 +96,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title="Partidos"
         subtitle={<>Temporada <b>{season}</b>{current ? " · actual" : ""}</>}
-        actions={canCreate ? <Link href="/partidos/nuevo" prefetch className="btn-primary"><Plus size={18} /> Partido</Link> : undefined}
+        actions={canCreate ? <Link href="/partidos/nuevo" className="btn-primary"><Plus size={18} /> Partido</Link> : undefined}
       />
       {s.can("matches", "update") && league?.last_summary && <LeagueProblem summary={league.last_summary} compact />}
       {s.can("matches", "update") && !league && current && (
@@ -117,7 +117,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       {!tableView && hero && (
         <section className="mb-6">
           <h2 className="sport mb-2 text-xl font-black">{hero === next ? "Próximo partido" : "Último resultado"}</h2>
-          <Link href={`/partidos/${hero.id}`} prefetch className="block transition hover:-translate-y-0.5"><Scoreboard m={hero} ranks={ranks.get(hero.id)} /></Link>
+          <Link href={`/partidos/${hero.id}`} className="block transition hover:-translate-y-0.5"><Scoreboard m={hero} ranks={ranks.get(hero.id)} /></Link>
           {heroOdds && <MatchOdds odds={heroOdds} className="mt-2" />}
         </section>
       )}
@@ -126,7 +126,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5">
           {([["todos", "Calendario"], ["proximos", "Próximos"], ["resultados", "Resultados"], ...(withTable ? [["clasificacion", "Clasificación"]] as const : [])] as const).map(([v, label]) => (
-            <Link key={v} href={link({ ver: v })} prefetch aria-current={view === v ? "page" : undefined}
+            <Link key={v} href={link({ ver: v })} aria-current={view === v ? "page" : undefined}
               className={`sport rounded-lg px-3 py-1.5 text-sm font-black transition ${view === v ? "tab-on bg-negro text-white" : "text-negro/65 hover:text-negro"}`}>
               {label}
             </Link>
@@ -135,7 +135,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         {tableView && tables.length > 1 && (
           <div className="flex flex-wrap gap-1" aria-label="Competición">
             {tables.map((c) => (
-              <Link key={c.competition} href={link({ liga: c.competition })} prefetch aria-current={c === shownComp ? "true" : undefined}
+              <Link key={c.competition} href={link({ liga: c.competition })} aria-current={c === shownComp ? "true" : undefined}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${c === shownComp ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
                 {competitionShort(c.name)}
               </Link>
@@ -145,7 +145,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         {!tableView && seasons.length > 1 && (
           <div className="flex flex-wrap gap-1">
             {seasons.map((t) => (
-              <Link key={t} href={link({ temporada: seasonSlug(t) })} prefetch
+              <Link key={t} href={link({ temporada: seasonSlug(t) })}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
                 {t}
               </Link>

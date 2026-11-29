@@ -174,7 +174,7 @@ export function StandingsMini({ table, us, rivals, href }: Props & { href: strin
   const slice = rows.slice(from, from + 5);
   const sit = situation(rows, us);
   return (
-    <Link href={href} prefetch className="group mb-6 block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-dorado">
+    <Link href={href} className="group mb-6 block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-dorado">
       <div className="flex items-center justify-between gap-3 bg-negro px-4 py-2.5 text-white">
         <span className="sport inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-black"><Trophy size={16} className="text-dorado" /> Clasificación</span>
         <span className="inline-flex min-w-0 items-center gap-1 text-right text-xs font-bold text-dorado">
@@ -222,7 +222,7 @@ export function RankDuel({ ranks, rival, href }: { ranks: MatchRanks; rival: Pic
     <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5">
       <div className="flex items-center justify-between gap-3 bg-negro px-4 py-2.5 text-white">
         <h2 className="sport inline-flex items-center gap-2 text-lg font-black text-white"><Trophy size={16} className="text-dorado" /> Así llegan</h2>
-        <Link href={href} prefetch className="inline-flex items-center gap-1 text-xs font-bold text-dorado hover:underline">Clasificación <ChevronRight size={14} /></Link>
+        <Link href={href} className="inline-flex items-center gap-1 text-xs font-bold text-dorado hover:underline">Clasificación <ChevronRight size={14} /></Link>
       </div>
       <ol>
         {rows.map(({ key, r, name, mine }) => (

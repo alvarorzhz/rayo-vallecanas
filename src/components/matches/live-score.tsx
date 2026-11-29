@@ -12,6 +12,8 @@ import { LocutorToggle } from "@/components/matches/locutor-toggle";
  * cada 15 segundos (solo con la pantalla a la vista) y lo reparte al marcador y a la lista de jugadas.
  */
 const POLL_MS = 15_000;
+/** 4.38.2 · Esperando el pitido inicial basta con mirar cada minuto (cada consulta gasta servidor). */
+const WAIT_MS = 60_000;
 const WAIT_KEY = "rv-directo-desde-";
 type Store = { view: LiveView; subs: Set<() => void>; stop: (() => void) | null };
 const stores = new Map<string, Store>();
@@ -170,8 +172,8 @@ export function LiveFeed({ matchId, initial, kickoff = null }: { matchId: string
 
 /**
  * 4.20.2 · Con Inicio ya abierta antes del pitido inicial no había marcador que vigilar, así que el directo
- * (y la pantalla ¡GOOOL!) no salía hasta recargar. Este vigilante mira cada 15 segundos, solo con la
- * pantalla a la vista, y en cuanto quien lleva el acta da el pitido inicial, pone la portada al día.
+ * (y la pantalla ¡GOOOL!) no salía hasta recargar. Este vigilante mira cada minuto (4.38.2; antes cada 15 s, todo
+ * el día del partido), solo con la pantalla a la vista, y en cuanto quien lleva el acta da el pitido inicial, pone la portada al día.
  */
 export function LiveWaiter({ matchId, refreshAt = null }: { matchId: string; refreshAt?: string | null }) {
   const router = useRouter();
@@ -198,7 +200,7 @@ export function LiveWaiter({ matchId, refreshAt = null }: { matchId: string; ref
         }
       } catch { /* sin conexión: otra vuelta */ }
     };
-    const timer = setInterval(check, POLL_MS);
+    const timer = setInterval(check, WAIT_MS);
     const onVisible = () => { if (document.visibilityState === "visible") check(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };

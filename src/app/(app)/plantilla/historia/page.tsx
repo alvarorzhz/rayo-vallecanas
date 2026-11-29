@@ -65,7 +65,7 @@ export default async function HistoryPage() {
             <h2 className="sport mb-3 flex items-center gap-2 text-2xl font-black"><Trophy size={22} className="anim-trophy text-dorado" /> Récords del club</h2>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {records.map(({ label, c, n, unit }, i) => (
-                <Link key={label} href={href(c.last)} prefetch style={{ animationDelay: `${i * 100}ms` }} className="anim-deal franja relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:-translate-y-0.5">
+                <Link key={label} href={href(c.last)} style={{ animationDelay: `${i * 100}ms` }} className="anim-deal franja relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:-translate-y-0.5">
                   <div className="relative flex items-center gap-3">
                     {c.player.photo_url ? (
                       // eslint-disable-next-line @next/next/no-img-element

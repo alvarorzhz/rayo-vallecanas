@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { needsReload } from "@/lib/app-settings";
 
 const KEY = "rv_reload_seen";
-const EVERY = 15_000;
+const EVERY = 60_000;
 
 /** Borra las cachés de la app y recarga con la última versión. */
 async function hardReload() {
@@ -31,7 +31,7 @@ function check(reloadAt: string | null): boolean {
  * 4.31.0 · Los mandos llegan a cada móvil sin esperar:
  * · «Forzar actualización»: si la marca es nueva para este móvil, se recarga con la última versión.
  * · Cualquier otro cambio (mensaje fijo, apartados apagados…): se refresca la pantalla por detrás.
- * Se mira al abrir la app, al cambiar de pantalla y al volver a la app (como mucho cada 15 s).
+ * Se mira al abrir la app, al cambiar de pantalla y al volver a la app (como mucho cada minuto).
  */
 export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stamp: string | null }) {
   const router = useRouter();

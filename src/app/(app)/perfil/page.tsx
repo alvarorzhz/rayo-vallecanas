@@ -34,7 +34,7 @@ export default async function ProfilePage() {
           </div>
         </Hero>
         {player && (
-          <Link href={`/plantilla/${player.id}`} prefetch className="card group flex items-center gap-3 hover:ring-rojo/40">
+          <Link href={`/plantilla/${player.id}`} className="card group flex items-center gap-3 hover:ring-rojo/40">
             <Shirt size={22} className="text-rojo" />
             <span className="flex-1">
               <span className="block font-bold">Mi ficha de jugador</span>
@@ -45,7 +45,7 @@ export default async function ProfilePage() {
         )}
         {myFee && <MyFeeCard fee={myFee} />}
         {!s.off("polls") && (
-          <Link href="/votaciones" prefetch className="card group flex items-center gap-3 hover:ring-rojo/40">
+          <Link href="/votaciones" className="card group flex items-center gap-3 hover:ring-rojo/40">
             <Vote size={22} className="text-rojo" />
             <span className="flex-1">
               <span className="block font-bold">Votaciones</span>

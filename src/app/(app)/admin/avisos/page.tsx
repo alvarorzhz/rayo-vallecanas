@@ -42,7 +42,7 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Avisos" subtitle="Manda una notificación o lanza una votación al móvil de los miembros del equipo."
-        actions={<Link href="/votaciones" prefetch className="btn-ghost px-3 py-1.5 text-sm"><Vote size={15} className="text-rojo" /> Ver votaciones{openPolls ? ` (${openPolls} abierta${openPolls > 1 ? "s" : ""})` : ""}</Link>} />
+        actions={<Link href="/votaciones" className="btn-ghost px-3 py-1.5 text-sm"><Vote size={15} className="text-rojo" /> Ver votaciones{openPolls ? ` (${openPolls} abierta${openPolls > 1 ? "s" : ""})` : ""}</Link>} />
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <section className="card space-y-4">
           <div role="tablist" className="flex gap-1 rounded-xl bg-gris p-1">

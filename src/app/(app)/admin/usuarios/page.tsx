@@ -47,7 +47,7 @@ export default async function UsersPage() {
           const def = byKey.get(profileKey(u));
           return (
             <li key={u.id}>
-              <Link href={`/admin/usuarios/${u.id}`} prefetch className="card carnet group flex h-full items-stretch gap-0 overflow-hidden p-0 sm:p-0">
+              <Link href={`/admin/usuarios/${u.id}`} className="card carnet group flex h-full items-stretch gap-0 overflow-hidden p-0 sm:p-0">
                 <span aria-hidden className={`w-2 shrink-0 ${bandOf(def?.base ?? u.role).split(" ")[0]}`} />
                 <div className="flex min-w-0 flex-1 items-center gap-3 p-3">
                   <Avatar name={u.full_name} url={u.avatar_url} size={48} className={u.active ? "" : "opacity-40 grayscale"} />

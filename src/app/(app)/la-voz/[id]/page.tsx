@@ -76,7 +76,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
         actions={
           <>
             {a.status === "published" && <ShareButton title={a.title} url={a.is_public && a.public_slug ? `/noticias/${a.public_slug}` : undefined} />}
-            {canEdit && <Link href={`/la-voz/${a.id}/editar`} prefetch className="btn-ghost !px-3 !py-1.5 text-xs"><Pencil size={14} /> Editar</Link>}
+            {canEdit && <Link href={`/la-voz/${a.id}/editar`} className="btn-ghost !px-3 !py-1.5 text-xs"><Pencil size={14} /> Editar</Link>}
           </>
         }
         press={press}

@@ -34,7 +34,7 @@ function JornadaCard({ j }: { j: Jornada }) {
     <section className="card anim-rise space-y-3" aria-label="La jornada">
       <div className="flex items-center justify-between gap-2">
         <h2 className="sport flex items-center gap-2 text-lg font-black"><Table2 size={18} className="text-rojo" /> La {j.round.toLowerCase()}</h2>
-        <Link href="/partidos?ver=clasificacion" prefetch className="text-xs font-bold text-rojo hover:underline">Clasificación →</Link>
+        <Link href="/partidos?ver=clasificacion" className="text-xs font-bold text-rojo hover:underline">Clasificación →</Link>
       </div>
       <div className="flex items-center gap-3">
         <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${tone}`}><Arrow size={24} strokeWidth={3} /></span>

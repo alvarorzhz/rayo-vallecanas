@@ -40,9 +40,9 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
 
       {/* Secciones del periódico */}
       <nav aria-label="Secciones" className={`${strip ? "" : "news-rule-thin "}mt-3 flex gap-1 overflow-x-auto pb-1 pt-2 text-[13px] font-bold`}>
-        <Link href="/la-voz" prefetch className={`shrink-0 rounded-full px-3 py-1 ${!kind ? "bg-[#141210] text-white" : "hover:bg-black/5"}`}>Portada</Link>
+        <Link href="/la-voz" className={`shrink-0 rounded-full px-3 py-1 ${!kind ? "bg-[#141210] text-white" : "hover:bg-black/5"}`}>Portada</Link>
         {KINDS.map((k) => (
-          <Link key={k.key} href={`/la-voz?tipo=${k.key}`} prefetch className={`shrink-0 rounded-full px-3 py-1 ${kind === k.key ? "bg-[#141210] text-white" : "hover:bg-black/5"}`}>{k.plural}</Link>
+          <Link key={k.key} href={`/la-voz?tipo=${k.key}`} className={`shrink-0 rounded-full px-3 py-1 ${kind === k.key ? "bg-[#141210] text-white" : "hover:bg-black/5"}`}>{k.plural}</Link>
         ))}
       </nav>
 
@@ -54,17 +54,17 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap items-center gap-2">
             <p className="news-kicker mr-auto text-xs">Redacción</p>
             {pending && (
-              <Link href={`/la-voz/nueva?tipo=cronica&partido=${pending.id}`} prefetch className="btn-dark !py-2 text-sm">
+              <Link href={`/la-voz/nueva?tipo=cronica&partido=${pending.id}`} className="btn-dark !py-2 text-sm">
                 <Sparkles size={16} /> Crónica vs {pending.rival}
               </Link>
             )}
-            {s.can("news", "create") && <Link href="/la-voz/nueva" prefetch className="btn-primary !py-2 text-sm"><PenLine size={16} /> Escribir</Link>}
+            {s.can("news", "create") && <Link href="/la-voz/nueva" className="btn-primary !py-2 text-sm"><PenLine size={16} /> Escribir</Link>}
           </div>
           {drafts.length > 0 && (
             <ul className="mt-2 divide-y divide-[#141210]/10">
               {drafts.map((d) => (
                 <li key={d.id}>
-                  <Link href={`/la-voz/${d.id}/editar`} prefetch className="flex items-baseline gap-2 py-2 hover:text-rojo">
+                  <Link href={`/la-voz/${d.id}/editar`} className="flex items-baseline gap-2 py-2 hover:text-rojo">
                     <span className="badge shrink-0 bg-amber-100 text-amber-800">Borrador</span>
                     <span className="news-head min-w-0 flex-1 truncate font-bold">{d.title}</span>
                     <span className="news-meta shrink-0">{kickerOf(d)} · {newsDate(d.updated_at)}</span>

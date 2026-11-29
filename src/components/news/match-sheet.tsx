@@ -79,7 +79,7 @@ export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?
         {!played && f.callup.length > 0 && <p><span className="font-bold">Convocados ({f.callup.length}):</span> {f.callup.join(", ")}</p>}
         <p className="border-t border-[#141210]/15 pt-2 text-[12px] text-[#141210]/60">{[f.venue, f.date + (f.kickoff ? `, ${f.kickoff}` : "")].filter(Boolean).join(" · ")}</p>
         {played && !sheet.report && <p className="text-xs text-[#141210]/60">El acta de este partido aún no está rellena.</p>}
-        {link && <Link href={`/partidos/${m.id}`} prefetch className="inline-block text-xs font-bold text-rojo hover:underline">Ver el partido →</Link>}
+        {link && <Link href={`/partidos/${m.id}`} className="inline-block text-xs font-bold text-rojo hover:underline">Ver el partido →</Link>}
       </div>
     </aside>
   );

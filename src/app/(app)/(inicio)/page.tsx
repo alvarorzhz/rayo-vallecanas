@@ -303,7 +303,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* La Voz del Rayo quiere entrevistarte */}
       {myInterviews.map((iv) => (
-        <Link key={iv.id} href={`/la-voz/entrevista/${iv.id}`} prefetch className="group paper mb-6 flex items-center gap-4 rounded-2xl p-4 shadow-sm ring-1 ring-black/10 transition hover:ring-dorado">
+        <Link key={iv.id} href={`/la-voz/entrevista/${iv.id}`} className="group paper mb-6 flex items-center gap-4 rounded-2xl p-4 shadow-sm ring-1 ring-black/10 transition hover:ring-dorado">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-negro text-dorado ring-2 ring-dorado"><Mic size={22} /></span>
           <span className="min-w-0 flex-1">
             <span className="news-head block text-xs font-bold uppercase tracking-[0.2em] text-rojo">La Voz del Rayo</span>
@@ -326,7 +326,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* Se acabó la liga: el resumen de cada uno */}
       {ended && (
-        <Link href={myPlayerId ? `/partidos/resumen/historias?de=c${ended.competition}` : `/partidos/resumen?de=c${ended.competition}`} prefetch className="group franja relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+        <Link href={myPlayerId ? `/partidos/resumen/historias?de=c${ended.competition}` : `/partidos/resumen?de=c${ended.competition}`} className="group franja relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
           <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-dorado/15 ring-2 ring-dorado"><Award size={24} className="text-dorado" /></span>
           <span className="relative min-w-0 flex-1">
             <span className="sport block text-xs font-black tracking-[0.2em] text-dorado">¡SE ACABÓ EL {ended.name.toUpperCase()}!</span>
@@ -339,7 +339,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* 4.26.0 · Cápsula del tiempo */}
       {capsule && (
-        <Link href={capsule.stage === "open" ? `/partidos/capsula/gala?temporada=${capsule.season.replace("/", "-")}` : `/partidos/capsula?temporada=${capsule.season.replace("/", "-")}`} prefetch
+        <Link href={capsule.stage === "open" ? `/partidos/capsula/gala?temporada=${capsule.season.replace("/", "-")}` : `/partidos/capsula?temporada=${capsule.season.replace("/", "-")}`}
           className="group franja relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
           <CapsuleVault state={capsule.stage === "open" ? "open" : "sealed"} size={56} className="relative" />
           <span className="relative min-w-0 flex-1">
@@ -355,7 +355,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* 4.20.0 · Objetivo de temporada cumplido (3 días) */}
       {goalsWon.length > 0 && (
-        <Link href="/partidos/estadisticas#objetivos" prefetch className="group relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-dorado/35 to-dorado/10 p-4 ring-1 ring-dorado/60 transition hover:shadow-lg">
+        <Link href="/partidos/estadisticas#objetivos" className="group relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-dorado/35 to-dorado/10 p-4 ring-1 ring-dorado/60 transition hover:shadow-lg">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-negro text-2xl" aria-hidden>🎯</span>
           <span className="min-w-0 flex-1">
             <span className="sport block text-xs font-black tracking-[0.2em] text-[#6b5410]">¡OBJETIVO CUMPLIDO!</span>
@@ -372,7 +372,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <div className={`grid gap-3 ${polls.length > 1 ? "lg:grid-cols-2" : ""}`}>
             {polls.slice(0, 2).map((p) => <PollCard key={p.id} p={p} canManage={canManagePolls} compact />)}
           </div>
-          <Link href="/votaciones" prefetch className="inline-block text-sm font-bold text-rojo hover:underline">
+          <Link href="/votaciones" className="inline-block text-sm font-bold text-rojo hover:underline">
             {polls.length > 2 ? `Ver las ${polls.length} votaciones abiertas →` : "Ver votaciones →"}
           </Link>
         </section>
@@ -385,7 +385,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {campaign && summary && (
         <section aria-label="Campaña en marcha" className="mb-6">
           <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-            <Link href={`/loteria/${campaign.id}`} prefetch className="group flex items-center gap-2">
+            <Link href={`/loteria/${campaign.id}`} className="group flex items-center gap-2">
               <Ticket size={18} className="shrink-0 text-rojo" />
               <span className="min-w-0 flex-1 truncate text-sm font-bold">{campaign.name}</span>
               <span className="shrink-0 text-xs font-bold text-rojo transition group-hover:translate-x-0.5">Ver →</span>
@@ -398,7 +398,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </div>
             <Progress value={summary.sold} total={summary.total} />
             {sellNow && (
-              <Link href={`/loteria/${campaign.id}/vender`} prefetch className="btn-primary mt-1 w-full">
+              <Link href={`/loteria/${campaign.id}/vender`} className="btn-primary mt-1 w-full">
                 <ShoppingCart size={18} /> {campaign.kind === "raffle" ? "Nueva venta de rifa" : "Nueva venta de lotería"}
               </Link>
             )}

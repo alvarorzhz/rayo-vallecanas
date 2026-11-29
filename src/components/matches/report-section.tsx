@@ -17,7 +17,7 @@ export function ReportSection({ m, report, canEdit, hideMvp = false }: { m: Matc
           <h2 className="flex items-center gap-2"><ClipboardCheck size={18} className="text-rojo" /> Acta</h2>
           <p className="text-sm text-negro/65">Apunta quién jugó, los goles y las tarjetas: las estadísticas de los cromos salen de aquí. Al guardarla se abre la votación del MVP.</p>
         </div>
-        <Link href={`/partidos/${m.id}/acta`} prefetch className="btn-primary"><ClipboardCheck size={16} /> Rellenar acta</Link>
+        <Link href={`/partidos/${m.id}/acta`} className="btn-primary"><ClipboardCheck size={16} /> Rellenar acta</Link>
       </section>
     );
   }
@@ -33,7 +33,7 @@ export function ReportSection({ m, report, canEdit, hideMvp = false }: { m: Matc
         <h2 className="flex items-center gap-2"><ClipboardCheck size={18} className="text-rojo" /> Acta</h2>
         <div className="flex flex-wrap gap-2">
           <ShareImageButton url={`/api/partidos/${m.id}/imagen`} name={`resultado-${m.match_date}.png`} />
-          {canEdit && <Link href={`/partidos/${m.id}/acta`} prefetch className="btn-ghost px-3 py-1.5 text-sm"><Pencil size={15} /> Editar</Link>}
+          {canEdit && <Link href={`/partidos/${m.id}/acta`} className="btn-ghost px-3 py-1.5 text-sm"><Pencil size={15} /> Editar</Link>}
         </div>
       </div>
 

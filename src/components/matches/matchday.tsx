@@ -167,11 +167,11 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
           {!done && phase !== "live" && <MeetLine m={m} className="text-white/90" />}
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             {canLive && (phase === "day" || phase === "live") && !(over && !live?.started) && (
-              <Link href={`/partidos/${m.id}/directo`} prefetch className="btn-primary"><Radio size={17} /> {over ? "Cerrar el acta en vivo" : live?.started ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</Link>
+              <Link href={`/partidos/${m.id}/directo`} className="btn-primary"><Radio size={17} /> {over ? "Cerrar el acta en vivo" : live?.started ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</Link>
             )}
             {!done && link && phase !== "live" && <a href={link} target="_blank" rel="noopener" className={canLive && phase === "day" ? darkBtn : "btn-primary"}><MapPin size={17} /> Cómo llegar</a>}
             {done && m.report_saved_at && <ShareImageButton url={`/api/partidos/${m.id}/imagen`} name={`resultado-${m.match_date}.png`} />}
-            <Link href={`/partidos/${m.id}`} prefetch className={darkBtn}>{done ? <><ClipboardCheck size={17} /> Ver acta</> : <>Ver partido</>}</Link>
+            <Link href={`/partidos/${m.id}`} className={darkBtn}>{done ? <><ClipboardCheck size={17} /> Ver acta</> : <>Ver partido</>}</Link>
           </div>
           {done && next && next.id !== m.id && (
             <Link href={`/partidos/${next.id}`} prefetch={false}
@@ -263,7 +263,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
     return (
       <div className={`mb-6 grid gap-4 md:grid-cols-2 ${myApp ? "lg:grid-cols-3" : ""}`}>
         {mvp?.open ? (
-          <Link href={`/partidos/${m.id}#mvp`} prefetch className="franja anim-rise relative flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+          <Link href={`/partidos/${m.id}#mvp`} className="franja anim-rise relative flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
             <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-dorado/15 ring-2 ring-dorado"><Star size={30} className="fill-dorado text-dorado" /></span>
             <div className="relative min-w-0 flex-1">
               <p className="sport flex items-center gap-1 text-xs font-black tracking-widest text-dorado">VOTACIÓN DEL MVP · {timeLeft(mvp.closes_at).toUpperCase()}</p>
@@ -285,7 +285,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
           <div className="card anim-rise flex items-center gap-3 text-sm text-negro/70">
             <ClipboardCheck size={22} className="shrink-0 text-rojo" />
             <span className="flex-1">{m.report_saved_at ? (mvp ? "La votación del MVP terminó sin ganador: lo decide un gestor." : "El acta ya está, pero sin MVP.") : "Falta el acta: con ella salen los goleadores, la votación del MVP y la imagen para compartir."}</span>
-            {canEdit && !m.report_saved_at && <Link href={`/partidos/${m.id}/acta`} prefetch className="btn-primary shrink-0 px-3 py-1.5 text-sm">Rellenar</Link>}
+            {canEdit && !m.report_saved_at && <Link href={`/partidos/${m.id}/acta`} className="btn-primary shrink-0 px-3 py-1.5 text-sm">Rellenar</Link>}
           </div>
         )}
         <div className="card anim-rise" style={{ animationDelay: "80ms" }}>
@@ -322,7 +322,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
         {!published ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gris p-3 text-sm text-negro/75">
             <span>La convocatoria aún no está publicada. Te avisaremos en cuanto salga.</span>
-            {canEdit && <Link href={`/partidos/${m.id}/convocatoria`} prefetch className="btn-primary px-3 py-1.5 text-sm">Preparar</Link>}
+            {canEdit && <Link href={`/partidos/${m.id}/convocatoria`} className="btn-primary px-3 py-1.5 text-sm">Preparar</Link>}
           </div>
         ) : (
           <>

@@ -85,7 +85,7 @@ function Meta({ a, read = false }: { a: ArticleCard; read?: boolean }) {
 /** La noticia grande de la portada. */
 export function LeadStory({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
-    <Link href={href} prefetch className="group block">
+    <Link href={href} className="group block">
       <article className="grid gap-4 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-6">
         <div className="press-in-2 transition duration-300 group-hover:brightness-105"><StoryArt a={a} tall /></div>
         <div className="press-in-3">
@@ -102,7 +102,7 @@ export function LeadStory({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hre
 /** Pieza mediana (con foto). */
 export function StoryCard({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
-    <Link href={href} prefetch className="group block">
+    <Link href={href} className="group block">
       <article>
         <StoryArt a={a} />
         <p className="news-kicker mt-3 text-xs">{kickerOf(a)}</p>
@@ -117,7 +117,7 @@ export function StoryCard({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hre
 /** Pieza pequeña, solo texto (la columna de «Más noticias»). */
 export function StoryLine({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
-    <Link href={href} prefetch className="group block py-3">
+    <Link href={href} className="group block py-3">
       <p className="news-kicker text-[11px]">{kickerOf(a)}</p>
       <h3 className="news-head text-lg font-bold leading-tight group-hover:text-rojo">{a.title}</h3>
       <Meta a={a} />
@@ -128,7 +128,7 @@ export function StoryLine({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hre
 /** Pieza pequeña con foto a la izquierda (el «Más de La Voz del Rayo» del final de cada noticia). */
 export function StoryThumb({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
-    <Link href={href} prefetch className="group grid grid-cols-[7.5rem_1fr] items-center gap-3 py-3 sm:grid-cols-[9rem_1fr]">
+    <Link href={href} className="group grid grid-cols-[7.5rem_1fr] items-center gap-3 py-3 sm:grid-cols-[9rem_1fr]">
       <div className="overflow-hidden transition duration-300 group-hover:brightness-105"><StoryArt a={a} /></div>
       <div className="min-w-0">
         <p className="news-kicker text-[11px]">{kickerOf(a)}</p>

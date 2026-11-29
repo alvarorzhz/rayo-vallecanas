@@ -45,7 +45,7 @@ export function Pitch({ roster, hrefFor }: { roster: RosterEntry[]; hrefFor: (id
                 {players.map((r, pi) => {
                   const dim = r.status !== "active";
                   return (
-                    <Link key={r.id} href={hrefFor(r.player_id)} prefetch style={{ animationDelay: `${(rows.length - 1 - li) * 160 + pi * 70}ms` }}
+                    <Link key={r.id} href={hrefFor(r.player_id)} style={{ animationDelay: `${(rows.length - 1 - li) * 160 + pi * 70}ms` }}
                       className="anim-walkout group flex w-[4.4rem] flex-col items-center text-center transition hover:-translate-y-0.5 sm:w-20">
                       <span className="relative drop-shadow-[0_6px_6px_rgba(0,0,0,0.45)] transition group-hover:scale-110">
                         <Jersey number={r.number} goalkeeper={l.key === "GK"} size={50} dim={dim} />

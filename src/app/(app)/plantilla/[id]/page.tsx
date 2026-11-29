@@ -219,7 +219,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           </div>
           {(isManager || (member && member.status !== "left")) && (
             <div className="flex flex-wrap justify-center gap-2 sm:flex-col sm:self-start">
-              {isManager && <Link href={`/plantilla/${id}/editar?temporada=${seasonSlug(season)}`} prefetch className="btn-primary"><Pencil size={16} /> Editar</Link>}
+              {isManager && <Link href={`/plantilla/${id}/editar?temporada=${seasonSlug(season)}`} className="btn-primary"><Pencil size={16} /> Editar</Link>}
               {/* Presentación del fichaje, para volver a verla o enseñarla */}
               {member && member.status !== "left" && <SigningReplay entry={{ ...member, player }} me={s.user.id} />}
             </div>

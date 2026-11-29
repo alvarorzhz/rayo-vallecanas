@@ -30,7 +30,7 @@ export function Masthead({ count, size = "lg", href, stamp }: { count?: number; 
         </div>
         <div className="masthead-rule" />
         <div className="py-2.5 sm:py-3">
-          {href ? <Link href={href} prefetch aria-label={NEWS_NAME} className="block hover:opacity-90">{title}</Link> : <h1>{title}</h1>}
+          {href ? <Link href={href} aria-label={NEWS_NAME} className="block hover:opacity-90">{title}</Link> : <h1>{title}</h1>}
         </div>
         <div className="masthead-rule" />
         <p className="news-meta pt-1.5 text-center first-letter:uppercase">{date}</p>

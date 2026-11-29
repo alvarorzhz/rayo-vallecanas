@@ -98,7 +98,7 @@ export default async function OfficeDesk() {
           <ul className="mt-1 space-y-1">
             {todo.map((t) => (
               <li key={t.href + t.text}>
-                <Link href={t.href} prefetch className="group flex items-center gap-2 text-sm font-semibold hover:text-rojo">
+                <Link href={t.href} className="group flex items-center gap-2 text-sm font-semibold hover:text-rojo">
                   <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-rojo" />
                   <span className="min-w-0 flex-1">{t.text}</span>
                   <span aria-hidden className="text-negro/30 transition group-hover:translate-x-0.5 group-hover:text-rojo">→</span>
@@ -113,7 +113,7 @@ export default async function OfficeDesk() {
       <ul className="stagger grid gap-x-4 gap-y-5 sm:grid-cols-2">
         {folders.map((f) => (
           <li key={f.href}>
-            <Link href={f.href} prefetch style={{ "--tab": f.tab } as React.CSSProperties}
+            <Link href={f.href} style={{ "--tab": f.tab } as React.CSSProperties}
               className="card desk-folder group flex h-full items-start gap-3">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gris text-rojo ring-1 ring-black/5 transition group-hover:bg-rojo group-hover:text-white">
                 <f.icon size={24} />

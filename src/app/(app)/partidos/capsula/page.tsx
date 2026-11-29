@@ -39,7 +39,7 @@ export default async function CapsulePage({ searchParams }: { searchParams: Prom
   const seasonNav = seasons.length > 1 && (
     <nav aria-label="Temporadas" className="mb-4 flex flex-wrap gap-2">
       {seasons.map((x) => (
-        <Link key={x} href={`/partidos/capsula?temporada=${seasonSlug(x)}`} prefetch
+        <Link key={x} href={`/partidos/capsula?temporada=${seasonSlug(x)}`}
           className={`sport rounded-full px-3 py-1 text-sm font-black ring-1 ${x === season ? "tab-on bg-negro text-white ring-negro" : "bg-white ring-black/10"}`}>{x}</Link>
       ))}
     </nav>
@@ -88,7 +88,7 @@ export default async function CapsulePage({ searchParams }: { searchParams: Prom
         <PageHeader title={`Cápsula ${capsule.season}`} subtitle={<>Abierta el <b>{fechaLarga(opensAt)}</b></>} back={{ href: "/partidos", label: "Partidos" }} />
         {seasonNav}
         <div className="mx-auto max-w-2xl space-y-6">
-          <Link href={galaHref} prefetch className="group franja relative flex items-center gap-4 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl transition hover:-translate-y-0.5">
+          <Link href={galaHref} className="group franja relative flex items-center gap-4 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl transition hover:-translate-y-0.5">
             <CapsuleVault state="open" size={84} />
             <span className="relative min-w-0 flex-1">
               <span className="sport block text-xs font-black tracking-[0.25em] text-dorado">¡SE ABRIÓ LA CÁPSULA!</span>

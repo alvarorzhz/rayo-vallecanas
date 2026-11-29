@@ -59,13 +59,13 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
 
       <nav aria-label="Qué resumen" className="mb-3 flex flex-wrap gap-2">
         {comps.map((c) => (
-          <Link key={c.competition} href={link({ de: `c${c.competition}` })} prefetch
+          <Link key={c.competition} href={link({ de: `c${c.competition}` })}
             className={`sport rounded-full px-3 py-1 text-sm font-black ring-1 ${slug === `c${c.competition}` ? "tab-on bg-negro text-white ring-negro" : "bg-white ring-black/10"}`}>
             {competitionShort(c.name)}{c.season ? ` ${c.season}` : ""}{c.finished ? "" : " · en juego"}
           </Link>
         ))}
         {seasons.map((x) => (
-          <Link key={x} href={link({ de: seasonSlug(x) })} prefetch
+          <Link key={x} href={link({ de: seasonSlug(x) })}
             className={`sport rounded-full px-3 py-1 text-sm font-black ring-1 ${slug === seasonSlug(x) ? "tab-on bg-negro text-white ring-negro" : "bg-white ring-black/10"}`}>Temporada {x}</Link>
         ))}
       </nav>
@@ -114,10 +114,10 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
               ))}
             </div>
             <div className="relative mt-4 flex flex-wrap gap-2">
-              <Link href={`/partidos/resumen/historias?${new URLSearchParams({ de: slug, jugador: who.player_id })}`} prefetch
+              <Link href={`/partidos/resumen/historias?${new URLSearchParams({ de: slug, jugador: who.player_id })}`}
                 className="btn-primary px-3 py-1.5 text-sm"><Play size={15} className="fill-current" /> {who.player.user_id === s.user.id ? "Ver mi Rayo Wrapped" : "Ver su Rayo Wrapped"}</Link>
               {capsule?.stage === "open" && !s.off("capsule") && (
-                <Link href={`/partidos/capsula/gala?temporada=${seasonSlug(season)}`} prefetch
+                <Link href={`/partidos/capsula/gala?temporada=${seasonSlug(season)}`}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-sm font-bold text-dorado ring-1 ring-dorado/60 hover:bg-white/15">🔓 Cápsula del tiempo</Link>
               )}
               <ShareImageButton url={`/api/resumen/${who.player_id}/${slug}`} name={`resumen-${shirtName(who.player).toLowerCase().replace(/\s+/g, "-")}.jpg`} title="Imagen del resumen" />
