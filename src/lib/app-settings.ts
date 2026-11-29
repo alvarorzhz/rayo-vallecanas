@@ -102,3 +102,13 @@ export function needsReload(seen: string | null, reloadAt: string | null): boole
   const before = seen === "0" ? 0 : new Date(seen).getTime();
   return !Number.isNaN(before) && new Date(reloadAt).getTime() > before;
 }
+
+/**
+ * 4.38.5 · ¿Hay una versión nueva publicada que este móvil aún no tiene? Con los refrescos más espaciados de 4.38.2
+ * la app abierta podía seguir días con la versión vieja (y sin la ventana de Novedades). Se recarga una sola vez por
+ * versión (`tried`), para no entrar en bucle si el servidor aún contesta con la vieja.
+ */
+export function needsVersionReload(mine: string, server: string | null | undefined, tried: string | null): boolean {
+  if (!server || server === mine) return false;
+  return tried !== server;
+}
