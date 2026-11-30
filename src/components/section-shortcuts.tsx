@@ -3,7 +3,9 @@ import type { LucideIcon } from "lucide-react";
 
 /**
  * 4.31.2 · Accesos de la cabecera de una pestaña (Partidos, Plantilla): el mismo bloque en todas,
- * como mucho 4 baldosas iguales en una fila, con el icono rojo en su cuadrado y la etiqueta debajo.
+ * como mucho 4 baldosas iguales en una fila.
+ * 4.40.0 · Cada baldosa es una entrada de estadio: cabecera negra con la franja y el icono en dorado,
+ * los mordiscos del troquel y la línea de corte, y la etiqueta en el talón (clases .stub-* en globals.css).
  * Una baldosa con `menu` abre un desplegable en vez de ir a una página (por ejemplo, Exportar).
  */
 export type Shortcut = {
@@ -20,15 +22,17 @@ export type Shortcut = {
 export const SHORTCUTS_MAX = 4;
 
 const TILE =
-  "group relative flex h-full flex-col items-center justify-center gap-1.5 rounded-2xl bg-white px-0.5 py-2.5 text-center text-[11.5px] font-bold leading-tight max-[380px]:text-[10px] max-[380px]:tracking-tight shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-rojo/40 active:scale-[0.97] sm:text-xs";
+  "stub group relative block h-full text-center text-[11.5px] font-bold leading-tight max-[380px]:text-[10px] max-[380px]:tracking-tight transition hover:-translate-y-0.5 active:scale-[0.97] sm:text-xs";
 
 function Inner({ icon: Icon, label, badge }: Shortcut) {
   return (
     <>
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rojo/10 text-rojo transition group-hover:bg-rojo group-hover:text-white">
-        <Icon size={20} />
+      <span className="stub-ticket">
+        <span className="stub-head">
+          <Icon size={20} className="relative transition group-hover:scale-110" />
+        </span>
+        <span className="stub-label">{label}</span>
       </span>
-      <span>{label}</span>
       {badge != null && badge > 0 && (
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-black text-white ring-2 ring-gris">{badge}</span>
       )}

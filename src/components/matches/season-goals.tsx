@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Pencil } from "lucide-react";
 import type { GoalCard } from "@/lib/season-goals-server";
 import { GoalDone } from "@/components/fx/goal-done";
+import { Progress } from "@/components/ui";
 
 /** 4.20.0 · Objetivos de la temporada con su barra (Estadísticas y la página de objetivos). */
 export function SeasonGoals({ goals, season, canEdit, editHref }: { goals: GoalCard[]; season: string; canEdit: boolean; editHref?: string }) {
@@ -39,8 +40,8 @@ export function SeasonGoals({ goals, season, canEdit, editHref }: { goals: GoalC
                 </div>
                 {g.done && <GoalDone id={g.id} />}
                 {!g.done && (
-                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-black/5">
-                    <div className="anim-fill h-full rounded-full bg-rojo" style={{ width: `${g.pct}%` }} />
+                  <div className="mt-2.5">
+                    <Progress value={g.pct} total={100} />
                   </div>
                 )}
                 {!g.done && g.hint && <p className="mt-1 text-[11px] text-negro/60">{g.hint}</p>}

@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.40.0",
+    date: "2026-11-30",
+    title: "Más Rayo en cada pantalla",
+    changes: [
+      "La barra de abajo (y el menú del ordenador) estrena iconos dibujados para el club: el escudo con el rayo en Inicio, el calendario con balón en Partidos, la camiseta con la franja en Plantilla, el boleto en Sorteos, las monedas en Finanzas y la pizarra táctica en Gestión. En la pestaña en la que estás, el detalle se pinta en dorado.",
+      "Los accesos de arriba de Partidos y Plantilla (Estadísticas, Porra, Cápsula, Liga, Historia…) son ahora entradas de estadio, con la franja, el troquel y la línea de corte.",
+      "Las barras de progreso de los sorteos y de los objetivos de la temporada son una franja de césped: el balón rueda hasta donde se ha llegado y la portería espera al final. Al 100 %, el balón entra y la red se mueve.",
+      "Al cambiar de pantalla, arriba rueda un balón que deja una estela dorada mientras carga.",
+    ],
+  },
+  {
     version: "4.39.2",
     date: "2026-11-30",
     title: "La Voz, con más vida en la barra",
