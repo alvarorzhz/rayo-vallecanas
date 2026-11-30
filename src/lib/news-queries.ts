@@ -68,6 +68,13 @@ export async function fetchArticle(supabase: DB, id: string): Promise<ArticleCar
   return data ? (await withSponsors([data]))[0] : null;
 }
 
+/** 4.39.2 · Fecha de la última pieza publicada (para el sello «¡Nuevo!» de la cabecera). */
+export async function fetchLatestNewsAt(supabase: DB): Promise<string | null> {
+  const { data } = await supabase.from("news_articles").select("published_at").eq("status", "published")
+    .order("published_at", { ascending: false }).limit(1).maybeSingle<{ published_at: string | null }>();
+  return data?.published_at ?? null;
+}
+
 /** Cuántas piezas hay publicadas (el número de la cabecera). */
 export async function countPublished(supabase: DB) {
   const { count } = await supabase.from("news_articles").select("id", { count: "exact", head: true }).eq("status", "published");
