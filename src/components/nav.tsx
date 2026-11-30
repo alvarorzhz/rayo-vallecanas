@@ -2,14 +2,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Home, Ticket, ShoppingBag, Users, ScrollText, Wallet, Shirt, CalendarDays, LogOut, Settings, Newspaper } from "lucide-react";
+import { ShoppingBag, Users, ScrollText, LogOut, Newspaper } from "lucide-react";
+import { BoardIcon, CoinsIcon, CrestIcon, KitIcon, MatchdayIcon, TicketIcon } from "@/components/club-icons";
 import { signOut } from "@/app/login/actions";
 import { Avatar } from "@/components/avatar";
 import { CrestEgg } from "@/components/easter-eggs";
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; soon?: boolean; mobile?: boolean; also?: string[]; not?: string[] };
 
-const ICONS = { Home, Ticket, ShoppingBag, Users, ScrollText, Wallet, Shirt, CalendarDays, Settings, Newspaper };
+// 4.40.0 · Las pestañas principales llevan los iconos propios del club (components/club-icons.tsx)
+const ICONS = { Home: CrestIcon, Ticket: TicketIcon, ShoppingBag, Users, ScrollText, Wallet: CoinsIcon, Shirt: KitIcon, CalendarDays: MatchdayIcon, Settings: BoardIcon, Newspaper };
+/** El detalle del icono (rayo, balón, franja…) en dorado en la pestaña activa. */
+const GOLD = { "--a": "var(--color-dorado)" } as React.CSSProperties;
 
 function isActive(path: string, href: string, also: string[] = [], not: string[] = []) {
   const under = (h: string) => path === h || path.startsWith(h + "/");
@@ -49,7 +53,7 @@ export function Sidebar({ items, name, role, version, avatar }: { items: NavItem
               }`}
             >
               {active && <span aria-hidden className="absolute -right-2 top-0 h-full w-5 -skew-x-[20deg] bg-dorado/80" />}
-              <Icon size={18} className="transition group-hover:scale-110" /> {it.label}
+              <span style={active ? GOLD : undefined} className="flex"><Icon size={18} className="transition group-hover:scale-110" /></span> {it.label}
             </Link>
           );
         })}
@@ -110,7 +114,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             aria-current={active ? "page" : undefined}
             className={`nav-tab relative flex min-w-0 flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold transition-colors duration-200 ${active ? "text-white" : "text-white/50"}`}
           >
-            <span className="nav-ico flex h-8 w-12 items-center justify-center">
+            <span className="nav-ico flex h-8 w-12 items-center justify-center" style={active ? GOLD : undefined}>
               <Icon key={active ? "on" : "off"} size={20} className={active ? "nav-ico-on" : ""} />
             </span>
             <span className="max-w-full truncate px-1">{it.label}</span>

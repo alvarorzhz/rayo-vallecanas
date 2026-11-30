@@ -111,14 +111,38 @@ export function Empty({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Barra de progreso (lo vendido de un sorteo, los objetivos de la temporada).
+ * 4.40.0 · Es una franja de césped recién segado: el balón rueda hasta donde se ha llegado y la portería
+ * espera al final. Al 100 % el balón entra en la portería y la red se mueve. Estilos .pitch-* en globals.css.
+ */
 export function Progress({ value, total }: { value: number; total: number }) {
-  const pct = total ? Math.round((value / total) * 100) : 0;
+  const pct = total ? Math.min(100, Math.max(0, Math.round((value / total) * 100))) : 0;
+  const goal = pct >= 100;
   return (
-    <div className="h-2.5 w-full overflow-hidden rounded-full bg-black/10">
-      <div
-        className="h-full origin-left animate-[grow_0.8s_cubic-bezier(0.22,1,0.36,1)_both] rounded-full bg-[repeating-linear-gradient(115deg,var(--color-rojo)_0_10px,var(--color-rojo-oscuro)_10px_14px)]"
-        style={{ width: `${pct}%` }}
-      />
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      aria-label={`${pct} %`}
+      className={`pitch ${goal ? "is-goal" : ""}`}
+      style={{ "--p": `${pct}%` } as React.CSSProperties}
+    >
+      <div className="pitch-track">
+        <div className="pitch-grass" style={{ width: `${pct}%` }} />
+      </div>
+      <svg viewBox="0 0 24 24" className="pitch-goal" fill="none" stroke="currentColor" strokeLinejoin="round" aria-hidden>
+        <g className="pitch-net" strokeWidth={0.7} opacity={0.5}>
+          <path d="M6 8h12M6 11h12M6 14h12M6 17h12M9 5v15M12 5v15M15 5v15" />
+        </g>
+        <path d="M3 20V5h18v15" strokeWidth={1.9} />
+      </svg>
+      <svg viewBox="0 0 32 32" className="pitch-ball" aria-hidden>
+        <circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#080808" strokeWidth="2" />
+        <path d="M16 9.5l5.6 4.1-2.1 6.6h-7l-2.1-6.6z" fill="#080808" />
+        <path d="M16 9.5V3.2M21.6 13.6l6-2M19.5 20.2l3.8 5.2M12.5 20.2l-3.8 5.2M10.4 13.6l-6-2" stroke="#080808" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
     </div>
   );
 }
