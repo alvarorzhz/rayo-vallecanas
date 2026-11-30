@@ -52,6 +52,8 @@ function campaignFromForm(f: FormData) {
     notes: str(f, "notes") || null,
     prize_text: kind === "raffle" ? str(f, "prize_text").slice(0, 300) || null : null,
     public_purpose: kind === "raffle" ? str(f, "public_purpose").slice(0, 600) || null : null,
+    // 4.42.0 · Casilla «Llevar la recaudación a Finanzas» (marcada salvo que se quite)
+    to_finances: f.get("to_finances") === "1",
   };
 }
 

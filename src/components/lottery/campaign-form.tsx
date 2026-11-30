@@ -152,6 +152,21 @@ export function CampaignForm({
         </div>
       </section>
 
+      <section className="card">
+        <h2 className="mb-2 font-bold">Finanzas</h2>
+        <label className="flex cursor-pointer gap-3">
+          <input type="checkbox" name="to_finances" value="1" defaultChecked={campaign?.to_finances ?? true} className="mt-1 size-4 accent-rojo" />
+          <span>
+            <span className="block font-bold">Llevar la recaudación a Finanzas</span>
+            <span className="block text-sm text-negro/60">
+              Lo normal: lo cobrado se pasa a Finanzas con el botón «Pasar a Finanzas» del sorteo. Quítalo si el dinero no es del
+              club o lo lleváis aparte: las ventas, los cobros y las cuentas de los vendedores se siguen llevando aquí igual, pero
+              nada se apunta en Finanzas.
+            </span>
+          </span>
+        </label>
+      </section>
+
       <FormMessage state={state} />
       <div className="flex justify-end">
         <SubmitButton className="btn-primary w-full sm:w-auto">{campaign ? "Guardar cambios" : "Crear campaña"}</SubmitButton>

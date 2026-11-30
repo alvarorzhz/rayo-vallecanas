@@ -159,6 +159,21 @@ describe("pasar un sorteo a Finanzas", () => {
     await rejects(dani.db.rpc("finance_import_campaign", { p_campaign_id: c.id }), /No tienes permiso/);
   });
 
+  test("un sorteo que no va a Finanzas no se puede pasar, y lo ya pasado se queda", async () => {
+    const { c, gestor, dani } = await raffleWithSales();
+    ok(await gestor.db.rpc("finance_import_campaign", { p_campaign_id: c.id }));
+    ok(await gestor.db.from("lottery_campaigns").update({ to_finances: false }).eq("id", c.id));
+    ok(await dani.db.rpc("lottery_register_sale", { p_campaign_id: c.id, p_buyer_name: "Otro", p_buyer_phone: "611222555", p_buyer_email: null, p_quantity: 1, p_paid_cents: 200 }));
+    await rejects(gestor.db.rpc("finance_import_campaign", { p_campaign_id: c.id }), /no se lleva a Finanzas/);
+    const status = ok(await gestor.db.rpc("finance_campaign_status", { p_campaign_id: c.id })) as { to_finances: boolean; paid_cents: number; transferred_cents: number };
+    assert.deepEqual([status.to_finances, status.paid_cents, status.transferred_cents], [false, 1200, 1000]);
+    assert.deepEqual((await movementsOf(c.id)).map((r) => r.amount_cents), [1000]);
+    // Al volver a marcarlo, se pasa solo lo que faltaba
+    ok(await gestor.db.from("lottery_campaigns").update({ to_finances: true }).eq("id", c.id));
+    ok(await gestor.db.rpc("finance_import_campaign", { p_campaign_id: c.id }));
+    assert.deepEqual((await movementsOf(c.id)).map((r) => r.amount_cents), [1000, 200]);
+  });
+
   test("al eliminar un sorteo ya pasado a Finanzas, los movimientos se quedan (sin enlace)", async () => {
     const { c, gestor } = await raffleWithSales();
     const movId = ok(await gestor.db.rpc("finance_import_campaign", { p_campaign_id: c.id })) as string;

@@ -12,6 +12,7 @@ Producción: proyecto Supabase `cakmcerhielecrfxgdlk`. Para ver qué hay aplicad
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261130000250_campaign_to_finances.sql` | 4.42.0 | Sorteos que no van a Finanzas: `lottery_campaigns.to_finances` (todos los que ya existen quedan en sí); `finance_import_campaign` lo respeta y `finance_campaign_status` lo devuelve | Columna nueva + funciones | Pendiente |
 | `20261130000240_cron_runs.sql` | 4.39.0 | Panel de salud: `cron_runs` apunta cada vez que corre una tarea automática (cuándo, cuánto tardó, si fue bien y un resumen). Solo la ve el superadministrador y solo escribe el servidor | Tabla nueva | 2026-11-30 |
 | `20261129000230_player_suspensions.sql` | 4.38.1 | Sanciones del comité apuntadas a mano en la ficha: `player_suspensions` (partidos y motivo) y `is_manager_role()` (solo gestores y superadmin la apuntan) | Tabla nueva + función | 2026-11-29 |
 | `20261128000220_birthday_plus.sql` | 4.35.0 | Cumpleaños: dedicatoria en `birthday_wishes.message` (se puede editar), `birthday_wishers` la devuelve, y `birthday_greetings` (la felicitación de Don Rayo, una por jugador y año, la escribe el servidor) | Columna + tabla nueva + función | 2026-11-29 |
