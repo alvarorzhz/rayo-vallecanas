@@ -64,7 +64,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <a href="#contenido" className="sr-only z-50 rounded-xl bg-rojo px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Saltar al contenido</a>
       <Sidebar items={items} name={s.profile.full_name} role={s.profile.role_label} version={APP_VERSION} avatar={s.profile.avatar_url} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="franja sticky top-0 z-20 flex items-center justify-between bg-negro px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white shadow-lg lg:hidden">
+        {/* 4.39.1 · Tapa fija y opaca bajo la barra de estado del iPhone: con iOS 26 la zona de la hora se veía
+            difuminada y clara al bajar, porque el sistema solo toma el color de un elemento fijo pegado arriba. */}
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[35] h-[env(safe-area-inset-top)] bg-negro lg:hidden" />
+        {/* z-30: por encima de los accesos de cada pestaña (relative z-20) y de lo que anima con transform. */}
+        <header className="franja sticky top-0 z-30 flex items-center justify-between bg-negro px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white shadow-lg lg:hidden">
           <Link href="/" className="flex min-w-0 items-center gap-2">
             <CrestEgg width={32} height={38} />
             <span className="sport truncate text-xl font-black">

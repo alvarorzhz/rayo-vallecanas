@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.39.1",
+    date: "2026-11-30",
+    title: "La barra de arriba, siempre delante",
+    changes: [
+      "En el móvil, al bajar en Partidos o Plantilla, los botones de arriba (Estadísticas, Porra, Historia, Documentos…) ya no se montan encima de la barra negra con el escudo, La Voz, tu foto y Salir.",
+      "En el iPhone, la zona de la hora queda negra y lisa al bajar, sin el difuminado claro.",
+    ],
+  },
+  {
     version: "4.39.0",
     date: "2026-11-30",
     title: "Más mandos para el superadministrador",
