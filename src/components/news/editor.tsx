@@ -10,6 +10,7 @@ import { ArticleBody } from "@/components/news/article-body";
 import { DEFAULT_BYLINE, FEATURED_HOURS, KINDS, MAX_QUESTION, MAX_QUESTIONS, imageLine, interviewToBody, parseAiReply, type Article, type NewsKind } from "@/lib/news";
 import type { Interview, MatchOption, PlayerOption, SponsorCard } from "@/lib/news-queries";
 import type { AiDraft, NewsState } from "@/app/(app)/la-voz/actions";
+import { asideKeyFor, copyDate, copyIsUseless, describeCopy, draftKeyFor, hasContent, parseCopy, type DraftCopy, type Snap } from "@/lib/news-draft";
 
 /**
  * Lo más que se espera a la IA desde el móvil. El servidor se rinde a los 50 s y contesta con el motivo; esto es solo
@@ -98,25 +99,35 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
   const snap: Snap = { kind, matchId, playerId, sponsorId, kicker, title, summary, body, byline, notes, cover, caption, questions };
   const snapJson = JSON.stringify(snap);
   const firstSnap = useRef(snapJson);
-  const draftKey = `rv-voz-${a?.id ?? "nueva"}`;
-  const [recover, setRecover] = useState<{ snap: Snap; at: number } | null>(null);
+  const draftKey = draftKeyFor(a?.id);
+  const asideKey = asideKeyFor(draftKey);
+  // 4.41.2 · La copia que se ofrece recuperar vive aparte (asideKey) y lo que se escribe se sigue guardando aunque el
+  // aviso esté a la vista. `undo`: es lo que había en pantalla antes de recuperar, para poder volver a ello.
+  const [recover, setRecover] = useState<(DraftCopy & { undo?: boolean }) | null>(null);
   useEffect(() => {
-    const saved = readLocal(draftKey);
+    const savedAt = a ? Date.parse(a.updated_at) : null;
     if (a) forgetSavedCopies(a);
-    if (!saved) return;
-    if (JSON.stringify(saved.snap) === firstSnap.current || (a && saved.at <= Date.parse(a.updated_at))) dropLocal(draftKey);
-    else setRecover(saved);
+    // Lo que se dejó escrito la vez anterior pasa a ser la copia que se ofrece (así no lo pisa lo que se escriba ahora)
+    const own = readLocal(draftKey);
+    if (own) {
+      if (!copyIsUseless(own, firstSnap.current, savedAt) && hasContent(own.snap)) writeCopy(asideKey, own);
+      dropLocal(draftKey);
+    }
+    const aside = readLocal(asideKey);
+    if (!aside) return;
+    if (copyIsUseless(aside, firstSnap.current, savedAt) || !hasContent(aside.snap)) dropLocal(asideKey);
+    else setRecover(aside);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const latest = useRef<string | null>(null);
-  latest.current = recover || snapJson === firstSnap.current ? null : snapJson;
+  latest.current = snapJson === firstSnap.current ? null : snapJson;
   const flush = () => { if (latest.current) writeLocal(draftKey, latest.current); };
   useEffect(() => {
     if (!latest.current) return;
     const t = setTimeout(flush, 600);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [snapJson, recover]);
+  }, [snapJson]);
   useEffect(() => {
     // Al salir, cerrar la app o mandar el formulario, se guarda ya (sin esperar)
     const onHide = () => { if (document.visibilityState === "hidden") flush(); };
@@ -128,11 +139,25 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
   const restore = () => {
     if (!recover) return;
     const r = recover.snap;
+    // Lo que hay ahora en pantalla no se pierde: pasa a ser la copia aparte y se puede volver a ello
+    const mine = { snap: JSON.parse(snapJson) as Snap, at: Date.now() };
     setKind(r.kind); setMatchId(r.matchId); setPlayerId(r.playerId); setSponsorId(r.sponsorId); setKicker(r.kicker); setTitle(r.title);
     setSummary(r.summary); setBody(r.body); setByline(r.byline); setNotes(r.notes); setCover(r.cover); setCaption(r.caption); setQuestions(r.questions);
+    writeLocal(draftKey, JSON.stringify(r));
+    if (hasContent(mine.snap) && snapJson !== firstSnap.current) {
+      writeCopy(asideKey, mine);
+      setRecover({ ...mine, undo: true });
+    } else {
+      dropLocal(asideKey);
+      setRecover(null);
+    }
+  };
+  const discard = () => {
+    if (!recover) return;
+    if (!recover.undo && !confirm(`Se va a borrar del móvil la copia de ${describeCopy(recover.snap, players.find((p) => p.id === recover.snap.playerId)?.name)}. ¿Seguimos?`)) return;
+    dropLocal(asideKey);
     setRecover(null);
   };
-  const discard = () => { dropLocal(draftKey); setRecover(null); };
 
   const meta = KINDS.find((k) => k.key === kind)!;
   const published = a?.status === "published";
@@ -270,15 +295,20 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
 
   return (
     <form action={formAction} onSubmit={flush} className="space-y-5">
-      {recover && (
-        <div role="status" className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-600/25">
-          <p><b>Tienes cambios sin guardar</b> del {new Date(recover.at).toLocaleString("es-ES", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}. ¿Los recuperamos?</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={restore} className="btn-primary"><Undo2 size={16} /> Recuperarlos</button>
-            <button type="button" onClick={discard} className="btn-ghost">Descartarlos</button>
+      {recover && (() => {
+        const what = describeCopy(recover.snap, players.find((p) => p.id === recover.snap.playerId)?.name);
+        return (
+          <div role="status" className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-600/25">
+            {recover.undo
+              ? <p><b>Hecho, ya tienes la copia recuperada.</b> Lo que tenías antes en pantalla sigue guardado por si te has equivocado: {what}.</p>
+              : <p><b>Tienes una copia sin guardar</b> de {what}, del {copyDate(recover.at)}. ¿La recuperamos? Lo que escribas ahora se guarda igualmente y, si la recuperas, podrás volver a ello.</p>}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" onClick={restore} className="btn-primary"><Undo2 size={16} /> {recover.undo ? "Volver a lo que tenía" : "Recuperarla"}</button>
+              <button type="button" onClick={discard} className="btn-ghost">{recover.undo ? "Está bien así" : "Descartarla"}</button>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="cover_url" value={cover} />
 
@@ -519,11 +549,9 @@ function Tool({ onClick, icon, label, disabled }: { onClick: () => void; icon: R
   );
 }
 
-type Snap = { kind: NewsKind; matchId: string; playerId: string; sponsorId: string; kicker: string; title: string; summary: string; body: string; byline: string; notes: string; cover: string; caption: string; questions: string[] };
-function readLocal(key: string): { snap: Snap; at: number } | null {
+function readLocal(key: string): DraftCopy | null {
   try {
-    const v = JSON.parse(localStorage.getItem(key) ?? "null");
-    return v && typeof v.at === "number" && v.snap && typeof v.snap.body === "string" && Array.isArray(v.snap.questions) ? v : null;
+    return parseCopy(localStorage.getItem(key));
   } catch {
     return null;
   }
@@ -531,16 +559,25 @@ function readLocal(key: string): { snap: Snap; at: number } | null {
 function writeLocal(key: string, snapJson: string) {
   try { localStorage.setItem(key, `{"at":${Date.now()},"snap":${snapJson}}`); } catch {}
 }
+function writeCopy(key: string, c: DraftCopy) {
+  try { localStorage.setItem(key, JSON.stringify(c)); } catch {}
+}
 function dropLocal(key: string) {
   try { localStorage.removeItem(key); } catch {}
 }
 
 /** La pieza ya está guardada en el servidor: las copias del móvil que coinciden con ella sobran. */
 function forgetSavedCopies(a: Pick<Article, "id" | "kind" | "title" | "body" | "player_id" | "updated_at">) {
-  const fresh = readLocal("rv-voz-nueva");
-  if (fresh && fresh.snap.kind === a.kind && fresh.snap.body.trim() === a.body.trim() && (fresh.snap.title.trim() === a.title || fresh.snap.playerId === a.player_id)) dropLocal("rv-voz-nueva");
-  const own = readLocal(`rv-voz-${a.id}`);
-  if (own && own.at <= Date.parse(a.updated_at)) dropLocal(`rv-voz-${a.id}`);
+  const nueva = draftKeyFor(null);
+  for (const key of [nueva, asideKeyFor(nueva)]) {
+    const fresh = readLocal(key);
+    if (fresh && fresh.snap.kind === a.kind && fresh.snap.body.trim() === a.body.trim() && (fresh.snap.title.trim() === a.title || fresh.snap.playerId === a.player_id)) dropLocal(key);
+  }
+  const own = draftKeyFor(a.id);
+  for (const key of [own, asideKeyFor(own)]) {
+    const c = readLocal(key);
+    if (c && c.at <= Date.parse(a.updated_at)) dropLocal(key);
+  }
 }
 
 /** En la página de la pieza (al publicar se llega aquí): limpia las copias del editor que ya no hacen falta. */
