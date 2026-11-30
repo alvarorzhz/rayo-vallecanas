@@ -17,6 +17,18 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.41.2",
+    date: "2026-11-30",
+    title: "Lo que escribes en La Voz no se pierde",
+    changes: [
+      { staff: "En el editor de La Voz, el aviso de «copia sin guardar» dice ahora qué pieza es (por ejemplo, «una crónica: «Remontada en Tejares»» o «una entrevista a Iván (5 preguntas)») y de qué día y mes es." },
+      { staff: "Lo que escribes se sigue guardando en el móvil aunque el aviso esté en pantalla. Antes no se guardaba hasta contestarlo, y si la página se recargaba se perdía." },
+      { staff: "Si recuperas una copia por error, lo que tenías en pantalla no se pierde: sale «Volver a lo que tenía» para deshacerlo." },
+      { staff: "Las copias olvidadas de hace más de 30 días se borran solas, para que no salga una crónica vieja al empezar otra pieza." },
+    ],
+    quiet: true,
+  },
+  {
     version: "4.41.0",
     date: "2026-11-30",
     title: "Casillas, franja y rayo",
