@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.41.0",
+    date: "2026-11-30",
+    title: "Casillas, franja y rayo",
+    changes: [
+      "Las casillas para marcar ya no son las del navegador: son del club y, al marcarlas, sale el rayo en dorado sobre negro.",
+      "Al cambiar de pestaña, la franja roja y dorada cruza la pantalla en un momento, como en las repeticiones de la tele.",
+      "Al pulsar un botón rojo o negro (Guardar, Nueva venta, Publicar…), salta un destello del rayo en dorado justo donde tocas.",
+      "Si tienes activado «reducir movimiento» en el móvil, la franja y el destello no salen.",
+    ],
+  },
+  {
     version: "4.40.0",
     date: "2026-11-30",
     title: "Más Rayo en cada pantalla",

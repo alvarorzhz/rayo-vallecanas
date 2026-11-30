@@ -9,6 +9,8 @@ import { signOut } from "@/app/login/actions";
 import { Suspense } from "react";
 import { WhatsNew } from "@/components/whats-new";
 import { NavProgress } from "@/components/nav-progress";
+import { PageWipe } from "@/components/page-wipe";
+import { ButtonSpark } from "@/components/button-spark";
 import { RefreshOnVisit } from "@/components/refresh-on-visit";
 import { UsageTracker } from "@/components/usage-tracker";
 import { ErrorReporter } from "@/components/error-reporter";
@@ -112,6 +114,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <ErrorReporter version={APP_VERSION} />
       <ForceUpdate reloadAt={s.settings.reload_at} stamp={s.settings.updated_at ?? null} />
       <EasterEggs />
+      {/* 4.41.0 · Barrido de la franja al cambiar de pestaña y destello del rayo en los botones */}
+      <PageWipe />
+      <ButtonSpark />
       <Suspense>
         <NavProgress />
         <RefreshOnVisit />
