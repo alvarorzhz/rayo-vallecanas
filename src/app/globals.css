@@ -1371,11 +1371,11 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 @keyframes check-pop { 0% { transform: scale(0.6); } 100% { transform: none; } }
 
 /* Barrido de la franja al cambiar de pestaña (components/page-wipe.tsx) */
-.wipe { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+.wipe { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; contain: strict; }
 .wipe-band {
   position: absolute; top: -10%; bottom: -10%; left: 0; width: 70vw; transform: translateX(-120vw) skewX(-18deg);
   background: linear-gradient(90deg, var(--color-rojo) 0 82%, var(--color-dorado) 82% 90%, transparent 90%);
-  animation: wipe-pass 0.42s cubic-bezier(0.65, 0, 0.35, 1) both;
+  will-change: transform; animation: wipe-pass 0.42s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @keyframes wipe-pass { from { transform: translateX(-80vw) skewX(-18deg); } to { transform: translateX(130vw) skewX(-18deg); } }
 

@@ -17,6 +17,14 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.41.1",
+    date: "2026-11-30",
+    title: "Cambiar de pestaña, otra vez ágil",
+    changes: [
+      "La franja que cruza la pantalla al cambiar de pestaña sale ahora en cuanto tocas, mientras llega la página, y no justo cuando se pinta: en los móviles más lentos retrasaba la pantalla nueva.",
+    ],
+  },
+  {
     version: "4.41.0",
     date: "2026-11-30",
     title: "Casillas, franja y rayo",
