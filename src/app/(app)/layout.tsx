@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, Newspaper } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { Avatar } from "@/components/avatar";
 import { PushPrompt } from "@/components/push-prompt";
@@ -24,6 +24,8 @@ import { fetchNewSignings } from "@/lib/squad-queries";
 import { SigningsOnEnter } from "@/components/squad/signing-reveal";
 import { AppStrips } from "@/components/app-strips";
 import { ForceUpdate } from "@/components/force-update";
+import { VozButton } from "@/components/news/voz-button";
+import { fetchLatestNewsAt } from "@/lib/news-queries";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const s = await getSession();
@@ -45,10 +47,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   // Especial Matchday: el día del partido, una tira «Hoy jugamos» arriba en todas las páginas
   const supabase = await createClient();
-  const [today, signings] = await Promise.all([
+  const [today, signings, newsAt] = await Promise.all([
     s.can("matches") ? fetchTodayMatch(supabase) : null,
     // Fichajes nuevos que aún no se le han presentado (la primera vez solo se pone la marca)
     s.can("squad") && s.signingsSeen ? fetchNewSignings(supabase, s.signingsSeen) : [],
+    // 4.39.2 · Cuándo salió la última pieza, para el sello «¡Nuevo!» del acceso a La Voz
+    newsOn ? fetchLatestNewsAt(supabase) : null,
   ]);
   const strip = today && {
     id: today.id,
@@ -76,11 +80,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </span>
           </Link>
           <div className="relative flex shrink-0 items-center gap-2">
-            {newsOn && (
-              <Link href="/la-voz" aria-label="La Voz del Rayo" data-tour="/la-voz" className="rounded-lg bg-black/30 p-2 text-white/85 hover:text-dorado">
-                <Newspaper size={18} />
-              </Link>
-            )}
+            {newsOn && <VozButton latest={newsAt} />}
             <Link href="/perfil" aria-label="Mi perfil" data-tour="/perfil">
               <Avatar name={s.profile.full_name} url={s.profile.avatar_url} size={34} />
             </Link>

@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.39.2",
+    date: "2026-11-30",
+    title: "La Voz, con más vida en la barra",
+    changes: [
+      "En el móvil, el acceso a La Voz del Rayo de la barra de arriba ya no es un icono gris: ahora es una mini cabecera del periódico, «La Voz ⚡», en blanco con filete rojo.",
+      "Cuando sale una noticia que aún no has leído, lleva un sello rojo de «¡Nuevo!». Se quita en cuanto entras en La Voz.",
+    ],
+  },
+  {
     version: "4.39.1",
     date: "2026-11-30",
     title: "La barra de arriba, siempre delante",
