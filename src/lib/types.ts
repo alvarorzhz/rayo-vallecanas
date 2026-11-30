@@ -22,6 +22,8 @@ export type Campaign = {
   public_slug: string | null;
   prize_text: string | null;
   public_purpose: string | null;
+  /** 4.42.0 · Si su recaudación se pasa a Finanzas. */
+  to_finances: boolean;
 };
 
 export type Summary = {

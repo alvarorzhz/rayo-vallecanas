@@ -177,7 +177,20 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         </div>
       )}
 
-      {finance && (
+      {finance && !c.to_finances && (
+        <div className="card mb-6">
+          <h2 className="mb-1 flex items-center gap-2 font-bold"><Wallet size={18} className="text-rojo" /> Finanzas</h2>
+          <p className="text-sm text-negro/60">
+            Este sorteo <b>no se lleva a Finanzas</b>: lo cobrado ({euros(finance.paid_cents)}) se queda solo aquí.
+            {finance.transferred_cents !== 0 && (
+              <> Lo que se pasó antes ({euros(finance.transferred_cents)}) sigue en Finanzas; si no debe estar, anúlalo allí.</>
+            )}
+            {s.can("lottery_admin", "update") && <> Se cambia en <Link href={`/loteria/${id}/editar`} className="font-semibold text-rojo underline">Editar</Link>.</>}
+          </p>
+        </div>
+      )}
+
+      {finance && c.to_finances && (
         <div className="card mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <h2 className="mb-1 flex items-center gap-2 font-bold"><Wallet size={18} className="text-rojo" /> Finanzas</h2>

@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.42.0",
+    date: "2026-11-30",
+    title: "Sorteos que no van a Finanzas",
+    changes: [
+      { staff: "Al crear o editar un sorteo, nueva casilla «Llevar la recaudación a Finanzas». Viene marcada, y los sorteos que ya teníais siguen igual." },
+      { staff: "Si la quitas, el sorteo sigue llevando sus ventas, cobros y cuentas de vendedores como siempre, pero ya no sale «Pasar a Finanzas» y nada se apunta allí. Viene bien para rifas o loterías cuyo dinero no es del club o se lleva aparte." },
+      { staff: "Si ya habías pasado algo antes de quitarla, eso se queda en Finanzas: el sorteo te lo recuerda por si quieres anularlo allí." },
+    ],
+  },
+  {
     version: "4.41.2",
     date: "2026-11-30",
     title: "Lo que escribes en La Voz no se pierde",

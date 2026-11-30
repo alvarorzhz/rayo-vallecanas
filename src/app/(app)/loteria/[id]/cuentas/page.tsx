@@ -25,7 +25,7 @@ export default async function AccountsPage({ params }: { params: Promise<{ id: s
   const s = await requirePerm("lottery_admin", "read");
   const canEdit = s.can("lottery_admin", "update");
   const supabase = await createClient();
-  const { data: c } = await supabase.from("lottery_campaigns").select("id, name").eq("id", id).single();
+  const { data: c } = await supabase.from("lottery_campaigns").select("id, name, to_finances").eq("id", id).single();
   if (!c) notFound();
 
   const [{ data: rows, error }, { data: hs }] = await Promise.all([
@@ -116,7 +116,7 @@ export default async function AccountsPage({ params }: { params: Promise<{ id: s
             </ul>
           )}
           <p className="mt-4 text-center text-xs text-negro/60">
-            Verde: ya en la caja del club. Dorado: cobrado al comprador pero lo tiene todavía el vendedor. Las entregas no tocan Finanzas: la recaudación se sigue pasando con «Pasar a Finanzas», como siempre. Cada vendedor ve lo suyo en «Mis ventas».
+            Verde: ya en la caja del club. Dorado: cobrado al comprador pero lo tiene todavía el vendedor. Las entregas no tocan Finanzas{c.to_finances ? <>: la recaudación se sigue pasando con «Pasar a Finanzas», como siempre</> : <> (este sorteo no se lleva a Finanzas)</>}. Cada vendedor ve lo suyo en «Mis ventas».
           </p>
         </>
       )}
