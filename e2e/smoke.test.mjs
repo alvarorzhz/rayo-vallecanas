@@ -398,3 +398,106 @@ describe("4.38.8 · reabrir, cambiar la hora y repetir la gala del MVP", () => {
     await s.ctx.close();
   });
 });
+
+describe("4.39.0 · más palancas del superadministrador", () => {
+  const db = serviceDb();
+  const cleanup = [];
+  after(async () => { for (const f of cleanup.reverse()) await Promise.resolve(f()).catch(() => {}); });
+
+  test("salud: un gestor no entra; el superadministrador lanza a mano el cierre del MVP y queda apuntado", { skip: !db && "sin Supabase local" }, async () => {
+    const g = await signIn("ruben@rayo.test");
+    await g.page.goto(`${BASE}/admin/salud`, { waitUntil: "networkidle" });
+    assert.ok(!g.page.url().includes("/admin/salud"), "un gestor no debería ver la salud");
+    await g.ctx.close();
+
+    const s = await signIn("alvaro@rayo.test");
+    await s.page.goto(`${BASE}/admin/salud`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    const card = s.page.locator("#tarea-mvp");
+    assert.ok(await card.getByText("Cierre del MVP").isVisible());
+    s.page.once("dialog", (d) => d.accept());
+    await card.getByRole("button", { name: /Lanzar ahora/ }).click();
+    await card.getByText(/ha terminado bien|falta CRON_SECRET/).waitFor({ timeout: 60_000 });
+    if (await card.getByText(/ha terminado bien/).isVisible()) {
+      await s.page.reload({ waitUntil: "networkidle" });
+      assert.ok(await s.page.locator("#tarea-mvp").getByText(/a mano/).isVisible(), "no sale que se lanzó a mano");
+      const { data } = await db.from("cron_runs").select("job, ok, manual_by").eq("job", "mvp").order("started_at", { ascending: false }).limit(1).single();
+      assert.equal(data.ok, true);
+      assert.ok(data.manual_by);
+    }
+    assert.deepEqual(s.errors.filter((e) => !HYDRATION_RETRY.test(e)), []);
+    await s.ctx.close();
+  });
+
+  test("votaciones sí/no: quitar un voto y reabrir una cerrada", { skip: !db && "sin Supabase local" }, async () => {
+    const { data: me } = await db.from("profiles").select("id").eq("email", "alvaro@rayo.test").single();
+    const { data: poll, error } = await db.from("polls").insert({ question: "¿Cena de Navidad el día 20? (prueba)", audience: "all", closes_at: new Date(Date.now() - 3600_000).toISOString(), created_by: me.id }).select("id").single();
+    assert.ifError(error);
+    cleanup.push(() => db.from("polls").delete().eq("id", poll.id));
+    const { data: voters } = await db.from("profiles").select("id, email").in("email", ["ruben@rayo.test", "dani@rayo.test"]);
+    await db.from("poll_votes").insert(voters.map((v, i) => ({ poll_id: poll.id, user_id: v.id, vote: i === 0 })));
+    const dani = voters.find((v) => v.email === "dani@rayo.test");
+
+    const s = await signIn("alvaro@rayo.test");
+    await s.page.goto(`${BASE}/votaciones`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    const card = s.page.locator(`[id="${poll.id}"]`);
+    await card.getByRole("button", { name: "Quitar un voto" }).click();
+    s.page.once("dialog", (d) => d.accept());
+    await card.locator("li", { hasText: /Dani|Daniel/ }).getByRole("button", { name: "Quitar" }).click();
+    await card.getByText(/quitado/).waitFor({ timeout: 20_000 });
+    const { data: left } = await db.from("poll_votes").select("user_id").eq("poll_id", poll.id);
+    assert.ok(!left.some((v) => v.user_id === dani.id), "el voto sigue ahí");
+    const { count: logged } = await db.from("audit_log").select("id", { count: "exact", head: true }).eq("action", "REMOVE_VOTE").eq("record_id", poll.id);
+    assert.equal(logged, 1, "no queda en la auditoría");
+
+    await s.page.reload({ waitUntil: "networkidle" });
+    const again = s.page.locator(`[id="${poll.id}"]`);
+    await again.getByRole("button", { name: "Reabrir la votación" }).click();
+    const form = again.locator("form");
+    await form.getByRole("button", { name: "Mañana a las 23:59" }).click();
+    await form.getByLabel(/Avisar/).uncheck();
+    await form.getByRole("button", { name: "Reabrir la votación" }).click();
+    await s.page.locator(`[id="${poll.id}"]`).getByRole("button", { name: "Cambiar la hora" }).waitFor({ timeout: 20_000 });
+    const { data: p2 } = await db.from("polls").select("closes_at").eq("id", poll.id).single();
+    assert.ok(new Date(p2.closes_at) > new Date(), "no se ha reabierto");
+    assert.deepEqual(s.errors.filter((e) => !HYDRATION_RETRY.test(e)), []);
+    await s.ctx.close();
+  });
+
+  test("auditoría: volver a como estaba y recuperar lo borrado", { skip: !db && "sin Supabase local" }, async () => {
+    const { data: me } = await db.from("profiles").select("id").eq("email", "alvaro@rayo.test").single();
+    const { data: cat } = await db.from("finance_categories").select("id, kind").limit(1).single();
+    const { data: mv, error } = await db.from("finance_movements").insert({ kind: cat.kind, concept: "Balones (prueba)", category_id: cat.id, amount_cents: 4500, created_by: me.id }).select("id").single();
+    assert.ifError(error);
+    await db.from("finance_movements").update({ concept: "Balones nuevos (prueba)", amount_cents: 5000 }).eq("id", mv.id);
+
+    const s = await signIn("alvaro@rayo.test");
+    await s.page.goto(`${BASE}/admin/auditoria?t=finance_movements&r=${mv.id}`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    s.page.once("dialog", (d) => d.accept());
+    await s.page.getByRole("button", { name: "Volver a como estaba" }).first().click();
+    await s.page.getByText(/↩ Deshecho|vuelve a estar como antes/).first().waitFor({ timeout: 20_000 });
+    let { data: now } = await db.from("finance_movements").select("concept, amount_cents").eq("id", mv.id).single();
+    assert.deepEqual(now, { concept: "Balones (prueba)", amount_cents: 4500 });
+    await s.page.reload({ waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    assert.ok(await s.page.getByText("↩ Deshecho").first().isVisible(), "no sale como deshecho");
+
+    // Una sanción borrada por error se recupera tal cual
+    const { data: pl } = await db.from("players").select("id").limit(1).single();
+    const { data: sus } = await db.from("player_suspensions").insert({ player_id: pl.id, matches: 2, reason: "Roja directa (prueba)", created_by: me.id }).select("id").single();
+    cleanup.push(() => db.from("player_suspensions").delete().eq("id", sus.id));
+    await db.from("player_suspensions").delete().eq("id", sus.id);
+    await s.page.goto(`${BASE}/admin/auditoria?t=player_suspensions&r=${sus.id}`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    s.page.once("dialog", (d) => d.accept());
+    await s.page.getByRole("button", { name: "Recuperar lo borrado" }).first().click();
+    // Al terminar, la fila pasa a «↩ Deshecho» (el mensaje de «recuperado» puede durar un instante)
+    await s.page.getByText(/↩ Deshecho|recuperado/).first().waitFor({ timeout: 20_000 });
+    const { data: back } = await db.from("player_suspensions").select("matches, reason").eq("id", sus.id).single();
+    assert.deepEqual(back, { matches: 2, reason: "Roja directa (prueba)" });
+    assert.deepEqual(s.errors.filter((e) => !HYDRATION_RETRY.test(e)), []);
+    await s.ctx.close();
+  });
+});

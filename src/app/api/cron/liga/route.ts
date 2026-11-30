@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/cron";
+import { cronRoute } from "@/lib/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkLeagueHealth, discoverLeagues } from "@/lib/league-sync";
 import { alertLeagueProblem, announceNextLeague, recordLeagueHealth } from "@/lib/league-alerts";
@@ -17,7 +18,7 @@ export const maxDuration = 60;
  * competiciones de la liga y, cuando aparece en una nueva, avisa para que la cambien.
  * Nunca cambia de liga sola.
  */
-export async function GET(req: Request) {
+async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   const admin = createAdminClient();
@@ -42,3 +43,6 @@ export async function GET(req: Request) {
   }
   return NextResponse.json({ ...health, sent, next, announced });
 }
+
+/** 4.39.0 · Cada vez que corre queda apuntada en el panel de salud. */
+export const GET = cronRoute("liga", run);

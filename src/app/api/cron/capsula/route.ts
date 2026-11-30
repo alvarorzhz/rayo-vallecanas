@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/cron";
+import { cronRoute } from "@/lib/cron-log";
 import { capsuleTick } from "@/lib/capsule-server";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +11,11 @@ export const maxDuration = 60;
  * avisa al equipo cuando se abre una cápsula y, tres días antes de cerrarse, recuerda escribir
  * a quien aún no lo ha hecho. Nunca lee lo que hay dentro.
  */
-export async function GET(req: Request) {
+async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   return NextResponse.json(await capsuleTick());
 }
+
+/** 4.39.0 · Cada vez que corre queda apuntada en el panel de salud. */
+export const GET = cronRoute("capsula", run);

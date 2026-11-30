@@ -1,9 +1,12 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
-import { BellRing, Clock, Lock, Radio, Square, Trash2 } from "lucide-react";
+import { BellRing, Clock, Lock, LockOpen, Radio, Square, Trash2, UserX } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { DURATIONS } from "@/lib/polls";
+import { madridInput } from "@/lib/mvp";
+import { fecha } from "@/lib/format";
+import { UntilForm, type Until } from "@/components/until-form";
 
 type S = { error?: string; ok?: string } | undefined;
 
@@ -157,5 +160,60 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Lanzando…">Lanzar votación</SubmitButton>
     </form>
+  );
+}
+
+export type SuperVote = { user_id: string; name: string; vote: boolean | null };
+
+/**
+ * 4.39.0 · Palancas del superadministrador en una votación sí/no: cambiar la hora de cierre
+ * (abierta) o reabrirla (cerrada), y quitar el voto de alguien.
+ */
+export function PollSuperPanel({ open, closesAt, reopenAt, shortcuts, votes, setClose, removeVote, dark = false }: {
+  open: boolean; closesAt: string; reopenAt: string; shortcuts: { label: string; value: string }[];
+  votes: SuperVote[]; setClose: Until; removeVote: (userId: string) => Promise<S>; dark?: boolean;
+}) {
+  const [form, setForm] = useState<"time" | "votes" | null>(null);
+  const [state, setState] = useState<S>();
+  const [pending, start] = useTransition();
+  const btn = `inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold ring-1 transition active:scale-95 disabled:opacity-60 ${
+    dark ? "bg-white/10 text-white ring-white/20 hover:bg-white/20" : "bg-white text-negro ring-black/15 hover:ring-negro/40"}`;
+  const on = "!bg-dorado !text-negro !ring-dorado";
+  const toggle = (f: typeof form) => { setState(undefined); setForm(form === f ? null : f); };
+  function remove(v: SuperVote) {
+    if (!confirm(`¿Quitar el voto de ${v.name}? Podrá volver a votar si la votación sigue abierta.`)) return;
+    start(async () => setState(await removeVote(v.user_id)));
+  }
+  return (
+    <div className={`space-y-2 border-t pt-3 ${dark ? "border-white/10" : "border-black/10"}`}>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" aria-expanded={form === "time"} onClick={() => toggle("time")} className={`${btn} ${form === "time" ? on : ""}`}>
+          {open ? <Clock size={15} className={form === "time" ? "" : "text-dorado"} /> : <LockOpen size={15} className={form === "time" ? "" : "text-rojo"} />}
+          {open ? "Cambiar la hora" : "Reabrir la votación"}
+        </button>
+        {votes.length > 0 && (
+          <button type="button" aria-expanded={form === "votes"} onClick={() => toggle("votes")} className={`${btn} ${form === "votes" ? on : ""}`}>
+            <UserX size={15} className={form === "votes" ? "" : dark ? "text-dorado" : "text-rojo"} /> Quitar un voto
+          </button>
+        )}
+      </div>
+      {form === "time" && (
+        <UntilForm initial={open ? madridInput(closesAt) : reopenAt} shortcuts={shortcuts} notifyDefault={!open} dark={dark}
+          label={open ? "Guardar la hora" : "Reabrir la votación"} busyLabel={open ? "Guardando…" : "Reabriendo…"}
+          help={open ? `Ahora se cierra el ${fecha(closesAt, true)}.` : "Se quedan los votos que había y cada uno puede cambiar el suyo. Hasta el nuevo cierre el resultado vuelve a estar oculto (salvo si es en directo)."}
+          action={setClose} onDone={(r) => { setForm(null); setState(r); }} />
+      )}
+      {form === "votes" && (
+        <ul className={`divide-y rounded-xl text-sm ${dark ? "divide-white/10 bg-white/5 ring-1 ring-white/10" : "divide-black/5 bg-gris"}`}>
+          {votes.map((v) => (
+            <li key={v.user_id} className="flex min-h-12 items-center justify-between gap-2 px-3 py-1.5">
+              <span className="min-w-0 truncate font-semibold">{v.name}{v.vote !== null && <span className={`ml-2 text-xs ${dark ? "text-white/70" : "text-negro/60"}`}>{v.vote ? "✅ Sí" : "❌ No"}</span>}</span>
+              <button type="button" disabled={pending} onClick={() => remove(v)} className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ${dark ? "text-white ring-white/25 hover:bg-white/10" : "text-rojo ring-rojo/30 hover:bg-rojo/5"}`}>Quitar</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {state ? <FormMessage state={state} /> : <p className={`text-xs ${dark ? "text-white/55" : "text-negro/55"}`}>Solo lo ves tú, como superadministrador.</p>}
+    </div>
   );
 }

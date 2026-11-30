@@ -3,7 +3,7 @@ import { DeskNav, type DeskDrawer } from "@/components/admin-tabs";
 
 /**
  * Panel «Gestión» (el despacho del club). 4.30.0 · Cuatro cajones en vez de diez pestañas:
- * Equipo (usuarios y perfiles), Avisos, Material y, solo superadministradores, Control (uso, auditoría y copia).
+ * Equipo (usuarios y perfiles), Avisos, Material y, solo superadministradores, Control (mandos, salud, uso, auditoría y copia).
  * Los patrocinadores viven en Finanzas.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (s.profile.role === "superadmin")
     drawers.push({ key: "control", pages: [
       { href: "/admin/mandos", label: "Mandos" },
+      { href: "/admin/salud", label: "Salud" },
       { href: "/admin/uso", label: "Uso" },
       { href: "/admin/auditoria", label: "Auditoría", prefix: true },
       { href: "/admin/copia", label: "Copia" },

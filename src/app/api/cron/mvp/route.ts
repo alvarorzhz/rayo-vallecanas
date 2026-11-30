@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/cron";
+import { cronRoute } from "@/lib/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { finishMvp } from "@/lib/mvp-server";
 
@@ -11,7 +12,7 @@ export const maxDuration = 30;
  * Hace el recuento de las que ya han pasado su hora y avisa del ganador. Si alguien abre
  * antes la página del partido o Inicio, el recuento ya se habrá hecho allí: nunca sale dos veces.
  */
-export async function GET(req: Request) {
+async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   const admin = createAdminClient();
@@ -23,3 +24,6 @@ export async function GET(req: Request) {
   }
   return NextResponse.json({ ok: true, pending: data?.length ?? 0, closed });
 }
+
+/** 4.39.0 · Cada vez que corre queda apuntada en el panel de salud. */
+export const GET = cronRoute("mvp", run);

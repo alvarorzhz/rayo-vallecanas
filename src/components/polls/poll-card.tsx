@@ -1,8 +1,9 @@
 import { Clock, EyeOff, Lock, Users, Vote } from "lucide-react";
 import { Avatar } from "@/components/avatar";
-import { PollAdminActions, VoteButtons } from "@/components/polls/poll-forms";
+import { PollAdminActions, PollSuperPanel, VoteButtons, type SuperVote } from "@/components/polls/poll-forms";
 import { LiveRefresh } from "@/components/polls/live-refresh";
-import { closePoll, deletePoll, remindPoll, setPollLive, votePoll } from "@/app/(app)/votaciones/actions";
+import { closePoll, deletePoll, remindPoll, removePollVote, setPollCloseAt, setPollLive, votePoll } from "@/app/(app)/votaciones/actions";
+import { closeShortcuts, madridInput } from "@/lib/mvp";
 import { AUDIENCE_LABEL, OUTCOME_LABEL, ago, results, timeLeft, type Poll } from "@/lib/polls";
 import { fecha } from "@/lib/format";
 
@@ -78,8 +79,13 @@ function Voters({ p, dark = false }: { p: Poll; dark?: boolean }) {
  * se ven si es «en directo» (4.29.1); si no, salen al cerrar (quien gestiona ve el recuento).
  * Lo que se puede ver lo decide poll_board() en la base de datos. Cerrada: el resultado.
  */
-export function PollCard({ p, canManage, compact = false }: { p: Poll; canManage: boolean; compact?: boolean }) {
+export function PollCard({ p, canManage, compact = false, superVotes = null }: { p: Poll; canManage: boolean; compact?: boolean; superVotes?: SuperVote[] | null }) {
   const r = results(p);
+  // 4.39.0 · Palancas del superadministrador (superVotes solo llega si lo es)
+  const superPanel = (dark: boolean) => !compact && superVotes && (
+    <PollSuperPanel open={p.open} closesAt={p.closes_at} reopenAt={madridInput(new Date(Date.now() + 24 * 3600_000))} shortcuts={closeShortcuts()}
+      votes={superVotes} setClose={setPollCloseAt.bind(null, p.id)} removeVote={removePollVote.bind(null, p.id)} dark={dark} />
+  );
   const showTally = r.tally;
   const meta = (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -120,6 +126,7 @@ export function PollCard({ p, canManage, compact = false }: { p: Poll; canManage
                 missing={p.missing ? p.missing.length : Math.max(0, p.eligible - r.votes)} />
             </div>
           )}
+          {superPanel(true)}
           {!compact && <p className="text-xs text-white/60">Se cierra el {fecha(p.closes_at, true)}{p.created_by_name ? ` · La lanzó ${p.created_by_name}` : ""}</p>}
         </div>
       </article>
@@ -143,6 +150,7 @@ export function PollCard({ p, canManage, compact = false }: { p: Poll; canManage
           {canManage && <PollAdminActions open={false} remind={remindPoll.bind(null, p.id)} close={closePoll.bind(null, p.id)} remove={deletePoll.bind(null, p.id)} missing={0} />}
         </div>
       )}
+      {superPanel(false)}
     </article>
   );
 }

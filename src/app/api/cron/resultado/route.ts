@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/cron";
+import { cronRoute } from "@/lib/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncLeague } from "@/lib/league-sync";
 import { awaitingResult, madridNow, type WatchMatch } from "@/lib/result-watch";
@@ -13,7 +14,7 @@ export const maxDuration = 60;
  * de la liga. Si el resultado ya está, la sincronización lo guarda y avisa a todo el equipo.
  * Los demás días no hace nada: no se toca la web de la liga.
  */
-export async function GET(req: Request) {
+async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   const admin = createAdminClient();
@@ -35,3 +36,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ status: "error", now, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
 }
+
+/** 4.39.0 · Cada vez que corre queda apuntada en el panel de salud. */
+export const GET = cronRoute("resultado", run);

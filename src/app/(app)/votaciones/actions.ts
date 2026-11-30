@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push";
 import { pollAudienceUsers, pollButtons } from "@/lib/poll-push";
 import { checkClose, closesAt, timeLeft, type PollAudience } from "@/lib/polls";
+import { fecha } from "@/lib/format";
 
 export type PollState = { error?: string; ok?: string } | undefined;
 
@@ -119,4 +120,68 @@ export async function deletePoll(pollId: string): Promise<PollState> {
   if (error) return { error: "No se pudo borrar" };
   refresh();
   return { ok: "Votación borrada" };
+}
+
+/* ---------- 4.39.0 · Palancas del superadministrador ---------- */
+
+/** Solo el superadministrador (y no mientras «ve la app como» otro perfil). */
+async function superOnly(what: string): Promise<{ me: string } | string> {
+  const s = await getSession();
+  if (s.realRole !== "superadmin" || s.viewingAs) return `Solo el superadministrador puede ${what}`;
+  const { data } = await (await createClient()).rpc("is_superadmin");
+  return data ? { me: s.user.id } : `Solo el superadministrador puede ${what}`;
+}
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/**
+ * Cambia la hora de cierre: si estaba abierta, la alarga o la acorta; si ya estaba cerrada, la reabre
+ * (los votos que había se quedan y cada uno puede cambiar el suyo). Con `notify`, aviso con los botones de votar.
+ */
+export async function setPollCloseAt(pollId: string, until: string, notify: boolean): Promise<PollState> {
+  const su = await superOnly("cambiar la hora de cierre");
+  if (typeof su === "string") return { error: su };
+  if (!UUID.test(pollId)) return { error: "Votación no válida" };
+  const at = closesAt({ until: until.trim() });
+  const bad = checkClose(at);
+  if (bad) return { error: bad.replace("La votación tiene que durar al menos 15 minutos", "La hora de cierre tiene que ser dentro de 15 minutos o más") };
+  const admin = createAdminClient();
+  const { data: p } = await admin.from("polls").select("id, question, audience, closes_at").eq("id", pollId).maybeSingle();
+  if (!p) return { error: "Esta votación ya no existe" };
+  const wasOpen = new Date(p.closes_at) > new Date();
+  const { error } = await admin.from("polls").update({ closes_at: at!.toISOString() }).eq("id", pollId);
+  if (error) return { error: "No se pudo cambiar la hora" };
+  const when = fecha(at!, true);
+  if (notify) {
+    const users = (await pollAudienceUsers(p.audience as PollAudience)).filter((u) => u !== su.me);
+    await sendPush(users, {
+      title: wasOpen ? "⏰ Cambia el cierre de una votación" : "🗳️ Se reabre una votación",
+      body: `${p.question} · Se puede votar hasta el ${when}.`,
+      url: `/votaciones#${p.id}`,
+      tag: `votacion-${p.id}`,
+    }, await pollButtons(p.id, at!.toISOString()));
+  }
+  refresh();
+  return { ok: `${wasOpen ? "Listo: ahora se cierra" : "¡Votación reabierta hasta"} el ${when}${wasOpen ? "" : "!"}${notify ? " Ya les ha llegado el aviso." : ""}` };
+}
+
+/** Quita el voto de una persona (por ejemplo, si votó por error o ya no está en el equipo). Queda en la auditoría. */
+export async function removePollVote(pollId: string, userId: string): Promise<PollState> {
+  const su = await superOnly("quitar votos");
+  if (typeof su === "string") return { error: su };
+  if (!UUID.test(pollId) || !UUID.test(userId)) return { error: "Voto no válido" };
+  const admin = createAdminClient();
+  const { data, error } = await admin.from("poll_votes").delete().eq("poll_id", pollId).eq("user_id", userId).select("vote");
+  if (error) return { error: "No se pudo quitar el voto" };
+  if (!data?.length) return { error: "Ese voto ya no estaba" };
+  const [{ data: p }, { data: who }] = await Promise.all([
+    admin.from("polls").select("question, anonymous").eq("id", pollId).maybeSingle(),
+    admin.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
+  ]);
+  await admin.from("audit_log").insert({
+    user_id: su.me, action: "REMOVE_VOTE", table_name: "poll_votes", record_id: pollId,
+    new_data: { detail: `Quitado el voto de ${who?.full_name ?? "una persona"}${p?.anonymous ? "" : ` (${data[0].vote ? "sí" : "no"})`}`, question: p?.question ?? null },
+  });
+  refresh();
+  return { ok: `Voto de ${who?.full_name ?? "esa persona"} quitado.` };
 }

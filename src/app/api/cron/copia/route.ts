@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AUDIT_RETENTION_MONTHS } from "@/lib/audit";
 import { cronDenied } from "@/lib/cron";
+import { cronRoute } from "@/lib/cron-log";
 import { runBackup } from "@/lib/backup";
 import { sendPush } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,7 +15,7 @@ export const maxDuration = 60;
  * 4.32.2 · Después de una copia buena, borra la auditoría y los accesos de hace más de AUDIT_RETENTION_MONTHS
  * (lo que se borra ya está en esta copia y en las anteriores). Si la copia falla, no se borra nada.
  */
-export async function GET(req: Request) {
+async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   try {
@@ -36,3 +37,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }
+
+/** 4.39.0 · Cada vez que corre queda apuntada en el panel de salud. */
+export const GET = cronRoute("copia", run);

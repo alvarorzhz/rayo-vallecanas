@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchProfileDefs } from "@/lib/roles";
 import { madridDay } from "@/lib/dates";
 import { madridDayRange } from "@/lib/audit";
+import { CRON_JOBS, cronHealth, type CronRun } from "@/lib/cron-jobs";
 import { fecha } from "@/lib/format";
 import { activeBanner } from "@/lib/app-settings";
 import { OfficePlaque } from "@/components/admin-office";
@@ -35,7 +36,7 @@ export default async function OfficeDesk() {
   const supabase = await createClient();
   const admin = createAdminClient();
   const none = Promise.resolve(null);
-  const [people, defs, custom, subs, lastNotice, openPolls, todayLog, lastBackup, usage7, material] = await Promise.all([
+  const [people, defs, custom, subs, lastNotice, openPolls, todayLog, lastBackup, usage7, material, cronRuns] = await Promise.all([
     canUsers ? supabase.from("profiles").select("active").is("removed_at", null) : none,
     canUsers ? fetchProfileDefs(supabase) : none,
     canUsers ? supabase.from("user_permissions").select("user_id") : none,
@@ -46,6 +47,7 @@ export default async function OfficeDesk() {
     isSuper ? supabase.from("audit_log").select("created_at").eq("action", "BACKUP").order("created_at", { ascending: false }).limit(1).maybeSingle() : none,
     isSuper ? supabase.from("usage_daily").select("user_id").gte("day", madridDay(new Date(Date.now() - 6 * 86400_000))) : none,
     canMaterial ? fetchMaterialDesk(supabase) : none,
+    isSuper ? supabase.from("cron_runs").select("job, started_at, ok").order("started_at", { ascending: false }).limit(200) : none,
   ]);
 
   const folders: Folder[] = [];
@@ -82,7 +84,13 @@ export default async function OfficeDesk() {
     folders.push({ href: "/admin/mandos", title: "Control", icon: ShieldCheck, tab: "var(--color-negro)", value: active7, unit: active7 === 1 ? "persona esta semana" : "personas esta semana",
       detail: `${todayLog?.count ?? 0} ${todayLog?.count === 1 ? "cambio" : "cambios"} hoy · última copia ${b ? fecha(b.created_at) : "nunca"}`,
       alert: touched || undefined,
-      parts: ["Mandos", "Uso", "Auditoría", "Copia"] });
+      parts: ["Mandos", "Salud", "Uso", "Auditoría", "Copia"] });
+    // 4.39.0 · Tareas automáticas que fallaron o llevan demasiado sin correr (si ya hay registro)
+    const runs = (cronRuns?.data ?? []) as Pick<CronRun, "job" | "started_at" | "ok">[];
+    if (runs.length) {
+      const bad = CRON_JOBS.filter((j) => ["fallo", "atrasada"].includes(cronHealth(j, runs.find((r) => r.job === j.key) ?? null)));
+      if (bad.length) todo.push({ href: "/admin/salud", text: bad.length === 1 ? `La tarea automática «${bad[0].label}» tiene problemas` : `${bad.length} tareas automáticas tienen problemas` });
+    }
     if (st.maintenance) todo.push({ href: "/admin/mandos", text: "La app está en mantenimiento: solo entras tú" });
     // La copia automática sale cada lunes: si pasan más de 8 días, algo ha fallado
     if (!b || Date.now() - new Date(b.created_at).getTime() > 8 * 86400_000)

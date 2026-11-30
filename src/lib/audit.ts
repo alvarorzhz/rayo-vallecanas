@@ -101,6 +101,7 @@ export const TABLE_GROUPS: { label: string; tables: Record<string, string> }[] =
     label: "Votaciones y avisos",
     tables: {
       polls: "Votación",
+      poll_votes: "Voto de una votación",
       push: "Aviso",
     },
   },
@@ -177,6 +178,8 @@ export const ACTION_LABEL: Record<string, string> = {
   CLOSE_ALL_SESSIONS: "Sesiones de todos cerradas",
   REMOVE_MEMBER: "Baja",
   PURGE: "Limpieza de la auditoría",
+  REMOVE_VOTE: "Voto quitado",
+  UNDO: "Cambio deshecho",
 };
 export const ACTION_TONE: Record<string, string> = {
   INSERT: "bg-green-100 text-green-800",
@@ -189,11 +192,13 @@ export const ACTION_TONE: Record<string, string> = {
   REMOVE_MEMBER: "bg-rojo/10 text-rojo",
   EXPORT: "bg-dorado/30 text-negro",
   BACKUP: "bg-dorado/30 text-negro",
+  REMOVE_VOTE: "bg-amber-100 text-amber-800",
+  UNDO: "bg-violet-100 text-violet-800",
 };
 
 /** Nombres de los campos (los mismos en todas las tablas salvo excepción). */
 const FIELD: Record<string, string> = {
-  detail: "Detalle", before: "Borrado lo anterior a",
+  detail: "Detalle", before: "Borrado lo anterior a", of: "Nº del cambio deshecho",
   full_name: "Nombre", name: "Nombre", first_name: "Nombre", last_name: "Apellidos", nickname: "Apodo",
   email: "Email", phone: "Teléfono", role: "Perfil", active: "Activo", avatar_url: "Foto", photo_url: "Foto",
   must_change_password: "Debe cambiar la contraseña", notify_sales: "Avisos de ventas", custom_role_id: "Perfil a medida",
@@ -263,6 +268,8 @@ export const PRIVATE = "(dato privado)";
 export const AUDIT_RETENTION_MONTHS = 24;
 
 const fieldLabel = (key: string) => FIELD[key] ?? key.replace(/_/g, " ");
+/** Nombre legible de un campo (para mensajes). */
+export const labelOf = (_table: string, key: string) => fieldLabel(key);
 
 /** Valores con nombre propio según el campo (estados, tipos…). */
 const VALUES: Record<string, Record<string, string>> = {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/cron";
+import { cronRoute } from "@/lib/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkNewcomers, discoverLeagues } from "@/lib/league-sync";
 import { announceNextLeague } from "@/lib/league-alerts";
@@ -19,7 +20,7 @@ export const maxDuration = 60;
  *   terminada y busca al Rayo en las demás de futormes (antes solo los lunes). Avisa una sola vez
  *   por competición nueva. Nunca cambia de liga sola.
  */
-export async function GET(req: Request) {
+async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   let newcomers: unknown;
@@ -49,3 +50,6 @@ async function lookForNextLeague() {
   if (!found) return { status: "sin-liga-nueva" };
   return { status: "encontrada", competition: found.competition, name: found.name, announced: await announceNextLeague(found) };
 }
+
+/** 4.39.0 · Cada vez que corre queda apuntada en el panel de salud. */
+export const GET = cronRoute("fichajes", run);

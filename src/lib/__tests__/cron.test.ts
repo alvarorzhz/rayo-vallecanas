@@ -60,7 +60,9 @@ test("todas las rutas de /api/cron comprueban la clave antes de hacer nada", () 
   assert.ok(routes.length >= 7, "deberían estar las 7 tareas");
   for (const name of routes) {
     const src = readFileSync(join(dir, name, "route.ts"), "utf8");
-    const body = src.slice(src.indexOf("export async function GET"));
-    assert.match(body, /^export async function GET\(req: Request\) \{\s*const denied = cronDenied\(req\);\s*if \(denied\) return denied;/, name);
+    // 4.39.0 · La tarea va en run() y GET la envuelve con cronRoute (que también mira la clave y apunta la vuelta)
+    const body = src.slice(src.indexOf("async function run"));
+    assert.match(body, /^async function run\(req: Request\) \{\s*const denied = cronDenied\(req\);\s*if \(denied\) return denied;/, name);
+    assert.match(src, /export const GET = cronRoute\("[a-z-]+", run\);/, name);
   }
 });
