@@ -61,11 +61,13 @@ type Props = {
   availableNumbers?: number[];
   /** 4.31.1 · Talonarios: números libres de cada vendedor (para elegir dentro de su talonario) */
   bookletNumbers?: Record<string, number[]>;
-  /** 4.43.1 · false si la lista de libres de los talonarios llegó cortada (entonces no se comprueba aquí) */
-  bookletComplete?: boolean;
+  /** 4.43.2 · Números ya vendidos (modo manual), para pintarlos en rojo y tachados en la cuadrícula */
+  takenNumbers?: number[];
+  /** 4.43.2 · Talonarios: números ya vendidos de cada vendedor */
+  bookletTaken?: Record<string, number[]>;
 };
 
-export function SaleForm({ action, priceCents, available, mode, availableHint, sellers, currentUserId, whatsappApi, emailEnabled = false, raffle = false, availableNumbers, bookletNumbers, bookletComplete = true }: Props) {
+export function SaleForm({ action, priceCents, available, mode, availableHint, sellers, currentUserId, whatsappApi, emailEnabled = false, raffle = false, availableNumbers, bookletNumbers, takenNumbers, bookletTaken }: Props) {
   const [state, formAction] = useActionState(action, undefined);
   const [qty, setQty] = useState(1);
   const [manual, setManual] = useState("");
@@ -74,7 +76,12 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
   const [pick, setPick] = useState<"next" | "choose">("next");
   const booklet = mode === "booklet";
   const choosing = mode === "manual" || (booklet && pick === "choose");
-  const gridNumbers = booklet ? bookletNumbers?.[seller] ?? [] : availableNumbers;
+  const freeNumbers = booklet ? bookletNumbers?.[seller] ?? [] : availableNumbers;
+  const soldNumbers = (booklet ? bookletTaken?.[seller] : takenNumbers) ?? [];
+  // 4.43.2 · La cuadrícula enseña todos los números: los libres para tocar y los vendidos en rojo y tachados
+  const gridNumbers = freeNumbers ? [...freeNumbers, ...soldNumbers].sort((a, b) => a - b) : undefined;
+  const soldSet = new Set(soldNumbers);
+  const [tapped, setTapped] = useState<number | null>(null);
   const free = booklet && bookletNumbers ? (bookletNumbers[seller]?.length ?? 0) : available;
   const [paid, setPaid] = useState<"full" | "none" | "partial">("full");
   const [channel, setChannel] = useState<"whatsapp" | "email" | "none">("whatsapp");
@@ -95,13 +102,19 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
   } catch {}
   // 4.43.1 · Lo escrito a mano se comprueba contra los libres: un número vendido (o que no existe)
   // no se puede vender. Solo si la lista de libres está entera (si se cortó, decide el servidor).
-  const freeSet = gridNumbers && (booklet ? bookletComplete : gridNumbers.length >= available) ? new Set(gridNumbers) : null;
-  const taken = choosing && freeSet && !manualError ? [...picked].filter((n) => !freeSet.has(n)) : [];
-  if (taken.length) {
-    const where = booklet ? (seller === currentUserId ? " en tu talonario" : " en su talonario") : "";
-    manualError = taken.length === 1
-      ? `El ${taken[0]} no está libre${where}: ya está vendido o no existe. Quítalo para seguir.`
-      : `Estos no están libres${where}: ${ranges(taken)}. Ya están vendidos o no existen. Quítalos para seguir.`;
+  // (4.43.2: la lista de libres llega siempre entera, se pide por tandas)
+  const freeSet = freeNumbers ? new Set(freeNumbers) : null;
+  const notFree = choosing && freeSet && !manualError ? [...picked].filter((n) => !freeSet.has(n)) : [];
+  if (notFree.length) {
+    const where = booklet ? (seller === currentUserId ? " de tu talonario" : " de su talonario") : "";
+    const sold = notFree.filter((n) => soldSet.has(n));
+    const missing = notFree.filter((n) => !soldSet.has(n));
+    const parts = [
+      sold.length ? (sold.length === 1 ? `el ${sold[0]} ya está vendido` : `${ranges(sold)} ya están vendidos`) : "",
+      missing.length ? (missing.length === 1 ? `el ${missing[0]} no es${where}` : `${ranges(missing)} no son${where}`)
+        + (booklet ? "" : " de este sorteo") : "",
+    ].filter(Boolean).join(" y ");
+    manualError = `${parts.charAt(0).toUpperCase()}${parts.slice(1)}. ${notFree.length === 1 ? "Quítalo" : "Quítalos"} para seguir.`;
   }
   const quantity = choosing ? manualCount : Math.min(qty, Math.max(free, 1));
   const toggle = (n: number) => {
@@ -152,11 +165,11 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
           help={
             mode === "manual"
               ? raffle
-                ? "Toca los números que se lleva. Si vuelves a tocar uno, se quita. Solo salen los libres."
+                ? "Toca los números que se lleva. Si vuelves a tocar uno, se quita. Los vendidos salen en rojo y tachados."
                 : "Toca o escribe los números que le entregas (por ejemplo 12, 13, 40-42)."
               : booklet
                 ? pick === "choose"
-                  ? `Toca los ${raffle ? "números" : "números de participación"} que se lleva, o escribe un rango (por ejemplo 12-15). Solo salen los libres de ${seller === currentUserId ? "tu talonario" : "su talonario"}.`
+                  ? `Toca los ${raffle ? "números" : "números de participación"} que se lleva, o escribe un rango (por ejemplo 12-15). Salen los de ${seller === currentUserId ? "tu talonario" : "su talonario"}; los vendidos, en rojo y tachados.`
                   : `Con + y − dices cuántas le das. Salen solas de ${seller === currentUserId ? "tu talonario" : "su talonario"}, en orden.`
                 : "Con + y − dices cuántas compra. La app le da las siguientes libres."
           } />
@@ -168,11 +181,24 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
           <div>
             {gridNumbers && gridNumbers.length > 0 && (
               <div className="mb-3">
+                <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs font-semibold text-negro/65" aria-hidden>
+                  <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-2 border-dashed border-black/25 bg-white" />Libres · {freeNumbers?.length ?? 0}</span>
+                  <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-2 border-dorado bg-rojo" />Elegidos · {[...picked].filter((n) => freeSet?.has(n)).length}</span>
+                  <span className="flex items-center gap-1.5"><span className="vendido h-3.5 w-3.5 rounded border-2 border-rojo" />Vendidos · {soldNumbers.length}</span>
+                </div>
                 <div className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-1.5 overflow-y-auto rounded-xl bg-gris p-2">
                   {gridNumbers.map((n) => {
+                    if (soldSet.has(n)) {
+                      return (
+                        <button key={n} type="button" aria-disabled onClick={() => setTapped(n)} aria-label={`${n}, vendido`}
+                          className="vendido relative cursor-not-allowed rounded-lg border-2 border-rojo py-2.5 text-center font-mono text-base font-black text-rojo line-through decoration-2">
+                          {n}
+                        </button>
+                      );
+                    }
                     const on = picked.has(n);
                     return (
-                      <button key={n} type="button" onClick={() => toggle(n)} aria-pressed={on}
+                      <button key={n} type="button" onClick={() => { toggle(n); setTapped(null); }} aria-pressed={on}
                         className={`relative rounded-lg border-2 py-2.5 text-center font-mono text-base font-black transition active:scale-95 ${
                           on ? "scale-105 border-dorado bg-rojo text-white shadow-md shadow-rojo/30" : "border-dashed border-black/15 bg-white text-negro hover:border-rojo/40"}`}>
                         {n}
@@ -180,13 +206,16 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
                     );
                   })}
                 </div>
+                {tapped !== null && (
+                  <p role="status" className="mt-1.5 px-1 text-xs font-semibold text-rojo">El {tapped} ya está vendido: elige otro.</p>
+                )}
               </div>
             )}
             <label className="label" htmlFor="share_numbers">{gridNumbers?.length ? "O escríbelos" : raffle ? "Números que vendes" : "Números de participación que entregas"}</label>
             <input id="share_numbers" name="share_numbers" value={manual} onChange={(e) => setManual(e.target.value)} required
               aria-invalid={Boolean(manualError)} className={`input font-mono ${manualError ? "border-rojo ring-2 ring-rojo/30" : ""}`} placeholder="Ej.: 12, 13, 40-42" inputMode="numeric" />
             <p role={manualError ? "alert" : undefined} className={`mt-1 text-xs ${manualError ? "font-semibold text-rojo" : "text-negro/65"}`}>
-              {manualError || `${manualCount} ${raffle ? "seleccionados" : "seleccionadas"}. ${gridNumbers?.length ? "" : booklet ? `No quedan libres en ${seller === currentUserId ? "tu talonario" : "su talonario"}.` : availableHint ?? ""}`}
+              {manualError || `${manualCount} ${raffle ? "seleccionados" : "seleccionadas"}. ${freeNumbers?.length ? "" : booklet ? `No quedan libres en ${seller === currentUserId ? "tu talonario" : "su talonario"}.` : availableHint ?? ""}`}
             </p>
           </div>
         ) : (

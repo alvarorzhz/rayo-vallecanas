@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.43.2",
+    date: "2026-12-01",
+    title: "Números vendidos a la vista",
+    changes: [
+      "Al vender eligiendo los números, la cuadrícula enseña ya todos: los libres en blanco para tocar, los que eliges en rojo y los vendidos en rojo claro, rayados y tachados. Así se ve de un vistazo qué queda.",
+      "Arriba de la cuadrícula se cuentan los libres, los elegidos y los vendidos. Si tocas uno vendido, te avisa: «El 22 ya está vendido: elige otro».",
+      "Si escribes a mano un número que no vale, el aviso dice si es porque ya está vendido o porque no es de este sorteo.",
+    ],
+  },
+  {
     version: "4.43.1",
     date: "2026-12-01",
     title: "Números ya vendidos en la rifa",
