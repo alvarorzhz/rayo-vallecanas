@@ -65,7 +65,7 @@ export default async function OfficeDesk() {
     const last = lastNotice?.data;
     const polls = openPolls?.count ?? 0;
     folders.push({ href: "/admin/avisos", title: "Avisos", icon: BellRing, tab: "var(--color-rojo)", value: withPush, unit: withPush === 1 ? "persona con avisos" : "personas con avisos activados",
-      detail: last ? `Último: ${last.title}` : "Manda un aviso o lanza una votación", parts: ["Aviso", "Votación sí/no"] });
+      detail: last ? `Último: ${last.title}` : "Manda un aviso o lanza una votación", parts: ["Aviso", "Votación"] });
     if (polls) todo.push({ href: "/votaciones", text: `${polls} ${polls === 1 ? "votación abierta" : "votaciones abiertas"}` });
   }
   if (canMaterial && material) {

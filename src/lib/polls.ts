@@ -1,4 +1,4 @@
-/** Votaciones sí/no: tipos y cálculos (sin dependencias de servidor, para poder probarlos). */
+/** Votaciones (sí/no y, desde 4.43.0, de varias opciones): tipos y cálculos (sin dependencias de servidor, para poder probarlos). */
 
 export type PollAudience = "all" | "player" | "admin";
 
@@ -24,8 +24,14 @@ export type Poll = {
   eligible: number;
   my_vote: boolean | null;
   can_vote: boolean;
+  /** 4.43.0 · Opciones (null = sí/no). */
+  options?: string[] | null;
+  /** 4.43.0 · Votos de cada opción, en el mismo orden (null cuando no se puede ver el recuento o es de sí/no). */
+  tally?: number[] | null;
+  /** 4.43.0 · La opción que eligió esta persona (posición desde 0). */
+  my_choice?: number | null;
   /** Quién ha votado qué, el último primero (null si es secreta, o si está abierta y no es en directo). */
-  voters: { name: string; vote: boolean; avatar_url: string | null; voted_at?: string }[] | null;
+  voters: { name: string; vote: boolean | null; choice?: number | null; avatar_url: string | null; voted_at?: string }[] | null;
   /** Quién falta por votar: solo para gestores y si no es secreta. */
   missing: string[] | null;
 };
@@ -121,6 +127,54 @@ export const OUTCOME_LABEL: Record<Outcome, string> = {
   none: "Nadie votó",
 };
 
+/* ---------- 4.43.0 · Varias opciones ---------- */
+
+export const MAX_OPTIONS = 6;
+
+/**
+ * Limpia las opciones escritas al lanzar la votación: quita las vacías y comprueba que haya
+ * de 2 a 6, de 60 letras como mucho y sin repetir. Devuelve la lista o el error.
+ */
+export function cleanOptions(raw: unknown[]): { options: string[] } | { error: string } {
+  const options = raw.map((o) => String(o ?? "").replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (options.length < 2) return { error: "Escribe al menos dos opciones" };
+  if (options.length > MAX_OPTIONS) return { error: `Como mucho ${MAX_OPTIONS} opciones` };
+  if (options.some((o) => o.length > 60)) return { error: "Cada opción puede tener como mucho 60 letras" };
+  if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) return { error: "Hay dos opciones iguales" };
+  return { options };
+}
+
+/** Nombre de la opción elegida (o «Sí» / «No» en las de sí/no). */
+export function choiceLabel(p: Pick<Poll, "options">, v: { vote?: boolean | null; choice?: number | null }): string {
+  if (p.options?.length) return v.choice != null ? p.options[v.choice] ?? "?" : "?";
+  return v.vote ? "Sí" : "No";
+}
+
+/** Resultado de una votación de varias opciones: votos y porcentaje de cada una, y cuál gana. */
+export function optionResults(p: Pick<Poll, "options" | "tally" | "eligible"> & { votes?: number }) {
+  const options = p.options ?? [];
+  const counts = options.map((_, i) => p.tally?.[i] ?? 0);
+  const counted = counts.reduce((a, b) => a + b, 0);
+  const votes = p.votes ?? counted;
+  const top = counted ? Math.max(...counts) : 0;
+  const winners = counted ? counts.map((c, i) => (c === top ? i : -1)).filter((i) => i >= 0) : [];
+  return {
+    votes,
+    tally: Array.isArray(p.tally),
+    rows: options.map((label, i) => ({ label, count: counts[i], pct: counted ? Math.round((counts[i] / counted) * 100) : 0, winner: winners.includes(i) })),
+    winners,
+    turnout: p.eligible ? Math.min(100, Math.round((votes / p.eligible) * 100)) : 0,
+  };
+}
+
+/** «Gana «Viernes 19»», «Empate: Viernes y Sábado», «Nadie votó». */
+export function optionOutcome(p: Pick<Poll, "options" | "tally" | "eligible">): string {
+  const r = optionResults(p);
+  if (!r.winners.length) return "Nadie votó";
+  if (r.winners.length === 1) return `Gana «${r.rows[r.winners[0]].label}»`;
+  return `Empate: ${r.winners.map((i) => r.rows[i].label).join(" y ")}`;
+}
+
 /** «ahora», «hace 5 min», «hace 2 h», «hace 3 días»: cuándo votó cada uno en las votaciones en directo. */
 export function ago(at: string | Date, now = new Date()): string {
   const min = Math.floor((now.getTime() - new Date(at).getTime()) / 60_000);
@@ -134,6 +188,15 @@ export function ago(at: string | Date, now = new Date()): string {
 
 /** Texto para compartir el resultado por WhatsApp. */
 export function shareText(p: Poll): string {
+  if (p.options?.length) {
+    const o = optionResults(p);
+    return [
+      `${p.open ? "🗳️ Votación abierta" : `🗳️ Resultado: ${optionOutcome(p)}`} · Rayo Vallecañas ⚡`,
+      `«${p.question}»`,
+      ...(o.tally ? o.rows.map((r) => `${r.winner && !p.open ? "🏆" : "▪️"} ${r.label}: ${r.count} (${r.pct} %)`) : []),
+      `Han votado ${o.votes} de ${p.eligible}.`,
+    ].join("\n");
+  }
   const r = results(p);
   const head = p.open ? "🗳️ Votación abierta" : `🗳️ Resultado: ${OUTCOME_LABEL[r.outcome]}`;
   return [

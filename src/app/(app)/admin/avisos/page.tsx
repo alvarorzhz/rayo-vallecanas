@@ -47,7 +47,7 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
         <section className="card space-y-4">
           <div role="tablist" className="flex gap-1 rounded-xl bg-gris p-1">
             <Link href="/admin/avisos" replace scroll={false} role="tab" aria-selected={!isPoll} className={tab(!isPoll)}><BellRing size={15} /> Aviso</Link>
-            <Link href="/admin/avisos?tipo=votacion" replace scroll={false} role="tab" aria-selected={isPoll} className={tab(isPoll)}><Vote size={15} /> Votación sí/no</Link>
+            <Link href="/admin/avisos?tipo=votacion" replace scroll={false} role="tab" aria-selected={isPoll} className={tab(isPoll)}><Vote size={15} /> Votación</Link>
           </div>
           {isPoll ? <PollForm action={createPoll} /> : <NoticeForm action={sendNotice} />}
         </section>

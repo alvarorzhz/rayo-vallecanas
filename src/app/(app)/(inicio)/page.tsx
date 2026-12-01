@@ -230,7 +230,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const polls = (s.off("polls") ? [] : (board.data ?? []) as Poll[])
     .filter((p) => p.open && p.can_vote)
-    .sort((a, b) => Number(a.my_vote !== null) - Number(b.my_vote !== null));
+    // Primero las que aún no has votado (4.43.0: en las de varias opciones el voto va en my_choice)
+    .sort((a, b) => Number(a.my_vote !== null || a.my_choice != null) - Number(b.my_vote !== null || b.my_choice != null));
   const canManagePolls = s.can("users", "update") || s.can("lottery_admin", "update");
 
   // La Voz del Rayo: si hay una noticia destacada (2 días), Inicio se abre como la portada del periódico

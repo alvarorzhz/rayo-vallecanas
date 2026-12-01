@@ -104,7 +104,7 @@ export function buildTour(s: Session): TourStep[] {
   if (s.can("users") || s.can("lottery_admin", "update") || s.can("material") || isSuper) {
     const p: string[] = ["Arriba, «Para hoy» te dice lo que necesita atención."];
     if (s.can("users")) p.push("Equipo: da de alta a gente nueva, cambia su perfil y decide con casillas qué puede hacer cada perfil.");
-    if (s.can("users", "update") || s.can("lottery_admin", "update")) p.push("Avisos: manda un aviso al móvil del equipo o lanza una votación de sí o no.");
+    if (s.can("users", "update") || s.can("lottery_admin", "update")) p.push("Avisos: manda un aviso al móvil del equipo o lanza una votación de sí o no o de varias opciones.");
     if (s.can("material")) p.push("Material: el inventario del club, en qué estado está cada cosa y quién la tiene.");
     if (isSuper) p.push("Control, solo para el superadministrador: el uso de la app, la auditoría y las copias de seguridad (una automática cada lunes).");
     steps.push({ key: "gestion", href: "/admin", target: "/admin", icon: "Settings", title: "Gestión", text: "El despacho del club, en cuatro cajones.", points: p });

@@ -32,7 +32,7 @@ export type NoticeKind = {
 
 export const NOTICE_CATALOG: NoticeKind[] = [
   { area: "manual", title: "Aviso al equipo", when: "Cuando lo mandas desde esta pantalla.", who: "Todo el equipo, solo jugadores o solo gestores.", how: "manual" },
-  { area: "manual", title: "🗳️ Nueva votación", when: "Al lanzar una votación sí/no. Lleva los botones «Sí» y «No».", who: "Las personas a las que va dirigida.", how: "manual" },
+  { area: "manual", title: "🗳️ Nueva votación", when: "Al lanzar una votación. Lleva los botones «Sí» y «No» (o las dos opciones, si son dos).", who: "Las personas a las que va dirigida.", how: "manual" },
   { area: "manual", title: "⏰ Recordatorio de votación", when: "Con «Recordar» en una votación abierta.", who: "Solo a los que aún no han votado.", how: "manual" },
 
   { area: "matches", title: "📅 Nuevo partido en el calendario", when: "Al crear un partido a mano, si se deja marcado «Avisar».", who: "Todo el equipo (menos quien lo crea).", how: "opt" },

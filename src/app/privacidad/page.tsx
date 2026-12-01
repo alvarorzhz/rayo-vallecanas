@@ -66,7 +66,7 @@ export default function PrivacyPage() {
             con tu nombre.</p>
           <p><b>Notificaciones:</b> si activas los avisos en tu dispositivo, guardamos el identificador técnico que da tu navegador
             para poder enviártelos. Puedes desactivarlos cuando quieras.</p>
-          <p><b>Votaciones:</b> si votas en una votación del equipo, guardamos tu voto (sí o no) y cuándo votaste. En las votaciones
+          <p><b>Votaciones:</b> si votas en una votación del equipo, guardamos tu voto (sí, no o la opción que elijas) y cuándo votaste. En las votaciones
             abiertas, quienes pueden votar ven qué ha votado cada uno; en las de voto secreto, nadie lo ve, ni los gestores: solo el recuento.</p>
           <p><b>Accesos a la app:</b> cuándo entras y sales, con la dirección IP y el tipo de navegador o móvil, para poder detectar
             accesos extraños y cerrar sesiones abiertas. Solo lo ve el superadministrador.</p>

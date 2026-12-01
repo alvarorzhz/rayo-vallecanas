@@ -1,9 +1,9 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
-import { BellRing, Clock, Lock, LockOpen, Radio, Square, Trash2, UserX } from "lucide-react";
+import { BellRing, Check, Clock, ListChecks, Lock, LockOpen, Plus, Radio, Square, ThumbsUp, Trash2, UserX, X } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { DURATIONS } from "@/lib/polls";
+import { DURATIONS, MAX_OPTIONS } from "@/lib/polls";
 import { madridInput } from "@/lib/mvp";
 import { fecha } from "@/lib/format";
 import { UntilForm, type Until } from "@/components/until-form";
@@ -54,6 +54,50 @@ export function VoteButtons({ action, mine, dark = false }: { action: (vote: boo
   );
 }
 
+/** 4.43.0 · Una fila por opción para elegir. Se puede cambiar mientras esté abierta. */
+export function ChoiceButtons({ action, options, mine, dark = false }: { action: (choice: number) => Promise<S>; options: string[]; mine: number | null; dark?: boolean }) {
+  const [choice, setChoice] = useState<number | null>(mine);
+  const [state, setState] = useState<S>();
+  const [pending, start] = useTransition();
+  function send(i: number) {
+    if (i === choice) return;
+    const before = choice;
+    setChoice(i);
+    start(async () => {
+      const r = await action(i);
+      if (r?.error) setChoice(before);
+      setState(r);
+    });
+  }
+  return (
+    <div className="space-y-2">
+      <div role="radiogroup" aria-label="Tu voto" className="grid gap-2">
+        {options.map((o, i) => {
+          const on = choice === i;
+          return (
+            <button key={o} type="button" role="radio" aria-checked={on} disabled={pending} onClick={() => send(i)}
+              className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-base font-bold ring-2 transition active:scale-[0.98] ${
+                on ? "scale-[1.01] bg-dorado text-negro shadow-lg ring-dorado" : dark ? "bg-white/10 text-white ring-white/20 hover:bg-white/20" : "bg-white text-negro ring-black/10 hover:ring-negro/30"
+              }`}>
+              <span aria-hidden className={`grid size-6 shrink-0 place-items-center rounded-full ring-2 ${on ? "bg-negro text-dorado ring-negro" : dark ? "ring-white/40" : "ring-negro/25"}`}>
+                {on && <Check size={14} strokeWidth={3} />}
+              </span>
+              <span className="min-w-0 break-words">{o}</span>
+            </button>
+          );
+        })}
+      </div>
+      {pending ? (
+        <p className={`text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>Guardando…</p>
+      ) : state?.error ? (
+        <FormMessage state={state} />
+      ) : choice !== null ? (
+        <p className={`text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>Has votado <b>«{options[choice]}»</b>. Puedes cambiarlo hasta el cierre.</p>
+      ) : null}
+    </div>
+  );
+}
+
 /** Recordar, cerrar ya y borrar (quien gestiona los avisos). */
 export function PollAdminActions({ remind, close, remove, open, missing, live, toggleLive }: {
   remind: () => Promise<S>; close: () => Promise<S>; remove: () => Promise<S>; open: boolean; missing: number;
@@ -93,18 +137,61 @@ export function PollAdminActions({ remind, close, remove, open, missing, live, t
   );
 }
 
-/** Formulario para lanzar una votación sí/no. */
+/** Formulario para lanzar una votación: de sí o no o, desde 4.43.0, de varias opciones. */
 export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S> }) {
   const [state, formAction] = useActionState(action, undefined);
   const [duration, setDuration] = useState("24");
   const [live, setLive] = useState(false);
   const [secret, setSecret] = useState(false);
+  const [kind, setKind] = useState<"yesno" | "options">("yesno");
+  const [options, setOptions] = useState<{ id: number; text: string }[]>([{ id: 1, text: "" }, { id: 2, text: "" }, { id: 3, text: "" }]);
+  const multi = kind === "options";
   return (
     <form action={formAction} className="space-y-4">
+      <fieldset>
+        <legend className="label">¿Cómo se contesta?</legend>
+        <input type="hidden" name="kind" value={kind} />
+        <div className="grid grid-cols-2 gap-2">
+          {([
+            { v: "yesno", icon: <ThumbsUp size={15} />, title: "Sí o no", text: "Una pregunta y dos botones." },
+            { v: "options", icon: <ListChecks size={15} />, title: "Varias opciones", text: `De 2 a ${MAX_OPTIONS}: cada uno elige una.` },
+          ] as const).map((o) => (
+            <button key={o.v} type="button" aria-pressed={kind === o.v} onClick={() => setKind(o.v)}
+              className={`rounded-xl p-3 text-left text-sm ring-2 transition ${kind === o.v ? "bg-rojo/5 ring-rojo" : "bg-gris ring-transparent"}`}>
+              <b className="flex items-center gap-1.5">{o.icon} {o.title}</b>
+              <span className="mt-0.5 block text-negro/65">{o.text}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <div>
-        <label className="label" htmlFor="poll-question">Pregunta (se contesta con sí o no)</label>
-        <input id="poll-question" name="question" required minLength={3} maxLength={140} className="input" placeholder="Ej.: ¿Hacemos cena de Navidad el viernes 19?" />
+        <label className="label" htmlFor="poll-question">{multi ? "Pregunta" : "Pregunta (se contesta con sí o no)"}</label>
+        <input id="poll-question" name="question" required minLength={3} maxLength={140} className="input"
+          placeholder={multi ? "Ej.: ¿Qué día hacemos la cena de Navidad?" : "Ej.: ¿Hacemos cena de Navidad el viernes 19?"} />
       </div>
+      {multi && (
+        <fieldset className="space-y-2">
+          <legend className="label">Opciones</legend>
+          {options.map((o, i) => (
+            <div key={o.id} className="flex items-center gap-2">
+              <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-negro text-xs font-black text-dorado">{i + 1}</span>
+              <input name="option" value={o.text} maxLength={60} required={i < 2} aria-label={`Opción ${i + 1}`} className="input"
+                placeholder={["Ej.: Viernes 19", "Ej.: Sábado 20", "Ej.: Domingo 21", "Otra opción", "Otra opción", "Otra opción"][i]}
+                onChange={(e) => setOptions(options.map((x) => (x.id === o.id ? { ...x, text: e.target.value } : x)))} />
+              {options.length > 2 && (
+                <button type="button" aria-label={`Quitar la opción ${i + 1}`} onClick={() => setOptions(options.filter((x) => x.id !== o.id))}
+                  className="grid size-10 shrink-0 place-items-center rounded-xl text-negro/60 hover:bg-gris hover:text-rojo"><X size={16} /></button>
+              )}
+            </div>
+          ))}
+          {options.length < MAX_OPTIONS && (
+            <button type="button" className="btn-ghost px-3 py-1.5 text-sm"
+              onClick={() => setOptions([...options, { id: Math.max(...options.map((x) => x.id)) + 1, text: "" }])}>
+              <Plus size={15} className="text-rojo" /> Añadir opción
+            </button>
+          )}
+        </fieldset>
+      )}
       <div>
         <label className="label" htmlFor="poll-details">Detalles <span className="font-normal text-negro/60">(opcional)</span></label>
         <textarea id="poll-details" name="details" maxLength={500} rows={2} className="input" placeholder="Ej.: Sería en el Bar El Barrio a las 21:30, unos 20 € por cabeza." />
@@ -138,7 +225,7 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
           {[
             { v: false, icon: <Clock size={14} />, title: "Al cerrar", text: "Mientras está abierta solo se ve cuánta gente ha votado. El resultado sale al final." },
             { v: true, icon: <Radio size={14} />, title: "En directo", text: secret
-              ? "El recuento de sí y no se ve desde el primer voto (es secreta: sin nombres)."
+              ? `El recuento ${multi ? "de cada opción" : "de sí y no"} se ve desde el primer voto (es secreta: sin nombres).`
               : "Desde el primer voto todos ven el recuento y quién ha votado qué." },
           ].map((o) => (
             <label key={o.title} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 text-sm ring-2 transition ${live === o.v ? "bg-rojo/5 ring-rojo" : "bg-gris ring-transparent"}`}>
@@ -155,7 +242,9 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
       </label>
       <label className="flex items-start gap-3 rounded-xl bg-gris p-3 text-sm">
         <input type="checkbox" name="notify" defaultChecked className="mt-0.5 size-4 accent-rojo" />
-        <span><b>Avisar al móvil</b> <span className="text-negro/65">con los botones «Sí» y «No» para votar desde el propio aviso.</span></span>
+        <span><b>Avisar al móvil</b> <span className="text-negro/65">{multi
+          ? "Con dos opciones, lleva un botón para cada una; con más, el aviso abre la votación."
+          : "con los botones «Sí» y «No» para votar desde el propio aviso."}</span></span>
       </label>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Lanzando…">Lanzar votación</SubmitButton>
@@ -163,10 +252,11 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
   );
 }
 
-export type SuperVote = { user_id: string; name: string; vote: boolean | null };
+/** Voto que ve el superadministrador: `label` es «Sí», «No» o la opción (null si la votación es secreta). */
+export type SuperVote = { user_id: string; name: string; label: string | null };
 
 /**
- * 4.39.0 · Palancas del superadministrador en una votación sí/no: cambiar la hora de cierre
+ * 4.39.0 · Palancas del superadministrador en una votación: cambiar la hora de cierre
  * (abierta) o reabrirla (cerrada), y quitar el voto de alguien.
  */
 export function PollSuperPanel({ open, closesAt, reopenAt, shortcuts, votes, setClose, removeVote, dark = false }: {
@@ -207,7 +297,7 @@ export function PollSuperPanel({ open, closesAt, reopenAt, shortcuts, votes, set
         <ul className={`divide-y rounded-xl text-sm ${dark ? "divide-white/10 bg-white/5 ring-1 ring-white/10" : "divide-black/5 bg-gris"}`}>
           {votes.map((v) => (
             <li key={v.user_id} className="flex min-h-12 items-center justify-between gap-2 px-3 py-1.5">
-              <span className="min-w-0 truncate font-semibold">{v.name}{v.vote !== null && <span className={`ml-2 text-xs ${dark ? "text-white/70" : "text-negro/60"}`}>{v.vote ? "✅ Sí" : "❌ No"}</span>}</span>
+              <span className="min-w-0 truncate font-semibold">{v.name}{v.label !== null && <span className={`ml-2 text-xs ${dark ? "text-white/70" : "text-negro/60"}`}>{v.label === "Sí" ? "✅ Sí" : v.label === "No" ? "❌ No" : `«${v.label}»`}</span>}</span>
               <button type="button" disabled={pending} onClick={() => remove(v)} className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ${dark ? "text-white ring-white/25 hover:bg-white/10" : "text-rojo ring-rojo/30 hover:bg-rojo/5"}`}>Quitar</button>
             </li>
           ))}

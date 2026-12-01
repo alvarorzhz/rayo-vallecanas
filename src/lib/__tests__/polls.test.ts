@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ago, checkClose, closesAt, madridToUtc, results, shareText, timeLeft, type Poll } from "../polls.ts";
+import { ago, checkClose, choiceLabel, cleanOptions, closesAt, madridToUtc, optionOutcome, optionResults, results, shareText, timeLeft, type Poll } from "../polls.ts";
 import { areaOf } from "../notifications.ts";
 
 test("la hora de Madrid se pasa bien a UTC, en invierno y en verano", () => {
@@ -73,4 +73,34 @@ test("cada aviso enviado cae en su sección", () => {
   assert.equal(areaOf("/loteria/venta/1", null), "lottery");
   assert.equal(areaOf("/finanzas/patrocinadores", "patrocinadores"), "sponsors");
   assert.equal(areaOf("/", null), "manual");
+});
+
+test("4.43.0 · las opciones se limpian y se comprueban al lanzar la votación", () => {
+  assert.deepEqual(cleanOptions(["  Viernes  19 ", "", "Sábado 20", null]), { options: ["Viernes 19", "Sábado 20"] });
+  assert.deepEqual(cleanOptions(["Solo una", ""]), { error: "Escribe al menos dos opciones" });
+  assert.deepEqual(cleanOptions(["A", "B", "C", "D", "E", "F", "G"]), { error: "Como mucho 6 opciones" });
+  assert.deepEqual(cleanOptions(["Roja", "roja"]), { error: "Hay dos opciones iguales" });
+  assert.deepEqual(cleanOptions(["x".repeat(61), "B"]), { error: "Cada opción puede tener como mucho 60 letras" });
+});
+
+test("4.43.0 · resultado de varias opciones: porcentajes, ganadora y empate", () => {
+  const p = { options: ["Viernes", "Sábado", "Domingo"], tally: [3, 5, 0], eligible: 10 };
+  const r = optionResults(p);
+  assert.deepEqual(r.rows.map((x) => [x.count, x.pct, x.winner]), [[3, 38, false], [5, 63, true], [0, 0, false]]);
+  assert.equal(r.votes, 8);
+  assert.equal(r.turnout, 80);
+  assert.equal(optionOutcome(p), "Gana «Sábado»");
+  assert.equal(optionOutcome({ ...p, tally: [2, 2, 1] }), "Empate: Viernes y Sábado");
+  assert.equal(optionOutcome({ ...p, tally: [0, 0, 0] }), "Nadie votó");
+  assert.equal(optionResults({ ...p, tally: null }).tally, false);
+  assert.equal(choiceLabel(p, { choice: 2 }), "Domingo");
+  assert.equal(choiceLabel({ options: null }, { vote: false }), "No");
+});
+
+test("4.43.0 · texto para compartir una votación de varias opciones", () => {
+  const p = { question: "¿Qué día cenamos?", options: ["Viernes", "Sábado"], tally: [1, 4], yes: 0, no: 0, votes: 5, eligible: 12, open: false } as unknown as Poll;
+  const t = shareText(p);
+  assert.match(t, /Resultado: Gana «Sábado»/);
+  assert.match(t, /🏆 Sábado: 4 \(80 %\)/);
+  assert.match(t, /Han votado 5 de 12/);
 });

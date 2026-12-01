@@ -29,14 +29,21 @@ export async function verifyPollToken(token: string): Promise<{ pollId: string; 
   return { pollId: t.subjectId, userId: t.userId, issuedAt: t.issuedAt };
 }
 
-/** Botones «Sí / No» con el token de cada destinatario. Si algo falla, el aviso sale sin botones. */
-export async function pollButtons(pollId: string, closesAt: string): Promise<PerUser | undefined> {
+/**
+ * Botones «Sí / No» con el token de cada destinatario. Si algo falla, el aviso sale sin botones.
+ * 4.43.0 · Con varias opciones: si son dos, un botón por opción; con más no caben (Android
+ * enseña dos como mucho) y el aviso abre la votación en la app.
+ */
+export async function pollButtons(pollId: string, closesAt: string, options?: string[] | null): Promise<PerUser | undefined> {
+  if (options && options.length !== 2) return undefined;
   try {
     const key = await appSecret(SECRET);
     // Caduca al cerrarse la votación
     const exp = new Date(closesAt);
     return (userId) => ({
-      actions: [{ action: "yes", title: "✅ Sí" }, { action: "no", title: "❌ No" }],
+      actions: options
+        ? options.map((o, i) => ({ action: `o${i}`, title: o.length > 24 ? `${o.slice(0, 23)}…` : o }))
+        : [{ action: "yes", title: "✅ Sí" }, { action: "no", title: "❌ No" }],
       reply: { token: signToken(key, "poll", pollId, userId, exp), endpoint: "/api/votacion/responder" },
     });
   } catch {

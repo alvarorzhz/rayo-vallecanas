@@ -141,7 +141,7 @@ self.addEventListener("notificationclick", (event) => {
   const n = event.notification;
   n.close();
   const d = n.data || {};
-  if ((event.action === "yes" || event.action === "no") && d.reply && d.reply.token) {
+  if ((event.action === "yes" || event.action === "no" || /^o[0-5]$/.test(event.action || "")) && d.reply && d.reply.token) {
     event.waitUntil(replyFromNotification(n, event.action));
     return;
   }
