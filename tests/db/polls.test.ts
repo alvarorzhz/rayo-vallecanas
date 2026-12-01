@@ -90,3 +90,51 @@ describe("votaciones en directo", () => {
     assert.equal((await board("dani", normal)).voters?.length, 3);
   });
 });
+
+describe("4.43.0 · votaciones de varias opciones", () => {
+  let id: string;
+  before(async () => {
+    id = (ok(await admin.from("polls").insert({
+      question: "¿Qué día cenamos?", audience: "all", live: false, options: ["Viernes", "Sábado", "Domingo"],
+      closes_at: new Date(Date.now() + 3600_000).toISOString(),
+    }).select("id").single()) as { id: string }).id;
+  });
+  after(async () => { await admin.from("polls").delete().eq("id", id); });
+
+  test("cada uno elige una opción y la puede cambiar; sí/no no vale aquí", async () => {
+    const javi = await as("javi");
+    ok(await javi.db.rpc("poll_vote_choice", { p_poll: id, p_choice: 0 }));
+    ok(await javi.db.rpc("poll_vote_choice", { p_poll: id, p_choice: 1 }));
+    ok(await (await as("gestor")).db.rpc("poll_vote_choice", { p_poll: id, p_choice: 1 }));
+    ok(await (await as("superadmin")).db.rpc("poll_vote_choice", { p_poll: id, p_choice: 2 }));
+    const yesNo = await javi.db.rpc("poll_vote", { p_poll: id, p_vote: true });
+    assert.match(yesNo.error?.message ?? "", /elegir una de las opciones/);
+    const bad = await javi.db.rpc("poll_vote_choice", { p_poll: id, p_choice: 3 });
+    assert.match(bad.error?.message ?? "", /no existe/);
+  });
+
+  test("el recuento por opción sigue las reglas de siempre", async () => {
+    const dani = (ok(await (await as("dani")).db.rpc("poll_board", { p_poll: id })) as { tally: number[] | null; my_choice: number | null; options: string[] }[])[0];
+    assert.deepEqual(dani.options, ["Viernes", "Sábado", "Domingo"]);
+    assert.equal(dani.tally, null);
+    assert.equal(dani.my_choice, null);
+    const gestor = (ok(await (await as("gestor")).db.rpc("poll_board", { p_poll: id })) as { tally: number[]; my_choice: number }[])[0];
+    assert.deepEqual(gestor.tally, [0, 2, 1]);
+    assert.equal(gestor.my_choice, 1);
+    ok(await admin.from("polls").update({ closes_at: new Date(Date.now() - 1000).toISOString() }).eq("id", id));
+    const closed = (ok(await (await as("dani")).db.rpc("poll_board", { p_poll: id })) as { tally: number[]; voters: { name: string; choice: number; vote: boolean | null }[] }[])[0];
+    assert.deepEqual(closed.tally, [0, 2, 1]);
+    assert.deepEqual(closed.voters.find((v) => v.name === "Javi Martín"), { ...closed.voters.find((v) => v.name === "Javi Martín")!, choice: 1, vote: null });
+  });
+
+  test("las opciones no se pueden cambiar con votos, y una sí/no no acepta opciones", async () => {
+    const r = await admin.from("polls").update({ options: ["Lunes", "Martes"] }).eq("id", id);
+    assert.match(r.error?.message ?? "", /ya hay votos/);
+    const one = await admin.from("polls").insert({ question: "Solo una opción", audience: "all", options: ["Única"], closes_at: new Date(Date.now() + 3600_000).toISOString() });
+    assert.ok(one.error, "una sola opción no vale");
+    const yn = ok(await admin.from("polls").insert({ question: "Sí o no de prueba", audience: "all", closes_at: new Date(Date.now() + 3600_000).toISOString() }).select("id").single()) as { id: string };
+    const e = await (await as("javi")).db.rpc("poll_vote_choice", { p_poll: yn.id, p_choice: 0 });
+    assert.match(e.error?.message ?? "", /sí o no/);
+    await admin.from("polls").delete().eq("id", yn.id);
+  });
+});

@@ -121,6 +121,12 @@ insert into public.polls (question, details, audience, anonymous, closes_at, cre
   ('¿Pedimos la segunda equipación en dorado?', null, 'all', false, now() - interval '2 days', '00000000-0000-4000-8000-000000000001');
 insert into public.poll_votes (poll_id, user_id, vote)
 select p.id, u.id, u.email <> 'javi@rayo.test' from public.polls p, public.profiles u where u.email <> 'dani@rayo.test';
+-- 4.43.0 · Una de varias opciones, en directo (vota todo el mundo menos Dani)
+insert into public.polls (question, audience, anonymous, live, options, closes_at, created_by) values
+  ('¿Qué día hacemos la cena de Navidad?', 'all', false, true, array['Viernes 19', 'Sábado 20', 'Domingo 21'], now() + interval '3 days', '00000000-0000-4000-8000-000000000001');
+insert into public.poll_votes (poll_id, user_id, choice)
+select p.id, u.id, case when u.email = 'javi@rayo.test' then 0 else 1 end
+  from public.polls p, public.profiles u where p.options is not null and u.email <> 'dani@rayo.test';
 
 drop table _season; drop table _s;
 set session_replication_role = origin;

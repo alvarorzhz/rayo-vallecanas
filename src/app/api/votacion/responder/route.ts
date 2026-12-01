@@ -20,7 +20,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Petición no válida" }, { status: 400 });
   }
   const reply = body.reply;
-  if (reply !== "yes" && reply !== "no") return NextResponse.json({ error: "Respuesta no válida" }, { status: 400 });
+  // «yes» / «no» en las de sí/no; «o0», «o1»… (la opción) en las de varias opciones (4.43.0)
+  const choice = typeof reply === "string" && /^o[0-5]$/.test(reply) ? Number(reply.slice(1)) : null;
+  if (reply !== "yes" && reply !== "no" && choice === null) return NextResponse.json({ error: "Respuesta no válida" }, { status: 400 });
   const who = body.token ? await verifyPollToken(body.token) : null;
   if (!who) return NextResponse.json({ error: "Este aviso ya no vale (la votación se cerró o el aviso se anuló)", failTitle: "No se pudo apuntar tu voto" }, { status: 401 });
 
@@ -30,14 +32,21 @@ export async function POST(req: Request) {
   if (usedSince(prev?.voted_at as string | null | undefined, who.issuedAt)) {
     return NextResponse.json({ error: "Ya votaste desde este aviso (cada botón vale una vez)", failTitle: "Voto ya apuntado" }, { status: 409 });
   }
-  const { error } = await admin.rpc("poll_cast", { p_user: who.userId, p_poll: who.pollId, p_vote: reply === "yes" });
+  const { error } = choice !== null
+    ? await admin.rpc("poll_cast_choice", { p_user: who.userId, p_poll: who.pollId, p_choice: choice })
+    : await admin.rpc("poll_cast", { p_user: who.userId, p_poll: who.pollId, p_vote: reply === "yes" });
   if (error) return NextResponse.json({ error: error.message, failTitle: "No se pudo apuntar tu voto" }, { status: 409 });
+  let title = reply === "yes" ? "🗳️ Has votado SÍ" : "🗳️ Has votado NO";
+  if (choice !== null) {
+    const { data: p } = await admin.from("polls").select("options").eq("id", who.pollId).maybeSingle();
+    title = `🗳️ Has votado «${(p?.options as string[] | null)?.[choice] ?? "tu opción"}»`;
+  }
 
   revalidatePath("/votaciones");
   revalidatePath("/");
   return NextResponse.json({
     ok: true,
-    title: reply === "yes" ? "🗳️ Has votado SÍ" : "🗳️ Has votado NO",
+    title,
     body: "Puedes cambiar tu voto en la app hasta que se cierre la votación.",
   });
 }

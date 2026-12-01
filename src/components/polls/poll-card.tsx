@@ -1,10 +1,10 @@
 import { Clock, EyeOff, Lock, Users, Vote } from "lucide-react";
 import { Avatar } from "@/components/avatar";
-import { PollAdminActions, PollSuperPanel, VoteButtons, type SuperVote } from "@/components/polls/poll-forms";
+import { ChoiceButtons, PollAdminActions, PollSuperPanel, VoteButtons, type SuperVote } from "@/components/polls/poll-forms";
 import { LiveRefresh } from "@/components/polls/live-refresh";
-import { closePoll, deletePoll, remindPoll, removePollVote, setPollCloseAt, setPollLive, votePoll } from "@/app/(app)/votaciones/actions";
+import { closePoll, deletePoll, remindPoll, removePollVote, setPollCloseAt, setPollLive, votePoll, votePollChoice } from "@/app/(app)/votaciones/actions";
 import { closeShortcuts, madridInput } from "@/lib/mvp";
-import { AUDIENCE_LABEL, OUTCOME_LABEL, ago, results, timeLeft, type Poll } from "@/lib/polls";
+import { AUDIENCE_LABEL, OUTCOME_LABEL, ago, choiceLabel, optionOutcome, optionResults, results, timeLeft, type Poll } from "@/lib/polls";
 import { fecha } from "@/lib/format";
 
 /** Barra de resultados: verde el sí, rojo el no. */
@@ -24,6 +24,29 @@ function ResultBar({ p, dark = false }: { p: Poll; dark?: boolean }) {
   );
 }
 
+/** 4.43.0 · Resultado de una votación de varias opciones: una barra por opción, la que gana en dorado. */
+function OptionBars({ p, dark = false, final = false }: { p: Poll; dark?: boolean; final?: boolean }) {
+  const r = optionResults(p);
+  return (
+    <ul className="space-y-2" aria-label="Resultado">
+      {r.rows.map((o) => {
+        const win = o.winner && (final || p.live);
+        return (
+          <li key={o.label}>
+            <div className={`mb-1 flex items-baseline justify-between gap-2 text-sm font-bold ${dark ? "text-white" : ""}`}>
+              <span className="min-w-0 break-words">{win && final ? "🏆 " : ""}{o.label}</span>
+              <span className="shrink-0">{o.count} <span className="font-normal opacity-70">({o.pct} %)</span></span>
+            </div>
+            <div className={`h-2.5 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-gris"}`} role="img" aria-label={`${o.label}: ${o.pct} %`}>
+              {o.count > 0 && <span className={`block h-full rounded-full transition-all ${win ? "bg-dorado" : dark ? "bg-white/60" : "bg-negro/45"}`} style={{ width: `${o.pct}%` }} />}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Punto rojo que late + «En directo». */
 function LiveBadge() {
   return (
@@ -40,7 +63,7 @@ function LastVote({ p }: { p: Poll }) {
   if (!v?.voted_at) return null;
   return (
     <p className="text-xs text-white/80">
-      Último voto: <b className="text-white">{v.name}</b>, {v.vote ? "✅ SÍ" : "❌ NO"} · {ago(v.voted_at)}
+      Último voto: <b className="text-white">{v.name}</b>, {p.options?.length ? `«${choiceLabel(p, v)}»` : v.vote ? "✅ SÍ" : "❌ NO"} · {ago(v.voted_at)}
     </p>
   );
 }
@@ -66,8 +89,9 @@ function Voters({ p, dark = false }: { p: Poll; dark?: boolean }) {
     <details className="group" open={p.open && p.live}>
       <summary className={`cursor-pointer text-sm font-bold ${dark ? "text-dorado" : "text-rojo"}`}>Ver quién ha votado</summary>
       <div className="mt-3 space-y-3">
-        {group("✅ Sí", (p.voters ?? []).filter((v) => v.vote))}
-        {group("❌ No", (p.voters ?? []).filter((v) => !v.vote))}
+        {p.options?.length
+          ? p.options.map((o, i) => <div key={o}>{group(o, (p.voters ?? []).filter((v) => v.choice === i))}</div>)
+          : <>{group("✅ Sí", (p.voters ?? []).filter((v) => v.vote))}{group("❌ No", (p.voters ?? []).filter((v) => v.vote === false))}</>}
         {group("Sin votar", (p.missing ?? []).map((name) => ({ name, avatar_url: null })))}
       </div>
     </details>
@@ -87,6 +111,7 @@ export function PollCard({ p, canManage, compact = false, superVotes = null }: {
       votes={superVotes} setClose={setPollCloseAt.bind(null, p.id)} removeVote={removePollVote.bind(null, p.id)} dark={dark} />
   );
   const showTally = r.tally;
+  const multi = !!p.options?.length;
   const meta = (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="flex items-center gap-1"><Users size={13} /> {AUDIENCE_LABEL[p.audience]}</span>
@@ -108,8 +133,10 @@ export function PollCard({ p, canManage, compact = false, superVotes = null }: {
           </div>
           <h3 className="sport text-2xl leading-tight font-black">{p.question}</h3>
           {p.details && !compact && <p className="whitespace-pre-line text-sm text-white/80">{p.details}</p>}
-          {p.can_vote && <VoteButtons action={votePoll.bind(null, p.id)} mine={p.my_vote} dark />}
-          {showTally && <ResultBar p={p} dark />}
+          {p.can_vote && (multi
+            ? <ChoiceButtons action={votePollChoice.bind(null, p.id)} options={p.options!} mine={p.my_choice ?? null} dark />
+            : <VoteButtons action={votePoll.bind(null, p.id)} mine={p.my_vote} dark />)}
+          {showTally && (multi ? <OptionBars p={p} dark /> : <ResultBar p={p} dark />)}
           {p.live && !p.anonymous && <LastVote p={p} />}
           {!p.live && (
             <p className="flex items-center gap-1.5 text-xs text-white/70">
@@ -133,17 +160,20 @@ export function PollCard({ p, canManage, compact = false, superVotes = null }: {
     );
   }
 
-  const tone = r.outcome === "yes" ? "bg-emerald-100 text-emerald-800" : r.outcome === "no" ? "bg-rojo/10 text-rojo" : "bg-gris text-negro/70";
+  const tone = multi
+    ? optionResults(p).winners.length === 1 ? "bg-dorado/25 text-negro" : "bg-gris text-negro/70"
+    : r.outcome === "yes" ? "bg-emerald-100 text-emerald-800" : r.outcome === "no" ? "bg-rojo/10 text-rojo" : "bg-gris text-negro/70";
+  const mine = multi ? (p.my_choice != null ? choiceLabel(p, { choice: p.my_choice }) : null) : p.my_vote !== null ? (p.my_vote ? "Sí" : "No") : null;
   return (
     <article id={p.id} className="card scroll-mt-24 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-negro/60"><Vote size={14} /> Votación cerrada · {fecha(p.closes_at)}</span>
-        <span className={`badge ${tone}`}>{OUTCOME_LABEL[r.outcome]}</span>
+        <span className={`badge max-w-full ${tone}`}><span className="truncate">{multi ? optionOutcome(p) : OUTCOME_LABEL[r.outcome]}</span></span>
       </div>
       <h3 className="text-lg leading-snug font-black">{p.question}</h3>
       {p.details && !compact && <p className="whitespace-pre-line text-sm text-negro/70">{p.details}</p>}
-      <ResultBar p={p} />
-      <div className="text-xs text-negro/65">{meta}{p.my_vote !== null && <span className="mt-1 block">Tu voto: <b>{p.my_vote ? "Sí" : "No"}</b></span>}</div>
+      {multi ? <OptionBars p={p} final /> : <ResultBar p={p} />}
+      <div className="text-xs text-negro/65">{meta}{mine !== null && <span className="mt-1 block">Tu voto: <b>{mine}</b></span>}</div>
       {!compact && <Voters p={p} />}
       {!compact && (
         <div className="flex flex-wrap items-start gap-2">

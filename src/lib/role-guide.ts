@@ -22,7 +22,7 @@ export const MODULE_GUIDE: Record<string, { title: string; soon?: boolean; acts:
     acts: {
       read: "Ver todas las campañas (también los borradores), todas las ventas, cobros, compradores, la lista de números, el ranking de vendedores y descargar el Excel.",
       create: "Crear campañas de lotería o rifa y registrar ventas a nombre de cualquier vendedor.",
-      update: "Editar campañas, activar o cerrar ventas, asignar vendedores y talonarios, reservar números, registrar cobros y devoluciones de cualquier venta, publicar la página pública de la rifa y hacer el sorteo con el bombo. También mandar avisos al equipo y lanzar votaciones de sí o no.",
+      update: "Editar campañas, activar o cerrar ventas, asignar vendedores y talonarios, reservar números, registrar cobros y devoluciones de cualquier venta, publicar la página pública de la rifa y hacer el sorteo con el bombo. También mandar avisos al equipo y lanzar votaciones (de sí o no o de varias opciones).",
       delete: "Anular ventas (con motivo; la venta no se borra y queda en auditoría).",
     },
   },
@@ -39,7 +39,7 @@ export const MODULE_GUIDE: Record<string, { title: string; soon?: boolean; acts:
     acts: {
       read: "Ver la lista de usuarios con su email, teléfono, rol y permisos.",
       create: "Dar de alta a usuarios nuevos con una contraseña provisional, que se les pasa por WhatsApp.",
-      update: "Cambiar el nombre, el rol y los permisos de otros usuarios, deshabilitar o habilitar su acceso a la app, mandar avisos al equipo y lanzar votaciones de sí o no.",
+      update: "Cambiar el nombre, el rol y los permisos de otros usuarios, deshabilitar o habilitar su acceso a la app, mandar avisos al equipo y lanzar votaciones (de sí o no o de varias opciones).",
     },
   },
   audit: {

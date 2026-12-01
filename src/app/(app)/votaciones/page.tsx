@@ -6,7 +6,7 @@ import { Empty, PageHeader } from "@/components/ui";
 import { PollCard } from "@/components/polls/poll-card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SuperVote } from "@/components/polls/poll-forms";
-import type { Poll } from "@/lib/polls";
+import { choiceLabel, type Poll } from "@/lib/polls";
 
 export const metadata = { title: "Votaciones" };
 
@@ -21,12 +21,13 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
   const isSuper = s.realRole === "superadmin" && !s.viewingAs;
   const superVotes = new Map<string, SuperVote[]>();
   if (isSuper && polls.length) {
-    const { data: votes } = await createAdminClient().from("poll_votes").select("poll_id, user_id, vote, voted_at, who:profiles(full_name)")
+    const { data: votes } = await createAdminClient().from("poll_votes").select("poll_id, user_id, vote, choice, voted_at, who:profiles(full_name)")
       .in("poll_id", polls.map((p) => p.id)).order("voted_at", { ascending: false });
     const secret = new Set(polls.filter((p) => p.anonymous).map((p) => p.id));
     for (const p of polls) superVotes.set(p.id, []);
-    for (const v of (votes ?? []) as unknown as { poll_id: string; user_id: string; vote: boolean; who: { full_name: string } | null }[])
-      superVotes.get(v.poll_id)?.push({ user_id: v.user_id, name: v.who?.full_name ?? "Antiguo miembro", vote: secret.has(v.poll_id) ? null : v.vote });
+    const byId = new Map(polls.map((p) => [p.id, p]));
+    for (const v of (votes ?? []) as unknown as { poll_id: string; user_id: string; vote: boolean | null; choice: number | null; who: { full_name: string } | null }[])
+      superVotes.get(v.poll_id)?.push({ user_id: v.user_id, name: v.who?.full_name ?? "Antiguo miembro", label: secret.has(v.poll_id) ? null : choiceLabel(byId.get(v.poll_id)!, v) });
   }
   const sv = (id: string) => (isSuper ? superVotes.get(id) ?? [] : null);
   const open = polls.filter((p) => p.open);
@@ -34,7 +35,7 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Votaciones" subtitle="Preguntas de sí o no para decidir entre todos."
+      <PageHeader title="Votaciones" subtitle="Preguntas de sí o no, o con varias opciones, para decidir entre todos."
         actions={canManage ? <Link href="/admin/avisos?tipo=votacion" className="btn-primary"><Plus size={16} /> Nueva votación</Link> : undefined} />
       {nueva && <div className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800">¡Votación lanzada! Les ha llegado el aviso a quienes lo tienen activado.</div>}
 

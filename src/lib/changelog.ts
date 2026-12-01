@@ -17,6 +17,18 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.43.0",
+    date: "2026-12-01",
+    title: "Votaciones con varias opciones",
+    changes: [
+      "Las votaciones ya no son solo de sí o no: pueden tener de 2 a 6 opciones, para elegir entre todos el día de la cena, la equipación nueva o el premio de la gala.",
+      "Cada uno toca la opción que prefiere y la puede cambiar hasta el cierre. Al terminar sale una barra por opción, con los votos y el porcentaje, y la ganadora en dorado con su copa (o el empate, si lo hay).",
+      "Funciona igual que las de sí o no: voto secreto, «al cerrar» o «en directo», quién ha votado qué agrupado por opción y en Inicio mientras está abierta.",
+      "Si solo hay dos opciones, el aviso del móvil trae un botón para cada una y se vota sin abrir la app. Con más, el aviso abre la votación.",
+      { staff: "Para lanzarla: Gestión → Avisos → Votación, y en «¿Cómo se contesta?» elige «Varias opciones». Las opciones no se pueden cambiar una vez que alguien ha votado." },
+    ],
+  },
+  {
     version: "4.42.1",
     date: "2026-12-01",
     title: "Repaso de las últimas versiones",

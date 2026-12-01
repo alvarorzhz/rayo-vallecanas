@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push";
 import { pollAudienceUsers, pollButtons } from "@/lib/poll-push";
-import { checkClose, closesAt, timeLeft, type PollAudience } from "@/lib/polls";
+import { checkClose, cleanOptions, closesAt, timeLeft, type PollAudience } from "@/lib/polls";
 import { fecha } from "@/lib/format";
 
 export type PollState = { error?: string; ok?: string } | undefined;
@@ -32,11 +32,18 @@ export async function createPoll(_: PollState, f: FormData): Promise<PollState> 
   const at = closesAt(custom ? { until: String(f.get("until") ?? "") } : { hours: Number(f.get("duration")) });
   const bad = checkClose(at);
   if (bad) return { error: bad };
+  // 4.43.0 · Varias opciones
+  let options: string[] | null = null;
+  if (f.get("kind") === "options") {
+    const c = cleanOptions(f.getAll("option"));
+    if ("error" in c) return { error: c.error };
+    options = c.options;
+  }
 
   const supabase = await createClient();
   const { data: poll, error } = await supabase.from("polls")
-    .insert({ question, details, audience, anonymous: f.get("anonymous") === "on", live: f.get("live") === "on", closes_at: at!.toISOString(), created_by: s.user.id })
-    .select("id, closes_at").single();
+    .insert({ question, details, audience, options, anonymous: f.get("anonymous") === "on", live: f.get("live") === "on", closes_at: at!.toISOString(), created_by: s.user.id })
+    .select("id, closes_at, options").single();
   if (error || !poll) return { error: "No se pudo crear la votación" };
 
   if (f.get("notify") === "on") {
@@ -46,7 +53,7 @@ export async function createPoll(_: PollState, f: FormData): Promise<PollState> 
       body: `${question} · ${timeLeft(poll.closes_at).replace("Quedan", "Tienes")} para votar.`,
       url: `/votaciones#${poll.id}`,
       tag: `votacion-${poll.id}`,
-    }, await pollButtons(poll.id, poll.closes_at));
+    }, await pollButtons(poll.id, poll.closes_at, poll.options as string[] | null));
   }
   refresh();
   redirect(`/votaciones?nueva=1#${poll.id}`);
@@ -62,12 +69,22 @@ export async function votePoll(pollId: string, vote: boolean): Promise<PollState
   return { ok: vote ? "Has votado SÍ" : "Has votado NO" };
 }
 
+/** 4.43.0 · Elige una opción (o la cambia) en una votación de varias opciones. */
+export async function votePollChoice(pollId: string, choice: number): Promise<PollState> {
+  await getSession();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("poll_vote_choice", { p_poll: pollId, p_choice: choice });
+  if (error) return { error: error.message };
+  refresh();
+  return { ok: "Voto guardado" };
+}
+
 /** Recuerda la votación a quien todavía no ha votado. */
 export async function remindPoll(pollId: string): Promise<PollState> {
   const s = await getSession();
   if (!canManage(s)) return { error: "No tienes permiso para hacer esto" };
   const supabase = await createClient();
-  const { data: p } = await supabase.from("polls").select("id, question, audience, closes_at").eq("id", pollId).maybeSingle();
+  const { data: p } = await supabase.from("polls").select("id, question, audience, closes_at, options").eq("id", pollId).maybeSingle();
   if (!p) return { error: "Esta votación ya no existe" };
   if (new Date(p.closes_at) <= new Date()) return { error: "La votación ya está cerrada" };
   // Quién ha votado: con la clave de servicio (cada uno solo ve su voto). No se enseña a nadie.
@@ -80,7 +97,7 @@ export async function remindPoll(pollId: string): Promise<PollState> {
     body: `${p.question} · ${timeLeft(p.closes_at)}.`,
     url: `/votaciones#${p.id}`,
     tag: `votacion-${p.id}`,
-  }, await pollButtons(p.id, p.closes_at));
+  }, await pollButtons(p.id, p.closes_at, p.options as string[] | null));
   await supabase.from("polls").update({ reminded_at: new Date().toISOString() }).eq("id", pollId);
   refresh();
   return sent
@@ -146,7 +163,7 @@ export async function setPollCloseAt(pollId: string, until: string, notify: bool
   const bad = checkClose(at);
   if (bad) return { error: bad.replace("La votación tiene que durar al menos 15 minutos", "La hora de cierre tiene que ser dentro de 15 minutos o más") };
   const admin = createAdminClient();
-  const { data: p } = await admin.from("polls").select("id, question, audience, closes_at").eq("id", pollId).maybeSingle();
+  const { data: p } = await admin.from("polls").select("id, question, audience, closes_at, options").eq("id", pollId).maybeSingle();
   if (!p) return { error: "Esta votación ya no existe" };
   const wasOpen = new Date(p.closes_at) > new Date();
   const { error } = await admin.from("polls").update({ closes_at: at!.toISOString() }).eq("id", pollId);
@@ -159,7 +176,7 @@ export async function setPollCloseAt(pollId: string, until: string, notify: bool
       body: `${p.question} · Se puede votar hasta el ${when}.`,
       url: `/votaciones#${p.id}`,
       tag: `votacion-${p.id}`,
-    }, await pollButtons(p.id, at!.toISOString()));
+    }, await pollButtons(p.id, at!.toISOString(), p.options as string[] | null));
   }
   refresh();
   return { ok: `${wasOpen ? "Listo: ahora se cierra" : "¡Votación reabierta hasta"} el ${when}${wasOpen ? "" : "!"}${notify ? " Ya les ha llegado el aviso." : ""}` };
@@ -171,16 +188,16 @@ export async function removePollVote(pollId: string, userId: string): Promise<Po
   if (typeof su === "string") return { error: su };
   if (!UUID.test(pollId) || !UUID.test(userId)) return { error: "Voto no válido" };
   const admin = createAdminClient();
-  const { data, error } = await admin.from("poll_votes").delete().eq("poll_id", pollId).eq("user_id", userId).select("vote");
+  const { data, error } = await admin.from("poll_votes").delete().eq("poll_id", pollId).eq("user_id", userId).select("vote, choice");
   if (error) return { error: "No se pudo quitar el voto" };
   if (!data?.length) return { error: "Ese voto ya no estaba" };
   const [{ data: p }, { data: who }] = await Promise.all([
-    admin.from("polls").select("question, anonymous").eq("id", pollId).maybeSingle(),
+    admin.from("polls").select("question, anonymous, options").eq("id", pollId).maybeSingle(),
     admin.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
   ]);
   await admin.from("audit_log").insert({
     user_id: su.me, action: "REMOVE_VOTE", table_name: "poll_votes", record_id: pollId,
-    new_data: { detail: `Quitado el voto de ${who?.full_name ?? "una persona"}${p?.anonymous ? "" : ` (${data[0].vote ? "sí" : "no"})`}`, question: p?.question ?? null },
+    new_data: { detail: `Quitado el voto de ${who?.full_name ?? "una persona"}${p?.anonymous ? "" : ` (${p?.options ? `«${(p.options as string[])[data[0].choice as number] ?? "?"}»` : data[0].vote ? "sí" : "no"})`}`, question: p?.question ?? null },
   });
   refresh();
   return { ok: `Voto de ${who?.full_name ?? "esa persona"} quitado.` };

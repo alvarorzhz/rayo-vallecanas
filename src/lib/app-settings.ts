@@ -25,7 +25,7 @@ export const APP_MODULES: { key: AppModule; label: string; hint: string }[] = [
   { key: "news", label: "La Voz del Rayo", hint: "El periódico dentro de la app. Las noticias públicas no cambian." },
   { key: "porra", label: "Porra", hint: "La porra de los partidos y su clasificación." },
   { key: "capsule", label: "Cápsula del tiempo", hint: "La cápsula y su aviso en Inicio." },
-  { key: "polls", label: "Votaciones", hint: "Las votaciones sí/no (la del MVP sigue)." },
+  { key: "polls", label: "Votaciones", hint: "Las votaciones del equipo (la del MVP sigue)." },
 ];
 export const MODULE_KEYS = APP_MODULES.map((m) => m.key) as AppModule[];
 export const moduleLabel = (k: string) => APP_MODULES.find((m) => m.key === k)?.label ?? k;
