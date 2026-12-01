@@ -22,7 +22,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const desc = r.winning_number
     ? `Número ganador: ${r.winning_number}. Comprueba tu número y el acta del sorteo.`
     : `${r.prize ? `${r.prize}. ` : ""}Sorteo ${r.draw_date ? `el ${fechaLarga(r.draw_date)}` : "próximamente"}. Comprueba tu número.`;
-  return { title: `${r.name} · Rayo Vallecañas`, description: desc, robots: { index: false, follow: false } };
+  // 4.44.2 · El « · Rayo Vallecañas» ya lo pone la plantilla del layout (antes salía dos veces)
+  const free = r.total - r.sold_numbers.length - r.voided_numbers.length;
+  const ogDesc = r.status === "active" ? `${euros(r.price_cents)} el número · quedan ${free} libres. ${desc}` : desc;
+  return {
+    title: r.name,
+    description: desc,
+    robots: { index: false, follow: false },
+    openGraph: { title: `Rifa · ${r.name}`, description: ogDesc, type: "website", siteName: "Rayo Vallecañas" },
+    twitter: { card: "summary_large_image", title: `Rifa · ${r.name}`, description: ogDesc },
+  };
 }
 
 const STATUS = {
@@ -116,7 +125,9 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
             </p>
           </div>
           <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-negro/70" aria-label="Leyenda">
-            <Legend cls="bg-negro" label="Vendido" />
+            {/* 4.44.2 · A la venta, los vendidos en rojo y tachados (como en la app de los vendedores). Cerrada o
+                sorteada, los vendidos son los que juegan: siguen en negro. */}
+            <Legend cls={r.status === "active" ? "vendido ring-1 ring-rojo" : "bg-negro"} label="Vendido" />
             <Legend cls="bg-white ring-1 ring-black/15" label={r.status === "active" ? "Libre" : "Sin vender"} />
             {r.voided_numbers.length > 0 && <Legend cls="bg-black/10 line-through" label="Anulado" />}
             {r.winning_number != null && <Legend cls="bg-dorado" label="Ganador" />}
@@ -127,7 +138,7 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
               const cls = win
                 ? "bg-dorado text-negro font-black ring-2 ring-negro"
                 : sold.has(n)
-                  ? "bg-negro text-white"
+                  ? r.status === "active" ? "vendido font-bold text-rojo line-through decoration-2 ring-2 ring-rojo" : "bg-negro text-white"
                   : voided.has(n)
                     ? "bg-black/10 text-negro/40 line-through"
                     : "bg-white text-negro/70 ring-1 ring-black/10";
