@@ -6,7 +6,7 @@
 const VERSION = "rv-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
-const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -85,7 +85,7 @@ self.addEventListener("push", (event) => {
   const options = {
     body: data.body || "",
     icon: data.icon || "/icons/icon-192.png",
-    badge: data.badge || "/icons/icon-192.png",
+    badge: data.badge || "/icons/badge-96.png",
     tag: data.tag,
     data: { url: data.url || "/", reply: data.reply || null },
   };
@@ -124,7 +124,7 @@ function replyFromNotification(n, reply) {
       self.registration.showNotification(ok ? j.title : j.failTitle || "No se pudo apuntar tu respuesta", {
         body: ok ? j.body : (j.error || "Sin conexión") + ". Toca para contestar en la app.",
         icon: "/icons/icon-192.png",
-        badge: "/icons/icon-192.png",
+        badge: "/icons/badge-96.png",
         tag: n.tag || undefined,
         silent: ok,
         data: { url: d.url || "/" },

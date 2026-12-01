@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.42.1",
+    date: "2026-12-01",
+    title: "Repaso de las últimas versiones",
+    changes: [
+      "En Android, el icono pequeño de los avisos de la app (el de la barra de arriba del móvil) es ahora el rayo en blanco, en vez de una mancha blanca.",
+      { staff: "Auditoría: «Volver a como estaba» ya funciona cuando el cambio tocó la fecha de un movimiento económico. Antes fallaba con un mensaje técnico, porque la temporada sale sola de la fecha." },
+      { staff: "Salud: lo que hizo cada tarea automática se cuenta en castellano («por cerrar: 0 · cerradas: 1», «estado: nada que mirar»…) en vez de con palabras en inglés." },
+    ],
+  },
+  {
     version: "4.42.0",
     date: "2026-11-30",
     title: "Sorteos que no van a Finanzas",

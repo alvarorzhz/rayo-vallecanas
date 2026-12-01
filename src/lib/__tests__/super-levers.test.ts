@@ -52,8 +52,9 @@ test("4.39.0 · salud de las tareas: bien, falló, atrasada o sin datos", () => 
   assert.equal(cronOk(200, { status: "error", error: "x" }), false);
   assert.equal(cronOk(500, null), false);
   assert.equal(cronOk(200, { status: "nada-que-mirar" }), true);
-  assert.equal(cronDetail({ ok: true, pending: 2, closed: 1, now: "x" }), "pending: 2 · closed: 1");
-  assert.equal(cronDetail({ greetings: [1, 2] }), "greetings: 2");
+  assert.equal(cronDetail({ ok: true, pending: 2, closed: 1, now: "x" }), "por cerrar: 2 · cerradas: 1");
+  assert.equal(cronDetail({ greetings: [1, 2] }), "felicitaciones: 2");
+  assert.equal(cronDetail({ status: "nada-que-mirar", raro: 3 }), "estado: nada que mirar · raro: 3");
 });
 
 test("4.39.0 · el panel conoce todas las tareas de vercel.json y cada una apunta sus vueltas", () => {

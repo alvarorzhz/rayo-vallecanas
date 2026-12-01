@@ -62,7 +62,7 @@ export async function sendPush(userIds: string[], payload: PushPayload, perUser?
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            JSON.stringify({ icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", url: "/", ...payload, ...perUser?.(s.user_id as string) }),
+            JSON.stringify({ icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", url: "/", ...payload, ...perUser?.(s.user_id as string) }),
             { TTL: 60 * 60 * 24 },
           );
           ok++;
