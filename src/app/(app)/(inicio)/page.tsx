@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Award, Mic, ShoppingCart, Ticket } from "lucide-react";
+import { Award, ShoppingCart, Ticket } from "lucide-react";
 import { fetchCallups, fetchMatchday, fetchMatchdayFocus, fetchMatchdayPreview, fetchMyPlayerId, fetchPlayerLog, fetchReport } from "@/lib/match-queries";
 import { MatchdayDetails, MatchdayHero } from "@/components/matches/matchday";
-import { PostMatchBoard } from "@/components/matches/post-match";
+import { PostMatchBoard, PostMatchHitos } from "@/components/matches/post-match";
 import { ensurePreviaPress, readPreviaPress } from "@/lib/previa-press";
 import { fetchMatchWeather } from "@/lib/weather";
-import { MyCallupCard, callupOpen } from "@/components/matches/callup-section";
-import { PorraCard } from "@/components/matches/porra";
+import { callupOpen } from "@/components/matches/callup-section";
 import { OracleEgg } from "@/components/matches/oracle-egg";
-import { fetchMyOracle, preloadPorra } from "@/lib/porra-queries";
+import { fetchMyOracle, fetchPorra, preloadPorra } from "@/lib/porra-queries";
+import { porraOpen } from "@/lib/porra";
+import { MyStatusLine, TeToca, type TeTocaItem } from "@/components/home/te-toca";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha } from "@/lib/format";
@@ -22,7 +23,6 @@ import { lineOf, shirtName } from "@/lib/squad";
 import { MySeason } from "@/components/squad/my-season";
 import { SponsorStrip } from "@/components/sponsors/showcase";
 import { fetchDisplay, type Showcase } from "@/lib/sponsors";
-import { PollCard } from "@/components/polls/poll-card";
 import type { Poll } from "@/lib/polls";
 import { fetchMvpBoard } from "@/lib/mvp-server";
 import { galaFresh } from "@/lib/mvp";
@@ -232,7 +232,32 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     .filter((p) => p.open && p.can_vote)
     // Primero las que aún no has votado (4.43.0: en las de varias opciones el voto va en my_choice)
     .sort((a, b) => Number(a.my_vote !== null || a.my_choice != null) - Number(b.my_vote !== null || b.my_choice != null));
-  const canManagePolls = s.can("users", "update") || s.can("lottery_admin", "update");
+
+  // 4.44.0 · «Te toca»: lo que espera tu respuesta, junto bajo el partido
+  // El partido del que van la convocatoria y la porra: el de la portada la víspera y el día; si no, el siguiente
+  const ahead = !!md && !afterMatch && (md.phase === "eve" || md.phase === "day");
+  const callupFor = ahead && md && callupOpen(md.m)
+    ? (() => { const mine = md.callups.find((c) => c.player_id === md.myPlayerId); return mine ? { m: md.m, mine } : null; })()
+    : myCallup && matchday?.next ? { m: matchday.next, mine: myCallup } : null;
+  const porraFor = ahead && md ? md.m : (!md || afterMatch) ? matchday?.next ?? null : null;
+  const porraBoard = porraFor && porraOpen(porraFor) && canMatches && !s.off("porra")
+    ? await fetchPorra(supabase, porraFor, s.user.id).catch(() => null) : null;
+  const unvoted = polls.filter((p) => p.my_vote === null && p.my_choice == null);
+  const toca: TeTocaItem[] = [
+    ...(callupFor && callupFor.mine.reply === "pending" ? [{ kind: "callup" as const, ...callupFor }] : []),
+    ...(md && (md.phase === "final" || md.phase === "post") && md.mvp?.open && !md.mvp.my_vote
+      ? [{ kind: "mvp" as const, m: md.m, closesAt: md.mvp.closes_at, voters: md.mvp.voters, eligible: md.mvp.eligible }] : []),
+    ...unvoted.map((p) => ({ kind: "poll" as const, p })),
+    ...(porraFor && porraBoard?.open && !porraBoard.mine ? [{ kind: "porra" as const, m: porraFor, count: porraBoard.count }] : []),
+    ...myInterviews.map((iv) => ({ kind: "interview" as const, id: iv.id, questions: iv.questions.length, answered: iv.questions.filter((x) => x.a).length })),
+  ];
+  // Lo ya contestado del próximo partido, en una línea (respuesta a la convocatoria y porra)
+  const statusFor = callupFor?.m ?? porraFor;
+  const statusLine = statusFor && (callupFor || porraBoard?.mine) ? (
+    <MyStatusLine m={statusFor} reply={callupFor && callupFor.m.id === statusFor.id ? callupFor.mine.reply : null}
+      porra={porraFor?.id === statusFor.id ? porraBoard?.mine ?? null : null} />
+  ) : null;
+  const teToca = <><TeToca items={toca} openPolls={polls.length} />{statusLine}</>;
 
   // La Voz del Rayo: si hay una noticia destacada (2 días), Inicio se abre como la portada del periódico
   const featured = news.find((a) => isFeaturedNow(a)) ?? null;
@@ -269,20 +294,18 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <>
           <MatchdayHero m={md.m} phase={md.phase} greeting={greeting} form={recentForm} next={afterMatch ? matchday?.next ?? null : null} weather={md.weather}
             live={md.live} canLive={s.can("matches", "update")} />
-          {myCallup && matchday?.next && <div className="mb-6"><MyCallupCard m={matchday.next} mine={myCallup} withMatch /></div>}
-          {/* La porra para quien no la tiene ya en su tarjeta de convocado */}
-          {afterMatch && !myCallup && matchday?.next && <PorraCard m={matchday.next} withMatch />}
-          {!afterMatch && (md.phase === "eve" || md.phase === "day") && !(md.myPlayerId && md.callups.some((c) => c.player_id === md.myPlayerId) && callupOpen(md.m)) && <PorraCard m={md.m} />}
+          {teToca}
           <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
             recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}
-            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} birthday={bdayMatch} press={md.press} />
-          {/* 4.36.0 · Post partido: cómo queda la liga tras la jornada y los hitos del partido */}
-          {(md.phase === "final" || md.phase === "post") && <Suspense fallback={null}><PostMatchBoard m={md.m} report={md.report} /></Suspense>}
+            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} birthday={bdayMatch} press={md.press}
+            hitos={<Suspense fallback={null}><PostMatchHitos m={md.m} report={md.report} /></Suspense>} />
+          {/* 4.36.0 · Post partido: cómo queda la liga tras la jornada (los hitos van dentro de la tarjeta del partido) */}
+          {(md.phase === "final" || md.phase === "post") && <Suspense fallback={null}><PostMatchBoard m={md.m} report={md.report} hitos={false} /></Suspense>}
         </>
       ) : matchday?.next ? (
         <>
           <MatchdayHero m={matchday.next} phase="week" greeting={greeting} form={recentForm} />
-          {myCallup ? <div className="mb-6"><MyCallupCard m={matchday.next} mine={myCallup} meet={false} /></div> : <PorraCard m={matchday.next} />}
+          {teToca}
         </>
       ) : (
         <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl sm:p-8">
@@ -298,24 +321,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </div>
         </section>
       )}
+      {!md && !matchday?.next && teToca}
 
       {front && matchFirst && front}
       {!featured && <HomeLatest a={latest} pending={pendingChronicle} />}
-
-      {/* La Voz del Rayo quiere entrevistarte */}
-      {myInterviews.map((iv) => (
-        <Link key={iv.id} href={`/la-voz/entrevista/${iv.id}`} className="group paper mb-6 flex items-center gap-4 rounded-2xl p-4 shadow-sm ring-1 ring-black/10 transition hover:ring-dorado">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-negro text-dorado ring-2 ring-dorado"><Mic size={22} /></span>
-          <span className="min-w-0 flex-1">
-            <span className="news-head block text-xs font-bold uppercase tracking-[0.2em] text-rojo">La Voz del Rayo</span>
-            <span className="news-head block text-lg font-black leading-tight">Quiere entrevistarte</span>
-            <span className="block text-sm text-negro/60">
-              {iv.questions.length} pregunta{iv.questions.length > 1 ? "s" : ""}{iv.questions.some((x) => x.a) ? ` · llevas ${iv.questions.filter((x) => x.a).length}` : ""}
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-bold text-rojo transition group-hover:translate-x-0.5">Contestar →</span>
-        </Link>
-      ))}
 
       {/* Cumpleaños */}
       {bdayToday.map((b) => <BirthdayCard key={b.playerId} b={b} year={year} />)}
@@ -365,18 +374,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </span>
           <span className="shrink-0 text-sm font-bold text-[#6b5410] transition group-hover:translate-x-0.5">→</span>
         </Link>
-      )}
-
-      {/* Votaciones abiertas */}
-      {polls.length > 0 && (
-        <section aria-label="Votaciones" className="mb-6 space-y-3">
-          <div className={`grid gap-3 ${polls.length > 1 ? "lg:grid-cols-2" : ""}`}>
-            {polls.slice(0, 2).map((p) => <PollCard key={p.id} p={p} canManage={canManagePolls} compact />)}
-          </div>
-          <Link href="/votaciones" className="inline-block text-sm font-bold text-rojo hover:underline">
-            {polls.length > 2 ? `Ver las ${polls.length} votaciones abiertas →` : "Ver votaciones →"}
-          </Link>
-        </section>
       )}
 
       {/* 2 · Tu ficha: cromo y temporada (fuera tras el partido, mientras el resultado manda en la portada: unas 24 h) */}

@@ -11,11 +11,15 @@ import type { Hito, Jornada } from "@/lib/post-match";
  * 4.36.0 · Post partido: «La jornada, de un vistazo» y «Hitos del partido».
  * Va aparte (con Suspense) para no frenar la portada mientras se lee la web de la liga.
  */
-export async function PostMatchBoard({ m, report, className = "mb-6" }: { m: MatchRow; report: ReportView | null; className?: string }) {
+export async function PostMatchBoard({ m, report, className = "mb-6", hitos = true }: {
+  m: MatchRow; report: ReportView | null; className?: string;
+  /** 4.44.0 · En Inicio los hitos van dentro de la tarjeta del partido (`PostMatchHitos`), no aquí. */
+  hitos?: boolean;
+}) {
   const supabase = await createClient();
   const [j, h] = await Promise.all([
     fetchJornada(supabase, m).catch(() => null),
-    fetchHitos(supabase, m, report).catch(() => [] as Hito[]),
+    hitos ? fetchHitos(supabase, m, report).catch(() => [] as Hito[]) : Promise.resolve([] as Hito[]),
   ]);
   if (!j && !h.length) return null;
   return (
@@ -91,5 +95,36 @@ function HitosCard({ hitos }: { hitos: Hito[] }) {
       </ul>
       {hitos.length > shown.length && <p className="relative mt-2 text-xs text-white/60">Y {hitos.length - shown.length} más.</p>}
     </section>
+  );
+}
+
+/**
+ * 4.44.0 · Los hitos dentro de la tarjeta del partido de Inicio: los tres primeros a la vista y el resto al tocar.
+ * Va con Suspense, como antes, para no frenar la portada.
+ */
+export async function PostMatchHitos({ m, report }: { m: MatchRow; report: ReportView | null }) {
+  const supabase = await createClient();
+  const hitos = await fetchHitos(supabase, m, report).catch(() => [] as Hito[]);
+  if (!hitos.length) return null;
+  const row = (h: Hito) => (
+    <li key={h.text} className="flex items-start gap-2.5">
+      <span aria-hidden className="w-5 shrink-0 text-center text-base leading-snug">{h.icon}</span>
+      <span className="text-sm font-semibold leading-snug">{h.text}</span>
+    </li>
+  );
+  return (
+    <div className="border-t border-black/5 pt-3">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-negro/65"><Sparkles size={14} className="text-dorado" /> Hitos del partido</h3>
+      <ul className="space-y-1.5">{hitos.slice(0, 3).map(row)}</ul>
+      {hitos.length > 3 && (
+        <details className="group mt-1.5">
+          <summary className="cursor-pointer list-none text-sm font-bold text-rojo hover:underline [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">Ver {hitos.length - 3 === 1 ? "1 hito más" : `${hitos.length - 3} hitos más`}</span>
+            <span className="hidden group-open:inline">Ver menos</span>
+          </summary>
+          <ul className="mt-1.5 space-y-1.5">{hitos.slice(3).map(row)}</ul>
+        </details>
+      )}
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Dato } from "@/lib/absurdo";
 import { DatoAbsurdo } from "@/components/matches/dato-absurdo";
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Shirt, Star, Swords, Trophy } from "lucide-react";
+import { ArrowRight, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Star, Swords, Trophy } from "lucide-react";
 import {
   CLUB_SHORT, COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, relativeDay, rivalShort, shortDay, sides, streak,
   type MatchRow,
@@ -17,7 +17,7 @@ import { timeLeft } from "@/lib/polls";
 import { skyOf, weatherTip, type MatchWeather } from "@/lib/weather";
 import { Crest } from "@/components/matches/crest";
 import { FormStrip, MatchLine } from "@/components/matches/match-bits";
-import { MeetLine, MyCallupCard, callupOpen } from "@/components/matches/callup-section";
+import { MeetLine, callupOpen } from "@/components/matches/callup-section";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
 import { ShareImageButton } from "@/components/matches/share-image";
 import { Confetti, MatchdayCountdown } from "@/components/matches/matchday-fx";
@@ -236,7 +236,7 @@ function WeatherChip({ w, time }: { w: MatchWeather; time: string | null }) {
 type Scorer = { goals: number; number: number | null; position: string; player: Player };
 
 /** Debajo de la portada: tu convocatoria, los convocados y la previa (o el resumen si ya se jugó). */
-export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent, lastH2H, topScorer, report, mvp = null, gala = null, hot = [], ranks = null, stake = null, dato = null, birthday = null, press = null }: {
+export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent, lastH2H, topScorer, report, mvp = null, gala = null, hot = [], ranks = null, stake = null, dato = null, birthday = null, press = null, hitos = null }: {
   m: MatchRow; phase: MatchdayPhase; callups: CallupRow[]; myPlayerId: string | null; canEdit: boolean;
   recent: MatchRow[]; lastH2H: MatchRow | null; topScorer: Scorer | null; report: ReportView | null; mvp?: MvpBoard | null;
   gala?: (GalaInfo & { votes: number; picked: boolean }) | null;
@@ -248,6 +248,8 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
   birthday?: string | null;
   /** 4.37.0 · Don Rayo calienta el partido: su rueda de prensa de la previa, con voz. */
   press?: { text: string; audioUrl: string; cues: PressCues } | null;
+  /** 4.44.0 · Post partido: los hitos, que llegan aparte (con Suspense) y van al final de la tarjeta del partido. */
+  hitos?: React.ReactNode;
 }) {
   const formRows = [...recent].filter((x) => x.id !== m.id).slice(0, 5).reverse();
   const run = streak(recent);
@@ -260,36 +262,36 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
       const k = g.scorer!.player_id;
       byScorer.set(k, { name: shirtName(g.scorer!.player), n: (byScorer.get(k)?.n ?? 0) + 1 });
     }
+    // 4.44.0 · Todo el post partido en una sola tarjeta: MVP, goles, tu partido y los hitos (que llegan aparte, en `hitos`)
     return (
-      <div className={`mb-6 grid gap-4 md:grid-cols-2 ${myApp ? "lg:grid-cols-3" : ""}`}>
+      <section aria-label="El partido" className="card anim-rise mb-6 space-y-3">
         {mvp?.open ? (
-          <Link href={`/partidos/${m.id}#mvp`} className="franja anim-rise relative flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
-            <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-dorado/15 ring-2 ring-dorado"><Star size={30} className="fill-dorado text-dorado" /></span>
-            <div className="relative min-w-0 flex-1">
-              <p className="sport flex items-center gap-1 text-xs font-black tracking-widest text-dorado">VOTACIÓN DEL MVP · {timeLeft(mvp.closes_at).toUpperCase()}</p>
-              <p className="sport text-2xl font-black leading-tight">{mvp.my_vote ? "Ya has votado ✓" : "¿Quién ha sido el mejor?"}</p>
-              <p className="text-xs text-white/75">{mvp.my_vote ? "Puedes cambiarlo hasta el cierre." : "Toca para votar, es secreto."} Y ponles nota a los que jugaron. Han votado {mvp.voters} de {mvp.eligible}.</p>
-            </div>
-            <span className="relative btn-primary shrink-0 px-3 py-1.5 text-sm">{mvp.my_vote ? "Cambiar" : "Votar"}</span>
+          <Link href={`/partidos/${m.id}#mvp`} className="group -mx-1 flex items-center gap-3 rounded-xl px-1 py-0.5 transition hover:bg-gris/60">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-negro ring-2 ring-dorado"><Star size={22} className="fill-dorado text-dorado" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="sport block text-xs font-black tracking-widest text-[#6b5410]">VOTACIÓN DEL MVP · {timeLeft(mvp.closes_at).toUpperCase()}</span>
+              <span className="block text-sm font-bold">{mvp.my_vote ? "Ya has votado ✓" : "Aún no has votado"} <span className="font-normal text-negro/60">· han votado {mvp.voters} de {mvp.eligible}</span></span>
+            </span>
+            <span className="shrink-0 text-sm font-bold text-rojo transition group-hover:translate-x-0.5">{mvp.my_vote ? "Cambiar" : "Votar"} →</span>
           </Link>
         ) : report?.mvp ? (
-          <div className="franja cromo-shine anim-rise relative flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg">
-            <span className="relative anim-trophy"><Jersey number={report.mvp.number} goalkeeper={lineOf(report.mvp.position) === "GK"} size={60} /></span>
+          <div className="franja cromo-shine relative -mx-1 flex items-center gap-3 overflow-hidden rounded-xl bg-negro p-3 text-white">
+            <span className="relative anim-trophy"><Jersey number={report.mvp.number} goalkeeper={lineOf(report.mvp.position) === "GK"} size={48} /></span>
             <div className="relative min-w-0">
               <p className="sport flex items-center gap-1 text-xs font-black tracking-widest text-dorado"><Star size={13} className="fill-dorado" /> MVP del partido</p>
-              <p className="sport truncate text-3xl font-black leading-tight">{shirtName(report.mvp.player)}</p>
+              <p className="sport truncate text-2xl font-black leading-tight">{shirtName(report.mvp.player)}</p>
             </div>
             {gala && gala.entry.player_id === report.mvp.player_id && <span className="relative ml-auto"><MvpGala matchId={m.id} {...gala} stamp={mvp?.closes_at} dark /></span>}
           </div>
         ) : (
-          <div className="card anim-rise flex items-center gap-3 text-sm text-negro/70">
+          <div className="flex items-center gap-3 text-sm text-negro/70">
             <ClipboardCheck size={22} className="shrink-0 text-rojo" />
             <span className="flex-1">{m.report_saved_at ? (mvp ? "La votación del MVP terminó sin ganador: lo decide un gestor." : "El acta ya está, pero sin MVP.") : "Falta el acta: con ella salen los goleadores, la votación del MVP y la imagen para compartir."}</span>
             {canEdit && !m.report_saved_at && <Link href={`/partidos/${m.id}/acta`} className="btn-primary shrink-0 px-3 py-1.5 text-sm">Rellenar</Link>}
           </div>
         )}
-        <div className="card anim-rise" style={{ animationDelay: "80ms" }}>
-          <h2 className="sport mb-2 flex items-center gap-2 text-lg font-black"><Ball size={18} /> Goles del Rayo</h2>
+        <div className="border-t border-black/5 pt-3">
+          <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-negro/65"><Ball size={14} /> Goles del Rayo</h3>
           {byScorer.size ? (
             <ul className="flex flex-wrap gap-2">
               {[...byScorer.values()].map((x) => (
@@ -301,8 +303,9 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
           )}
           {formRows.length > 0 && <div className="mt-3 text-negro"><FormStrip rows={[...formRows, m]} /></div>}
         </div>
-        {myApp && report && <MyMatchCard app={myApp} report={report} />}
-      </div>
+        {myApp && report && <MyMatchLine app={myApp} report={report} />}
+        {hitos}
+      </section>
     );
   }
 
@@ -326,7 +329,6 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
           </div>
         ) : (
           <>
-            {mine && callupOpen(m) && phase !== "live" && <MyCallupCard m={m} mine={mine} meet={false} />}
             {!mine && myPlayerId && (
               <p className="flex items-center gap-2 rounded-xl bg-gris p-3 text-sm font-medium"><Megaphone size={18} className="shrink-0 text-rojo" /> Esta vez no vas convocado. ¡A animar desde la banda!</p>
             )}
@@ -374,34 +376,27 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
 }
 
 
-/** «Tu partido»: lo que hizo el usuario según el acta. */
-function MyMatchCard({ app, report }: { app: ReportView["appearances"][number]; report: ReportView }) {
+/** «Tu partido» (4.44.0: en una línea dentro de la tarjeta del partido): lo que hizo el usuario según el acta. */
+function MyMatchLine({ app, report }: { app: ReportView["appearances"][number]; report: ReportView }) {
   const goals = report.goals.filter((g) => g.scorer_id === app.player_id).length;
   const assists = report.goals.filter((g) => g.assist_id === app.player_id).length;
   const mvp = report.mvp?.player_id === app.player_id;
-  const facts: [string, string | number][] = [
-    ...(app.goalkeeper ? [["Encajados", app.conceded] as [string, number]] : [["Goles", goals] as [string, number], ["Asist.", assists] as [string, number]]),
-  ];
+  const keeper = app.goalkeeper || lineOf(app.position) === "GK";
+  const facts = app.goalkeeper
+    ? `${app.conceded} encajado${app.conceded === 1 ? "" : "s"}`
+    : `${goals} gol${goals === 1 ? "" : "es"} · ${assists} asist.`;
   const cards = [app.yellows > 0 && `🟨${app.yellows > 1 ? ` ×${app.yellows}` : ""}`, app.red && "🟥"].filter(Boolean).join(" ");
   const line = mvp ? "¡Fuiste el MVP! 🌟"
     : goals > 1 ? `¡${goals} goles tuyos! ⚽` : goals === 1 ? "¡Marcaste! ⚽"
     : assists ? "Diste una asistencia 🎯"
     : app.goalkeeper && app.conceded === 0 ? "¡Portería a cero! 🧤" : "Gracias por dejarte la piel 💪";
   return (
-    <div className="card anim-rise md:col-span-2 lg:col-span-1" style={{ animationDelay: "160ms" }}>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="sport flex items-center gap-2 text-lg font-black"><Shirt size={18} className="text-rojo" /> Tu partido</h2>
-        <Jersey number={app.number} goalkeeper={app.goalkeeper || lineOf(app.position) === "GK"} size={30} />
+    <div className="flex items-center gap-3 border-t border-black/5 pt-3">
+      <Jersey number={app.number} goalkeeper={keeper} size={34} />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-negro/65">Tu partido</h3>
+        <p className="text-sm"><b className="sport text-base">{facts}</b>{cards ? <span className="ml-1.5">{cards}</span> : null} · {line}</p>
       </div>
-      <dl className="grid gap-2 text-center" style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}>
-        {facts.map(([k, v]) => (
-          <div key={k} className="flex flex-col-reverse rounded-xl bg-gris px-1 py-2">
-            <dt className="mt-1 text-[11px] font-bold uppercase tracking-wider text-negro/65">{k}</dt>
-            <dd className="sport truncate text-2xl font-black leading-none tabular-nums">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-2 text-sm font-bold">{line}{cards ? <span className="ml-2 font-normal">{cards}</span> : null}</p>
     </div>
   );
 }
