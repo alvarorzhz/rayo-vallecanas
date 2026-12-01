@@ -17,6 +17,16 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.44.2",
+    date: "2026-12-01",
+    title: "Web pública de la rifa más pulida",
+    changes: [
+      "En la página pública de la rifa, mientras está a la venta, los números vendidos salen en rojo y tachados, como en la app de los vendedores. Cuando se cierra o se sortea, los vendidos vuelven a negro: son los que juegan.",
+      "Al compartir el enlace de la rifa por WhatsApp sale una tarjeta con el escudo, el nombre, el premio, el precio, los números que quedan libres y el día del sorteo (o el número ganador, si ya se ha sorteado).",
+      "El título de la página ya no repite «Rayo Vallecañas» dos veces.",
+    ],
+  },
+  {
     version: "4.44.1",
     date: "2026-12-01",
     title: "Números vendidos a la vista",
