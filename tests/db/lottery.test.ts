@@ -89,8 +89,10 @@ describe("asignación de números", () => {
     assert.deepEqual(await numbersOf(a.id), [2, 7, 13]);
     await rejects(sell("dani", c.id, 2, { p_share_numbers: [4, 4] }), /repetidas/);
     await rejects(sell("dani", c.id, 2, { p_share_numbers: [4] }), /exactamente 2/);
-    await rejects(sell("dani", c.id, 2, { p_share_numbers: [7, 8] }), /No hay suficientes participaciones/);
-    await rejects(sell("dani", c.id, 1, { p_share_numbers: [21] }), /No hay suficientes participaciones/);
+    // 4.43.1 · El error dice qué número está vendido o no existe
+    await rejects(sell("dani", c.id, 2, { p_share_numbers: [7, 8] }), /ya está vendido: 7$/);
+    await rejects(sell("dani", c.id, 3, { p_share_numbers: [2, 13, 9] }), /ya está vendido: 2, 13$/);
+    await rejects(sell("dani", c.id, 1, { p_share_numbers: [21] }), /no existen en este sorteo: 21$/);
     assert.equal((await shareStatus(c.id)).filter((r) => r.status === "sold").length, 3);
   });
 

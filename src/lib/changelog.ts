@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.43.1",
+    date: "2026-12-01",
+    title: "Números ya vendidos en la rifa",
+    changes: [
+      "Al vender eligiendo los números, si escribes uno que ya está vendido (o que no existe), la app te lo dice en rojo al momento («El 22 no está libre») y no deja registrar la venta hasta que lo quites.",
+      "Si otro compañero vende ese número mientras tú rellenas la venta, al registrarla te dice exactamente cuál se te ha adelantado, en vez de un mensaje raro de «no hay suficientes».",
+    ],
+  },
+  {
     version: "4.43.0",
     date: "2026-12-01",
     title: "Votaciones con varias opciones",

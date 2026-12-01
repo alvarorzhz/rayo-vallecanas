@@ -12,6 +12,7 @@ Producción: proyecto Supabase `cakmcerhielecrfxgdlk`. Para ver qué hay aplicad
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261201000270_sale_taken_numbers.sql` | 4.43.1 | Números ya vendidos: al vender números elegidos a mano, `lottery_register_sale` dice cuáles están vendidos o no existen (antes «No hay suficientes participaciones»). Vender dos veces el mismo número ya era imposible | Solo funciones | Pendiente |
 | `20261201000260_poll_options.sql` | 4.43.0 | Votaciones con varias opciones: `polls.options` (null = sí/no), `poll_votes.choice` (`vote` pasa a admitir null; cada voto lleva uno de los dos), `poll_cast_choice`/`poll_vote_choice`, `poll_cast` rechaza las de opciones, `poll_board` devuelve `options`, `tally` y `my_choice`; las opciones no cambian si ya hay votos | Columnas nuevas + funciones (las votaciones que ya hay no cambian) | 2026-12-01 |
 | `20261130000250_campaign_to_finances.sql` | 4.42.0 | Sorteos que no van a Finanzas: `lottery_campaigns.to_finances` (todos los que ya existen quedan en sí); `finance_import_campaign` lo respeta y `finance_campaign_status` lo devuelve | Columna nueva + funciones | 2026-11-30 |
 | `20261130000240_cron_runs.sql` | 4.39.0 | Panel de salud: `cron_runs` apunta cada vez que corre una tarea automática (cuándo, cuánto tardó, si fue bien y un resumen). Solo la ve el superadministrador y solo escribe el servidor | Tabla nueva | 2026-11-30 |
