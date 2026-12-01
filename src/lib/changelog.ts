@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.44.0",
+    date: "2026-12-01",
+    title: "Inicio más corto: «Te toca»",
+    changes: [
+      "Nuevo «Te toca» justo debajo del partido: la convocatoria, las votaciones sin votar, la porra, el MVP y las entrevistas de La Voz, todo junto y para contestar ahí mismo. Cuando contestas algo, sale de la lista.",
+      "Lo que ya has contestado del próximo partido queda en una línea («Has dicho Voy · Tu porra 2-1»). Para cambiarlo, toca la línea y vas al partido.",
+      "Las votaciones en Inicio son ahora solo la pregunta y los botones. El recuento, quién ha votado y el «en directo» siguen en Votaciones, a un toque.",
+      "El post partido cabe en una sola tarjeta: el MVP (o su votación), los goles del Rayo, tu partido y los tres hitos más llamativos. El resto de hitos sale al tocar «Ver más».",
+    ],
+  },
+  {
     version: "4.43.0",
     date: "2026-12-01",
     title: "Votaciones con varias opciones",

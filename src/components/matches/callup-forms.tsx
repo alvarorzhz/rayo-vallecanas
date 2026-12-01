@@ -208,7 +208,8 @@ export function CallupEditor({ action, match, roster, initial, cards = {}, suspe
 }
 
 /** «Voy / Duda / No voy» del propio jugador. */
-export function ReplyBox({ action, reply, note, dark = false }: { action: A; reply: Reply; note: string | null; dark?: boolean }) {
+/** `compact` (4.44.0, «Te toca» de Inicio): botones más bajos y sin comentario; el comentario se pone en la ficha del partido. */
+export function ReplyBox({ action, reply, note, dark = false, compact = false }: { action: A; reply: Reply; note: string | null; dark?: boolean; compact?: boolean }) {
   const [state, formAction] = useActionState(action, undefined);
   const [choice, setChoice] = useState<Reply>(reply);
   const [pending, start] = useTransition();
@@ -238,13 +239,13 @@ export function ReplyBox({ action, reply, note, dark = false }: { action: A; rep
           const on = choice === r.key;
           return (
             <button key={r.key} type="button" disabled={pending} aria-pressed={on} onClick={() => send(r.key)}
-              className={`sport flex flex-col items-center gap-0.5 rounded-2xl px-2 py-3 text-lg font-black ring-2 transition active:scale-95 ${on ? `${r.on} scale-[1.03] shadow-lg` : dark ? "bg-white/10 text-white ring-white/20 hover:bg-white/20" : "bg-white text-negro ring-black/10 hover:ring-negro/30"}`}>
-              <span aria-hidden className="text-2xl leading-none">{r.emoji}</span>{r.label}
+              className={`sport flex items-center rounded-2xl px-2 font-black ring-2 transition active:scale-95 ${compact ? "justify-center gap-1.5 py-2 text-base" : "flex-col gap-0.5 py-3 text-lg"} ${on ? `${r.on} scale-[1.03] shadow-lg` : dark ? "bg-white/10 text-white ring-white/20 hover:bg-white/20" : "bg-white text-negro ring-black/10 hover:ring-negro/30"}`}>
+              <span aria-hidden className={`${compact ? "text-lg" : "text-2xl"} leading-none`}>{r.emoji}</span>{r.label}
             </button>
           );
         })}
       </div>
-      <div className="flex items-start gap-2">
+      {!compact && <div className="flex items-start gap-2">
         <label htmlFor="reply-note" className="sr-only">Comentario</label>
         <textarea id="reply-note" ref={box} rows={1} value={text} maxLength={140}
           onChange={(e) => setText(e.target.value.replace(/[\r\n]+/g, " "))}
@@ -254,7 +255,7 @@ export function ReplyBox({ action, reply, note, dark = false }: { action: A; rep
         {choice !== "pending" && text !== (note ?? "") && (
           <button type="button" disabled={pending} onClick={() => send(choice)} className={dark ? "btn-primary px-3 text-sm" : "btn-dark px-3 text-sm"}>Enviar</button>
         )}
-      </div>
+      </div>}
       {pending ? <p className={`text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>Guardando…</p> : <FormMessage state={state} />}
     </div>
   );

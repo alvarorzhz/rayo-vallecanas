@@ -214,8 +214,9 @@ describe("jugador", () => {
     await voy.click();
     await s.page.waitForLoadState("networkidle");
     await s.page.reload({ waitUntil: "networkidle" });
-    const pressed = s.page.locator('button[aria-pressed="true"], button[aria-checked="true"]').filter({ hasText: /Voy/i }).first();
-    assert.ok(await pressed.isVisible(), "la respuesta «Voy» no se ha guardado");
+    // 4.44.0 · Contestada, sale de «Te toca» y queda en la línea de lo ya contestado
+    const done = s.page.getByRole("link", { name: /Has dicho\s*Voy/i }).first();
+    assert.ok(await done.isVisible(), "la respuesta «Voy» no se ha guardado");
   });
 });
 
