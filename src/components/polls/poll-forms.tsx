@@ -11,7 +11,8 @@ import { UntilForm, type Until } from "@/components/until-form";
 type S = { error?: string; ok?: string } | undefined;
 
 /** Botones grandes «Sí» / «No». Se puede cambiar el voto mientras esté abierta. */
-export function VoteButtons({ action, mine, dark = false }: { action: (vote: boolean) => Promise<S>; mine: boolean | null; dark?: boolean }) {
+/** `compact` (4.44.0, «Te toca» de Inicio): botones más bajos. */
+export function VoteButtons({ action, mine, dark = false, compact = false }: { action: (vote: boolean) => Promise<S>; mine: boolean | null; dark?: boolean; compact?: boolean }) {
   const [choice, setChoice] = useState<boolean | null>(mine);
   const [state, setState] = useState<S>();
   const [pending, start] = useTransition();
@@ -35,7 +36,7 @@ export function VoteButtons({ action, mine, dark = false }: { action: (vote: boo
           const on = choice === o.v;
           return (
             <button key={o.label} type="button" disabled={pending} aria-pressed={on} onClick={() => send(o.v)}
-              className={`sport flex items-center justify-center gap-2 rounded-2xl px-3 py-3 text-2xl font-black ring-2 transition active:scale-95 ${
+              className={`sport flex items-center justify-center gap-2 rounded-2xl px-3 font-black ring-2 ${compact ? "py-2 text-lg" : "py-3 text-2xl"} transition active:scale-95 ${
                 on ? `${o.on} scale-[1.03] shadow-lg` : dark ? "bg-white/10 text-white ring-white/20 hover:bg-white/20" : "bg-white text-negro ring-black/10 hover:ring-negro/30"
               }`}>
               <span aria-hidden className="text-xl leading-none">{o.emoji}</span>{o.label}
@@ -55,7 +56,8 @@ export function VoteButtons({ action, mine, dark = false }: { action: (vote: boo
 }
 
 /** 4.43.0 · Una fila por opción para elegir. Se puede cambiar mientras esté abierta. */
-export function ChoiceButtons({ action, options, mine, dark = false }: { action: (choice: number) => Promise<S>; options: string[]; mine: number | null; dark?: boolean }) {
+/** `compact` (4.44.0, «Te toca» de Inicio): las opciones como botones pequeños seguidos, sin la casilla. */
+export function ChoiceButtons({ action, options, mine, dark = false, compact = false }: { action: (choice: number) => Promise<S>; options: string[]; mine: number | null; dark?: boolean; compact?: boolean }) {
   const [choice, setChoice] = useState<number | null>(mine);
   const [state, setState] = useState<S>();
   const [pending, start] = useTransition();
@@ -71,9 +73,15 @@ export function ChoiceButtons({ action, options, mine, dark = false }: { action:
   }
   return (
     <div className="space-y-2">
-      <div role="radiogroup" aria-label="Tu voto" className="grid gap-2">
+      <div role="radiogroup" aria-label="Tu voto" className={compact ? "flex flex-wrap gap-2" : "grid gap-2"}>
         {options.map((o, i) => {
           const on = choice === i;
+          if (compact) return (
+            <button key={o} type="button" role="radio" aria-checked={on} disabled={pending} onClick={() => send(i)}
+              className={`max-w-full rounded-xl px-3 py-2 text-left text-sm font-bold ring-2 transition active:scale-[0.98] ${on ? "bg-dorado text-negro ring-dorado" : "bg-white text-negro ring-black/10 hover:ring-negro/30"}`}>
+              <span className="break-words">{o}</span>
+            </button>
+          );
           return (
             <button key={o} type="button" role="radio" aria-checked={on} disabled={pending} onClick={() => send(i)}
               className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-base font-bold ring-2 transition active:scale-[0.98] ${
