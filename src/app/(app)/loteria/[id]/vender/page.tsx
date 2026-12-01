@@ -46,49 +46,56 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
   // Disponibilidad y lista de vendedores, todo a la vez
   const booklet = c.numbering_mode === "booklet";
   const free = supabase.from("lottery_shares").select("id", { count: "exact", head: true }).eq("status", "available");
-  const [bookletsRes, countRes, numbersRes, sellersRes, bookletFreeRes] = await Promise.all([
+  type ShareRow = { share_number: number; status: string; booklet?: { seller_id: string } };
+  // 4.43.2 · Todos los números (libres y vendidos) para pintar la cuadrícula completa. Supabase da como
+  // mucho 1000 filas por consulta, así que se piden por tandas hasta tenerlos todos.
+  const allShares = async (withBooklet: boolean): Promise<ShareRow[]> => {
+    const out: ShareRow[] = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      let q = supabase.from("lottery_shares")
+        .select(withBooklet ? "share_number, status, booklet:lottery_booklets!inner(seller_id)" : "share_number, status")
+        .eq("campaign_id", id);
+      if (withBooklet && !isAdmin) q = q.eq("booklet.seller_id", s.user.id);
+      const { data } = await q.order("share_number").range(from, from + 999);
+      out.push(...((data ?? []) as unknown as ShareRow[]));
+      if ((data?.length ?? 0) < 1000) break;
+    }
+    return out;
+  };
+  const [bookletsRes, countRes, sharesRes, sellersRes] = await Promise.all([
     booklet ? supabase.from("lottery_booklets").select("id").eq("campaign_id", id).eq("seller_id", s.user.id) : Promise.resolve(null),
     booklet
       // Libres en los talonarios de este vendedor
       ? supabase.from("lottery_shares").select("id, booklet:lottery_booklets!inner(seller_id)", { count: "exact", head: true })
           .eq("campaign_id", id).eq("status", "available").eq("booklet.seller_id", s.user.id)
       : free.eq("campaign_id", id),
-    c.numbering_mode === "manual"
-      ? supabase.from("lottery_shares").select("share_number").eq("campaign_id", id).eq("status", "available").order("share_number").range(0, 4999)
-      : Promise.resolve(null),
+    // Modo manual: todos los números del sorteo. Talonarios (4.31.1): los de cada talonario (la directiva ve los de todos)
+    c.numbering_mode === "manual" || booklet ? allShares(booklet) : Promise.resolve(null),
     isAdmin && assignedIds.length
       ? supabase.from("member_directory").select("id, full_name").in("id", [...new Set([...assignedIds, s.user.id])]).order("full_name")
-      : Promise.resolve(null),
-    // 4.31.1 · Números libres de cada talonario, para poder elegirlos (la directiva ve los de todos)
-    booklet
-      ? (() => {
-          let q = supabase.from("lottery_shares").select("share_number, booklet:lottery_booklets!inner(seller_id)")
-            .eq("campaign_id", id).eq("status", "available");
-          if (!isAdmin) q = q.eq("booklet.seller_id", s.user.id);
-          return q.order("share_number").range(0, 4999);
-        })()
       : Promise.resolve(null),
   ]);
 
   let bookletNumbers: Record<string, number[]> | undefined;
-  // Supabase devuelve como mucho 1000 filas: si llegan 1000, la lista puede estar cortada
-  const bookletComplete = (bookletFreeRes?.data?.length ?? 0) < 1000;
-  if (bookletFreeRes) {
+  let bookletTaken: Record<string, number[]> | undefined;
+  let freeNumbers: number[] | undefined;
+  let takenNumbers: number[] | undefined;
+  if (sharesRes && booklet) {
     bookletNumbers = {};
-    for (const r of (bookletFreeRes.data ?? []) as unknown as { share_number: number; booklet: { seller_id: string } }[]) {
-      (bookletNumbers[r.booklet.seller_id] ??= []).push(r.share_number);
+    bookletTaken = {};
+    for (const r of sharesRes) {
+      const target = r.status === "available" ? bookletNumbers : bookletTaken;
+      (target[r.booklet!.seller_id] ??= []).push(r.share_number);
     }
+  } else if (sharesRes) {
+    freeNumbers = sharesRes.filter((r) => r.status === "available").map((r) => r.share_number);
+    takenNumbers = sharesRes.filter((r) => r.status !== "available").map((r) => r.share_number);
   }
 
   const available = countRes.count ?? 0;
   let hint: string | undefined;
-  let freeNumbers: number[] | undefined;
   if (booklet && !(bookletsRes?.data ?? []).length) hint = "No tienes talonario asignado.";
-  if (numbersRes) {
-    const nums = (numbersRes.data ?? []).map((d) => d.share_number as number);
-    freeNumbers = nums;
-    hint = nums.length ? `Libres: ${ranges(nums)}${available > nums.length ? "…" : ""}` : "No quedan libres.";
-  }
+  if (freeNumbers) hint = freeNumbers.length ? `Libres: ${ranges(freeNumbers)}` : "No quedan libres.";
   const sellers: { id: string; full_name: string }[] | undefined = sellersRes ? (sellersRes.data ?? []) : undefined;
 
   return (
@@ -129,7 +136,8 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
           raffle={c.kind === "raffle"}
           availableNumbers={freeNumbers}
           bookletNumbers={bookletNumbers}
-          bookletComplete={bookletComplete}
+          takenNumbers={takenNumbers}
+          bookletTaken={bookletTaken}
         />
       </div>
     </>

@@ -1388,3 +1388,9 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 @media (prefers-reduced-motion: reduce) {
   .wipe, .spark { display: none; }
 }
+
+/* 4.43.2 · Número ya vendido en la cuadrícula de vender: rojo claro rayado (el elegido es rojo lleno) */
+.vendido {
+  background-color: color-mix(in srgb, var(--color-rojo) 12%, white);
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--color-rojo) 16%, transparent) 5px 7px);
+}
