@@ -54,7 +54,7 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
           .eq("campaign_id", id).eq("status", "available").eq("booklet.seller_id", s.user.id)
       : free.eq("campaign_id", id),
     c.numbering_mode === "manual"
-      ? supabase.from("lottery_shares").select("share_number").eq("campaign_id", id).eq("status", "available").order("share_number").range(0, 999)
+      ? supabase.from("lottery_shares").select("share_number").eq("campaign_id", id).eq("status", "available").order("share_number").range(0, 4999)
       : Promise.resolve(null),
     isAdmin && assignedIds.length
       ? supabase.from("member_directory").select("id, full_name").in("id", [...new Set([...assignedIds, s.user.id])]).order("full_name")
@@ -71,6 +71,8 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
   ]);
 
   let bookletNumbers: Record<string, number[]> | undefined;
+  // Supabase devuelve como mucho 1000 filas: si llegan 1000, la lista puede estar cortada
+  const bookletComplete = (bookletFreeRes?.data?.length ?? 0) < 1000;
   if (bookletFreeRes) {
     bookletNumbers = {};
     for (const r of (bookletFreeRes.data ?? []) as unknown as { share_number: number; booklet: { seller_id: string } }[]) {
@@ -127,6 +129,7 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
           raffle={c.kind === "raffle"}
           availableNumbers={freeNumbers}
           bookletNumbers={bookletNumbers}
+          bookletComplete={bookletComplete}
         />
       </div>
     </>

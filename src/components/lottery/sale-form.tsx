@@ -61,9 +61,11 @@ type Props = {
   availableNumbers?: number[];
   /** 4.31.1 · Talonarios: números libres de cada vendedor (para elegir dentro de su talonario) */
   bookletNumbers?: Record<string, number[]>;
+  /** 4.43.1 · false si la lista de libres de los talonarios llegó cortada (entonces no se comprueba aquí) */
+  bookletComplete?: boolean;
 };
 
-export function SaleForm({ action, priceCents, available, mode, availableHint, sellers, currentUserId, whatsappApi, emailEnabled = false, raffle = false, availableNumbers, bookletNumbers }: Props) {
+export function SaleForm({ action, priceCents, available, mode, availableHint, sellers, currentUserId, whatsappApi, emailEnabled = false, raffle = false, availableNumbers, bookletNumbers, bookletComplete = true }: Props) {
   const [state, formAction] = useActionState(action, undefined);
   const [qty, setQty] = useState(1);
   const [manual, setManual] = useState("");
@@ -87,11 +89,21 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
       manualError = (e as Error).message;
     }
   }
-  const quantity = choosing ? manualCount : Math.min(qty, Math.max(free, 1));
   let picked = new Set<number>();
   try {
     picked = new Set(parseRanges(manual));
   } catch {}
+  // 4.43.1 · Lo escrito a mano se comprueba contra los libres: un número vendido (o que no existe)
+  // no se puede vender. Solo si la lista de libres está entera (si se cortó, decide el servidor).
+  const freeSet = gridNumbers && (booklet ? bookletComplete : gridNumbers.length >= available) ? new Set(gridNumbers) : null;
+  const taken = choosing && freeSet && !manualError ? [...picked].filter((n) => !freeSet.has(n)) : [];
+  if (taken.length) {
+    const where = booklet ? (seller === currentUserId ? " en tu talonario" : " en su talonario") : "";
+    manualError = taken.length === 1
+      ? `El ${taken[0]} no está libre${where}: ya está vendido o no existe. Quítalo para seguir.`
+      : `Estos no están libres${where}: ${ranges(taken)}. Ya están vendidos o no existen. Quítalos para seguir.`;
+  }
+  const quantity = choosing ? manualCount : Math.min(qty, Math.max(free, 1));
   const toggle = (n: number) => {
     const next = new Set(picked);
     if (next.has(n)) next.delete(n);
@@ -172,8 +184,8 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
             )}
             <label className="label" htmlFor="share_numbers">{gridNumbers?.length ? "O escríbelos" : raffle ? "Números que vendes" : "Números de participación que entregas"}</label>
             <input id="share_numbers" name="share_numbers" value={manual} onChange={(e) => setManual(e.target.value)} required
-              className="input font-mono" placeholder="Ej.: 12, 13, 40-42" inputMode="numeric" />
-            <p className={`mt-1 text-xs ${manualError ? "text-rojo" : "text-negro/65"}`}>
+              aria-invalid={Boolean(manualError)} className={`input font-mono ${manualError ? "border-rojo ring-2 ring-rojo/30" : ""}`} placeholder="Ej.: 12, 13, 40-42" inputMode="numeric" />
+            <p role={manualError ? "alert" : undefined} className={`mt-1 text-xs ${manualError ? "font-semibold text-rojo" : "text-negro/65"}`}>
               {manualError || `${manualCount} ${raffle ? "seleccionados" : "seleccionadas"}. ${gridNumbers?.length ? "" : booklet ? `No quedan libres en ${seller === currentUserId ? "tu talonario" : "su talonario"}.` : availableHint ?? ""}`}
             </p>
           </div>
