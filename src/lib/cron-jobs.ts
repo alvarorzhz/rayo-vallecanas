@@ -50,14 +50,26 @@ export function cronOk(status: number, body: unknown): boolean {
 }
 
 /** Resumen corto de lo que respondió la tarea: «closed: 1 · pending: 1», como mucho 300 letras. */
+/** 4.42.1 · Nombres en castellano de lo que devuelve cada tarea (lo que no está aquí sale tal cual). */
+const DETAIL_LABEL: Record<string, string> = {
+  pending: "por cerrar", closed: "cerradas", matches: "partidos", sent: "avisos enviados", sponsors: "plazos de patrocinio",
+  birthdays: "cumpleaños", greetings: "felicitaciones", newcomers: "fichajes nuevos", next: "siguiente", status: "estado",
+  waiting: "partidos por mirar", results: "resultados", sync: "sincronización", announced: "anunciados", error: "error",
+  issues: "problemas", finished: "liga terminada", purge: "limpieza", tables: "tablas", rows: "filas", files: "archivos",
+  size: "tamaño", name: "archivo", where: "dónde", opened: "abiertas", delivered: "entregadas",
+};
+const DETAIL_VALUE: Record<string, string> = {
+  "true": "sí", "false": "no", "nada-que-mirar": "nada que mirar", "sin-liga": "sin liga configurada", sincronizado: "sincronizado", ok: "bien",
+};
+
 export function cronDetail(body: unknown): string | null {
   if (body == null) return null;
   if (typeof body !== "object") return String(body).slice(0, 300);
   const parts: string[] = [];
   for (const [k, v] of Object.entries(body as Record<string, unknown>)) {
-    if (k === "ok" || k === "now" || v == null) continue;
-    const val = typeof v === "object" ? (Array.isArray(v) ? `${v.length}` : JSON.stringify(v)) : String(v);
-    parts.push(`${k}: ${val}`);
+    if (k === "ok" || k === "now" || k === "at" || v == null) continue;
+    const raw = typeof v === "object" ? (Array.isArray(v) ? `${v.length}` : JSON.stringify(v)) : String(v);
+    parts.push(`${DETAIL_LABEL[k] ?? k}: ${DETAIL_VALUE[raw] ?? raw}`);
   }
   const s = parts.join(" · ");
   return s ? (s.length > 300 ? `${s.slice(0, 299)}…` : s) : null;

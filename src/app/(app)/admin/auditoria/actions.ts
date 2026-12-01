@@ -68,7 +68,16 @@ export async function undoAudit(auditId: number): Promise<UndoState> {
     if (!row) return { error: "Ese registro ya no existe (se borró después)" };
     const drift = driftedKeys(row, plan.expect);
     if (drift.length) return { error: `Alguien lo cambió después (${drift.map((k) => labelOf(r.table_name, k)).join(", ")}). Mira el historial del registro.` };
-    ({ error } = await admin.from(r.table_name).update(plan.set).eq(col, r.record_id!));
+    // Las columnas calculadas (p. ej. la temporada de un movimiento, que sale de la fecha) no se escriben:
+    // se quitan y se vuelve a probar; Postgres las recalcula solas.
+    const set = { ...plan.set };
+    for (let i = 0; i < 6; i++) {
+      ({ error } = await admin.from(r.table_name).update(set).eq(col, r.record_id!));
+      const gen = error && /column "([a-z_]+)" can only be updated to DEFAULT/.exec(error.message);
+      if (!gen) break;
+      delete set[gen[1]];
+      if (!Object.keys(set).length) { error = null; break; }
+    }
   } else if (plan.op === "restore") {
     if (row) return { error: "Ya existe otra vez: no hay nada que recuperar" };
     // Las columnas calculadas (p. ej. la temporada de un movimiento) no se pueden escribir: se quitan y se vuelve a probar
