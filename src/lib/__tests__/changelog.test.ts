@@ -55,3 +55,24 @@ test("a un jugador no se le cuentan los cambios de gestión ni se le abre una ve
   assert.equal(releaseToAnnounce("3.0.0", log, false)?.version, "3.1.0");
   assert.equal(releaseToAnnounce("3.1.0", log, false), null);
 });
+
+test("4.46.2 · el trozo que va al navegador anuncia lo mismo que el registro entero y pesa poco", async () => {
+  const { announceWindow, pickRelease } = await import("../changelog-core.ts");
+  for (const staff of [true, false]) {
+    const win = announceWindow(CHANGELOG, staff);
+    assert.ok(win.length >= 1 && win.length < 10, `ventana de ${win.length} versiones`);
+    assert.equal(win[0].version, APP_VERSION);
+    assert.ok(win.every((r) => r.changes.every((c) => typeof c === "string")), "solo textos que esa persona puede ver");
+    for (const seen of [null, "0.0.1", ...CHANGELOG.map((r) => r.version)]) {
+      assert.equal(pickRelease(seen, win, staff)?.version ?? null, releaseToAnnounce(seen, CHANGELOG, staff)?.version ?? null, `vio ${seen}`);
+    }
+  }
+  // Con versiones de prueba: silenciosas arriba y una solo de gestión
+  const mixta: Release = { version: "3.1.0", date: "2026-01-01", title: "m", changes: ["para todos", { staff: "solo gestión" }] };
+  const gestion: Release = { version: "3.2.0", date: "2026-01-01", title: "g", changes: [{ staff: "solo gestión" }] };
+  const log = [r("3.3.0", true), gestion, mixta, r("3.0.0")];
+  for (const staff of [true, false]) for (const seen of [null, "3.3.0", "3.2.0", "3.1.0", "3.0.0", "1.0.0"]) {
+    assert.equal(pickRelease(seen, announceWindow(log, staff), staff)?.version ?? null, releaseToAnnounce(seen, log, staff)?.version ?? null, `${staff} ${seen}`);
+  }
+  assert.deepEqual(announceWindow(log, false).at(-1)?.changes, ["para todos"]);
+});
