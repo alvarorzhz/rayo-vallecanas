@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.45.2",
+    date: "2026-12-02",
+    title: "Novedades más ligera",
+    quiet: true,
+    changes: [
+      "Novedades enseña enteras las últimas versiones y deja las anteriores plegadas por tandas (4.40 a 4.49, 4.30 a 4.39…): toca una para abrirla. Con más de 160 versiones a la vez, el iPhone podía quedarse sin memoria y avisar de que la página había fallado repetidamente.",
+    ],
+  },
+  {
     version: "4.45.1",
     date: "2026-12-02",
     title: "Números del bar en la web de la rifa",
