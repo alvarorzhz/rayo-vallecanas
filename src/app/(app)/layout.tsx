@@ -26,6 +26,7 @@ import { fetchNewSignings } from "@/lib/squad-queries";
 import { SigningsOnEnter } from "@/components/squad/signing-reveal";
 import { AppStrips } from "@/components/app-strips";
 import { ForceUpdate } from "@/components/force-update";
+import { AppBadgeSync } from "@/components/app-badge";
 import { VozButton } from "@/components/news/voz-button";
 import { fetchLatestNewsAt } from "@/lib/news-queries";
 
@@ -112,6 +113,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       )}
       <PushPrompt />
       <ErrorReporter version={APP_VERSION} />
+      <AppBadgeSync />
       <ForceUpdate reloadAt={s.settings.reload_at} stamp={s.settings.updated_at ?? null} />
       <EasterEggs />
       {/* 4.41.0 · Barrido de la franja al cambiar de pestaña y destello del rayo en los botones */}

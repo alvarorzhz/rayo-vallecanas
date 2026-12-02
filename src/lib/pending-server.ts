@@ -1,0 +1,39 @@
+import "server-only";
+import { getSession } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+import { fetchMatchday, fetchMatchdayFocus, fetchMyPlayerId } from "@/lib/match-queries";
+import { fetchPorra } from "@/lib/porra-queries";
+import { porraOpen } from "@/lib/porra";
+import { fetchMyPendingInterviews } from "@/lib/news-queries";
+import type { Poll } from "@/lib/polls";
+import type { MvpBoard } from "@/lib/mvp";
+import { pendingTargets } from "@/lib/pending";
+
+/**
+ * 4.46.0 · Cuántas cosas de «Te toca» te esperan (convocatoria sin contestar, MVP sin votar, votaciones, porra
+ * y entrevistas), con las mismas reglas que la tarjeta de Inicio. Solo lee: no cierra votaciones ni manda avisos.
+ */
+export async function countPending(): Promise<number> {
+  const s = await getSession();
+  const supabase = await createClient();
+  const canMatches = s.can("matches");
+  const canNews = s.can("news") && !s.off("news");
+  const [[matchday, focus], myPlayerId, board, interviews] = await Promise.all([
+    canMatches ? Promise.all([fetchMatchday(supabase, 1), fetchMatchdayFocus(supabase)]) : Promise.resolve([null, null] as const),
+    canMatches ? fetchMyPlayerId(supabase, s.user.id) : Promise.resolve(null),
+    s.off("polls") ? Promise.resolve([] as Poll[]) : supabase.rpc("poll_board", { p_limit: 10 }).then((r) => (r.data ?? []) as Poll[]),
+    canNews ? fetchMyPendingInterviews(supabase, s.user.id) : Promise.resolve([]),
+  ]);
+  const t = pendingTargets(focus ?? null, matchday?.next ?? null);
+  const [callup, mvp, porra] = await Promise.all([
+    t.callup && myPlayerId
+      ? supabase.from("match_callups").select("reply").eq("match_id", t.callup.id).eq("player_id", myPlayerId).maybeSingle().then((r) => r.data?.reply === "pending")
+      : false,
+    t.mvp ? supabase.rpc("mvp_board", { p_match: t.mvp.id }).then((r) => { const b = r.data as MvpBoard | null; return !!b?.open && !b.my_vote; }) : false,
+    t.porra && porraOpen(t.porra) && canMatches && !s.off("porra")
+      ? fetchPorra(supabase, t.porra, s.user.id).then((p) => p.open && !p.mine).catch(() => false)
+      : false,
+  ]);
+  const polls = board.filter((p) => p.open && p.can_vote && p.my_vote === null && p.my_choice == null).length;
+  return Number(callup) + Number(mvp) + Number(porra) + polls + interviews.length;
+}
