@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
+import { badgeChanged } from "@/components/app-badge";
 import { BellRing, Check, Clock, ListChecks, Lock, LockOpen, Plus, Radio, Square, ThumbsUp, Trash2, UserX, X } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
@@ -22,6 +23,7 @@ export function VoteButtons({ action, mine, dark = false, compact = false }: { a
     start(async () => {
       const r = await action(v);
       if (r?.error) setChoice(before);
+      else badgeChanged();
       setState(r);
     });
   }
@@ -68,6 +70,7 @@ export function ChoiceButtons({ action, options, mine, dark = false, compact = f
     start(async () => {
       const r = await action(i);
       if (r?.error) setChoice(before);
+      else badgeChanged();
       setState(r);
     });
   }

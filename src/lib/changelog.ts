@@ -17,6 +17,15 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.46.0",
+    date: "2026-12-02",
+    title: "El número en el icono de la app",
+    changes: [
+      "El icono del Rayo en tu móvil enseña un número con lo que te toca, como WhatsApp: convocatoria sin contestar, votaciones, MVP, porra y entrevistas. Al contestarlo, baja solo.",
+      "En el iPhone sale si tienes la app instalada en la pantalla de inicio y los avisos activados.",
+    ],
+  },
+  {
     version: "4.45.2",
     date: "2026-12-02",
     title: "Novedades más ligera",

@@ -92,8 +92,22 @@ self.addEventListener("push", (event) => {
   // Botones (Voy / No voy). Donde el sistema no los admite (Safari, iPhone) simplemente no salen
   // y tocar el aviso abre la app como siempre.
   if (Array.isArray(data.actions) && data.actions.length && data.reply) options.actions = data.actions.slice(0, 2);
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(Promise.all([self.registration.showNotification(title, options), refreshBadge()]));
 });
+
+// 4.46.0 · El número del icono de la app: cuántas cosas de «Te toca» esperan respuesta (se pregunta a la app).
+// Si no hay sesión (la respuesta no es el JSON esperado), se quita.
+function refreshBadge() {
+  if (!("setAppBadge" in self.navigator)) return Promise.resolve();
+  return fetch("/api/pendientes", { cache: "no-store", credentials: "same-origin", redirect: "manual" })
+    .then((res) => (res.ok ? res.json() : { count: 0 }))
+    .then((j) => {
+      const n = Math.max(0, Math.min(99, Math.floor(Number(j && j.count) || 0)));
+      return n ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge();
+    })
+    .catch(() => undefined);
+}
+
 
 // Abre (o enfoca) la app en esa dirección
 function openApp(path) {
@@ -132,7 +146,10 @@ function replyFromNotification(n, reply) {
     )
     .then(() => {
       // Si la app está abierta, que se refresque para enseñar la respuesta
-      return self.clients.matchAll({ type: "window" }).then((wins) => wins.forEach((w) => w.postMessage({ type: "callup-replied" })));
+      return Promise.all([
+        refreshBadge(),
+        self.clients.matchAll({ type: "window" }).then((wins) => wins.forEach((w) => w.postMessage({ type: "callup-replied" }))),
+      ]);
     })
     .catch(() => openApp(d.url));
 }
