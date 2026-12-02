@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Timer, X } from "lucide-react";
 import { nightContext } from "@/app/(app)/night-actions";
-import { esMadrugada, FINAL_DESCUENTO, horaForzada, parte, relojMadrid, SEGUNDA_AMARILLA, type Parte, type Reloj } from "@/lib/madrugada";
+import { FINAL_DESCUENTO, parte, SEGUNDA_AMARILLA, type Parte, type Reloj } from "@/lib/madrugada";
+import { AWAY_MS, nightClock } from "@/components/night-clock";
 
 /*
  * Sorpresa de madrugada (4.30.1). Secreta: no sale en Novedades.
@@ -13,66 +14,12 @@ import { esMadrugada, FINAL_DESCUENTO, horaForzada, parte, relojMadrid, SEGUNDA_
  * Para probar: ?madrugada=1 (o ?madrugada=3:12 para fingir la hora); ?madrugada=off lo quita.
  */
 
-const FORCE_KEY = "rv-madrugada";
 const NIGHTS_KEY = "rv-noches";
-const AWAY_MS = 10 * 60 * 1000;
 const DESCUENTO_MS = 5 * 60 * 1000;
 const MAX_VISITAS = 3;
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const busy = () => !!(document.getElementById("rv-tour") || document.getElementById("whats-new-title") || document.getElementById("rv-fichaje") || document.getElementById("rv-gala"));
-
-function forced(): string | null {
-  try {
-    const q = new URLSearchParams(location.search).get("madrugada");
-    if (q === "off") sessionStorage.removeItem(FORCE_KEY);
-    else if (q) sessionStorage.setItem(FORCE_KEY, q);
-    return sessionStorage.getItem(FORCE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-/** Hora de Madrid (o la fingida para probar) si es de madrugada; null si no. */
-function nightClock(): { now: Reloj; test: boolean } | null {
-  const real = relojMadrid(new Date());
-  const f = horaForzada(forced(), real);
-  const now = f ?? real;
-  return esMadrugada(now) ? { now, test: !!f } : null;
-}
-
-/** ¿Es de madrugada? Para el gorro del escudo. */
-export function useMadrugada() {
-  const [n, setN] = useState(false);
-  useEffect(() => {
-    const check = () => setN(!!nightClock());
-    check();
-    const t = setInterval(check, 60_000);
-    return () => clearInterval(t);
-  }, []);
-  return n;
-}
-
-/** Gorro de dormir y unas zetas sobre el escudo. */
-export function Nightcap({ size }: { size: number }) {
-  return (
-    <>
-      <svg aria-hidden viewBox="0 0 40 34" width={size} height={size * 0.85} className="pointer-events-none absolute"
-        style={{ left: "26%", top: -size * 0.36, transform: "rotate(-14deg)" }}>
-        <path d="M3 28 C6 14 14 5 25 6 C31 7 33 12 30 18 C28 22 31 25 33 27 Z" fill="#7B93EC" />
-        {/* Rayas del pijama */}
-        <path d="M9 17 L17 27 M15 10 L24 26 M22 7 L29 21" stroke="#C9D5FF" strokeWidth="2.6" strokeLinecap="round" />
-        <rect x="1" y="25" width="33" height="7" rx="3.5" fill="#fff" />
-        <circle cx="33" cy="17" r="4.2" fill="#D5AF32" />
-      </svg>
-      <span aria-hidden className="pointer-events-none absolute -right-3 -top-2 text-[10px] font-black leading-none text-white/90">
-        <span className="noche-z absolute">z</span>
-        <span className="noche-z absolute" style={{ animationDelay: "1s" }}>z</span>
-        <span className="noche-z absolute" style={{ animationDelay: "2s" }}>Z</span>
-      </span>
-    </>
-  );
-}
 
 /* ---------- Sonidos (solo después de tocar un botón) ---------- */
 type AC = AudioContext;
@@ -169,7 +116,11 @@ function Tarjeta({ color, delay = 0, tilt = -8, x = 0 }: { color: "yellow" | "re
   );
 }
 
-export function NightEgg() {
+/**
+ * 4.46.2 · Se descarga y monta solo de madrugada (ver NightLoader en night-clock.tsx). `watch`: la app ya estaba
+ * abierta cuando empezó la madrugada, así que no cuenta como «entrar»: solo salta al volver tras un rato fuera.
+ */
+export function NightEgg({ watch = false }: { watch?: boolean }) {
   const [p, setP] = useState<Parte | null>(null);
   const [name, setName] = useState<string | null>(null);
   const [now, setNow] = useState<Reloj | null>(null);
@@ -229,7 +180,7 @@ export function NightEgg() {
       wait = setTimeout(go, 1100);
     };
 
-    visit();
+    if (!watch) visit();
     const onVis = () => {
       if (document.visibilityState === "hidden") hiddenAt = Date.now();
       else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS) visit();
@@ -239,7 +190,7 @@ export function NightEgg() {
       clearTimeout(wait);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, []);
+  }, [watch]);
 
   useEffect(() => {
     if (p && fase !== "apagando" && fase !== "dormido") primary.current?.focus();

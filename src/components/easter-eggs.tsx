@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { NightEgg, Nightcap, useMadrugada } from "@/components/night-egg";
+import { NightLoader, Nightcap, useMadrugada } from "@/components/night-clock";
 import { CON_DATOS, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas";
 import { fiestaSaludo } from "@/app/(app)/fiesta-actions";
 import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFiesta } from "@/components/fiesta-eggs";
@@ -296,7 +296,7 @@ export function EasterEggs() {
 
   return (
     <>
-      <NightEgg />
+      <NightLoader />
       {bolt > 0 && (
         <div key={bolt} aria-hidden className="egg-rayo pointer-events-none fixed inset-0 z-[70] overflow-hidden">
           <div className="egg-dim absolute inset-0" />

@@ -13,7 +13,7 @@ export function Pitch({ roster, hrefFor }: { roster: RosterEntry[]; hrefFor: (id
   return (
     <div className="relative mx-auto max-w-2xl overflow-hidden rounded-3xl bg-[#1f7a3a] shadow-xl ring-4 ring-negro">
       {/* Césped a franjas */}
-      <div aria-hidden className="anim-grass absolute inset-0 bg-[repeating-linear-gradient(180deg,rgba(255,255,255,0.06)_0_56px,transparent_56px_112px)]" />
+      <div aria-hidden className="anim-grass absolute inset-x-0 -top-[112px] bottom-0 bg-[repeating-linear-gradient(180deg,rgba(255,255,255,0.06)_0_56px,transparent_56px_112px)]" />
       {/* Líneas de un campo de fútbol 7 (unos 60 × 40 m): áreas de 12 m, punto de penalti a 9 m y porterías de 6 m */}
       <div aria-hidden className="absolute inset-3 sm:inset-4">
         <div className="absolute inset-0 rounded-md border-2 border-white/60" />

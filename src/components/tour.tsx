@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight, Sparkles, Trophy, UserRound, X, Newspaper } from
 import { BoardIcon, CoinsIcon, CrestIcon, KitIcon, MatchdayIcon, TicketIcon } from "@/components/club-icons";
 import { saveSeenAction } from "@/app/account-actions";
 import type { TourStep } from "@/lib/tour";
-import { APP_VERSION } from "@/lib/changelog";
 
 const ICONS = { Sparkles, Home: CrestIcon, CalendarDays: MatchdayIcon, Shirt: KitIcon, Ticket: TicketIcon, Wallet: CoinsIcon, Settings: BoardIcon, UserRound, Trophy, Newspaper };
 const KEY = "rv-tutorial-visto";
@@ -32,7 +31,7 @@ function findTarget(target: string): Rect | null {
 }
 
 /** Tutorial de bienvenida: la primera vez que alguien entra le enseña la app página a página. */
-export function Tour({ steps, version, seen }: { steps: TourStep[]; version: number; seen: number }) {
+export function Tour({ steps, version, seen, appVersion }: { steps: TourStep[]; version: number; seen: number; appVersion: string }) {
   const router = useRouter();
   const path = usePathname();
   const [i, setI] = useState<number | null>(null);
@@ -52,12 +51,12 @@ export function Tour({ steps, version, seen }: { steps: TourStep[]; version: num
     try {
       localStorage.setItem(KEY, String(version));
       // Las novedades de esta versión ya las cuenta el propio recorrido
-      localStorage.setItem("rv-version-vista", APP_VERSION);
+      localStorage.setItem("rv-version-vista", appVersion);
     } catch {}
     if (seen >= version) return;
     // Se guarda en la cuenta para que no vuelva a salir en otros móviles u ordenadores
     saveSeenAction({ tutorial: version }).catch(() => {});
-  }, [seen, version]);
+  }, [seen, version, appVersion]);
 
   const step = i === null ? null : steps[i];
 
