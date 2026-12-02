@@ -48,6 +48,8 @@ erDiagram
   lottery_campaigns ||--o{ lottery_sales : "campaign_id"
   lottery_campaigns ||--o{ lottery_raffle_events : "cascade"
   lottery_campaigns ||--o{ lottery_handovers : "cascade"
+  profiles ||--o| lottery_external_sellers : "cascade"
+  sponsors ||--o{ lottery_external_sellers : "sponsor_id (set null)"
   buyers ||--o{ lottery_sales : "buyer_id"
   profiles ||--o{ lottery_sales : "seller_id"
   lottery_sales ||--o{ lottery_shares : "sale_id"
@@ -60,6 +62,7 @@ erDiagram
 - `lottery_shares` son los números (rifa) o participaciones (lotería). Se crean solos al crear la campaña y pasan por `available → reserved/sold → voided`.
 - `lottery_raffle_events` es el acta pública: cierre de ventas con su huella (`raffle_fingerprint`), reaperturas y sorteo.
 - `lottery_handovers`: lo que cada vendedor entrega al club de lo que cobró.
+- `lottery_external_sellers` (4.45.0): vendedores sin acceso a la app (un bar patrocinador que vende papeletas impresas). Son usuarios con el acceso deshabilitado y bloqueado (correo `vendedor-…@externos.invalid`, fuera de Usuarios). Los números de sus talonarios pasan solos a `reserved` (disparador `lottery_shares_external_reserve`) hasta que se venden o se devuelven (`lottery_release_booklet`, `lottery_booklets.released_at`). Sus ventas las apunta un gestor y no piden teléfono del comprador.
 
 ### Finanzas y patrocinadores
 

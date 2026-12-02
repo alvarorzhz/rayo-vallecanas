@@ -14,7 +14,8 @@ export default async function UsersPage() {
   const s = await requirePerm("users", "read");
   const supabase = await createClient();
   const [{ data: users }, defs] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, email, phone, role, custom_role_id, active, avatar_url, created_at, removed_at"),
+    // 4.45.0 · Sin los vendedores sin acceso de Sorteos (un bar patrocinador…): no son usuarios de la app
+    supabase.from("profiles").select("id, full_name, email, phone, role, custom_role_id, active, avatar_url, created_at, removed_at").or("email.is.null,email.not.like.*@externos.invalid"),
     fetchProfileDefs(supabase),
   ]);
   const byKey = new Map(defs.map((d) => [d.key, d]));

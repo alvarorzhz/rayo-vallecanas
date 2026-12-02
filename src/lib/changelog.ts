@@ -17,6 +17,17 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.45.0",
+    date: "2026-12-02",
+    title: "Papeletas para vendedores sin acceso",
+    changes: [
+      { staff: "Sorteos → Vendedores → «Vendedor sin acceso a la app»: para un patrocinador o un bar que vende papeletas impresas. Se elige el patrocinador (o se escribe el nombre) y ya es vendedor del sorteo, sin usuario ni contraseña." },
+      { staff: "Al asignarle un talonario, esos números quedan reservados: nadie más puede venderlos. Con «Imprimir papeletas» sale un PDF con 10 papeletas por hoja, cada una con su matriz para apuntar quién la compra, el número, el precio, la fecha del sorteo y el QR de la rifa pública." },
+      { staff: "Cuando el bar te diga qué ha vendido, en «Apuntar lo vendido» tocas esos números y los apuntas de una vez, con el nombre del comprador o como «Venta en …», sin hacer falta su teléfono. Si ya está cobrado y el dinero lo tiene el club, Cuentas cuadra solo." },
+      { staff: "«Devolver los no vendidos» deja libres para el resto los números que le han sobrado. Al sorteo solo entran los apuntados: hazlo antes de cerrar las ventas." },
+    ],
+  },
+  {
     version: "4.44.2",
     date: "2026-12-01",
     title: "Web pública de la rifa más pulida",
