@@ -23,6 +23,8 @@ export type RafflePublic = {
   purpose: string | null;
   sold_numbers: number[];
   voided_numbers: number[];
+  /** 4.45.1 · Reservados mientras está a la venta; `seller` es el vendedor sin acceso (un bar…) o null. Falta antes de 4.45.1. */
+  reserved?: { seller: string | null; numbers: number[] }[];
   winning_number: number | null;
   raised_cents: number | null;
   events: RafflePublicEvent[];
@@ -46,3 +48,10 @@ export const DRAW_MODE_LABEL = {
   random: "Al azar, por la app, entre los números vendidos",
   manual: "Número indicado por un gestor (sorteo en directo)",
 } as const;
+
+/** 4.45.1 · Números reservados y, de cada uno, dónde se vende (el bar) o null si está reservado a mano. */
+export function reservedMap(r: RafflePublic) {
+  const m = new Map<number, string | null>();
+  for (const g of r.reserved ?? []) for (const n of g.numbers) m.set(n, g.seller);
+  return m;
+}

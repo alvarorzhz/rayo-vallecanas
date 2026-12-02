@@ -17,6 +17,14 @@ export const visibleChanges = (r: Release, staff: boolean): string[] => r.change
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.45.1",
+    date: "2026-12-02",
+    title: "Números del bar en la web de la rifa",
+    changes: [
+      "En la página pública de la rifa, los números que vende un patrocinador salen en dorado con «En venta en …» (por ejemplo, Bar El Barrio), y los reservados, como «Reservado». Ya no cuentan como libres.",
+    ],
+  },
+  {
     version: "4.45.0",
     date: "2026-12-02",
     title: "Papeletas para vendedores sin acceso",

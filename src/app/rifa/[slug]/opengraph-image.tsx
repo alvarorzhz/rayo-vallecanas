@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { euros } from "@/lib/format";
 import { loadPublicRaffle } from "./data";
+import { reservedMap } from "@/lib/lottery/public";
 
 // 4.44.2 · La tarjeta que sale al compartir el enlace de la rifa por WhatsApp o en redes
 export const runtime = "nodejs";
@@ -25,7 +26,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     readFile(join(process.cwd(), "public/escudo.png")),
   ]);
   const name = r?.name ?? "Rifa del Rayo";
-  const free = r ? r.total - r.sold_numbers.length - r.voided_numbers.length : 0;
+  const free = r ? r.total - r.sold_numbers.length - r.voided_numbers.length - reservedMap(r).size : 0;
   const drawn = r?.status === "drawn" && r.winning_number != null;
   const badge = !r ? "RIFA" : r.status === "active" ? "A LA VENTA" : drawn ? "SORTEADA" : "VENTAS CERRADAS";
   const stats: [string, string][] = !r

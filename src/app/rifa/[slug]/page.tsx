@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CalendarDays, FileDown, HandHeart, Lock, LockOpen, ShieldCheck, Ticket, Trophy } from "lucide-react";
 import { euros, fecha, fechaLarga } from "@/lib/format";
-import { DRAW_MODE_LABEL, lastClose, type RafflePublicEvent } from "@/lib/lottery/public";
+import { DRAW_MODE_LABEL, lastClose, reservedMap, type RafflePublicEvent } from "@/lib/lottery/public";
 import { CheckNumberForm, CopyButton, VerifyFingerprint } from "@/components/lottery/public-raffle";
 import { checkRaffleNumber } from "../actions";
 import { loadPublicRaffle } from "./data";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? `Número ganador: ${r.winning_number}. Comprueba tu número y el acta del sorteo.`
     : `${r.prize ? `${r.prize}. ` : ""}Sorteo ${r.draw_date ? `el ${fechaLarga(r.draw_date)}` : "próximamente"}. Comprueba tu número.`;
   // 4.44.2 · El « · Rayo Vallecañas» ya lo pone la plantilla del layout (antes salía dos veces)
-  const free = r.total - r.sold_numbers.length - r.voided_numbers.length;
+  const free = r.total - r.sold_numbers.length - r.voided_numbers.length - reservedMap(r).size;
   const ogDesc = r.status === "active" ? `${euros(r.price_cents)} el número · quedan ${free} libres. ${desc}` : desc;
   return {
     title: r.name,
@@ -47,6 +47,8 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
 
   const sold = new Set(r.sold_numbers);
   const voided = new Set(r.voided_numbers);
+  const reserved = reservedMap(r);
+  const outlets = [...new Set((r.reserved ?? []).map((g) => g.seller).filter((x): x is string => Boolean(x)))];
   const close = lastClose(r.events);
   const winnerSold = r.winning_number != null && sold.has(r.winning_number);
   const st = STATUS[r.status];
@@ -93,7 +95,7 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
         <section className="grid grid-cols-3 gap-3">
           <Fact label="Precio" value={euros(r.price_cents)} hint="por número" />
           <Fact label="Vendidos" value={`${r.sold_numbers.length}`} hint={`de ${r.total}`} />
-          <Fact label={r.status === "active" ? "Libres" : "Sin vender"} value={`${Math.max(0, r.total - r.sold_numbers.length - r.voided_numbers.length)}`} hint="números" />
+          <Fact label={r.status === "active" ? "Libres" : "Sin vender"} value={`${Math.max(0, r.total - r.sold_numbers.length - r.voided_numbers.length - reserved.size)}`} hint="números" />
         </section>
 
         {(r.purpose || r.raised_cents != null) && (
@@ -129,6 +131,8 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
                 sorteada, los vendidos son los que juegan: siguen en negro. */}
             <Legend cls={r.status === "active" ? "vendido ring-1 ring-rojo" : "bg-negro"} label="Vendido" />
             <Legend cls="bg-white ring-1 ring-black/15" label={r.status === "active" ? "Libre" : "Sin vender"} />
+            {outlets.map((o) => <Legend key={o} cls="bg-dorado/30 ring-1 ring-dorado" label={`En venta en ${o}`} />)}
+            {[...reserved.values()].some((v) => !v) && <Legend cls="bg-black/5 ring-1 ring-black/15" label="Reservado" />}
             {r.voided_numbers.length > 0 && <Legend cls="bg-black/10 line-through" label="Anulado" />}
             {r.winning_number != null && <Legend cls="bg-dorado" label="Ganador" />}
           </ul>
@@ -141,8 +145,11 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
                   ? r.status === "active" ? "vendido font-bold text-rojo line-through decoration-2 ring-2 ring-rojo" : "bg-negro text-white"
                   : voided.has(n)
                     ? "bg-black/10 text-negro/40 line-through"
-                    : "bg-white text-negro/70 ring-1 ring-black/10";
-              const state = win ? "ganador" : sold.has(n) ? "vendido" : voided.has(n) ? "anulado" : "libre";
+                    : reserved.has(n)
+                      ? reserved.get(n) ? "bg-dorado/30 text-negro ring-1 ring-dorado" : "bg-black/5 text-negro/50 ring-1 ring-black/15"
+                      : "bg-white text-negro/70 ring-1 ring-black/10";
+              const state = win ? "ganador" : sold.has(n) ? "vendido" : voided.has(n) ? "anulado"
+                : reserved.has(n) ? (reserved.get(n) ? `en venta en ${reserved.get(n)}` : "reservado") : "libre";
               return (
                 <li key={n} title={`${n}: ${state}`} aria-label={`${n}, ${state}`}
                   className={`flex h-10 items-center justify-center rounded-lg font-mono text-sm tabular-nums ${cls}`}>
