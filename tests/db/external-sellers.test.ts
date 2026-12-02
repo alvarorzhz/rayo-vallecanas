@@ -139,4 +139,15 @@ describe("vendedores sin acceso", () => {
     const { db: g } = await as("gestor");
     await rejects(g.from("lottery_booklets").insert({ campaign_id: c, seller_id: ext, from_number: 1, to_number: 3 }), /ya vendidos o reservados: 2/);
   });
+
+  test("4.45.1 · la web pública enseña sus números como «En venta en …», no como libres", async () => {
+    const c = await campaign("manual", 10);
+    const ext = await externalSeller(c, "Bar Público");
+    await booklet(c, ext, 3, 5);
+    const slug = `prueba-${Math.random().toString(36).slice(2, 10)}`;
+    ok(await admin.from("lottery_campaigns").update({ public_enabled: true, public_slug: slug }).eq("id", c));
+    ok(await admin.from("lottery_shares").update({ status: "reserved" }).eq("campaign_id", c).eq("share_number", 9));
+    const pub = ok(await admin.rpc("raffle_public", { p_slug: slug })) as { reserved: { seller: string | null; numbers: number[] }[] };
+    assert.deepEqual(pub.reserved, [{ seller: "Bar Público", numbers: [3, 4, 5] }, { seller: null, numbers: [9] }]);
+  });
 });

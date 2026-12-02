@@ -234,6 +234,7 @@ export async function addBooklet(campaignId: string, _: ActionState, f: FormData
   } catch (e) {
     return { error: errMsg(e) };
   }
+  refreshPublic(); // 4.45.1 · los de un vendedor sin acceso salen reservados en la web
   revalidatePath(`/loteria/${campaignId}/vendedores`);
   return { ok: "Talonario asignado" };
 }
@@ -267,6 +268,7 @@ export async function deleteBooklet(campaignId: string, bookletId: string): Prom
   } catch (e) {
     return { error: errMsg(e) };
   }
+  refreshPublic();
   revalidatePath(`/loteria/${campaignId}/vendedores`);
   return { ok: "Talonario quitado" };
 }
