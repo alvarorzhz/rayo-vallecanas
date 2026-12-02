@@ -72,7 +72,8 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
     // Modo manual: todos los números del sorteo. Talonarios (4.31.1): los de cada talonario (la directiva ve los de todos)
     c.numbering_mode === "manual" || booklet ? allShares(booklet) : Promise.resolve(null),
     isAdmin && assignedIds.length
-      ? supabase.from("member_directory").select("id, full_name").in("id", [...new Set([...assignedIds, s.user.id])]).order("full_name")
+      // 4.45.0 · Sin los vendedores sin acceso (acceso deshabilitado): lo suyo se apunta desde su talonario
+      ? supabase.from("member_directory").select("id, full_name").in("id", [...new Set([...assignedIds, s.user.id])]).eq("active", true).order("full_name")
       : Promise.resolve(null),
   ]);
 

@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { lotteryManagers, sendPush } from "@/lib/push";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { euros, parseEuros, parseRanges, phoneE164 } from "@/lib/format";
 import { loadReceipt } from "@/lib/lottery/receipt-data";
 import { fetchUnpaidNumbers } from "@/lib/lottery/queries";
@@ -482,4 +483,104 @@ export async function voidHandover(campaignId: string, id: string): Promise<void
   await supabase.rpc("lottery_void_handover", { p_id: id });
   revalidatePath(`/loteria/${campaignId}/cuentas`);
   revalidatePath("/mis-ventas");
+}
+
+// ---------------------------------------------------------------- Vendedores sin acceso (4.45.0)
+/**
+ * Da de alta un vendedor que no entra en la app (por ejemplo, un bar patrocinador).
+ * Por dentro es un usuario con el acceso bloqueado: así sus ventas, talonarios y cuentas
+ * funcionan como las de cualquiera. La BD solo deja marcar como externo a un usuario
+ * recién creado por aquí que nunca ha entrado.
+ */
+export async function addExternalSeller(campaignId: string, _: ActionState, f: FormData): Promise<ActionState> {
+  const sponsorId = str(f, "sponsor_id") || null;
+  const name = str(f, "name");
+  const phone = str(f, "phone") || null;
+  if (name.length < 2) return { error: "Escribe el nombre (por ejemplo, el del bar)" };
+  const supabase = await createClient();
+  const { data: canDo } = await supabase.rpc("has_perm", { p_module: "lottery_admin", p_action: "update" });
+  if (!canDo) return { error: "No tienes permiso para añadir vendedores" };
+
+  const admin = createAdminClient();
+  const email = `vendedor-${crypto.randomUUID()}@externos.invalid`;
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password: `${crypto.randomUUID()}${crypto.randomUUID()}`, // nadie la conoce
+    email_confirm: true,
+    ban_duration: "876000h", // y además no puede entrar nunca
+    user_metadata: { full_name: name },
+  });
+  if (error || !data.user) return { error: error?.message ?? "No se ha podido crear el vendedor" };
+  const { error: setupErr } = await supabase.rpc("lottery_setup_external_seller", {
+    p_profile_id: data.user.id, p_name: name, p_phone: phone, p_sponsor_id: sponsorId, p_campaign_id: campaignId,
+  });
+  if (setupErr) {
+    await admin.auth.admin.deleteUser(data.user.id);
+    return { error: errMsg(setupErr) };
+  }
+  revalidatePath(`/loteria/${campaignId}/vendedores`);
+  return { ok: `${name} ya es vendedor de este sorteo. Ahora resérvale sus números en Talonarios.` };
+}
+
+/** Devuelve los números que no ha vendido un vendedor sin acceso: vuelven a estar libres. */
+export async function releaseBooklet(campaignId: string, bookletId: string): Promise<ActionState> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("lottery_release_booklet", { p_id: bookletId });
+    if (error) throw error;
+    refreshPublic();
+    revalidatePath(`/loteria/${campaignId}`, "layout");
+    const n = Number(data ?? 0);
+    return { ok: n ? `${n} ${n === 1 ? "número vuelve" : "números vuelven"} a estar libres` : "No le quedaba ningún número sin vender" };
+  } catch (e) {
+    return { error: errMsg(e) };
+  }
+}
+
+/**
+ * Apunta lo que ha vendido un vendedor sin acceso con sus papeletas impresas.
+ * Una venta por cada comprador apuntado en la matriz, o una sola con todos los números.
+ * Si el dinero ya lo tiene el club, se apunta también la entrega (Cuentas cuadra solo).
+ */
+export async function registerExternalSale(campaignId: string, sellerId: string, _: ActionState, f: FormData): Promise<ActionState> {
+  try {
+    const numbers = [...new Set(f.getAll("n").map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))].sort((a, b) => a - b);
+    if (!numbers.length) return { error: "Marca los números que ha vendido" };
+    const supabase = await createClient();
+    const { data: seller } = await supabase.from("member_directory").select("full_name").eq("id", sellerId).single();
+    const buyer = str(f, "buyer_name") || `Venta en ${seller?.full_name ?? "vendedor externo"}`;
+    const paid = f.get("paid") === "on";
+    const method = HANDOVER_METHODS.includes(str(f, "payment_method")) ? str(f, "payment_method") : "cash";
+    const { data: camp } = await supabase.from("lottery_campaigns").select("price_cents").eq("id", campaignId).single();
+    const total = (camp?.price_cents ?? 0) * numbers.length;
+    const { data, error } = await supabase.rpc("lottery_register_sale", {
+      p_campaign_id: campaignId,
+      p_buyer_name: buyer,
+      p_buyer_phone: str(f, "buyer_phone") || null,
+      p_buyer_email: null,
+      p_quantity: numbers.length,
+      p_share_numbers: numbers,
+      p_paid_cents: paid ? total : 0,
+      p_payment_method: method,
+      p_seller_id: sellerId,
+      p_preferred_channel: null,
+      p_notes: str(f, "notes") || `Papeletas impresas · ${seller?.full_name ?? "vendedor externo"}`,
+      p_marketing_consent: false,
+    });
+    if (error) throw error;
+    const sale = data as { id: string; paid_cents: number };
+    let extra = "";
+    if (paid && f.get("handed") === "on" && sale.paid_cents > 0) {
+      const { error: hErr } = await supabase.rpc("lottery_add_handover", {
+        p_campaign_id: campaignId, p_seller_id: sellerId, p_amount_cents: sale.paid_cents, p_method: method,
+        p_notes: `Papeletas: ${numbers.length} ${numbers.length === 1 ? "número" : "números"}`,
+      });
+      extra = hErr ? ` (la entrega no se pudo apuntar: ${hErr.message})` : " y entregado al club";
+    }
+    refreshPublic();
+    revalidatePath(`/loteria/${campaignId}`, "layout");
+    return { ok: `Apuntados ${numbers.length} ${numbers.length === 1 ? "número" : "números"}${paid ? `, cobrados (${euros(total)})` : " sin cobrar"}${extra}` };
+  } catch (e) {
+    return { error: errMsg(e) };
+  }
 }

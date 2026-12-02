@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
@@ -44,8 +45,10 @@ export function BookletForm({ action, sellers }: { action: A; sellers: { id: str
 }
 
 /** 4.31.1 · Un talonario: lo que lleva vendido y, para la directiva, corregirlo o quitarlo. */
-export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update, remove }: {
-  booklet: { id: string; label: string | null; seller_id: string; from_number: number; to_number: number };
+export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update, remove, external }: {
+  booklet: { id: string; label: string | null; seller_id: string; from_number: number; to_number: number; released_at?: string | null };
+  /** 4.45.0 · Talonario de un vendedor sin acceso: papeletas impresas y lo vendido lo apunta un gestor. */
+  external?: { printHref: string; settleHref: string };
   sellerName: string;
   sold: number;
   sellers: { id: string; full_name: string }[];
@@ -67,6 +70,9 @@ export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update
         <div className="min-w-0">
           <b className="block truncate">{booklet.label || "Talonario"} · {sellerName}</b>
           <span className="font-mono text-sm text-negro/70">{booklet.from_number}–{booklet.to_number}</span>
+          {external && (
+            <span className="badge ml-2 bg-dorado/25 text-negro">{booklet.released_at ? "SIN ACCESO · DEVUELTO" : "SIN ACCESO · RESERVADO"}</span>
+          )}
         </div>
         <span className={`badge shrink-0 font-extrabold ${sold >= size ? "bg-green-700/15 text-green-900" : "bg-black/5 text-negro/70"}`}>
           {sold >= size ? "COMPLETO ✓" : `${sold} DE ${size}`}
@@ -75,11 +81,21 @@ export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update
       <div className="h-2 overflow-hidden rounded-full bg-black/5" role="img" aria-label={`${sold} de ${size} vendidos`}>
         <div className="h-full bg-rojo" style={{ width: `${pct}%` }} />
       </div>
-      <p className="text-xs text-negro/65">{sold} vendidos · {size - sold} libres</p>
+      <p className="text-xs text-negro/65">
+        {external
+          ? booklet.released_at ? `${sold} vendidos · los que no vendió ya están libres` : `${sold} vendidos · ${size - sold} reservados para ${sellerName}`
+          : `${sold} vendidos · ${size - sold} libres`}
+      </p>
+      {external && (
+        <div className="flex flex-wrap gap-2">
+          <a href={external.printHref} target="_blank" rel="noopener" className="btn-ghost min-h-11">Imprimir papeletas</a>
+          {canEdit && <Link href={external.settleHref} className="btn-dark min-h-11">{booklet.released_at ? "Ver lo vendido" : "Apuntar lo vendido"}</Link>}
+        </div>
+      )}
       {canEdit && !open && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setOpen(true)} className="btn-ghost min-h-11">Corregir</button>
-          {sold === 0 && (
+          {!external && <button type="button" onClick={() => setOpen(true)} className="btn-ghost min-h-11">Corregir</button>}
+          {sold === 0 && !booklet.released_at && (
             <button type="button" disabled={removing} className="btn-ghost min-h-11 text-rojo ring-rojo/30"
               onClick={async () => {
                 if (!confirm(`¿Quitar el talonario ${booklet.from_number}–${booklet.to_number} de ${sellerName}? Sus números quedan libres.`)) return;
