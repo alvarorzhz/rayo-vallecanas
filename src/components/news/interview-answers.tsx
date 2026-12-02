@@ -1,4 +1,5 @@
 "use client";
+import { badgeChanged } from "@/components/app-badge";
 import { useState, useTransition } from "react";
 import { Mic, Save, Send } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
@@ -30,6 +31,7 @@ export function InterviewAnswers({ action, name, photo, questions, status: initi
       const r = await action(answers, submit);
       setMsg(r);
       if (r?.status) setStatus(r.status);
+      if (submit && r?.status) badgeChanged();
     });
   };
 

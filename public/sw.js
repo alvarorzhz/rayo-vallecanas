@@ -108,10 +108,6 @@ function refreshBadge() {
     .catch(() => undefined);
 }
 
-// La app avisa al salir (p. ej. tras votar) para que el número quede al día
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "badge-refresh") event.waitUntil(refreshBadge());
-});
 
 // Abre (o enfoca) la app en esa dirección
 function openApp(path) {

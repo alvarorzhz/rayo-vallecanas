@@ -16,6 +16,12 @@ export function setBadge(n: number) {
   (v ? nav.setAppBadge(v) : nav.clearAppBadge?.() ?? nav.setAppBadge(0)).catch(() => {});
 }
 
+const EVENT = "rv-badge";
+/** Se acaba de contestar algo de «Te toca» (votación, porra, MVP…): que el número se ponga al día ya. */
+export function badgeChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
+}
+
 const supported = () => typeof navigator !== "undefined" && "setAppBadge" in navigator;
 const MIN_GAP = 20_000;
 
@@ -25,7 +31,7 @@ export function AppBadge({ count }: { count: number }) {
   return null;
 }
 
-/** En el resto de pantallas: lo pregunta al volver a la app, al cambiar de pantalla (como mucho cada 20 s) y al salir. */
+/** En el resto de pantallas: lo pregunta al volver a la app y al salir, al contestar algo y al cambiar de pantalla (como mucho cada 20 s). */
 export function AppBadgeSync() {
   const pathname = usePathname();
   const last = useRef(0);
@@ -44,13 +50,21 @@ export function AppBadgeSync() {
 
   useEffect(() => {
     if (!supported()) return;
-    const onVis = () => {
-      if (document.visibilityState === "visible") refresh(true);
-      // Al salir de la app (p. ej. tras votar), que lo ponga al día el service worker, que sigue vivo un momento más
-      else navigator.serviceWorker?.controller?.postMessage({ type: "badge-refresh" });
-    };
+    // Al volver a la app y al salir de ella (p. ej. justo después de votar)
+    const onVis = () => refresh(true);
+    // Al contestar algo en esta pantalla (convocatoria, votación, porra…): cuando el servidor ya lo ha guardado
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onSubmit = () => { clearTimeout(timer); timer = setTimeout(() => refresh(true), 2500); };
+    const onAnswered = () => refresh(true);
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    document.addEventListener("submit", onSubmit, true);
+    window.addEventListener(EVENT, onAnswered);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(EVENT, onAnswered);
+      document.removeEventListener("visibilitychange", onVis);
+      document.removeEventListener("submit", onSubmit, true);
+    };
   }, []);
 
   return null;

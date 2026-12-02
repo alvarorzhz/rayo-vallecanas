@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { badgeChanged } from "@/components/app-badge";
 import { Minus, Plus } from "lucide-react";
 import type { PorraState } from "@/app/(app)/partidos/porra-actions";
 import type { Rival } from "@/lib/matches";
@@ -60,7 +61,7 @@ export function PorraBox({ action, mine, rival, isHome, count, dark = false }: {
           onClick={() => start(async () => {
             const r = await action(gf, ga);
             setState(r);
-            if (r?.ok) setSaved({ goals_for: gf, goals_against: ga });
+            if (r?.ok) { setSaved({ goals_for: gf, goals_against: ga }); badgeChanged(); }
           })}>
           {pending ? "Guardando…" : saved && !dirty ? "✓ Porra guardada" : saved ? "Cambiar mi porra" : "Guardar mi porra"}
         </button>

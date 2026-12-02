@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { badgeChanged } from "@/components/app-badge";
 import { Clapperboard, Clock, Lock, LockOpen, Sparkles, Star, Vote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { FormMessage } from "@/components/form-message";
@@ -27,6 +28,7 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
     start(async () => {
       const r = await action(id);
       if (r?.error) setChoice(before);
+      else badgeChanged();
       setState(r);
     });
   }
