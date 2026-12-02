@@ -123,7 +123,8 @@ export async function setPassword(_: FormState, formData: FormData): Promise<For
   const supabase = await createClient();
   const { data: u, error } = await supabase.auth.updateUser({ password });
   if (error) return { error: passwordError(error) };
-  await supabase.from("profiles").update({ must_change_password: false }).eq("id", u.user.id);
+  // 4.46.1 · Con la clave de servicio: desde la sesión del usuario ese dato ya no se puede tocar
+  await createAdminClient().from("profiles").update({ must_change_password: false }).eq("id", u.user.id);
   await logAccess({ event: "password", userId: u.user.id, email: u.user.email ?? null });
   redirect("/");
 }
