@@ -39,7 +39,7 @@ export function CampaignForm({
               ["raffle", "Rifa", "Números del 1 al total; cada número se vende a una persona."],
             ] as const).map(([value, title, help]) => (
               <label key={value}
-                className={`flex cursor-pointer gap-3 rounded-xl border-2 p-3 ${kind === value ? "border-rojo bg-rojo/5" : "border-negro/10"} ${hasSales ? "cursor-not-allowed opacity-60" : ""}`}>
+                className={`flex cursor-pointer gap-3 rounded-xl border-2 p-3 ${kind === value ? "border-negro bg-negro/5" : "border-negro/10"} ${hasSales ? "cursor-not-allowed opacity-60" : ""}`}>
                 <input type="radio" name="kind" value={value} checked={kind === value} disabled={hasSales}
                   onChange={() => setKind(value)} className="mt-1 accent-rojo" />
                 <span>

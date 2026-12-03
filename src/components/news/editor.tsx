@@ -11,6 +11,7 @@ import { DEFAULT_BYLINE, FEATURED_HOURS, KINDS, MAX_QUESTION, MAX_QUESTIONS, ima
 import type { Interview, MatchOption, PlayerOption, SponsorCard } from "@/lib/news-queries";
 import type { AiDraft, NewsState } from "@/app/(app)/la-voz/actions";
 import { asideKeyFor, copyDate, copyIsUseless, describeCopy, draftKeyFor, hasContent, parseCopy, type DraftCopy, type Snap } from "@/lib/news-draft";
+import { askConfirm, confirmClick } from "@/components/confirm-dialog";
 
 /**
  * Lo más que se espera a la IA desde el móvil. El servidor se rinde a los 50 s y contesta con el motivo; esto es solo
@@ -152,9 +153,9 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
       setRecover(null);
     }
   };
-  const discard = () => {
+  const discard = async () => {
     if (!recover) return;
-    if (!recover.undo && !confirm(`Se va a borrar del móvil la copia de ${describeCopy(recover.snap, players.find((p) => p.id === recover.snap.playerId)?.name)}. ¿Seguimos?`)) return;
+    if (!recover.undo && !(await askConfirm(`Se va a borrar del móvil la copia de ${describeCopy(recover.snap, players.find((p) => p.id === recover.snap.playerId)?.name)}. ¿Seguimos?`))) return;
     dropLocal(asideKey);
     setRecover(null);
   };
@@ -236,8 +237,8 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
     if (r.body) setBody(r.body);
   };
 
-  const writeWithAi = () => {
-    if ((title.trim() || body.trim()) && !confirm("La IA va a sustituir el antetítulo, el titular, la entradilla y el texto que hay ahora. ¿Seguimos?")) return;
+  const writeWithAi = async () => {
+    if ((title.trim() || body.trim()) && !(await askConfirm("La IA va a sustituir el antetítulo, el titular, la entradilla y el texto que hay ahora. ¿Seguimos?"))) return;
     setBusy("ai");
     setAiMsg(undefined);
     start(async () => {
@@ -253,8 +254,8 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
     });
   };
 
-  const proposeQuestions = () => {
-    if (questions.some((q) => q.trim()) && !confirm("La IA va a sustituir las preguntas que hay ahora. ¿Seguimos?")) return;
+  const proposeQuestions = async () => {
+    if (questions.some((q) => q.trim()) && !(await askConfirm("La IA va a sustituir las preguntas que hay ahora. ¿Seguimos?"))) return;
     setBusy("questions");
     setIvMsg(undefined);
     start(async () => {
@@ -269,9 +270,9 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
     });
   };
 
-  const answersToBody = () => {
+  const answersToBody = async () => {
     if (!interview) return;
-    if (body.trim() && !confirm("Se va a sustituir el texto por las preguntas y respuestas del jugador. ¿Seguimos?")) return;
+    if (body.trim() && !(await askConfirm("Se va a sustituir el texto por las preguntas y respuestas del jugador. ¿Seguimos?"))) return;
     setBody(interviewToBody(interview.questions));
     setTab("write");
     setIvMsg({ ok: "Respuestas metidas en el texto. Añade una introducción y repásalas." });
@@ -285,8 +286,8 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
     setMsg({ ok: r.title ? "Listo: titular, entradilla y texto repartidos. Repásalos antes de publicar." : "No venía en el formato pedido: lo he puesto todo en el texto." });
   };
 
-  const runOther = (fn?: () => Promise<NewsState>, confirmText?: string) => {
-    if (!fn || (confirmText && !confirm(confirmText))) return;
+  const runOther = async (fn?: () => Promise<NewsState>, confirmText?: string) => {
+    if (!fn || (confirmText && !(await askConfirm(confirmText)))) return;
     start(async () => {
       const r = await fn();
       if (r?.error) setMsg(r);
@@ -683,7 +684,7 @@ function InterviewBox({ player, interview: iv, questions, setQuestions, aiReady,
       <FormMessage state={msg} />
       {clean.length > 0 && !(iv && sentSame) && (
         <SubmitButton name="intent" value="interview" formNoValidate className="btn-primary w-full sm:w-auto" pendingText="Mandando…" disabled={!!busy}
-          onClick={(e) => { if (answered && !confirm(`${name} ya ha contestado ${answered} ${answered === 1 ? "pregunta" : "preguntas"}. Se conservan las respuestas de las preguntas que no cambies; las de las que cambies o quites se pierden. ¿Se la mandamos otra vez?`)) e.preventDefault(); }}>
+          onClick={(e) => { if (answered) confirmClick(e, `${name} ya ha contestado ${answered} ${answered === 1 ? "pregunta" : "preguntas"}. Se conservan las respuestas de las preguntas que no cambies; las de las que cambies o quites se pierden. ¿Se la mandamos otra vez?`); }}>
           <Send size={18} /> {iv ? `Volver a mandársela a ${name}` : `Mandar las preguntas a ${name}`}
         </SubmitButton>
       )}

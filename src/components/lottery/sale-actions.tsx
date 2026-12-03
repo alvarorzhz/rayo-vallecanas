@@ -4,6 +4,7 @@ import { FileDown, Mail, MessageCircle } from "lucide-react";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
+import { confirmSubmit } from "@/components/confirm-dialog";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -45,7 +46,7 @@ export function CancelForm({ action }: { action: A }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
     <form action={formAction} className="space-y-3"
-      onSubmit={(e) => { if (!confirm("¿Anular esta venta? Quedará registrado en la auditoría.")) e.preventDefault(); }}>
+      onSubmit={(e) => confirmSubmit(e, "¿Anular esta venta? Quedará registrado en la auditoría.")}>
       <input name="reason" required className="input" placeholder="Motivo de la anulación" />
       <select name="release" className="input" defaultValue="release" aria-label="Qué hacer con las participaciones">
         <option value="release">Liberar las participaciones (vuelven a estar disponibles)</option>

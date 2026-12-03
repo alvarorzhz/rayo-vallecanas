@@ -24,6 +24,7 @@ import { competitionShort } from "@/lib/season-summary-queries";
 import { cookies } from "next/headers";
 import { tablaInocente } from "@/lib/fiestas-datos";
 import { InocentesSwap } from "@/components/fiesta-eggs";
+import { ViewTabs } from "@/components/view-tabs";
 
 export const maxDuration = 60;
 export const metadata = { title: "Partidos" };
@@ -124,33 +125,13 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
 
       {/* Vista y temporada */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5">
-          {([["todos", "Calendario"], ["proximos", "Próximos"], ["resultados", "Resultados"], ...(withTable ? [["clasificacion", "Clasificación"]] as const : [])] as const).map(([v, label]) => (
-            <Link key={v} href={link({ ver: v })} aria-current={view === v ? "page" : undefined}
-              className={`sport rounded-lg px-3 py-1.5 text-sm font-black transition ${view === v ? "tab-on bg-negro text-white" : "text-negro/65 hover:text-negro"}`}>
-              {label}
-            </Link>
-          ))}
-        </div>
-        {tableView && tables.length > 1 && (
-          <div className="flex flex-wrap gap-1" aria-label="Competición">
-            {tables.map((c) => (
-              <Link key={c.competition} href={link({ liga: c.competition })} aria-current={c === shownComp ? "true" : undefined}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${c === shownComp ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
-                {competitionShort(c.name)}
-              </Link>
-            ))}
-          </div>
+        <ViewTabs label="Vista" items={([["todos", "Calendario"], ["proximos", "Próximos"], ["resultados", "Resultados"], ...(withTable ? [["clasificacion", "Clasificación"]] as const : [])] as const)
+          .map(([v, label]) => ({ key: v, href: link({ ver: v }), label, on: view === v }))} />
+        {tableView && (
+          <ViewTabs label="Competición" items={tables.map((c) => ({ key: c.competition, href: link({ liga: c.competition }), label: competitionShort(c.name), on: c === shownComp }))} />
         )}
-        {!tableView && seasons.length > 1 && (
-          <div className="flex flex-wrap gap-1">
-            {seasons.map((t) => (
-              <Link key={t} href={link({ temporada: seasonSlug(t) })}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
-                {t}
-              </Link>
-            ))}
-          </div>
+        {!tableView && (
+          <ViewTabs label="Temporada" items={seasons.map((t) => ({ key: t, href: link({ temporada: seasonSlug(t) }), label: t, on: t === season }))} />
         )}
       </div>
 

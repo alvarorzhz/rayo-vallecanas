@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Crest } from "@/components/matches/crest";
 import { COMPETITIONS, hhmm, CLUB_NAME, type Match, type Rival } from "@/lib/matches";
 import type { MatchState } from "@/app/(app)/partidos/actions";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type A = (s: MatchState, f: FormData) => Promise<MatchState>;
 
@@ -191,7 +192,7 @@ export function DeleteButton({ action, label, confirmText }: { action: () => Pro
   return (
     <div className="space-y-2">
       <button type="button" disabled={pending} className="btn-ghost text-rojo"
-        onClick={() => { if (confirm(confirmText)) start(async () => setState(await action())); }}>
+        onClick={async () => { if ((await askConfirm(confirmText))) start(async () => setState(await action())); }}>
         <Trash2 size={16} /> {pending ? "Eliminando…" : label}
       </button>
       <FormMessage state={state} />

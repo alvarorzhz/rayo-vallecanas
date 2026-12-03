@@ -149,7 +149,7 @@ export default async function MaterialItemPage({ params, searchParams }: { param
                 {numbered.map((l) => (
                   <li key={l.id} className="kit-hanger">
                     <Link href={pieceHref(l)} scroll={false} prefetch={false} aria-current={selected?.id === l.id ? "true" : undefined}
-                      className={`group flex flex-col items-center rounded-2xl p-1.5 text-center transition hover:bg-gris ${selected?.id === l.id ? "bg-rojo/10 ring-2 ring-rojo/40" : ""}`}>
+                      className={`group flex flex-col items-center rounded-2xl p-1.5 text-center transition hover:bg-gris ${selected?.id === l.id ? "bg-negro/5 ring-2 ring-negro" : ""}`}>
                       <KitShirt number={l.number} size={l.size} condition={l.condition} className="h-20 w-20 transition-transform duration-300 group-hover:-rotate-3" />
                       <span className={`mt-1 max-w-full truncate text-xs font-bold ${l.holder_player_id ? "text-negro" : "text-negro/60"}`}>
                         {nameOf(l.holder_player_id) ?? "En el almacén"}

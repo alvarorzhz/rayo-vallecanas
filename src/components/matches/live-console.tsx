@@ -10,6 +10,7 @@ import type { LiveView } from "@/lib/live-queries";
 import { CLUB_SHORT, rivalShort, type Rival } from "@/lib/matches";
 import { CYCLE } from "@/lib/discipline";
 import { CardFlash, type CardFlashInfo } from "@/components/fx/card-flash";
+import { askConfirm } from "@/components/confirm-dialog";
 
 /** inCycle: amarillas del ciclo de liga que ya lleva (null si el partido no es de liga); yellowsToday: las apuntadas hoy en vivo. */
 export type LivePlayer = { id: string; name: string; number: number | null; gk: boolean; going: boolean; inCycle?: number | null; yellowsToday?: number };
@@ -123,7 +124,7 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
                 <span aria-hidden className="text-lg leading-none">{KIND_ICON[e.kind]}</span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{e.text}</span>
                 <button type="button" disabled={pending} aria-label={`Borrar: ${e.text}`} className="rounded-lg p-1.5 text-negro/60 hover:bg-rojo/10 hover:text-rojo"
-                  onClick={() => { if (confirm(`¿Borrar «${e.text}»?`)) run(() => deleteLiveEvent(matchId, e.id)); }}>
+                  onClick={async () => { if ((await askConfirm(`¿Borrar «${e.text}»?`))) run(() => deleteLiveEvent(matchId, e.id)); }}>
                   <Trash2 size={16} />
                 </button>
               </li>
@@ -134,7 +135,7 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
 
       {view.started && (
         <button type="button" disabled={pending} className="btn-ghost text-sm text-negro/60"
-          onClick={() => { if (confirm("¿Empezar de cero? Se borra todo lo apuntado y el pitido inicial.")) run(() => resetLive(matchId)); }}>
+          onClick={async () => { if ((await askConfirm("¿Empezar de cero? Se borra todo lo apuntado y el pitido inicial."))) run(() => resetLive(matchId)); }}>
           <RotateCcw size={15} /> Empezar de cero
         </button>
       )}

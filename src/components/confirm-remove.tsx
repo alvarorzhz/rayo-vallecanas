@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition, type ReactNode } from "react";
 import { FormMessage } from "@/components/form-message";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type Result = { error?: string; ok?: string } | void;
 
@@ -22,8 +23,8 @@ export function ConfirmRemove({ action, question, label, className, children }: 
   return (
     <div className="relative shrink-0">
       <button type="button" aria-label={label} disabled={pending} className={className}
-        onClick={() => {
-          if (!confirm(question)) return;
+        onClick={async () => {
+          if (!(await askConfirm(question))) return;
           setState(undefined);
           start(async () => {
             const r = await action().catch(() => ({ error: "No se ha podido quitar. Comprueba la conexión y prueba otra vez." }));

@@ -5,6 +5,7 @@ import { Mic, Save, Send } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { MAX_ANSWER, NEWS_NAME, type InterviewQA, type InterviewStatus } from "@/lib/news";
 import type { InterviewState } from "@/app/(app)/la-voz/actions";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type Props = {
   action: (answers: string[], submit: boolean) => Promise<InterviewState>;
@@ -24,9 +25,9 @@ export function InterviewAnswers({ action, name, photo, questions, status: initi
   const locked = status === "answered" || !mine;
   const done = answers.filter((x) => x.trim()).length;
 
-  const save = (submit: boolean) => {
-    if (submit && done < questions.length && !confirm(`Te quedan ${questions.length - done} sin contestar. ¿La entregas así? Después ya no podrás cambiarla.`)) return;
-    if (submit && done === questions.length && !confirm("¿Entregar la entrevista? Después ya no podrás cambiar las respuestas.")) return;
+  const save = async (submit: boolean) => {
+    if (submit && done < questions.length && !(await askConfirm(`Te quedan ${questions.length - done} sin contestar. ¿La entregas así? Después ya no podrás cambiarla.`))) return;
+    if (submit && done === questions.length && !(await askConfirm("¿Entregar la entrevista? Después ya no podrás cambiar las respuestas."))) return;
     start(async () => {
       const r = await action(answers, submit);
       setMsg(r);

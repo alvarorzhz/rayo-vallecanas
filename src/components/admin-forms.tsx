@@ -5,6 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { MODULE_LABEL, phoneE164 } from "@/lib/format";
 import { PLAYER_BLOCKED } from "@/lib/roles";
+import { confirmSubmit } from "@/components/confirm-dialog";
 
 /** Perfil que se puede elegir para una persona (los de siempre y los creados a medida). */
 export type ProfileOption = { key: string; name: string; base: string; perms: Record<string, Partial<Record<"read" | "create" | "update" | "delete", boolean>>> };
@@ -69,7 +70,7 @@ export function ResetPasswordForm({ action }: { action: A }) {
   if (state?.password) return <AccessResult state={state} again="Cerrar" />;
   return (
     <form action={formAction} className="space-y-2"
-      onSubmit={(e) => { if (!confirm("¿Crear una contraseña provisional nueva? La actual dejará de funcionar.")) e.preventDefault(); }}>
+      onSubmit={(e) => confirmSubmit(e, "¿Crear una contraseña provisional nueva? La actual dejará de funcionar.")}>
       <SubmitButton className="btn-ghost" pendingText="Creando…">Nueva contraseña provisional</SubmitButton>
       <FormMessage state={state} />
     </form>

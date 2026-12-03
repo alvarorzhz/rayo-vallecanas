@@ -12,6 +12,7 @@ import { SponsorLogo } from "@/components/sponsors/logo";
 import { DisplayForm } from "@/components/sponsors/forms";
 import { moveMainSponsor, saveDisplay } from "./actions";
 import { MAX_POSTER_SPONSORS } from "@/lib/poster-sources";
+import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata = { title: "Patrocinadores" };
 
@@ -103,14 +104,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
       <PageHeader title="Patrocinadores" back={s.can("finances") ? { href: "/finanzas", label: "Finanzas" } : undefined} subtitle={<>Fichas, acuerdos y cobros de la temporada <b>{season}</b>. Cada cobro se apunta como ingreso en Finanzas.</>}
         actions={s.can("sponsors", "create") ? <Link href="/finanzas/patrocinadores/nuevo" className="btn-primary"><Plus size={18} /> Nuevo patrocinador</Link> : undefined} />
 
-      {seasons.length > 1 && (
-        <div className="mb-4 flex flex-wrap gap-1">
-          {seasons.map((t) => (
-            <Link key={t} href={`/finanzas/patrocinadores?temporada=${t.replace("/", "-")}`}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>{t}</Link>
-          ))}
-        </div>
-      )}
+      <ViewTabs label="Temporada" className="mb-4 w-max" items={seasons.map((t) => ({ key: t, href: `/finanzas/patrocinadores?temporada=${t.replace("/", "-")}`, label: t, on: t === season }))} />
 
       <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
         <div className="relative grid grid-cols-2 gap-4 sm:grid-cols-4">

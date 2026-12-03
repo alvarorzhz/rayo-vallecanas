@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ViewTabs } from "@/components/view-tabs";
 
 /** Una página dentro de un cajón del despacho. `prefix`: también cuenta lo que cuelga de ella (Auditoría → Accesos, Sesiones). */
 export type DeskPage = { href: string; label: string; prefix?: boolean };
@@ -24,22 +25,8 @@ export function DeskNav({ drawers }: { drawers: DeskDrawer[] }) {
         className="group inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-2 pr-3 text-[13px] font-bold text-negro/70 ring-1 ring-black/10 transition hover:text-rojo hover:ring-rojo/40 active:scale-95">
         <span aria-hidden className="transition-transform duration-200 group-hover:-translate-x-0.5">←</span> Despacho
       </Link>
-      {drawer.pages.length > 1 && (
-        <nav aria-label="Apartados" className="flex w-full gap-1 rounded-xl bg-black/5 p-1 sm:w-max">
-          {drawer.pages.map((p) => {
-            const on = isOn(path, p);
-            return (
-              <Link key={p.href} href={p.href} replace scroll={false} aria-current={on ? "page" : undefined}
-                className={`flex-1 whitespace-nowrap rounded-lg py-1.5 text-center font-bold transition sm:flex-none sm:px-4 sm:text-sm ${
-                  drawer.pages.length > 4 ? "px-1.5 text-[13px]" : "px-4 text-sm"} ${
-                  on ? "tab-on bg-negro text-white shadow" : "text-negro/65 hover:text-rojo"
-                }`}>
-                {p.label}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
+      {/* 4.48.0 · Las mismas pestañas que el resto de la app para cambiar de vista (components/view-tabs.tsx) */}
+      <ViewTabs label="Apartados" replace className="w-full sm:w-max" items={drawer.pages.map((p) => ({ key: p.href, href: p.href, label: p.label, on: isOn(path, p) }))} />
     </div>
   );
 }

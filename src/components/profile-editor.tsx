@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { MODULE_GUIDE, type Act } from "@/lib/role-guide";
 import { ACTS, EDITABLE_MODULES, blocked, type Base, type PermSet, type ProfileDef } from "@/lib/roles";
 import type { ProfileState } from "@/app/(app)/admin/perfiles/actions";
+import { askConfirm } from "@/components/confirm-dialog";
 
 const ACT_LABEL: Record<Act, string> = { read: "Ver", create: "Crear", update: "Modificar", delete: "Eliminar" };
 
@@ -69,7 +70,7 @@ export function ProfileEditor({ action, deleteAction, def, templates, count }: {
                   ["player", "Jugador", "Para gente del equipo. Nunca podrá ver Finanzas ni los datos personales de otros."],
                   ["admin", "Gestor", "Para gente de la directiva. Puede tener acceso a todo menos a la auditoría."],
                 ] as const).map(([v, t, h]) => (
-                  <label key={v} className={`flex cursor-pointer gap-3 rounded-xl border-2 p-3 ${base === v ? "border-rojo bg-rojo/5" : "border-negro/10"}`}>
+                  <label key={v} className={`flex cursor-pointer gap-3 rounded-xl border-2 p-3 ${base === v ? "border-negro bg-negro/5" : "border-negro/10"}`}>
                     <input type="radio" name="base" value={v} checked={base === v} onChange={() => pickBase(v)} className="mt-1 accent-rojo" />
                     <span><span className="block font-bold">{t}</span><span className="block text-sm text-negro/60">{h}</span></span>
                   </label>
@@ -131,9 +132,9 @@ export function ProfileEditor({ action, deleteAction, def, templates, count }: {
         {deleteAction ? (
           <div className="space-y-2">
             <button type="button" disabled={pending} className="btn-ghost text-rojo"
-              onClick={() => {
+              onClick={async () => {
                 const who = count === 0 ? "Nadie tiene este perfil." : `${count === 1 ? "La persona que lo tiene vuelve" : `Las ${count} personas que lo tienen vuelven`} a ${base === "admin" ? "Gestor" : "Jugador"}.`;
-                if (confirm(`¿Eliminar el perfil «${def?.name}»? ${who}`)) start(async () => setDelState(await deleteAction()));
+                if ((await askConfirm(`¿Eliminar el perfil «${def?.name}»? ${who}`))) start(async () => setDelState(await deleteAction()));
               }}>
               <Trash2 size={16} /> {pending ? "Eliminando…" : "Eliminar perfil"}
             </button>

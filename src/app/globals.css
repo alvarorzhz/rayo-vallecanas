@@ -113,6 +113,9 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
   background-size: 100% 100%, 100% min(100%, 300px);
   background-repeat: no-repeat;
 }
+/* 4.48.0 · Hoja de confirmación propia (components/confirm-dialog.tsx): sube desde abajo en el móvil */
+.confirm-sheet { animation: confirm-in 0.24s var(--ease-out) both; }
+@keyframes confirm-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @utility skeleton {
   @apply rounded-xl animate-shimmer;
   background: linear-gradient(90deg, #e9e9e9 25%, #f6f6f6 50%, #e9e9e9 75%);

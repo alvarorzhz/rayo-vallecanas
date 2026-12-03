@@ -10,6 +10,7 @@ import { hhmm, type MatchRow } from "@/lib/matches";
 import type { CallupState } from "@/app/(app)/partidos/callup-actions";
 import { CYCLE, type Discipline } from "@/lib/discipline";
 import { VoyShot } from "@/components/fx/voy-shot";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type A = (s: CallupState, f: FormData) => Promise<CallupState>;
 /** 4.38.1 · Sanción del comité apuntada en la ficha. */
@@ -118,8 +119,8 @@ export function CallupEditor({ action, match, roster, initial, cards = {}, suspe
                     const on = chosen.has(r.player_id);
                     return (
                       <li key={r.player_id}>
-                        <label className={`flex cursor-pointer items-center gap-3 rounded-2xl p-2 pr-3 ring-1 transition ${on ? "bg-white ring-2 ring-rojo shadow-sm" : "bg-gris ring-black/5 opacity-75 hover:opacity-100"}`}>
-                          <input type="checkbox" name="player" value={r.player_id} checked={on} onChange={() => toggle(r.player_id)} className="h-5 w-5 shrink-0 accent-[var(--color-rojo)]" />
+                        <label className={`flex cursor-pointer items-center gap-3 rounded-2xl p-2 pr-3 ring-1 transition ${on ? "bg-white ring-2 ring-negro shadow-sm" : "bg-gris ring-black/5 opacity-75 hover:opacity-100"}`}>
+                          <input type="checkbox" name="player" value={r.player_id} checked={on} onChange={() => toggle(r.player_id)} className="h-5 w-5 shrink-0 accent-[var(--color-negro)]" />
                           <Jersey number={r.number} goalkeeper={l.key === "GK"} size={30} dim={r.status !== "active"} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-bold">{shirtName(r.player)}</span>
@@ -147,6 +148,16 @@ export function CallupEditor({ action, match, roster, initial, cards = {}, suspe
           <div><label className="label" htmlFor="callup_notes">Notas para los convocados</label>
             <textarea id="callup_notes" name="callup_notes" rows={3} maxLength={1000} className="input" defaultValue={match.callup_notes ?? ""} placeholder="Ej.: equipación negra, traed las dos camisetas" /></div>
         </section>
+
+        {/* 4.48.0 · En el móvil, guardar siempre a mano (auditoría UX/UI, hallazgo 9). Publicar sigue abajo, junto a «Avisar». */}
+        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-20 flex items-center gap-3 rounded-2xl bg-negro p-2 pl-4 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:hidden">
+          <span className="min-w-0 flex-1 truncate"><b>{chosen.size}</b> {chosen.size === 1 ? "convocado" : "convocados"}</span>
+          {published ? (
+            <button type="submit" name="intent" value="publish" disabled={pending} className="btn-primary shrink-0">{pending ? "Guardando…" : "Guardar cambios"}</button>
+          ) : (
+            <a href="#publicar" className="btn-primary shrink-0">Seguir</a>
+          )}
+        </div>
       </div>
 
       <aside className="space-y-4">
@@ -154,7 +165,7 @@ export function CallupEditor({ action, match, roster, initial, cards = {}, suspe
           <h2>Alineación <span className="text-sm font-normal text-negro/65">(opcional)</span></h2>
           <div role="radiogroup" aria-label="Sistema" className="flex flex-wrap gap-2">
             {FORMATIONS.map((f) => (
-              <label key={f} className={`sport cursor-pointer rounded-lg px-3 py-1.5 text-base font-black ring-1 ${formation === f ? "bg-rojo text-white ring-rojo" : "bg-white ring-black/15"}`}>
+              <label key={f} className={`sport cursor-pointer rounded-lg px-3 py-1.5 text-base font-black ring-1 ${formation === f ? "bg-negro text-dorado ring-negro" : "bg-white ring-black/15"}`}>
                 <input type="radio" name="formation" value={f} checked={formation === f} onChange={() => setFormation(f)} className="sr-only" />{f}
               </label>
             ))}
@@ -186,7 +197,7 @@ export function CallupEditor({ action, match, roster, initial, cards = {}, suspe
           <p className="text-xs text-negro/65">Los convocados que no pongas en el campo salen en el banquillo.</p>
         </section>
 
-        <section className="card space-y-3">
+        <section id="publicar" className="card scroll-mt-24 space-y-3">
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" name="notify" defaultChecked className="h-4 w-4 accent-[var(--color-rojo)]" />
             <Bell size={15} className="text-rojo" /> {published ? "Avisar a los convocados nuevos" : "Avisar a los convocados en el móvil"}
@@ -302,7 +313,7 @@ export function DeleteCallupButton({ action }: { action: () => Promise<CallupSta
   return (
     <div className="space-y-2">
       <button type="button" disabled={pending} className="btn-ghost text-rojo"
-        onClick={() => { if (confirm("¿Borrar la convocatoria y las respuestas? No se puede deshacer.")) start(async () => setState(await action())); }}>
+        onClick={async () => { if ((await askConfirm("¿Borrar la convocatoria y las respuestas? No se puede deshacer."))) start(async () => setState(await action())); }}>
         <Trash2 size={16} /> {pending ? "Borrando…" : "Borrar convocatoria"}
       </button>
       <FormMessage state={state} />

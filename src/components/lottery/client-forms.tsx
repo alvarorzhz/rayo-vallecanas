@@ -6,6 +6,7 @@ import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { bomboFlag } from "@/components/lottery/bombo";
+import { askConfirm, confirmClick } from "@/components/confirm-dialog";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -98,7 +99,7 @@ export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update
           {sold === 0 && !booklet.released_at && (
             <button type="button" disabled={removing} className="btn-ghost min-h-11 text-rojo ring-rojo/30"
               onClick={async () => {
-                if (!confirm(`¿Quitar el talonario ${booklet.from_number}–${booklet.to_number} de ${sellerName}? Sus números quedan libres.`)) return;
+                if (!(await askConfirm(`¿Quitar el talonario ${booklet.from_number}–${booklet.to_number} de ${sellerName}? Sus números quedan libres.`))) return;
                 setRemoving(true);
                 setRemoveState(await remove());
                 setRemoving(false);
@@ -172,8 +173,11 @@ export function RaffleDrawForm({ action, total, campaignId, unpaid = [] }: { act
         <SubmitButton className="btn-dark" name="mode" value="manual" pendingText="Registrando…" disabled={blocked}>Registrar número</SubmitButton>
         <span className="pb-2 text-sm text-negro/65">o</span>
         <SubmitButton className="btn-primary" name="mode" value="random" pendingText="Sorteando…" disabled={blocked}
-          formNoValidate onClick={(e) => { if (!confirm("¿Sortear ahora al azar entre los números vendidos? No se puede repetir.")) e.preventDefault();
-            else try { sessionStorage.setItem(bomboFlag(campaignId), "1"); } catch {} }}>
+          formNoValidate onClick={(e) => {
+            // 4.48.0 · Pregunta con la hoja del club; al decir que sí, el botón se vuelve a pulsar y entonces se envía
+            if (e.currentTarget.dataset.confirmed === "1") { try { sessionStorage.setItem(bomboFlag(campaignId), "1"); } catch {} }
+            confirmClick(e, "¿Sortear ahora al azar entre los números vendidos? No se puede repetir.", { ok: "Sortear" });
+          }}>
           Sortear al azar
         </SubmitButton>
       </div>

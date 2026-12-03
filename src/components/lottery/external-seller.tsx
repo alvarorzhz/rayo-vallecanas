@@ -5,6 +5,7 @@ import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { euros } from "@/lib/format";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -94,7 +95,7 @@ export function SettleForm({ action, numbers, sold, sellerName, priceCents, acti
           return (
             <label key={n}
               className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg font-mono text-sm font-bold ring-1 transition ${
-                isSold ? "vendido cursor-not-allowed bg-rojo/10 text-rojo ring-rojo/20" : on ? "bg-rojo text-white ring-rojo" : "bg-white text-negro ring-black/10 hover:ring-rojo/40"
+                isSold ? "vendido cursor-not-allowed bg-rojo/10 text-rojo ring-rojo/20" : on ? "bg-negro text-dorado ring-negro" : "bg-white text-negro ring-black/10 hover:ring-rojo/40"
               }`}>
               <input type="checkbox" name="n" value={n} className="sr-only" checked={on} disabled={isSold || !active} onChange={() => toggle(n)} />
               {String(n).padStart(width, "0")}
@@ -163,7 +164,7 @@ export function ReleaseButton({ action, left, sellerName }: { action: () => Prom
     <div className="space-y-2">
       <button type="button" disabled={busy} className="btn-ghost min-h-11"
         onClick={async () => {
-          if (!confirm(`¿Devolver los ${left} números que ${sellerName} no ha vendido? Volverán a estar libres para el resto y ya no podrás apuntarle más ventas de este talonario.`)) return;
+          if (!(await askConfirm(`¿Devolver los ${left} números que ${sellerName} no ha vendido? Volverán a estar libres para el resto y ya no podrás apuntarle más ventas de este talonario.`))) return;
           setBusy(true);
           setState(await action());
           setBusy(false);

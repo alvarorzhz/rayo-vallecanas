@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
+import { confirmSubmit } from "@/components/confirm-dialog";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -29,7 +30,7 @@ export function SuspensionForm({ action }: { action: A }) {
 export function RemoveSuspensionForm({ action }: { action: () => Promise<ActionState> }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} onSubmit={(e) => { if (!confirm("¿Quitar esta sanción?")) e.preventDefault(); }}>
+    <form action={formAction} onSubmit={(e) => confirmSubmit(e, "¿Quitar esta sanción?")}>
       <SubmitButton className="text-xs font-semibold text-negro/65 hover:text-rojo" pendingText="Quitando…">Quitar</SubmitButton>
       <FormMessage state={state} />
     </form>

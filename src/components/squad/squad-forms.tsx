@@ -4,6 +4,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { AccessResult } from "@/components/admin-forms";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
+import { confirmSubmit } from "@/components/confirm-dialog";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -67,7 +68,7 @@ export function CreateAccessForm({ action, email }: { action: A; email: string |
 /** Botón de eliminar ficha con confirmación. */
 export function DeletePlayerForm({ action }: { action: () => Promise<void> }) {
   return (
-    <form action={action} onSubmit={(e) => { if (!confirm("¿Eliminar esta ficha y toda su historia? No se puede deshacer.")) e.preventDefault(); }}>
+    <form action={action} onSubmit={(e) => confirmSubmit(e, "¿Eliminar esta ficha y toda su historia? No se puede deshacer.")}>
       <SubmitButton className="btn-ghost text-rojo" pendingText="Eliminando…">Eliminar ficha</SubmitButton>
     </form>
   );
@@ -86,7 +87,7 @@ export function RetireForm({ retire, rejoin, left, today }: { retire: A; rejoin:
     );
   return (
     <form action={retireAction} className="space-y-2"
-      onSubmit={(e) => { if (!confirm("¿Dar de baja definitiva a este jugador? Su historia y estadísticas se conservan.")) e.preventDefault(); }}>
+      onSubmit={(e) => confirmSubmit(e, "¿Dar de baja definitiva a este jugador? Su historia y estadísticas se conservan.")}>
       <label className="label" htmlFor="left_on">Dar de baja definitiva</label>
       <div className="flex flex-wrap gap-2">
         <input id="left_on" name="left_on" type="date" defaultValue={today} className="input min-w-0 flex-1 basis-40" />

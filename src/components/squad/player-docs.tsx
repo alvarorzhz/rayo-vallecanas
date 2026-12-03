@@ -7,6 +7,7 @@ import { fecha } from "@/lib/format";
 import { DOC_KINDS, DOC_KIND_LABEL, DOC_MAX_BYTES, DOC_MIME, DOC_REQUIRED, docExpiry, fileSize, type PlayerDocument } from "@/lib/squad";
 import { FormMessage } from "@/components/form-message";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
+import { askConfirm } from "@/components/confirm-dialog";
 
 const EXPIRY = {
   expired: { label: "Caducado", tone: "bg-rojo text-white" },
@@ -95,7 +96,7 @@ export function PlayerDocs({
                 {exp && exp !== "ok" && <span className={`badge shrink-0 ${EXPIRY[exp].tone}`}>{EXPIRY[exp].label}</span>}
                 {deletable.includes(d.id) && (
                   <button type="button" aria-label="Borrar documento" className="shrink-0 rounded-lg p-1.5 text-negro/60 hover:bg-rojo/10 hover:text-rojo"
-                    onClick={() => { if (confirm("¿Borrar este documento? No se puede deshacer.")) start(async () => { const r = await remove(d.id); if (r?.error) setError(r.error); }); }}>
+                    onClick={async () => { if ((await askConfirm("¿Borrar este documento? No se puede deshacer."))) start(async () => { const r = await remove(d.id); if (r?.error) setError(r.error); }); }}>
                     <Trash2 size={16} />
                   </button>
                 )}

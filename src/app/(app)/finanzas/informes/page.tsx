@@ -166,7 +166,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <tr key={r.t}>
                   <td className="font-semibold">{r.t}{r.current && <span className="ml-2 badge bg-green-100 text-green-800">En curso</span>}</td>
                   <td className="whitespace-nowrap text-right tabular-nums text-green-700">{euros(r.inc)}</td>
-                  <td className="whitespace-nowrap text-right tabular-nums text-rojo">{euros(r.exp)}</td>
+                  <td className="whitespace-nowrap text-right tabular-nums text-rojo">−{euros(r.exp)}</td>
                   <td className="whitespace-nowrap text-right font-bold tabular-nums">{euros(r.inc - r.exp)}</td>
                   <td className="whitespace-nowrap text-right tabular-nums">{r.close === null ? "—" : `${euros(r.close)}${r.current ? " (hoy)" : ""}`}</td>
                 </tr>

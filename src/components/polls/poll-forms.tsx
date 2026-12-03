@@ -8,6 +8,7 @@ import { DURATIONS, MAX_OPTIONS } from "@/lib/polls";
 import { madridInput } from "@/lib/mvp";
 import { fecha } from "@/lib/format";
 import { UntilForm, type Until } from "@/components/until-form";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type S = { error?: string; ok?: string } | undefined;
 
@@ -116,8 +117,8 @@ export function PollAdminActions({ remind, close, remove, open, missing, live, t
 }) {
   const [state, setState] = useState<S>();
   const [pending, start] = useTransition();
-  const run = (fn: () => Promise<S>, ask?: string) => {
-    if (ask && !confirm(ask)) return;
+  const run = async (fn: () => Promise<S>, ask?: string) => {
+    if (ask && !(await askConfirm(ask))) return;
     start(async () => setState(await fn()));
   };
   return (
@@ -168,7 +169,7 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
             { v: "options", icon: <ListChecks size={15} />, title: "Varias opciones", text: `De 2 a ${MAX_OPTIONS}: cada uno elige una.` },
           ] as const).map((o) => (
             <button key={o.v} type="button" aria-pressed={kind === o.v} onClick={() => setKind(o.v)}
-              className={`rounded-xl p-3 text-left text-sm ring-2 transition ${kind === o.v ? "bg-rojo/5 ring-rojo" : "bg-gris ring-transparent"}`}>
+              className={`rounded-xl p-3 text-left text-sm ring-2 transition ${kind === o.v ? "bg-negro/5 ring-negro" : "bg-gris ring-transparent"}`}>
               <b className="flex items-center gap-1.5">{o.icon} {o.title}</b>
               <span className="mt-0.5 block text-negro/65">{o.text}</span>
             </button>
@@ -239,7 +240,7 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
               ? `El recuento ${multi ? "de cada opción" : "de sí y no"} se ve desde el primer voto (es secreta: sin nombres).`
               : "Desde el primer voto todos ven el recuento y quién ha votado qué." },
           ].map((o) => (
-            <label key={o.title} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 text-sm ring-2 transition ${live === o.v ? "bg-rojo/5 ring-rojo" : "bg-gris ring-transparent"}`}>
+            <label key={o.title} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 text-sm ring-2 transition ${live === o.v ? "bg-negro/5 ring-negro" : "bg-gris ring-transparent"}`}>
               <input type="radio" name="live" value={o.v ? "on" : ""} checked={live === o.v} onChange={() => setLive(o.v)} className="mt-0.5 size-4 accent-rojo" />
               <span><b className="flex items-center gap-1">{o.icon} {o.title}</b> <span className="text-negro/65">{o.text}</span></span>
             </label>
@@ -281,8 +282,8 @@ export function PollSuperPanel({ open, closesAt, reopenAt, shortcuts, votes, set
     dark ? "bg-white/10 text-white ring-white/20 hover:bg-white/20" : "bg-white text-negro ring-black/15 hover:ring-negro/40"}`;
   const on = "!bg-dorado !text-negro !ring-dorado";
   const toggle = (f: typeof form) => { setState(undefined); setForm(form === f ? null : f); };
-  function remove(v: SuperVote) {
-    if (!confirm(`¿Quitar el voto de ${v.name}? Podrá volver a votar si la votación sigue abierta.`)) return;
+  async function remove(v: SuperVote) {
+    if (!(await askConfirm(`¿Quitar el voto de ${v.name}? Podrá volver a votar si la votación sigue abierta.`))) return;
     start(async () => setState(await removeVote(v.user_id)));
   }
   return (

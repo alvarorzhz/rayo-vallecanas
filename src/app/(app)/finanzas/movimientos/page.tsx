@@ -97,7 +97,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
 
       <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm">
         <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Ingresos</div><b className="tabular-nums text-green-700">{euros(inc)}</b></div>
-        <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Gastos</div><b className="tabular-nums text-rojo">{euros(exp)}</b></div>
+        <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Gastos</div><b className="tabular-nums text-rojo">−{euros(exp)}</b></div>
         <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Resultado</div><b className="tabular-nums">{euros(inc - exp)}</b></div>
       </div>
 
