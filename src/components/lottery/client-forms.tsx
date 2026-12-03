@@ -6,6 +6,7 @@ import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { bomboFlag } from "@/components/lottery/bombo";
+import { unlockLocutor } from "@/components/matches/locutor";
 import { askConfirm, confirmClick } from "@/components/confirm-dialog";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
@@ -175,7 +176,7 @@ export function RaffleDrawForm({ action, total, campaignId, unpaid = [] }: { act
         <SubmitButton className="btn-primary" name="mode" value="random" pendingText="Sorteando…" disabled={blocked}
           formNoValidate onClick={(e) => {
             // 4.48.0 · Pregunta con la hoja del club; al decir que sí, el botón se vuelve a pulsar y entonces se envía
-            if (e.currentTarget.dataset.confirmed === "1") { try { sessionStorage.setItem(bomboFlag(campaignId), "1"); } catch {} }
+            if (e.currentTarget.dataset.confirmed === "1") { unlockLocutor(); try { sessionStorage.setItem(bomboFlag(campaignId), "1"); } catch {} }
             confirmClick(e, "¿Sortear ahora al azar entre los números vendidos? No se puede repetir.", { ok: "Sortear" });
           }}>
           Sortear al azar

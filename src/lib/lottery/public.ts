@@ -27,6 +27,9 @@ export type RafflePublic = {
   reserved?: { seller: string | null; numbers: number[] }[];
   winning_number: number | null;
   raised_cents: number | null;
+  /** 4.51.0 · Premio entregado (fecha y foto). Faltan antes de 4.51.0. */
+  prize_delivered_at?: string | null;
+  prize_photo_url?: string | null;
   events: RafflePublicEvent[];
 };
 

@@ -28,7 +28,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const name = r?.name ?? "Rifa del Rayo";
   const free = r ? r.total - r.sold_numbers.length - r.voided_numbers.length - reservedMap(r).size : 0;
   const drawn = r?.status === "drawn" && r.winning_number != null;
-  const badge = !r ? "RIFA" : r.status === "active" ? "A LA VENTA" : drawn ? "SORTEADA" : "VENTAS CERRADAS";
+  const badge = !r ? "RIFA" : r.status === "active" ? "A LA VENTA" : drawn ? (r.prize_delivered_at ? "PREMIO ENTREGADO" : "SORTEADA") : "VENTAS CERRADAS";
   const stats: [string, string][] = !r
     ? []
     : drawn

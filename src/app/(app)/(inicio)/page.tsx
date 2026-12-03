@@ -48,6 +48,8 @@ import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/absurdo-cumple"
 import { birthdayMatchLine } from "@/lib/birthday-texts";
 import { ensureBirthdayGreeting } from "@/lib/birthday-greeting";
 import { readCues, splitSentences } from "@/lib/president";
+import { RaffleWinnerCard } from "@/components/lottery/winner-card";
+import type { RaffleDraw } from "@/lib/lottery/winner";
 
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -87,6 +89,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       }
       return null;
     })();
+  // 4.51.0 · Rifas sorteadas en las últimas 48 h: el número ganador, para todo el equipo
+  const drawsP = s.off("lottery") ? Promise.resolve([] as RaffleDraw[])
+    : Promise.resolve(supabase.rpc("raffle_draws")).then((r) => (r.data ?? []) as RaffleDraw[], () => [] as RaffleDraw[]);
   // Plantilla de la temporada (de ahí sale también la ficha del propio usuario)
   const rosterP = canSquad ? fetchRoster(supabase, season) : Promise.resolve([] as Awaited<ReturnType<typeof fetchRoster>>);
   // Cumpleaños de la plantilla (solo día y mes)
@@ -175,6 +180,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     salesP, myLogP, wishP, callupP, mdP, capsuleP, oracleP,
   ]);
   const bdayExtra = await bdayExtraP;
+  const draws = await drawsP;
   // Revisa si se ha cumplido algún objetivo (por detrás, sin frenar Inicio)
   if (canMatches) after(() => checkSeasonGoals());
   // Si se acaba de abrir la cápsula, avisa al equipo (por detrás; solo una vez)
@@ -327,6 +333,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </section>
       )}
       {!md && !matchday?.next && teToca}
+
+      {/* 4.51.0 · Número ganador de la rifa (48 h) */}
+      {draws.map((r) => <RaffleWinnerCard key={r.id} r={r} />)}
 
       {front && matchFirst && front}
       {!featured && <HomeLatest a={latest} pending={pendingChronicle} />}

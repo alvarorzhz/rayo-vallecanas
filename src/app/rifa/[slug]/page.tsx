@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CalendarDays, Dices, FileDown, HandHeart, Lock, LockOpen, Radio, ShieldCheck, Ticket, Trophy } from "lucide-react";
+import { BadgeCheck, CalendarDays, Dices, FileDown, HandHeart, Lock, LockOpen, Radio, ShieldCheck, Ticket, Trophy } from "lucide-react";
 import { euros, fecha, fechaLarga } from "@/lib/format";
+import { madridDay } from "@/lib/dates";
 import { DRAW_MODE_LABEL, lastClose, reservedMap, type RafflePublicEvent } from "@/lib/lottery/public";
 import { CheckNumberForm, CopyButton, VerifyFingerprint } from "@/components/lottery/public-raffle";
 import { checkRaffleNumber } from "../actions";
@@ -84,11 +85,23 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
                 <p className="sport text-2xl font-black">{winnerSold ? "¡Ya tenemos ganador!" : "Número sin vender"}</p>
                 <p>
                   {winnerSold
-                    ? "Si es tu número, el club se pondrá en contacto contigo. Puedes comprobarlo abajo con la referencia de tu justificante."
+                    ? r.prize_delivered_at
+                      ? `Premio entregado el ${fechaLarga(madridDay(new Date(r.prize_delivered_at)))}. ¡Enhorabuena y gracias a todos por colaborar!`
+                      : "Si es tu número, el club se pondrá en contacto contigo. Puedes comprobarlo abajo con la referencia de tu justificante."
                     : "El número que ha salido no se había vendido."}
                 </p>
               </div>
             </div>
+            {/* 4.51.0 · Foto de la entrega del premio */}
+            {winnerSold && r.prize_delivered_at && r.prize_photo_url && (
+              <figure className="bg-negro">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={r.prize_photo_url} alt="Entrega del premio de la rifa" className="max-h-[28rem] w-full object-contain" loading="lazy" />
+                <figcaption className="flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white">
+                  <BadgeCheck size={16} className="text-dorado" /> Premio entregado
+                </figcaption>
+              </figure>
+            )}
           </section>
         )}
 

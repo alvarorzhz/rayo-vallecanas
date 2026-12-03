@@ -178,23 +178,94 @@ export async function drawRaffle(id: string, _: ActionState, f: FormData): Promi
     });
     if (error) throw error;
     const w = (data as { winning_number: number; buyer_name: string | null }[])[0];
-    after(async () => {
-      const [{ data: c }, { data: sellers }] = await Promise.all([
-        supabase.from("lottery_campaigns").select("name").eq("id", id).single(),
-        supabase.from("lottery_campaign_sellers").select("user_id").eq("campaign_id", id),
-      ]);
-      await sendPush([...(sellers ?? []).map((r) => r.user_id), ...(await lotteryManagers())], {
-        title: `🏆 Número ganador: ${w.winning_number}`,
-        body: `${c?.name ?? "Sorteo"}${w.buyer_name ? ` · le ha tocado a ${w.buyer_name}` : " · el número no estaba vendido"}`,
-        url: `/loteria/${id}`,
-      });
-    });
+    after(() => announceWinner(id, w.winning_number, w.buyer_name));
     refreshPublic();
     revalidatePath(`/loteria/${id}`);
     return { ok: `Número ganador: ${w.winning_number}${w.buyer_name ? ` · ${w.buyer_name}` : " · no estaba vendido"}` };
   } catch (e) {
     return { error: errMsg(e) };
   }
+}
+
+/** Dirección pública de las fotos de entrega de una rifa (solo se aceptan las de su carpeta). */
+const deliveryPhotoBase = (id: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/raffle-photos/${id}/`;
+
+/** 4.51.0 · Marca el premio de la rifa como entregado, con la foto de la entrega si se ha subido. */
+export async function markPrizeDelivered(id: string, photoUrl: string | null): Promise<ActionState> {
+  try {
+    if (photoUrl && (!photoUrl.startsWith(deliveryPhotoBase(id)) || photoUrl.length > 500)) throw new Error("La foto no es válida");
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("lottery_campaigns")
+      .update({ prize_delivered_at: new Date().toISOString(), prize_photo_url: photoUrl }).eq("id", id).select("id");
+    if (error) throw error;
+    if (!data?.length) throw new Error("No tienes permiso para cambiar esta rifa");
+    refreshPublic();
+    revalidatePath(`/loteria/${id}`);
+    return { ok: "Premio entregado" };
+  } catch (e) {
+    return { error: errMsg(e) };
+  }
+}
+
+/** 4.51.0 · Deshace «Premio entregado» (y borra la foto). */
+export async function undoPrizeDelivered(id: string): Promise<ActionState> {
+  try {
+    const supabase = await createClient();
+    const { data: c } = await supabase.from("lottery_campaigns").select("prize_photo_url").eq("id", id).single();
+    const { data, error } = await supabase.from("lottery_campaigns").update({ prize_delivered_at: null, prize_photo_url: null }).eq("id", id).select("id");
+    if (error) throw error;
+    if (!data?.length) throw new Error("No tienes permiso para cambiar esta rifa");
+    const path = c?.prize_photo_url?.startsWith(deliveryPhotoBase(id)) ? c.prize_photo_url.split("/raffle-photos/")[1] : null;
+    if (path) logDbError(await supabase.storage.from("raffle-photos").remove([decodeURIComponent(path)]), "foto de la entrega (borrar)");
+    refreshPublic();
+    revalidatePath(`/loteria/${id}`);
+    return { ok: "Quitado" };
+  } catch (e) {
+    return { error: errMsg(e) };
+  }
+}
+
+/**
+ * 4.51.0 · Los avisos del número ganador:
+ * - Quien gestiona sorteos y los vendedores de la rifa: el número y a quién le ha tocado (como hasta ahora).
+ * - Quien vendió el número premiado: uno especial, que abre su venta con el botón para avisar al comprador.
+ * - El resto del equipo: el número y quién lo vendió (sin el nombre del comprador), que abre Inicio con el bombo.
+ */
+async function announceWinner(id: string, number: number, buyer: string | null) {
+  const admin = createAdminClient();
+  const [{ data: c }, { data: sellers }, { data: share }, { data: people }, managers] = await Promise.all([
+    admin.from("lottery_campaigns").select("name").eq("id", id).single(),
+    admin.from("lottery_campaign_sellers").select("user_id").eq("campaign_id", id),
+    admin.from("lottery_shares").select("sale:lottery_sales!inner(id, seller_id, cancelled_at, seller:profiles!lottery_sales_seller_id_fkey(full_name))")
+      .eq("campaign_id", id).eq("share_number", number).eq("status", "sold").maybeSingle(),
+    admin.from("profiles").select("id").eq("active", true),
+    lotteryManagers(),
+  ]);
+  const name = c?.name ?? "Rifa";
+  const sale = (share?.sale ?? null) as unknown as { id: string; seller_id: string; cancelled_at: string | null; seller: { full_name: string } | null } | null;
+  const winSeller = sale && !sale.cancelled_at ? sale : null;
+  const sellerFirst = winSeller?.seller?.full_name.split(" ")[0] ?? null;
+
+  if (winSeller) {
+    await sendPush([winSeller.seller_id], {
+      title: `🎉 ¡Has vendido el número premiado!`,
+      body: `${name}: el ${number}${buyer ? ` es de ${buyer}` : ""}. Avísale con un toque desde la venta.`,
+      url: `/loteria/venta/${winSeller.id}`,
+      tag: `rifa-ganador-${id}`,
+    });
+  }
+  const insiders = [...new Set([...(sellers ?? []).map((r) => r.user_id as string), ...managers])].filter((u) => u !== winSeller?.seller_id);
+  await sendPush(insiders, {
+    title: `🏆 Número ganador: ${number}`,
+    body: `${name}${buyer ? ` · le ha tocado a ${buyer}` : " · el número no estaba vendido"}`,
+    url: `/loteria/${id}`,
+  });
+  const taken = new Set([...insiders, winSeller?.seller_id]);
+  await sendPush((people ?? []).map((p) => p.id as string).filter((u) => !taken.has(u)), {
+    title: `🏆 ${name}: ¡ha salido el ${number}!`,
+    body: winSeller ? `Lo vendió ${sellerFirst}. Mira el bombo en Inicio. ⚡` : "El número no se había vendido. Mira el bombo en Inicio.",
+    url: "/",
+  });
 }
 
 // ---------------------------------------------------------------- Vendedores y talonarios
