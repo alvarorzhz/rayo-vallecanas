@@ -2,21 +2,26 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
-import { APP_VERSION, releaseToAnnounce, visibleChanges, type Release } from "@/lib/changelog";
+import { pickRelease, type Release } from "@/lib/changelog-core";
 
 const KEY = "rv-version-vista";
 
-/** Muestra las novedades una vez cuando la app se actualiza a una versión nueva. */
-export function WhatsNew({ skip = false, staff = true }: { skip?: boolean; staff?: boolean }) {
+/**
+ * Muestra las novedades una vez cuando la app se actualiza a una versión nueva.
+ * 4.46.2 · `log` llega del servidor ya recortado (announceWindow): solo las versiones que hacen falta para decidir,
+ * con los cambios que ve esta persona. Antes se importaba el registro entero y viajaba en todas las pantallas.
+ */
+export function WhatsNew({ log, skip = false }: { log: Release[]; skip?: boolean }) {
+  const APP_VERSION = log[0]?.version ?? "";
   const [release, setRelease] = useState<Release | null>(null);
   const open = release !== null;
   useEffect(() => {
     try {
-      const news = skip ? null : releaseToAnnounce(localStorage.getItem(KEY), undefined, staff);
+      const news = skip ? null : pickRelease(localStorage.getItem(KEY), log);
       if (news) setRelease(news);
       else localStorage.setItem(KEY, APP_VERSION);
     } catch {}
-  }, [skip, staff]);
+  }, [skip, log, APP_VERSION]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -44,7 +49,7 @@ export function WhatsNew({ skip = false, staff = true }: { skip?: boolean; staff
           <button onClick={close} aria-label="Cerrar" className="rounded-lg p-1 text-negro/65 hover:text-negro"><X size={20} /></button>
         </div>
         <ul className="mb-4 list-disc space-y-1 pl-5 text-sm text-negro/80">
-          {visibleChanges(r, staff).map((c) => <li key={c}>{c}</li>)}
+          {r.changes.map((c) => <li key={String(c)}>{String(c)}</li>)}
         </ul>
         <div className="flex gap-2">
           <Link href="/novedades" onClick={close} className="btn-ghost flex-1">Ver historial</Link>

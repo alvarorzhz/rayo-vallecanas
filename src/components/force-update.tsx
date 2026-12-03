@@ -2,7 +2,6 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { needsReload, needsVersionReload } from "@/lib/app-settings";
-import { APP_VERSION } from "@/lib/changelog";
 
 const KEY = "rv_reload_seen";
 const EVERY = 60_000;
@@ -32,9 +31,9 @@ async function hardReload() {
 }
 
 /** 4.38.5 · ¿Hay versión nueva publicada? Se apunta para intentarlo una sola vez por versión. */
-function newVersion(server: string | null | undefined): boolean {
+function newVersion(current: string, server: string | null | undefined): boolean {
   try {
-    if (!needsVersionReload(APP_VERSION, server, sessionStorage.getItem(VERSION_KEY))) return false;
+    if (!needsVersionReload(current, server, sessionStorage.getItem(VERSION_KEY))) return false;
     sessionStorage.setItem(VERSION_KEY, server!);
     return true;
   } catch {
@@ -61,7 +60,7 @@ function check(reloadAt: string | null): boolean {
  * Se mira al abrir la app, al cambiar de pantalla y al volver a la app (como mucho cada minuto).
  * 4.38.6: la versión nueva no recarga mientras hay algo escrito sin enviar (espera al cambio de pantalla).
  */
-export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stamp: string | null }) {
+export function ForceUpdate({ reloadAt, stamp, version }: { reloadAt: string | null; stamp: string | null; version: string }) {
   const router = useRouter();
   const path = usePathname();
   // En Mandos (donde se pulsa el botón) solo se apunta la marca: quien lo pulsa ve el «Hecho» sin que se le recargue
@@ -88,8 +87,8 @@ export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stam
         // 4.38.5 · Versión nueva publicada: se recarga al abrir, cambiar de pantalla o volver a la app (nunca a mitad
         // de escribir algo) y al cargar la nueva sale la ventana de Novedades
         // 4.38.6 · …salvo si tiene algo escrito sin enviar: se mira otra vez en cuanto cambie de pantalla
-        if (typing && st.version && st.version !== APP_VERSION) last.current = 0;
-        else if (newVersion(st.version)) return void hardReload();
+        if (typing && st.version && st.version !== version) last.current = 0;
+        else if (newVersion(version, st.version)) return void hardReload();
         const t = (x: string | null) => (x ? new Date(x).getTime() : 0);
         if (st.updated_at && t(st.updated_at) !== t(stampRef.current)) router.refresh();
       } catch { /* sin conexión: ya mirará en la siguiente */ }
@@ -98,6 +97,6 @@ export function ForceUpdate({ reloadAt, stamp }: { reloadAt: string | null; stam
     const onVisible = () => { if (document.visibilityState === "visible") void look(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [path, router]);
+  }, [path, router, version]);
   return null;
 }

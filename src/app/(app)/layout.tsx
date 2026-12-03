@@ -14,7 +14,7 @@ import { ButtonSpark } from "@/components/button-spark";
 import { RefreshOnVisit } from "@/components/refresh-on-visit";
 import { UsageTracker } from "@/components/usage-tracker";
 import { ErrorReporter } from "@/components/error-reporter";
-import { APP_VERSION } from "@/lib/changelog";
+import { announceWindow, APP_VERSION, CHANGELOG } from "@/lib/changelog";
 import { Tour } from "@/components/tour";
 import { EasterEggs } from "@/components/easter-eggs";
 import { buildTour, TOUR_VERSION } from "@/lib/tour";
@@ -23,7 +23,7 @@ import { fetchTodayMatch } from "@/lib/match-queries";
 import { TodayStrip } from "@/components/matches/matchday-fx";
 import { CLUB_SHORT, hhmm, rivalShort } from "@/lib/matches";
 import { fetchNewSignings } from "@/lib/squad-queries";
-import { SigningsOnEnter } from "@/components/squad/signing-reveal";
+import { SigningsOnEnter } from "@/components/squad/signings-on-enter";
 import { AppStrips } from "@/components/app-strips";
 import { ForceUpdate } from "@/components/force-update";
 import { AppBadgeSync } from "@/components/app-badge";
@@ -106,15 +106,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
       <BottomNav items={items} />
       {/* El tutorial de bienvenida ya enseña la app: las novedades salen a partir de la siguiente versión */}
-      <WhatsNew skip={s.tutorialSeen < TOUR_VERSION} staff={s.profile.role !== "player"} />
-      <Tour steps={buildTour(s)} version={TOUR_VERSION} seen={s.tutorialSeen} />
+      <WhatsNew skip={s.tutorialSeen < TOUR_VERSION} log={announceWindow(CHANGELOG, s.profile.role !== "player")} />
+      <Tour steps={buildTour(s)} version={TOUR_VERSION} seen={s.tutorialSeen} appVersion={APP_VERSION} />
       {s.can("squad") && (
         <SigningsOnEnter entries={signings} init={!s.signingsSeen} now={new Date().toISOString()} me={s.user.id} />
       )}
       <PushPrompt />
       <ErrorReporter version={APP_VERSION} />
       <AppBadgeSync />
-      <ForceUpdate reloadAt={s.settings.reload_at} stamp={s.settings.updated_at ?? null} />
+      <ForceUpdate reloadAt={s.settings.reload_at} stamp={s.settings.updated_at ?? null} version={APP_VERSION} />
       <EasterEggs />
       {/* 4.41.0 · Barrido de la franja al cambiar de pestaña y destello del rayo en los botones */}
       <PageWipe />
