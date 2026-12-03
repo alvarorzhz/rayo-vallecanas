@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, NUMBERING_MODE_LABEL } from "@/lib/format";
 import { CampaignBadge, Empty, PageHeader, Progress } from "@/components/ui";
 import type { Campaign, Summary } from "@/lib/types";
+import { must } from "@/lib/db-result";
 
 export const metadata = { title: "Sorteos" };
 
@@ -28,7 +29,7 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
       : Promise.resolve({ count: 0 }),
   ]);
   const summaries = await Promise.all(
-    (campaigns ?? []).map(async (c) => (await supabase.rpc("lottery_campaign_summary", { p_campaign_id: c.id })).data as Summary),
+    (campaigns ?? []).map(async (c) => must(await supabase.rpc("lottery_campaign_summary", { p_campaign_id: c.id }), "No se ha podido calcular el resumen del sorteo").data as Summary),
   );
 
   return (

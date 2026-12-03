@@ -11,6 +11,7 @@ import { seasonOf } from "@/lib/finance";
 import { mergeLeagueStats } from "@/lib/league-plan";
 import { splitName, storedNewcomers } from "@/lib/newcomers";
 import { madridDay } from "@/lib/dates";
+import { logDbError, must } from "@/lib/db-result";
 
 export type ActionState = { error?: string; ok?: string; password?: string; name?: string; phone?: string | null; email?: string } | undefined;
 
@@ -116,7 +117,7 @@ export async function createPlayer(_: ActionState, f: FormData): Promise<ActionS
     const failed = steps.find((r) => r.error)?.error;
     if (failed) {
       // Sin dorsal válido no se queda una ficha a medias
-      await supabase.from("players").delete().eq("id", id);
+      logDbError(await supabase.from("players").delete().eq("id", id), "ficha a medias (deshacer)");
       throw failed;
     }
   } catch (e) {
@@ -240,10 +241,11 @@ export async function createAccess(id: string, _: ActionState, f: FormData): Pro
   const admin = createAdminClient();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name, phone } });
   if (error) return { error: /already|registered|exists/i.test(error.message) ? "Ya existe un usuario con ese email: vincúlalo con la opción de arriba" : error.message };
-  await admin.from("profiles").update({ must_change_password: true }).eq("id", data.user.id);
+  const marked = await admin.from("profiles").update({ must_change_password: true }).eq("id", data.user.id);
+  if (marked.error) return { error: `Usuario creado, pero no se pudo marcar su contraseña como provisional (${marked.error.message}). Genera una contraseña provisional nueva desde Usuarios.` };
   const { error: e2 } = await supabase.from("players").update({ user_id: data.user.id }).eq("id", id);
   if (e2) return { error: `Usuario creado, pero no se pudo vincular: ${errMsg(e2)}` };
-  await supabase.from("player_private").update({ email }).eq("player_id", id).is("email", null);
+  logDbError(await supabase.from("player_private").update({ email }).eq("player_id", id).is("email", null), "email del acceso en la ficha");
   // Sin revalidar: si la ficha se recargase ahora, se perdería la contraseña que hay que enseñar.
   // El botón «Cerrar» del resultado recarga la página.
   return { ok: `Acceso creado para ${full_name}`, password, name: full_name, phone, email };
@@ -434,13 +436,13 @@ export async function addLeagueNewcomers(exts: string[]): Promise<ActionState> {
       }
       if (!id) {
         // Si otro ya tiene ese número de la liga (ficha de otra temporada sin reconocer), se le quita
-        await admin.from("players").update({ ext_id: null }).eq("ext_id", `futormes:${n.extId}`);
+        must(await admin.from("players").update({ ext_id: null }).eq("ext_id", `futormes:${n.extId}`), "No se ha podido liberar el número de la liga");
         const { data, error } = await supabase.from("players")
           .insert({ ...splitName(n.name), nickname: n.nickname, foot: n.foot, height_cm: n.height, ext_id: `futormes:${n.extId}` })
           .select("id").single();
         if (error) throw error;
         id = data.id as string;
-        if (n.birth) await supabase.from("player_private").update({ birth_date: n.birth }).eq("player_id", id);
+        if (n.birth) logDbError(await supabase.from("player_private").update({ birth_date: n.birth }).eq("player_id", id), "fichaje (fecha de nacimiento)");
       }
       const stats = competition
         ? (() => { const m = mergeLeagueStats(null, competition, { apps: n.apps, goals: n.goals, conceded: n.line === "POR" ? n.conceded : 0, yellows: n.yellows, reds: n.reds }); return { league_stats: m.total, league_stats_by: m.by }; })()
@@ -460,7 +462,7 @@ export async function addLeagueNewcomers(exts: string[]): Promise<ActionState> {
     return { error: errMsg(e) };
   } finally {
     if (added.length) {
-      await admin.from("league_sync").update({ last_summary: { ...summary, newcomers: newcomers.filter((n) => !added.includes(n.extId)) } }).eq("id", 1);
+      logDbError(await admin.from("league_sync").update({ last_summary: { ...summary, newcomers: newcomers.filter((n) => !added.includes(n.extId)) } }).eq("id", 1), "nuevos en la liga (lista)");
       refresh();
     }
   }
@@ -475,9 +477,10 @@ export async function ignoreLeagueNewcomer(ext: string): Promise<ActionState> {
   const { admin, summary, newcomers, ignored } = await leagueNewcomers();
   const n = newcomers.find((x) => x.extId === ext);
   if (!n) return { error: "Ese jugador ya no está en la lista. Recarga la página." };
-  await admin.from("league_sync").update({
+  const ignoredRes = await admin.from("league_sync").update({
     last_summary: { ...summary, newcomers: newcomers.filter((x) => x.extId !== ext), ignoredPlayers: [...ignored, { ext: n.extId, name: n.name }].slice(-100) },
   }).eq("id", 1);
+  if (ignoredRes.error) return { error: `No se ha podido quitar de la lista: ${errMsg(ignoredRes.error)}` };
   refresh();
   return { ok: `${n.name} no saldrá más en la lista.` };
 }

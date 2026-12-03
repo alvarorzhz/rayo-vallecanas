@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/gemini";
 import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
 import { fetchPlayerFacts } from "@/lib/news-queries";
+import { logDbError } from "@/lib/db-result";
 
 const BUCKET = "news-press";
 /** Si otro lo está creando, se espera este rato antes de volver a intentarlo. */
@@ -42,7 +43,7 @@ export async function ensureBirthdayGreeting(playerId: string, year: number): Pr
     const r = await askGemini(buildBirthdayPrompt(facts), { maxTokens: 1024 });
     text = r.text ? parsePress(r.text) : null;
     if (!text) return "error";
-    await admin.from("birthday_greetings").update({ text }).eq("player_id", playerId).eq("year", year);
+    logDbError(await admin.from("birthday_greetings").update({ text }).eq("player_id", playerId).eq("year", year), "felicitación (texto)");
   }
 
   const v = await speakWithGemini(speechScript(text, "birthday"));
@@ -55,6 +56,6 @@ export async function ensureBirthdayGreeting(playerId: string, year: number): Pr
   const { error: up } = await admin.storage.from(BUCKET).upload(path, wavFile(v.pcm, rate), { contentType: "audio/wav", cacheControl: "31536000" });
   if (up) return "error";
   const url = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-  await admin.from("birthday_greetings").update({ audio_url: url, cues }).eq("player_id", playerId).eq("year", year);
+  logDbError(await admin.from("birthday_greetings").update({ audio_url: url, cues }).eq("player_id", playerId).eq("year", year), "felicitación (voz)");
   return "ok";
 }

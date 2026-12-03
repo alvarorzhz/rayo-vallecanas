@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
 import { KIND_LABEL, MOVEMENT_SELECT, type FinanceSummary, type MovementRow } from "@/lib/finance";
 import { applyFilters, parseFilters, periodLabel, type FinanceFilterParams } from "@/lib/finance-filters";
+import { logDbError, must } from "@/lib/db-result";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
     rows.push(...(data ?? []));
     if (!data || data.length < 1000) break;
   }
-  const { data: sum } = await supabase.rpc("finance_summary", {});
+  const { data: sum } = must(await supabase.rpc("finance_summary", {}), "No se ha podido calcular el saldo");
   const summary = sum as FinanceSummary;
 
   const valid = rows.filter((r) => !r.voided_at);
@@ -59,7 +60,7 @@ export async function GET(req: Request) {
   const extra = [f.kind ? `solo ${f.kind === "income" ? "ingresos" : "gastos"}` : "", f.cat ? `categoría: ${rows[0]?.category?.name ?? ""}` : "", f.q ? `búsqueda: «${f.q}»` : ""]
     .filter(Boolean).join(" · ");
 
-  await supabase.rpc("log_export", { p_table: "finance_movements", p_record: format, p_data: { period, filters: f, rows: rows.length } });
+  logDbError(await supabase.rpc("log_export", { p_table: "finance_movements", p_record: format, p_data: { period, filters: f, rows: rows.length } }), "exportar finanzas (registro)");
 
   const slug = period.toLowerCase().normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
   const name = `rayo-vallecanas-finanzas-${slug}`;

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { runBackup } from "@/lib/backup";
+import { logDbError } from "@/lib/db-result";
 
 export type BackupNowState = { ok?: string; error?: string } | undefined;
 
@@ -11,7 +12,7 @@ export async function backupNow(): Promise<BackupNowState> {
   const s = await getSession();
   if (s.profile.role !== "superadmin") return { error: "Solo un superadministrador puede hacer copias" };
   const supabase = await createClient();
-  await supabase.rpc("log_backup", { p_format: "copia guardada" });
+  logDbError(await supabase.rpc("log_backup", { p_format: "copia guardada" }), "copia guardada (registro)");
   try {
     const r = await runBackup();
     revalidatePath("/admin/copia");

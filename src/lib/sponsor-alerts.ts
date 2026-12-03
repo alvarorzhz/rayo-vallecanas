@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push";
 import { euros } from "@/lib/format";
 import { daysTo } from "@/lib/sponsors";
+import { logDbError } from "@/lib/db-result";
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
@@ -36,8 +37,8 @@ export async function sponsorReminders(today: string) {
     const one = new Set([...due.map((i) => i.agreement.sponsor.id), ...expiring.map((a) => a.sponsor.id)]);
     const { data: users } = await admin.rpc("users_with_perm", { p_module: "sponsors", p_action: "update" });
     const now = new Date().toISOString();
-    if (due.length) await admin.from("sponsor_installments").update({ reminded_at: now }).in("id", due.map((i) => i.id));
-    if (expiring.length) await admin.from("sponsor_agreements").update({ expiry_reminded_at: now }).in("id", expiring.map((a) => a.id));
+    if (due.length) logDbError(await admin.from("sponsor_installments").update({ reminded_at: now }).in("id", due.map((i) => i.id)), "patrocinios (plazos avisados)");
+    if (expiring.length) logDbError(await admin.from("sponsor_agreements").update({ expiry_reminded_at: now }).in("id", expiring.map((a) => a.id)), "patrocinios (vencimientos avisados)");
     return await sendPush((users ?? []) as string[], {
       title: "🤝 Patrocinadores",
       body: lines.slice(0, 3).join(" · ") + (lines.length > 3 ? ` · y ${lines.length - 3} más` : ""),

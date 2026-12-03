@@ -38,7 +38,8 @@ export async function inviteUser(_: ActionState, f: FormData): Promise<ActionSta
   const password = tempPassword();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name, phone } });
   if (error) return { error: /already|registered|exists/i.test(error.message) ? "Ya existe un usuario con ese email" : error.message };
-  await admin.from("profiles").update({ must_change_password: true }).eq("id", data.user.id);
+  const marked = await admin.from("profiles").update({ must_change_password: true }).eq("id", data.user.id);
+  if (marked.error) return { error: `Usuario creado, pero no se pudo marcar su contraseña como provisional (${marked.error.message}). Genera una contraseña provisional nueva desde Usuarios.` };
 
   // El rol se asigna con la sesión del usuario actual: la BD comprueba que puede hacerlo.
   if (target.role !== "player" || target.custom_role_id) {
@@ -167,6 +168,7 @@ export async function resetPassword(uid: string): Promise<ActionState> {
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.updateUserById(uid, { password });
   if (error) return { error: error.message };
-  await admin.from("profiles").update({ must_change_password: true }).eq("id", uid);
+  const marked = await admin.from("profiles").update({ must_change_password: true }).eq("id", uid);
+  if (marked.error) return { error: `Contraseña cambiada, pero no se pudo marcar como provisional (${marked.error.message}). Vuelve a intentarlo.` };
   return { ok: `Contraseña provisional nueva para ${target.full_name}`, password, name: target.full_name, phone: target.phone, email: target.email ?? "" };
 }

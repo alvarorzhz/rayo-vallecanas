@@ -7,6 +7,7 @@ import { getSession } from "@/lib/session";
 import { sendPush } from "@/lib/push";
 import { resultNotice } from "@/lib/result-watch";
 import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/matches";
+import { logDbError, must } from "@/lib/db-result";
 
 export type MatchState = { error?: string; ok?: string } | undefined;
 
@@ -234,7 +235,7 @@ export async function saveRival(id: string | null, _: MatchState, f: FormData): 
     if (f.get("remove_crest") === "on") {
       const { data: old } = await supabase.storage.from("rival-crests").list(rid);
       if (old?.length) await supabase.storage.from("rival-crests").remove(old.map((o) => `${rid}/${o.name}`));
-      await supabase.from("rivals").update({ crest_url: null }).eq("id", rid);
+      must(await supabase.from("rivals").update({ crest_url: null }).eq("id", rid), "No se ha podido quitar el escudo");
     } else await uploadCrest(supabase, rid, f);
   } catch (e) {
     return { error: errMsg(e) };
@@ -306,7 +307,7 @@ export async function saveLeague(_: LeagueState, f: FormData): Promise<LeagueSta
     if (change && cfg) {
       const { nothingPending } = await import("@/lib/league-plan");
       const { data: old } = await supabase.from("matches").select("status").eq("league_competition", cfg.competition);
-      if (old?.length && nothingPending(old)) await supabase.from("league_competitions").update({ finished: true }).eq("competition", cfg.competition);
+      if (old?.length && nothingPending(old)) logDbError(await supabase.from("league_competitions").update({ finished: true }).eq("competition", cfg.competition), "liga (competición terminada)");
     }
     updateTag("league-table");
     revalidatePath("/partidos", "layout");

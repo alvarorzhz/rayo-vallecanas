@@ -10,6 +10,7 @@ import { loadReceipt } from "@/lib/lottery/receipt-data";
 import { fetchUnpaidNumbers } from "@/lib/lottery/queries";
 import { receiptText } from "@/lib/receipt";
 import { sendReceiptEmail, sendReceiptWhatsApp } from "@/lib/notify";
+import { logDbError, must } from "@/lib/db-result";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -414,7 +415,7 @@ async function deliverReceipt(saleId: string, channel: "email" | "whatsapp"): Pr
       ? await sendReceiptEmail(recipient, r.data)
       : await sendReceiptWhatsApp(recipient, r.data, euros(r.data.totalCents));
 
-  await supabase
+  const marked = await supabase
     .from("notifications")
     .update({
       status: result.ok ? "sent" : "failed",
@@ -424,6 +425,7 @@ async function deliverReceipt(saleId: string, channel: "email" | "whatsapp"): Pr
       sent_at: result.ok ? new Date().toISOString() : null,
     })
     .eq("id", notif.id);
+  logDbError(marked, "justificante (resultado del envío)");
 
   return result.ok ? { ok: true } : { ok: false, error: result.error };
 }
@@ -443,7 +445,7 @@ export async function openWhatsAppManual(saleId: string): Promise<{ url?: string
   if (!r) return { error: "Venta no encontrada" };
   const phone = phoneE164(r.buyer.phone);
   if (!phone) return { error: "El comprador no tiene un teléfono válido" };
-  await supabase.from("notifications").insert({
+  const logged = await supabase.from("notifications").insert({
     sale_id: saleId,
     channel: "whatsapp",
     recipient: phone,
@@ -452,6 +454,7 @@ export async function openWhatsAppManual(saleId: string): Promise<{ url?: string
     provider_id: "manual (whatsapp)",
     sent_at: new Date().toISOString(),
   });
+  logDbError(logged, "justificante por WhatsApp (registro)");
   // Se devuelve el enlace y lo abre el navegador: una redirección del servidor estropeaba
   // las comillas (&#34;) y los emojis del mensaje. Se usa api.whatsapp.com directamente:
   // la redirección de wa.me vuelve a codificar el texto y rompe los emojis (salen como �).
@@ -482,7 +485,7 @@ export async function addHandover(campaignId: string, sellerId: string, _: Actio
 
 export async function voidHandover(campaignId: string, id: string): Promise<void> {
   const supabase = await createClient();
-  await supabase.rpc("lottery_void_handover", { p_id: id });
+  must(await supabase.rpc("lottery_void_handover", { p_id: id }), "No se ha podido anular la entrega");
   revalidatePath(`/loteria/${campaignId}/cuentas`);
   revalidatePath("/mis-ventas");
 }

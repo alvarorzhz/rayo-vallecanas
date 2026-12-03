@@ -8,6 +8,7 @@ import { Pager } from "@/components/pager";
 import { MovementsTable } from "@/components/finance/movements-table";
 import { MOVEMENT_SELECT, seasonOf, type Category, type MovementRow } from "@/lib/finance";
 import { applyFilters, filtersQuery, parseFilters, periodLabel, type FinanceFilterParams } from "@/lib/finance-filters";
+import { must } from "@/lib/db-result";
 
 export const metadata = { title: "Movimientos" };
 const PAGE = 50;
@@ -26,8 +27,8 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
   const totals = applyFilters(supabase.from("finance_movements").select("kind, amount_cents"), f, { includeVoided: false });
 
   const [{ data: rows, count }, { data: tot }, { data: cats }, { data: seasons }] = await Promise.all([
-    query.returns<MovementRow[]>(),
-    totals.returns<{ kind: string; amount_cents: number }[]>(),
+    query.returns<MovementRow[]>().then((r) => must(r, "No se han podido leer los movimientos")),
+    totals.returns<{ kind: string; amount_cents: number }[]>().then((r) => must(r, "No se han podido sumar los movimientos")),
     supabase.from("finance_categories").select("*").order("kind").order("sort").order("name").returns<Category[]>(),
     supabase.rpc("finance_seasons"),
   ]);

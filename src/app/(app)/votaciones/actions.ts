@@ -8,6 +8,7 @@ import { sendPush } from "@/lib/push";
 import { pollAudienceUsers, pollButtons } from "@/lib/poll-push";
 import { checkClose, cleanOptions, closesAt, timeLeft, type PollAudience } from "@/lib/polls";
 import { fecha } from "@/lib/format";
+import { logDbError } from "@/lib/db-result";
 
 export type PollState = { error?: string; ok?: string } | undefined;
 
@@ -98,7 +99,7 @@ export async function remindPoll(pollId: string): Promise<PollState> {
     url: `/votaciones#${p.id}`,
     tag: `votacion-${p.id}`,
   }, await pollButtons(p.id, p.closes_at, p.options as string[] | null));
-  await supabase.from("polls").update({ reminded_at: new Date().toISOString() }).eq("id", pollId);
+  logDbError(await supabase.from("polls").update({ reminded_at: new Date().toISOString() }).eq("id", pollId), "recordatorio de votación (marca)");
   refresh();
   return sent
     ? { ok: `Recordatorio enviado a ${users.length} ${users.length === 1 ? "persona" : "personas"} (${sent} ${sent === 1 ? "dispositivo" : "dispositivos"}).` }
@@ -195,10 +196,11 @@ export async function removePollVote(pollId: string, userId: string): Promise<Po
     admin.from("polls").select("question, anonymous, options").eq("id", pollId).maybeSingle(),
     admin.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
   ]);
-  await admin.from("audit_log").insert({
+  const removeLog = await admin.from("audit_log").insert({
     user_id: su.me, action: "REMOVE_VOTE", table_name: "poll_votes", record_id: pollId,
     new_data: { detail: `Quitado el voto de ${who?.full_name ?? "una persona"}${p?.anonymous ? "" : ` (${p?.options ? `«${(p.options as string[])[data[0].choice as number] ?? "?"}»` : data[0].vote ? "sí" : "no"})`}`, question: p?.question ?? null },
   });
+  logDbError(removeLog, "quitar voto (registro en auditoría)");
   refresh();
   return { ok: `Voto de ${who?.full_name ?? "esa persona"} quitado.` };
 }

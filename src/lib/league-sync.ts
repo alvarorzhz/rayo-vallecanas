@@ -15,6 +15,7 @@ import { madridDay } from "@/lib/dates";
 import { resultNotice } from "@/lib/result-watch";
 import { alertLeagueProblem, recordLeagueFailure, type LeagueStatus } from "@/lib/league-alerts";
 import { matchPlayer, mergeNewcomers, newcomersText, storedNewcomers, type Newcomer } from "@/lib/newcomers";
+import { logDbError } from "@/lib/db-result";
 
 // Los lectores de páginas viven en league-parse.ts (sin dependencias, con pruebas propias)
 export { competitionFromUrl } from "@/lib/league-parse";
@@ -143,13 +144,13 @@ async function syncSquad(admin: ReturnType<typeof createAdminClient>, get: (p: s
     if (!p.foot && lp.foot) patch.foot = lp.foot;
     if (!p.height_cm && lp.height) patch.height_cm = lp.height;
     if (!p.nickname && lp.nickname) patch.nickname = lp.nickname;
-    if (Object.keys(patch).length) { await admin.from("players").update(patch).eq("id", p.id); playersUpdated++; }
-    if (lp.birth) await admin.from("player_private").update({ birth_date: lp.birth }).eq("player_id", p.id).is("birth_date", null);
+    if (Object.keys(patch).length) { logDbError(await admin.from("players").update(patch).eq("id", p.id), "liga (datos del jugador)"); playersUpdated++; }
+    if (lp.birth) logDbError(await admin.from("player_private").update({ birth_date: lp.birth }).eq("player_id", p.id).is("birth_date", null), "liga (fecha de nacimiento)");
     // Las fotos de la liga no se traen: son diminutas (71×85) y en el cromo se ven pixeladas.
     // Los totales de la liga van aparte: la app suma previas + actas y, de cada dato, lo que la liga tenga de más.
     // Se guardan por competición y league_stats lleva la suma de la temporada: empezar otra liga no borra la anterior.
     const merged = mergeLeagueStats(m.league_stats_by as Record<string, LeagueStats> | null | undefined, competition, leagueStatsOf(lp));
-    await admin.from("squad_members").update({ league_stats: merged.total, league_stats_by: merged.by }).eq("id", m.id);
+    logDbError(await admin.from("squad_members").update({ league_stats: merged.total, league_stats_by: merged.by }).eq("id", m.id), "liga (estadísticas del jugador)");
   }
   return { missing, playersUpdated, players: list.length };
 }
@@ -212,7 +213,7 @@ export async function checkNewcomers() {
   const summary = (row?.last_summary ?? {}) as Record<string, unknown>;
   const r = await reviewNewcomers(summary, missing);
   const list = issues.length ? [...r.list, ...storedNewcomers(summary).newcomers.filter((o) => !r.list.some((n) => n.extId === o.extId))] : r.list;
-  await admin.from("league_sync").update({ last_summary: { ...summary, newcomers: list, newcomersCheckedAt: new Date().toISOString() } }).eq("id", 1);
+  logDbError(await admin.from("league_sync").update({ last_summary: { ...summary, newcomers: list, newcomersCheckedAt: new Date().toISOString() } }).eq("id", 1), "liga (nuevos)");
   return { status: "ok" as const, players: roster.items.length, read: unknown.length, pending: list.length, fresh: r.fresh, sent: r.sent, issues };
 }
 
@@ -276,7 +277,7 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
     const name = prettyTeam(t.name).slice(0, 60);
     let r = byExt.get(ext) ?? byName.get(name.toLowerCase()) ?? byName.get(t.name.toLowerCase());
     // El mismo rival puede tener otro número en la competición nueva: manda el de la actual (así cuadra con la clasificación)
-    if (r && r.ext_id !== ext) await admin.from("rivals").update({ ext_id: ext }).eq("id", r.id);
+    if (r && r.ext_id !== ext) logDbError(await admin.from("rivals").update({ ext_id: ext }).eq("id", r.id), "liga (rival)");
     if (!r) {
       const { data, error } = await admin.from("rivals").insert({ name, ext_id: ext }).select("id, name, ext_id, crest_url").single();
       if (error) throw error;
@@ -296,7 +297,7 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
           const up = await admin.storage.from("rival-crests").upload(path, buf, { contentType: "image/png", upsert: true });
           if (!up.error) {
             const url = admin.storage.from("rival-crests").getPublicUrl(path).data.publicUrl;
-            await admin.from("rivals").update({ crest_url: url }).eq("id", r!.id);
+            logDbError(await admin.from("rivals").update({ crest_url: url }).eq("id", r!.id), "liga (escudo del rival)");
           }
           break;
         }
@@ -404,11 +405,12 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
   const keep = Object.fromEntries(Object.entries(cfg.last_summary ?? {}).filter(([k]) => ["health", "alert", "next", "newcomers", "ignoredPlayers"].includes(k)));
   const name = league.competitionName?.slice(0, 160) ?? cfg.competition_name;
   const teamName = league.teams.find((t) => t.id === cfg.team)?.name.slice(0, 120) ?? cfg.team_name;
-  await admin.from("league_sync").update({ last_synced_at: summary.at, last_summary: { ...keep, ...summary, ...(newcomers ? { newcomers } : {}) }, competition_name: name, team_name: teamName }).eq("id", 1);
+  logDbError(await admin.from("league_sync").update({ last_synced_at: summary.at, last_summary: { ...keep, ...summary, ...(newcomers ? { newcomers } : {}) }, competition_name: name, team_name: teamName }).eq("id", 1), "liga (resumen)");
   // Histórico: esta competición queda apuntada con su temporada
-  await admin.from("league_competitions").upsert({
+  const hist = await admin.from("league_competitions").upsert({
     competition: cfg.competition, name, team: cfg.team, team_name: teamName, season: finance_season(ours[0].date), finished, last_synced_at: summary.at,
   });
+  logDbError(hist, "liga (histórico de competiciones)");
   return summary;
 }
 
