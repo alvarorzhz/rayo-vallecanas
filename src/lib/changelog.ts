@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.49.1",
+    date: "2026-12-03",
+    title: "Fotos al momento",
+    changes: [
+      "Tu foto y las de las fichas salen al momento: la app las guarda en el móvil la primera vez que las ve y ya no las vuelve a descargar cada hora.",
+      { staff: "Las fotos de perfil y de ficha tenían caché de 1 hora en Supabase; al caducar, cada visita las pedía otra vez al servidor (1,4 s medido). Ahora el service worker las guarda en su propio cajón (rv-fotos, últimas 300, no se borra al cambiar de versión), las nuevas se suben con caché de un año y la app abre la conexión con Supabase mientras carga la página." },
+    ],
+  },
+  {
     version: "4.48.0",
     date: "2026-12-03",
     title: "Cada cosa en su sitio",
