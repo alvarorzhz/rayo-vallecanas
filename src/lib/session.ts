@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABEL } from "@/lib/format";
 import { getAppSettings, viewAsKey } from "@/lib/app-settings-server";
-import type { AppModule, AppSettings } from "@/lib/app-settings";
+import { normalizeSettings, type AppModule, type AppSettings } from "@/lib/app-settings";
 import { allows, fetchProfileDefs } from "@/lib/roles";
 
 export type Module = "lottery_admin" | "lottery_sell" | "users" | "audit" | "finances" | "squad" | "squad_private" | "matches" | "sponsors" | "material" | "news";
@@ -31,6 +31,38 @@ export type Session = {
   viewingAs: { key: string; name: string } | null;
 };
 
+type PermRow = { module: Module; can_read: boolean; can_create: boolean; can_update: boolean; can_delete: boolean };
+type ProfileRow = {
+  id: string; full_name: string; role: string; custom_role_id: string | null; email: string | null; phone: string | null;
+  active: boolean; avatar_url: string | null; notify_sales: boolean; must_change_password: boolean; custom_role_name: string | null;
+};
+type Bundle = { alive: boolean; profile: ProfileRow | null; permRows: PermRow[]; settings: AppSettings };
+
+/**
+ * 4.46.4 · Perfil, permisos, «¿sigue viva la sesión?» y mandos en una sola consulta (session_bundle).
+ * Antes eran 4 peticiones por pantalla y los permisos 44 comprobaciones sueltas.
+ * Si la función aún no está en la base de datos (SQL sin ejecutar), se piden como antes.
+ */
+async function loadBundle(supabase: Awaited<ReturnType<typeof createClient>>, uid: string): Promise<Bundle> {
+  const { data, error } = await supabase.rpc("session_bundle");
+  if (!error && data && typeof data === "object") {
+    const b = data as { alive: boolean; profile: ProfileRow | null; perms?: PermRow[]; settings?: Partial<AppSettings> | null };
+    return { alive: b.alive !== false, profile: b.profile ?? null, permRows: b.perms ?? [], settings: normalizeSettings(b.settings ?? null) };
+  }
+  const [{ data: p }, { data: permRows }, { data: alive }, settings] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, role, custom_role_id, email, phone, active, avatar_url, notify_sales, must_change_password, custom_role:custom_roles(name)").eq("id", uid).single(),
+    supabase.rpc("my_permissions"),
+    supabase.rpc("session_alive"),
+    getAppSettings(),
+  ]);
+  let profile: ProfileRow | null = null;
+  if (p) {
+    const { custom_role, ...rest } = p as unknown as Omit<ProfileRow, "custom_role_name"> & { custom_role: { name: string } | { name: string }[] | null };
+    profile = { ...rest, custom_role_name: (Array.isArray(custom_role) ? custom_role[0]?.name : custom_role?.name) ?? null };
+  }
+  return { alive: alive !== false, profile, permRows: (permRows ?? []) as PermRow[], settings };
+}
+
 /** Usuario, perfil y permisos efectivos. Cacheado por petición. */
 export const getSession = cache(async (): Promise<Session> => {
   const supabase = await createClient();
@@ -40,15 +72,10 @@ export const getSession = cache(async (): Promise<Session> => {
   if (!claims?.sub) redirect("/login");
   const user = { id: claims.sub, email: (claims.email as string | undefined) ?? null };
 
-  const [{ data: profile }, { data: permRows }, { data: alive }, settings, viewKey] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, role, custom_role_id, email, phone, active, avatar_url, notify_sales, must_change_password, custom_role:custom_roles(name)").eq("id", user.id).single(),
-    supabase.rpc("my_permissions"),
-    supabase.rpc("session_alive"),
-    getAppSettings(),
-    viewAsKey(),
-  ]);
+  const [bundle, viewKey] = await Promise.all([loadBundle(supabase, user.id), viewAsKey()]);
+  const { alive, profile, permRows, settings } = bundle;
   // Un superadministrador cerró esta sesión desde Auditoría → Sesiones
-  if (alive === false) redirect("/auth/salir?error=sesion");
+  if (!alive) redirect("/auth/salir?error=sesion");
   if (!profile || !profile.active) {
     // Usuario deshabilitado: se le cierra la sesión en una ruta que sí puede borrar cookies
     redirect("/auth/salir?error=inactivo");
@@ -59,13 +86,14 @@ export const getSession = cache(async (): Promise<Session> => {
   if (settings.maintenance && profile.role !== "superadmin") redirect("/mantenimiento");
 
   const perms = {} as Perms;
-  for (const r of (permRows ?? []) as Array<{ module: Module; can_read: boolean; can_create: boolean; can_update: boolean; can_delete: boolean }>) {
+  for (const r of permRows) {
     perms[r.module] = { read: r.can_read, create: r.can_create, update: r.can_update, delete: r.can_delete };
   }
-  const custom = profile.custom_role as { name: string } | { name: string }[] | null;
-  const customName = Array.isArray(custom) ? custom[0]?.name : custom?.name;
   const meta = (claims.user_metadata ?? {}) as { tutorial?: number; fichajes?: string };
-  let shown = { ...profile, role_label: customName ?? ROLE_LABEL[profile.role] ?? profile.role };
+  let shown = {
+    id: profile.id, full_name: profile.full_name, role: profile.role, custom_role_id: profile.custom_role_id, email: profile.email,
+    phone: profile.phone, avatar_url: profile.avatar_url, notify_sales: profile.notify_sales,
+    role_label: profile.custom_role_name ?? ROLE_LABEL[profile.role] ?? profile.role };
   let viewingAs: Session["viewingAs"] = null;
 
   // 4.31.0 · «Ver como otro perfil»: los menús y apartados de ese perfil (los datos siguen siendo los del superadministrador)
