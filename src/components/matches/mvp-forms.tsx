@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/form-message";
 import { madridInput } from "@/lib/mvp";
 import { Notify, UntilForm, type Until } from "@/components/until-form";
 import { fecha } from "@/lib/format";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type S = { error?: string; ok?: string } | undefined;
 export type MvpChoice = { id: string; name: string; number: number | null; goalkeeper: boolean; me: boolean };
@@ -21,8 +22,8 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
   const [choice, setChoice] = useState<string | null>(mine);
   const [state, setState] = useState<S>();
   const [pending, start] = useTransition();
-  function send(id: string) {
-    if (mode === "pick" && !confirm(`¿${choices.find((c) => c.id === id)?.name} es el MVP del partido? No se puede cambiar después.`)) return;
+  async function send(id: string) {
+    if (mode === "pick" && !(await askConfirm(`¿${choices.find((c) => c.id === id)?.name} es el MVP del partido? No se puede cambiar después.`))) return;
     const before = choice;
     setChoice(id);
     start(async () => {
@@ -105,10 +106,10 @@ export function MvpSuperPanel({ open, voters, eligible, closesAt, reopenAt, shor
   const toggle = (f: typeof form) => { setState(undefined); setForm(form === f ? null : f); };
   const done = (r: S) => { setForm(null); setState(r); };
 
-  function close() {
+  async function close() {
     const left = Math.max(0, eligible - voters);
     const extra = left ? ` Aún faltan ${left} ${left === 1 ? "persona" : "personas"} por votar.` : "";
-    if (!confirm(`¿Cerrar ya la votación del MVP y las notas?${extra} Se hace el recuento y sale el ganador. Si hiciera falta, podrás reabrirla.`)) return;
+    if (!(await askConfirm(`¿Cerrar ya la votación del MVP y las notas?${extra} Se hace el recuento y sale el ganador. Si hiciera falta, podrás reabrirla.`))) return;
     setForm(null);
     start(async () => setState(await actions.close()));
   }

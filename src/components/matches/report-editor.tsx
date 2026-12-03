@@ -7,16 +7,21 @@ import { LINES, lineOf, shirtName } from "@/lib/squad";
 import { CLUB_NAME, type MatchRow } from "@/lib/matches";
 import { emptyApp, type DraftApp, type ReportDraft, type ReportPlayer } from "@/lib/reports";
 import type { PrefillResult, ReportState } from "@/app/(app)/partidos/report-actions";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type A = (s: ReportState, f: FormData) => Promise<ReportState>;
 
 function Toggle({ on, onClick, children, tone = "bg-negro text-white ring-negro", label }: { on: boolean; onClick: () => void; children: React.ReactNode; tone?: string; label?: string }) {
   return (
     <button type="button" aria-pressed={on} aria-label={label} onClick={onClick}
-      className={`sport rounded-lg px-2.5 py-1 text-sm font-black ring-1 transition active:scale-95 ${on ? tone : "bg-white text-negro/60 ring-black/15 hover:ring-black/30"}`}>
+      className={`sport inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-black ring-1 transition active:scale-95 ${on ? tone : "bg-white text-negro/60 ring-black/15 hover:ring-black/30"}`}>
       {children}
     </button>
   );
+}
+
+function CardSwatch({ cls }: { cls: string }) {
+  return <span aria-hidden className={`inline-block h-3.5 w-2.5 rounded-[2px] ring-1 ring-black/25 ${cls}`} />;
 }
 
 /** El acta: quién jugó, goles con asistencia, tarjetas y encajados. El MVP lo vota el equipo. */
@@ -60,9 +65,9 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
     fd.set("payload", JSON.stringify({ apps, goals } satisfies ReportDraft));
     start(() => formAction(fd));
   }
-  function loadLeague() {
+  async function loadLeague() {
     if (!prefill) return;
-    if (Object.keys(apps).length && !confirm("Se sustituirá lo que hayas marcado por lo que diga la liga. ¿Seguir?")) return;
+    if (Object.keys(apps).length && !(await askConfirm("Se sustituirá lo que hayas marcado por lo que diga la liga. ¿Seguir?"))) return;
     startLoad(async () => {
       const r = await prefill();
       setInfo({ error: r.error, ok: r.ok });
@@ -97,9 +102,9 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
                   {rows.map((p) => {
                     const a = apps[p.player_id];
                     return (
-                      <li key={p.player_id} className={`rounded-2xl p-2 ring-1 transition ${a ? "bg-white ring-2 ring-rojo" : "bg-gris ring-black/5"}`}>
+                      <li key={p.player_id} className={`rounded-2xl p-2 ring-1 transition ${a ? "bg-white ring-2 ring-negro" : "bg-gris ring-black/5"}`}>
                         <label className="flex cursor-pointer items-center gap-3">
-                          <input type="checkbox" checked={!!a} onChange={() => togglePlayed(p)} className="h-5 w-5 shrink-0 accent-[var(--color-rojo)]" />
+                          <input type="checkbox" checked={!!a} onChange={() => togglePlayed(p)} className="h-5 w-5 shrink-0 accent-[var(--color-negro)]" />
                           <Jersey number={p.number} goalkeeper={a ? a.goalkeeper : l.key === "GK"} size={30} dim={!a} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-bold">{shirtName(p.player)}</span>
@@ -120,9 +125,10 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
                             )}
                             <Toggle on={a.yellows > 0} tone="bg-amber-400 text-negro ring-amber-500" label={`Amarillas: ${a.yellows}`}
                               onClick={() => setApp(p.player_id, { yellows: (a.yellows + 1) % 3, red: a.yellows + 1 === 2 ? true : a.red })}>
-                              🟨{a.yellows > 1 ? " ×2" : ""}
+                              {/* 4.48.0 · Las tarjetas dicen lo que son, no solo el color (auditoría UX/UI, hallazgo 9) */}
+                              <CardSwatch cls="bg-amber-400" /> Amarilla{a.yellows > 1 ? " ×2" : ""}
                             </Toggle>
-                            <Toggle on={a.red} tone="bg-rojo text-white ring-rojo" label="Roja" onClick={() => setApp(p.player_id, { red: !a.red })}>🟥</Toggle>
+                            <Toggle on={a.red} tone="bg-rojo text-white ring-rojo" label="Roja" onClick={() => setApp(p.player_id, { red: !a.red })}><CardSwatch cls="bg-rojo" /> Roja</Toggle>
                           </div>
                         )}
                       </li>
@@ -149,19 +155,19 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
           ) : (
             <ol className="space-y-2">
               {goals.map((g, i) => (
-                <li key={i} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 rounded-2xl bg-gris p-2 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)]">
+                <li key={i} className="grid grid-cols-[2rem_minmax(0,1fr)] items-end gap-2 rounded-2xl bg-gris p-2 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)]">
                   <span className="sport flex h-8 w-8 items-center justify-center rounded-full bg-negro text-sm font-black text-white">{i + 1}</span>
                   <div>
-                    <label className="sr-only" htmlFor={`g-${i}`}>Goleador del gol {i + 1}</label>
+                    <label className="mb-0.5 block text-[11px] font-bold uppercase tracking-wide text-negro/60" htmlFor={`g-${i}`}><span className="sr-only">Gol {i + 1}: </span>Gol</label>
                     <select id={`g-${i}`} value={g.scorer} className="input py-2"
                       onChange={(e) => setGoals((gs) => gs.map((x, k) => (k === i ? { scorer: e.target.value, assist: x.assist === e.target.value || e.target.value === "own" ? "" : x.assist } : x)))}>
-                      <option value="">— Goleador sin apuntar —</option>
+                      <option value="">— Sin apuntar —</option>
                       {played.map(option)}
                       <option value="own">En propia puerta (del rival)</option>
                     </select>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <label className="sr-only" htmlFor={`a-${i}`}>Asistencia del gol {i + 1}</label>
+                    <label className="mb-0.5 block text-[11px] font-bold uppercase tracking-wide text-negro/60" htmlFor={`a-${i}`}><span className="sr-only">Gol {i + 1}: </span>Asistencia</label>
                     <select id={`a-${i}`} value={g.assist} disabled={g.scorer === "own"} className="input py-2"
                       onChange={(e) => setGoals((gs) => gs.map((x, k) => (k === i ? { ...x, assist: e.target.value } : x)))}>
                       <option value="">Sin asistencia</option>
@@ -173,6 +179,12 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
             </ol>
           )}
         </section>
+
+        {/* 4.48.0 · Guardar siempre a mano en el móvil (antes quedaba tras unas tres pantallas de jugadores) */}
+        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-20 flex items-center gap-3 rounded-2xl bg-negro p-2 pl-4 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:hidden">
+          <span className="min-w-0 flex-1 truncate"><b>{played.length}</b> jugaron{goalsFor > 0 ? <> · <b>{named}/{goalsFor}</b> goles</> : null}</span>
+          <button type="submit" disabled={pending} className="btn-primary shrink-0">{pending ? "Guardando…" : match.report_saved_at ? "Guardar cambios" : "Guardar acta"}</button>
+        </div>
       </div>
 
       <aside className="space-y-4">
@@ -200,7 +212,8 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
             </label>
           )}
           <FormMessage state={state} />
-          <button type="submit" disabled={pending} className="btn-primary w-full">{pending ? "Guardando…" : match.report_saved_at ? "Guardar cambios" : "Guardar acta"}</button>
+          {/* En el móvil ya está en la barra fija de abajo */}
+          <button type="submit" disabled={pending} className="btn-primary hidden w-full lg:inline-flex">{pending ? "Guardando…" : match.report_saved_at ? "Guardar cambios" : "Guardar acta"}</button>
           <p className="text-xs text-negro/65">Las estadísticas de los cromos se recalculan solas al guardar.</p>
         </section>
       </aside>
@@ -214,7 +227,7 @@ export function DeleteReportButton({ action }: { action: () => Promise<ReportSta
   return (
     <div className="space-y-2">
       <button type="button" disabled={pending} className="btn-ghost text-rojo"
-        onClick={() => { if (confirm("¿Borrar el acta? Las estadísticas de este partido dejarán de contar.")) start(async () => setState(await action())); }}>
+        onClick={async () => { if ((await askConfirm("¿Borrar el acta? Las estadísticas de este partido dejarán de contar."))) start(async () => setState(await action())); }}>
         <Trash2 size={16} /> {pending ? "Borrando…" : "Borrar acta"}
       </button>
       <FormMessage state={state} />

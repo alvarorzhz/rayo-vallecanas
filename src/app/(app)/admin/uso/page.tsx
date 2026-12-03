@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BellRing, Bug, Smartphone, Monitor, Tablet } from "lucide-react";
 import { getSession } from "@/lib/session";
@@ -9,6 +8,7 @@ import { fecha, ultimaConexion } from "@/lib/format";
 import { AREA_BY_KEY, areaStats, dailyPeople, personStats, type UsageGroup, type UsageRow } from "@/lib/usage";
 import { Empty, PageHeader, Stat } from "@/components/ui";
 import { ERROR_KIND_LABEL, groupErrors, type ErrorRow } from "@/lib/error-log";
+import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata = { title: "Uso de la app" };
 
@@ -101,14 +101,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title="Uso de la app" subtitle="Qué pantallas abre el equipo y quién entra. Sirve para saber qué se usa de verdad y qué sobra." />
 
-      <nav aria-label="Periodo" className="mb-4 flex w-full gap-1 rounded-xl bg-black/5 p-1 text-sm font-bold sm:w-max">
-        {PERIODS.map((p) => (
-          <Link key={p} href={`?d=${p}`} aria-current={p === days ? "page" : undefined}
-            className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-center transition sm:flex-none ${p === days ? "bg-white text-negro shadow" : "text-negro/60 hover:text-rojo"}`}>
-            Últimos {p} días
-          </Link>
-        ))}
-      </nav>
+      <ViewTabs label="Periodo" className="mb-4 w-max" items={PERIODS.map((p) => ({ key: String(p), href: `?d=${p}`, label: `Últimos ${p} días`, on: p === days }))} />
 
       {!ready ? (
         <div className="card text-sm text-negro/70">El registro de uso todavía no está activado en la base de datos. Hay que ejecutar el SQL de la versión 4.16.0.</div>

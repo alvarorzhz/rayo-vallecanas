@@ -200,7 +200,7 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
                     return (
                       <button key={n} type="button" onClick={() => { toggle(n); setTapped(null); }} aria-pressed={on}
                         className={`relative rounded-lg border-2 py-2.5 text-center font-mono text-base font-black transition active:scale-95 ${
-                          on ? "scale-105 border-dorado bg-rojo text-white shadow-md shadow-rojo/30" : "border-dashed border-black/15 bg-white text-negro hover:border-rojo/40"}`}>
+                          on ? "scale-105 border-dorado bg-negro text-dorado shadow-md shadow-black/30" : "border-dashed border-black/15 bg-white text-negro hover:border-rojo/40"}`}>
                         {n}
                       </button>
                     );

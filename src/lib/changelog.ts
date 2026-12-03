@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.48.0",
+    date: "2026-12-03",
+    title: "Cada cosa en su sitio",
+    changes: [
+      "Cuando la app te pregunta antes de borrar o quitar algo, ahora lo hace con su propia ventana del club (con «Cancelar» a mano) y no con la ventana gris del navegador.",
+      "Elegir se ve igual en toda la app: lo marcado va en negro, no en rojo, que queda para el botón principal. Y para cambiar de vista o de temporada, las mismas pestañas grises en todas las pantallas.",
+      "En Estadísticas, el Resumen de temporada y la Porra son entradas, como en Partidos y Plantilla.",
+      { staff: "Panel de la campaña ordenado: «Nueva venta» sola arriba, Ventas, Números, Vendedores y Cuentas como entradas, y Editar, Excel, Reabrir, Archivar y Eliminar dentro de «Más opciones»." },
+      { staff: "«Registrar resultado» de la lotería solo aparece con las ventas cerradas; mientras tanto, la tarjeta del sorteo ofrece cerrarlas." },
+      { staff: "Acta más fácil: botones «Amarilla» y «Roja» con su nombre, cada gol con «Gol» y «Asistencia», y en el móvil una barra fija abajo con «Guardar acta». La convocatoria también lleva su barra fija." },
+    ],
+  },
+  {
     version: "4.47.0",
     date: "2026-12-03",
     title: "Se lee mejor",

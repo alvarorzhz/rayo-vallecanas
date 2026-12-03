@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/form-message";
 import { MAX_BODY, MAX_MESSAGES, QUESTIONS, type CapsuleMessage, type CapsulePrediction } from "@/lib/capsule";
 import { deleteCapsule, deleteMessage, saveCapsule, saveMessage, savePredictions, type CapsuleFormState } from "@/app/(app)/partidos/capsula/actions";
+import { askConfirm } from "@/components/confirm-dialog";
 
 export type Pick = { id: string; name: string; number: number | null; me?: boolean };
 
@@ -94,7 +95,7 @@ export function MyMessage({ season, players, msg, to, editable }: { season: stri
         <div className="absolute right-2 top-2 flex gap-1">
           <button type="button" onClick={() => setEditing(true)} aria-label="Cambiar el mensaje" className="rounded-lg p-2 text-negro/60 hover:bg-black/5 hover:text-negro"><Pencil size={15} /></button>
           <button type="button" disabled={pending} aria-label="Borrar el mensaje" className="rounded-lg p-2 text-negro/60 hover:bg-rojo/10 hover:text-rojo"
-            onClick={() => { if (window.confirm("¿Borrar este mensaje de la cápsula?")) start(async () => { const r = await deleteMessage(msg.id); setErr(r?.error ?? null); }); }}>
+            onClick={async () => { if ((await askConfirm("¿Borrar este mensaje de la cápsula?"))) start(async () => { const r = await deleteMessage(msg.id); setErr(r?.error ?? null); }); }}>
             <Trash2 size={15} />
           </button>
         </div>
@@ -155,7 +156,7 @@ export function CapsuleSettingsForm({ season, seasons, writeUntil, opensOn, fina
         <SubmitButton className="btn-primary" pendingText={isNew ? "Creando…" : "Guardando…"}>{isNew ? <><Lock size={16} /> Crear la cápsula</> : "Guardar"}</SubmitButton>
         {!isNew && empty && (
           <button type="button" disabled={pending} className="rounded-xl px-3 py-2 text-sm font-bold text-rojo hover:bg-rojo/10"
-            onClick={() => { if (window.confirm("¿Borrar la cápsula? Aún no hay nada escrito.")) start(async () => { const r = await deleteCapsule(season); setDelErr(r?.error ?? null); }); }}>
+            onClick={async () => { if ((await askConfirm("¿Borrar la cápsula? Aún no hay nada escrito."))) start(async () => { const r = await deleteCapsule(season); setDelErr(r?.error ?? null); }); }}>
             Borrar la cápsula
           </button>
         )}

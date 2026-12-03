@@ -7,6 +7,7 @@ import {
   CATEGORIES, CATEGORY_HINT, CATEGORY_LABEL, CONDITIONS, CONDITION_LABEL, SIZES, type MaterialItem, type MaterialLot,
 } from "@/lib/material";
 import type { MaterialState } from "@/app/(app)/admin/material/actions";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type A = (s: MaterialState, f: FormData) => Promise<MaterialState>;
 export type HolderOption = { id: string; name: string; number: number | null };
@@ -80,7 +81,7 @@ export function ItemForm({ action, item }: { action: A; item?: MaterialItem }) {
           {CATEGORIES.map((c) => (
             <label key={c} className="cursor-pointer">
               <input type="radio" name="category" value={c} checked={category === c} onChange={() => setCategory(c)} className="peer sr-only" />
-              <span className="block rounded-xl px-3 py-2 text-sm font-bold ring-1 ring-black/10 transition peer-checked:bg-rojo peer-checked:text-white peer-checked:ring-rojo peer-focus-visible:ring-2 peer-focus-visible:ring-dorado">
+              <span className="block rounded-xl px-3 py-2 text-sm font-bold ring-1 ring-black/10 transition peer-checked:bg-negro peer-checked:text-white peer-checked:ring-negro peer-focus-visible:ring-2 peer-focus-visible:ring-dorado">
                 {CATEGORY_LABEL[c]}
               </span>
             </label>
@@ -190,7 +191,7 @@ export function LotEditor({ lot, holders, update, quick, remove, canDelete }: {
         <div className="flex flex-wrap items-center gap-2">
           <SubmitButton className="btn-primary" pendingText="Guardando…">Guardar</SubmitButton>
           {canDelete && (
-            <button type="button" disabled={pending} onClick={() => { if (confirm("¿Quitar estas piezas del inventario?")) run(remove); }}
+            <button type="button" disabled={pending} onClick={async () => { if ((await askConfirm("¿Quitar estas piezas del inventario?"))) run(remove); }}
               className="btn-ghost !text-rojo"><Trash2 size={16} /> Quitar</button>
           )}
         </div>
@@ -232,7 +233,7 @@ export function StarterForm({ action }: { action: A }) {
     <form action={formAction} className="space-y-3">
       <div className="grid gap-1.5 sm:grid-cols-2">
         {items.map(([k, label, hint]) => (
-          <label key={k} className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-black/10 has-[:checked]:ring-rojo/50">
+          <label key={k} className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-black/10 has-[:checked]:ring-2 has-[:checked]:ring-negro">
             <input type="checkbox" name={k} defaultChecked className="h-4 w-4 accent-rojo" />
             <span className="font-bold">{label}</span>
             {hint && <span className="ml-auto text-xs text-negro/60">{hint}</span>}
@@ -251,7 +252,7 @@ export function DeleteItemButton({ action, name }: { action: () => Promise<Mater
   return (
     <div>
       <button type="button" disabled={pending} className="btn-ghost !text-rojo"
-        onClick={() => { if (confirm(`¿Eliminar «${name}» y todas sus piezas? No se puede deshacer.`)) start(async () => setState(await action())); }}>
+        onClick={async () => { if ((await askConfirm(`¿Eliminar «${name}» y todas sus piezas? No se puede deshacer.`))) start(async () => setState(await action())); }}>
         <Trash2 size={16} /> Eliminar artículo
       </button>
       <FormMessage state={state} />

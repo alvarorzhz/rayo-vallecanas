@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Archive, ArchiveRestore, Download, Pencil, ShoppingCart, Users, Grid3x3, List, Trophy, ShieldAlert, Wallet, Globe, ExternalLink, Fingerprint, HandCoins } from "lucide-react";
+import { Archive, ArchiveRestore, Download, Pencil, ShoppingCart, Users, Grid3x3, List, Trophy, ShieldAlert, Wallet, Globe, ExternalLink, Fingerprint, HandCoins, MoreHorizontal, RotateCcw, Play } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, NUMBERING_MODE_LABEL } from "@/lib/format";
 import { CampaignBadge, Empty, PageHeader, Progress, Stat } from "@/components/ui";
+import { SectionShortcuts } from "@/components/section-shortcuts";
 import { SalesTable } from "@/components/lottery/sales-table";
 import { fetchNumbers, fetchSales, fetchUnpaidNumbers, type NumberRow } from "@/lib/lottery/queries";
 import { DeleteCampaignForm, RaffleDrawForm } from "@/components/lottery/client-forms";
@@ -18,13 +19,6 @@ import type { Campaign, Summary } from "@/lib/types";
 import { must } from "@/lib/db-result";
 
 type Rank = { seller_id: string; full_name: string; sales_count: number; shares: number; sold_cents: number; paid_cents: number; pending_cents: number };
-
-const NEXT_STATUS: Record<string, { to: string; label: string; cls: string }[]> = {
-  draft: [{ to: "active", label: "Activar ventas", cls: "btn-primary" }],
-  active: [{ to: "closed", label: "Cerrar ventas", cls: "btn-dark" }],
-  closed: [{ to: "active", label: "Reabrir ventas", cls: "btn-ghost" }],
-  drawn: [],
-};
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -96,10 +90,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                 <ShoppingCart size={16} /> Nueva venta
               </Link>
             )}
-            {isAdmin && (
-              <a href={`/api/loteria/${id}/export`} className="btn-ghost">
-                <Download size={16} /> Excel
-              </a>
+            {/* 4.48.0 · Activar es lo único que se puede hacer con un borrador: va arriba, en lugar de Nueva venta */}
+            {c.status === "draft" && !c.archived_at && s.can("lottery_admin", "update") && (
+              <form action={setCampaignStatus.bind(null, id, "active")}>
+                <button className="btn-primary"><Play size={16} /> Activar ventas</button>
+              </form>
             )}
           </>
         }
@@ -145,7 +140,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           <div className="mb-3 grid grid-cols-2 gap-3">
             <Stat label={raffle ? "Vendidos" : "Vendidas"} value={summary.sold} tone="dark"
               hint={`${euros(summary.sold_cents ?? 0)} · ${summary.sales_count ?? 0} ${summary.sales_count === 1 ? "venta" : "ventas"}`} />
-            <Stat label="Pendiente de vender" value={toSell} tone="red" hint={`${euros(toSell * c.price_cents)} por vender`} />
+            {/* 4.48.0 · Lo que queda por vender no es un error: en blanco, no en rojo */}
+            <Stat label="Pendiente de vender" value={toSell} hint={`${euros(toSell * c.price_cents)} por vender`} />
           </div>
           <PaidLine paid={summary.paid_cents ?? 0} pending={summary.pending_cents ?? 0} pendingSales={summary.pending_sales} />
         </>
@@ -153,29 +149,22 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         <>
           <div className="mb-3 grid grid-cols-2 gap-3">
             <Stat label="Mis ventas" value={mine.shares} hint={`${units} · ${mine.count} ${mine.count === 1 ? "venta" : "ventas"}`} tone="dark" />
-            <Stat label="Vendido" value={euros(mine.total)} tone="red" />
+            <Stat label="Vendido" value={euros(mine.total)} tone="gold" />
           </div>
           <PaidLine paid={mine.paid} pending={mine.total - mine.paid} />
         </>
       )}
 
+      {/* 4.48.0 · Panel de la campaña (auditoría UX/UI, hallazgo 8): antes, 9 botones iguales seguidos.
+          Ahora Nueva venta va sola arriba, lo que se consulta son entradas como en Partidos y Plantilla,
+          y Editar, Excel, Reabrir, Archivar y Eliminar están en «Más opciones», al final. */}
       {isAdmin && (
-        <div className="mb-6 flex flex-wrap gap-2">
-          <Link href={`/loteria/${id}/ventas`} className="btn-ghost"><List size={16} /> Todas las ventas</Link>
-          <Link href={`/loteria/${id}/participaciones`} className="btn-ghost"><Grid3x3 size={16} /> {raffle ? "Números" : "Participaciones"}</Link>
-          <Link href={`/loteria/${id}/vendedores`} className="btn-ghost"><Users size={16} /> Vendedores{c.numbering_mode === "booklet" ? " y talonarios" : ""}</Link>
-          <Link href={`/loteria/${id}/cuentas`} className="btn-ghost"><HandCoins size={16} /> Cuentas de vendedores</Link>
-          {s.can("lottery_admin", "update") && (
-            <>
-              <Link href={`/loteria/${id}/editar`} className="btn-ghost"><Pencil size={16} /> Editar</Link>
-              {!c.archived_at && NEXT_STATUS[c.status].map((n) => (
-                <form key={n.to} action={setCampaignStatus.bind(null, id, n.to)}>
-                  <button className={n.cls}>{n.label}</button>
-                </form>
-              ))}
-            </>
-          )}
-        </div>
+        <SectionShortcuts label="Más de la campaña" items={[
+          { href: `/loteria/${id}/ventas`, icon: List, label: "Ventas" },
+          { href: `/loteria/${id}/participaciones`, icon: Grid3x3, label: raffle ? "Números" : "Participaciones" },
+          { href: `/loteria/${id}/vendedores`, icon: Users, label: c.numbering_mode === "booklet" ? "Vendedores y talonarios" : "Vendedores" },
+          { href: `/loteria/${id}/cuentas`, icon: HandCoins, label: "Cuentas" },
+        ]} />
       )}
 
       {finance && !c.to_finances && (
@@ -256,6 +245,18 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               Premio por participación: <b>{euros(c.winning_prize_cents)}</b>
               {c.winning_prize_cents ? ` · Total a repartir: ${euros((c.winning_prize_cents ?? 0) * summary.sold)}` : " · No ha resultado premiado."}
             </p>
+          ) : c.status !== "closed" ? (
+            // 4.48.0 · «Registrar resultado» solo cuando las ventas están cerradas (auditoría UX/UI, hallazgo 20)
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="min-w-0 flex-1 text-sm text-negro/70">
+                El sorteo es el <b>{fecha(c.draw_date)}</b>. Cuando se celebre, <b>cierra las ventas</b> y aquí podrás apuntar el premio.
+              </p>
+              {!c.archived_at && (
+                <form action={setCampaignStatus.bind(null, id, "closed")}>
+                  <button className="btn-dark">Cerrar ventas</button>
+                </form>
+              )}
+            </div>
           ) : (
             <form action={setWinningPrize.bind(null, id)} className="flex flex-wrap items-end gap-2">
               <div>
@@ -341,27 +342,46 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         )}
       </div>
 
-      {s.profile.role === "superadmin" && (
-        <section className="card mt-6 space-y-4 ring-1 ring-rojo/20">
-          <div>
-            <h2 className="flex items-center gap-2 font-bold"><ShieldAlert size={18} className="text-rojo" /> Archivar o eliminar</h2>
-            <p className="text-sm text-negro/60">
-              Solo lo ven los superadministradores. <b>Archivar</b> quita la campaña de la lista pero conserva todos los datos y se puede recuperar.
-              <b> Eliminar</b> la borra para siempre.
-            </p>
+      {isAdmin && (
+        <details className="card group mt-6">
+          <summary className="flex cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
+            <MoreHorizontal size={18} /> Más opciones
+            <span className="ml-auto text-sm font-normal text-negro/60 group-open:hidden">Editar, Excel{s.profile.role === "superadmin" ? ", archivar…" : "…"}</span>
+          </summary>
+          <div className="mt-4 space-y-5">
+            <div className="flex flex-wrap gap-2">
+              {s.can("lottery_admin", "update") && <Link href={`/loteria/${id}/editar`} className="btn-ghost"><Pencil size={16} /> Editar</Link>}
+              <a href={`/api/loteria/${id}/export`} className="btn-ghost"><Download size={16} /> Excel</a>
+              {s.can("lottery_admin", "update") && !c.archived_at && c.status === "closed" && (
+                <form action={setCampaignStatus.bind(null, id, "active")}>
+                  <button className="btn-ghost"><RotateCcw size={16} /> Reabrir ventas</button>
+                </form>
+              )}
+            </div>
+            {s.profile.role === "superadmin" && (
+              <div className="space-y-3 border-t border-black/5 pt-4">
+                <div>
+                  <h2 className="flex items-center gap-2 font-bold"><ShieldAlert size={18} className="text-rojo" /> Archivar o eliminar</h2>
+                  <p className="text-sm text-negro/60">
+                    Solo lo ven los superadministradores. <b>Archivar</b> quita la campaña de la lista pero conserva todos los datos y se puede recuperar.
+                    <b> Eliminar</b> la borra para siempre.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-start gap-2">
+                  <form action={archiveCampaign.bind(null, id, !c.archived_at)}>
+                    <button className="btn-dark">
+                      {c.archived_at ? <><ArchiveRestore size={16} /> Recuperar de archivadas</> : <><Archive size={16} /> Archivar campaña</>}
+                    </button>
+                  </form>
+                  <DeleteCampaignForm action={deleteCampaign.bind(null, id)} name={c.name} sales={summary.sales_count ?? 0} />
+                </div>
+                {!c.archived_at && c.status === "active" && (
+                  <p className="text-xs text-negro/65">Al archivar, las ventas se cierran automáticamente.</p>
+                )}
+              </div>
+            )}
           </div>
-          <div className="flex flex-wrap items-start gap-2">
-            <form action={archiveCampaign.bind(null, id, !c.archived_at)}>
-              <button className="btn-dark">
-                {c.archived_at ? <><ArchiveRestore size={16} /> Recuperar de archivadas</> : <><Archive size={16} /> Archivar campaña</>}
-              </button>
-            </form>
-            <DeleteCampaignForm action={deleteCampaign.bind(null, id)} name={c.name} sales={summary.sales_count ?? 0} />
-          </div>
-          {!c.archived_at && c.status === "active" && (
-            <p className="text-xs text-negro/65">Al archivar, las ventas se cierran automáticamente.</p>
-          )}
-        </section>
+        </details>
       )}
     </>
   );

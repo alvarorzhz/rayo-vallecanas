@@ -15,6 +15,7 @@ const newsHead = Playfair_Display({ subsets: ["latin"], weight: ["700", "800", "
 const newsBody = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600", "700"], style: ["normal", "italic"], variable: "--nf-news-body", display: "swap", preload: false });
 import { RegisterSW } from "@/components/register-sw";
 import { Splash } from "@/components/splash";
+import { ConfirmHost } from "@/components/confirm-dialog";
 import { EARLY_ERROR_SCRIPT, STUCK_SCRIPT } from "@/lib/error-log";
 
 export const metadata: Metadata = {
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Splash />
         {children}
         <RegisterSW />
+        <ConfirmHost />
       </body>
     </html>
   );

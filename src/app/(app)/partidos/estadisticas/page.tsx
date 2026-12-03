@@ -17,6 +17,8 @@ import { CountUp } from "@/components/squad/count-up";
 import { FormStrip } from "@/components/matches/match-bits";
 import { fetchGoalsBoard } from "@/lib/season-goals-server";
 import { SeasonGoals } from "@/components/matches/season-goals";
+import { ViewTabs } from "@/components/view-tabs";
+import { SectionShortcuts } from "@/components/section-shortcuts";
 
 export const maxDuration = 60;
 export const metadata = { title: "Estadísticas" };
@@ -71,20 +73,15 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Estadísticas" subtitle={<>Temporada <b>{season}</b> · {played.length} {plural(played.length, "partido jugado", "partidos jugados")} · {withReport} con acta</>}
-        back={{ href: `/partidos?temporada=${ss}`, label: "Partidos" }}
-        actions={<>
-          <Link href={`/partidos/resumen?de=${ss}`} className="btn-ghost"><Award size={18} /> Resumen de temporada</Link>
-          {!sess.off("porra") && <Link href={`/partidos/porra?temporada=${ss}`} className="btn-ghost"><Target size={18} /> Porra</Link>}
-        </>} />
+        back={{ href: `/partidos?temporada=${ss}`, label: "Partidos" }} />
 
-      {seasons.length > 1 && (
-        <nav aria-label="Temporadas" className="mb-4 flex flex-wrap gap-2">
-          {seasons.map((x) => (
-            <Link key={x} href={`/partidos/estadisticas?temporada=${seasonSlug(x)}`}
-              className={`sport rounded-full px-3 py-1 text-sm font-black ring-1 ${x === season ? "tab-on bg-negro text-white ring-negro" : "bg-white ring-black/10"}`}>{x}</Link>
-          ))}
-        </nav>
-      )}
+      {/* 4.48.0 · Ir a otra pantalla: entradas, como en Partidos y Plantilla (antes, botones blancos en la cabecera) */}
+      <SectionShortcuts label="Más de Estadísticas" items={[
+        { href: `/partidos/resumen?de=${ss}`, icon: Award, label: "Resumen" },
+        { href: `/partidos/porra?temporada=${ss}`, icon: Target, label: "Porra", show: !sess.off("porra") },
+      ]} />
+
+      <ViewTabs label="Temporada" className="mb-4 w-max" items={seasons.map((x) => ({ key: x, href: `/partidos/estadisticas?temporada=${seasonSlug(x)}`, label: x, on: x === season }))} />
 
       <div className="lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-x-6">
         <div className="lg:col-start-1 lg:row-start-1">

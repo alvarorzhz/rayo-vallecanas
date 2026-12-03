@@ -9,6 +9,7 @@ import { PAYMENT_METHOD_LABEL } from "@/lib/format";
 import { KIND_LABEL, STATUS_LABEL, TIER_LABEL, type Agreement, type AgreementKind, type Sponsor } from "@/lib/sponsors";
 import type { SponsorState } from "@/app/(app)/finanzas/patrocinadores/actions";
 import { SponsorLogo } from "./logo";
+import { askConfirm } from "@/components/confirm-dialog";
 
 type A = (s: SponsorState, f: FormData) => Promise<SponsorState>;
 const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".", ",").replace(",00", "") : "");
@@ -225,7 +226,7 @@ export function ContractUpload({ save, current, href, canEdit }: {
             </button>
             {current && (
               <button type="button" className="btn-ghost text-sm text-negro/60" disabled={pending}
-                onClick={() => { if (confirm("¿Quitar el contrato de este acuerdo?")) start(async () => setState(await save(null, null))); }}>
+                onClick={async () => { if ((await askConfirm("¿Quitar el contrato de este acuerdo?"))) start(async () => setState(await save(null, null))); }}>
                 <X size={15} /> Quitar
               </button>
             )}
@@ -244,7 +245,7 @@ export function DeleteButton({ action, label, confirmText, small = false }: { ac
   return (
     <div className="space-y-1">
       <button type="button" disabled={pending} className={`btn-ghost text-rojo ${small ? "px-2 py-1 text-xs" : ""}`}
-        onClick={() => { if (confirm(confirmText)) start(async () => setState(await action())); }}>
+        onClick={async () => { if ((await askConfirm(confirmText))) start(async () => setState(await action())); }}>
         <Trash2 size={small ? 14 : 16} /> {pending ? "Eliminando…" : label}
       </button>
       <FormMessage state={state} />

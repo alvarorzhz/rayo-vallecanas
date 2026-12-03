@@ -16,6 +16,7 @@ import { FeeOverrideForm, FeePaymentForm, FeePlanForm } from "@/components/squad
 import { registerFeePayment, remindFees, saveFeeOverride, saveFeePlan } from "./actions";
 import { FeeReminder } from "@/components/squad/fee-reminder";
 import { madridDay } from "@/lib/dates";
+import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata = { title: "Cuotas de la plantilla" };
 
@@ -64,14 +65,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       <PageHeader title="Cuotas" subtitle={<>Lo que paga cada jugador en la temporada <b>{season}</b>. Cada pago se apunta como ingreso en Finanzas.</>}
         back={{ href: `/finanzas?t=${encodeURIComponent(season)}`, label: "Finanzas" }} />
 
-      {seasons.length > 1 && (
-        <div className="mb-4 flex flex-wrap gap-1">
-          {seasons.map((t) => (
-            <Link key={t} href={link({ temporada: seasonSlug(t) })}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>{t}</Link>
-          ))}
-        </div>
-      )}
+      <ViewTabs label="Temporada" className="mb-4 w-max" items={seasons.map((t) => ({ key: t, href: link({ temporada: seasonSlug(t) }), label: t, on: t === season }))} />
 
       {/* Marcador de la recaudación */}
       <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
