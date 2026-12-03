@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ShoppingBag, ShoppingCart } from "lucide-react";
+import { CheckCircle2, MessageCircle, ShoppingBag, ShoppingCart, Trophy } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga } from "@/lib/format";
+import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga, phoneE164 } from "@/lib/format";
+import { whatsappUrl, winnerMessage } from "@/lib/lottery/winner";
 import { PageHeader, PaymentBadge } from "@/components/ui";
 import { TicketCut, TICKET_CARD } from "@/components/lottery/ticket";
 import { TicketTear } from "@/components/fx/ticket-tear";
@@ -32,9 +33,10 @@ export default async function SalePage({
   if (!sale) notFound();
   const receipt = await loadReceipt(supabase, saleId);
   if (!receipt) notFound();
-  const [{ data: payments }, { data: notifications }] = await Promise.all([
+  const [{ data: payments }, { data: notifications }, { data: camp }] = await Promise.all([
     supabase.from("lottery_payments").select("*").eq("sale_id", saleId).order("paid_at"),
     supabase.from("notifications").select("*").eq("sale_id", saleId).order("created_at", { ascending: false }),
+    supabase.from("lottery_campaigns").select("kind, status, winning_number, prize_text").eq("id", sale.campaign_id).maybeSingle(),
   ]);
 
   const d = receipt.data;
@@ -43,6 +45,13 @@ export default async function SalePage({
   const isOwner = sale.seller_id === s.user.id;
   const canPay = !cancelled && (s.can("lottery_admin", "update") || (isOwner && s.can("lottery_sell", "update")));
   const waApi = whatsappConfigured();
+  // 4.51.0 · Esta venta lleva el número premiado de la rifa: botón para avisar al comprador por WhatsApp
+  const prized = !cancelled && camp?.kind === "raffle" && camp.status === "drawn" && camp.winning_number != null && d.shareNumbers.includes(camp.winning_number)
+    ? camp.winning_number : null;
+  const prizedPhone = prized != null ? phoneE164(receipt.buyer.phone) : null;
+  const prizedWa = prized != null && prizedPhone
+    ? whatsappUrl(prizedPhone, winnerMessage({ buyer: d.buyerName, number: prized, raffle: d.campaignName, prize: camp?.prize_text ?? null, url: d.publicUrl ?? null }))
+    : null;
 
   return (
     <>
@@ -87,6 +96,18 @@ export default async function SalePage({
               <Link href="/mis-ventas" className="btn-ghost"><ShoppingBag size={16} /> Mis ventas</Link>
             </div>
           </div>
+        </section>
+      )}
+      {prized != null && (
+        <section className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-dorado p-4 text-negro shadow-lg print:hidden">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-negro text-dorado"><Trophy size={24} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="sport text-2xl font-black leading-tight">¡El {prized} ha salido premiado!</p>
+            <p className="text-sm">{prizedWa ? `Avisa a ${d.buyerName}: el mensaje ya va escrito, solo tienes que darle a enviar.` : `${d.buyerName} no tiene un teléfono válido apuntado: avísale como puedas.`}</p>
+          </div>
+          {prizedWa && (
+            <a href={prizedWa} target="_blank" rel="noopener noreferrer" className="btn-dark w-full sm:w-auto"><MessageCircle size={16} /> Avisar por WhatsApp</a>
+          )}
         </section>
       )}
       {cancelled && (

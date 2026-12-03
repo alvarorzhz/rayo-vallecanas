@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.51.0",
+    date: "2026-12-03",
+    title: "¡Ya tenemos ganador!",
+    changes: [
+      "Cuando se sortea una rifa, te llega el aviso con el número que ha salido y quién lo vendió. Si lo vendiste tú, te llega uno especial para que avises al comprador.",
+      "Durante dos días, Inicio enseña el número ganador con el bombo para verlo otra vez y una imagen para compartir en redes o en el estado de WhatsApp.",
+      "El bombo tiene más suspense: las cifras salen una a una y el locutor las canta (se puede silenciar arriba a la izquierda).",
+      { staff: "En la rifa sorteada: «Imagen del ganador» (publicación e historia, solo el número, sin nombres), «Avisar al ganador» y «Mensaje para el grupo» abren WhatsApp con el mensaje ya escrito. La venta del número premiado también trae el botón para avisar al comprador." },
+      { staff: "«Premio entregado» con foto opcional de la entrega: sale en la página pública de la rifa. Sube la foto solo si el ganador está de acuerdo." },
+    ],
+  },
+  {
     version: "4.50.1",
     date: "2026-12-03",
     title: "La porra, en Estadísticas",

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Archive, ArchiveRestore, Download, Pencil, ShoppingCart, Users, Grid3x3, List, Trophy, ShieldAlert, Wallet, Globe, ExternalLink, Fingerprint, HandCoins, MoreHorizontal, RotateCcw, Play } from "lucide-react";
+import { Archive, ArchiveRestore, Download, Pencil, ShoppingCart, Users, Grid3x3, List, Trophy, ShieldAlert, Wallet, Globe, ExternalLink, Fingerprint, HandCoins, MoreHorizontal, RotateCcw, Play, MessageCircle, MessagesSquare } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, NUMBERING_MODE_LABEL } from "@/lib/format";
+import { euros, fecha, NUMBERING_MODE_LABEL, phoneE164 } from "@/lib/format";
 import { CampaignBadge, Empty, PageHeader, Progress, Stat } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { SalesTable } from "@/components/lottery/sales-table";
@@ -11,7 +11,10 @@ import { fetchNumbers, fetchSales, fetchUnpaidNumbers, type NumberRow } from "@/
 import { DeleteCampaignForm, RaffleDrawForm } from "@/components/lottery/client-forms";
 import { ImportCampaignButton } from "@/components/finance/client-forms";
 import { importCampaign } from "@/app/(app)/finanzas/actions";
-import { archiveCampaign, deleteCampaign, drawRaffle, setCampaignStatus, setRafflePublic, setWinningPrize } from "../actions";
+import { archiveCampaign, deleteCampaign, drawRaffle, markPrizeDelivered, setCampaignStatus, setRafflePublic, setWinningPrize, undoPrizeDelivered } from "../actions";
+import { ShareImageButton } from "@/components/matches/share-image";
+import { PrizeDelivery } from "@/components/lottery/prize-delivery";
+import { groupMessage, whatsappUrl, winnerMessage } from "@/lib/lottery/winner";
 import { CopyButton } from "@/components/lottery/public-raffle";
 import { BomboReplay } from "@/components/lottery/bombo";
 import { publicRaffleUrl } from "@/lib/lottery/public";
@@ -48,6 +51,16 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   if (raffle && c.winning_number && isAdmin) {
     [winner] = await fetchNumbers(supabase, id, { only: c.winning_number });
   }
+
+  // 4.51.0 · Mensajes de WhatsApp ya escritos: al comprador del número ganador y para el grupo
+  const pubUrl = c.public_enabled && c.public_slug ? publicRaffleUrl(c.public_slug) : null;
+  const winnerPhone = winner?.sale_id ? phoneE164(winner.buyer_phone) : null;
+  const winnerWa = raffle && c.winning_number && winnerPhone
+    ? whatsappUrl(winnerPhone, winnerMessage({ buyer: winner?.buyer_name ?? null, number: c.winning_number, raffle: c.name, prize: c.prize_text, url: pubUrl }))
+    : null;
+  const groupWa = raffle && c.winning_number
+    ? whatsappUrl(null, groupMessage({ number: c.winning_number, raffle: c.name, prize: c.prize_text, sold: !!winner?.sale_id, soldCount: summary.sold, raisedCents: summary.paid_cents ?? 0, url: pubUrl }))
+    : "";
 
   // 4.30.6 · Antes de sortear se avisa de los números vendidos sin cobrar
   const unpaid = raffle && isAdmin && c.status === "closed" && !c.winning_number ? await fetchUnpaidNumbers(supabase, id) : [];
@@ -220,9 +233,21 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                   <p className="text-sm">Ese número no se vendió.</p>
                 )}
                 <div className="w-full sm:ml-auto sm:w-auto">
-                  <BomboReplay campaignId={id} number={c.winning_number} total={c.total_shares} campaign={c.name}
+                  <BomboReplay campaignId={id} number={c.winning_number} total={c.total_shares} campaign={c.name} sold={!!winner?.sale_id}
                     buyer={winner?.sale_id ? winner.buyer_name ?? null : null} seller={winner?.sale_id ? winner.seller_name ?? null : null} />
                 </div>
+                {/* 4.51.0 · Anunciarlo: imagen para compartir y mensajes de WhatsApp ya escritos */}
+                <div className="flex w-full flex-wrap gap-2 border-t border-black/5 pt-3">
+                  <ShareImageButton url={`/api/loteria/${id}/ganador`} name={`rifa-ganador-${c.winning_number}.png`} title="Imagen del ganador" label="Imagen del ganador" />
+                  {winnerWa && (
+                    <a href={winnerWa} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm"><MessageCircle size={15} className="text-green-600" /> Avisar al ganador</a>
+                  )}
+                  <a href={groupWa} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm"><MessagesSquare size={15} className="text-green-600" /> Mensaje para el grupo</a>
+                </div>
+                {winner?.sale_id && (
+                  <PrizeDelivery campaignId={id} deliveredAt={c.prize_delivered_at} photoUrl={c.prize_photo_url}
+                    mark={markPrizeDelivered.bind(null, id)} undo={undoPrizeDelivered.bind(null, id)} />
+                )}
               </div>
             ) : (
               c.status === "closed" ? (

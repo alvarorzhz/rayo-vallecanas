@@ -24,6 +24,9 @@ export type Campaign = {
   public_purpose: string | null;
   /** 4.42.0 · Si su recaudación se pasa a Finanzas. */
   to_finances: boolean;
+  /** 4.51.0 · Premio de la rifa entregado (y foto de la entrega, pública). */
+  prize_delivered_at: string | null;
+  prize_photo_url: string | null;
 };
 
 export type Summary = {

@@ -143,12 +143,12 @@ export function useShareImage(url: string, name: string, title: string) {
 }
 
 /** Botón «Imagen» (atajo del resultado en el acta y en Inicio). */
-export function ShareImageButton({ url, name, title = "Imagen del resultado" }: { url: string; name: string; title?: string }) {
+export function ShareImageButton({ url, name, title = "Imagen del resultado", label = "Imagen", className = "btn-ghost px-3 py-1.5 text-sm" }: { url: string; name: string; title?: string; label?: string; className?: string }) {
   const { busy, ready, error, prepare, modal } = useShareImage(url, name, title);
   return (
     <>
-      <button type="button" onClick={() => prepare()} disabled={!!busy} className="btn-ghost px-3 py-1.5 text-sm">
-        <ImageDown size={15} className="text-rojo" /> {busy && !ready ? "Preparando…" : error && !ready ? "Reintentar imagen" : "Imagen"}
+      <button type="button" onClick={() => prepare()} disabled={!!busy} className={className}>
+        <ImageDown size={15} className="text-rojo" /> {busy && !ready ? "Preparando…" : error && !ready ? "Reintentar imagen" : label}
       </button>
       {modal}
     </>

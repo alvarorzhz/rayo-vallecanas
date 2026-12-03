@@ -388,6 +388,43 @@ describe("sorteo de la rifa", () => {
     await rejects(dani.db.rpc("lottery_draw_winner", { p_campaign_id: raffle.id }), /No tienes permiso/);
   });
 
+  test("4.51.0 · raffle_draws: todo el equipo ve el número y quién lo vendió; el comprador solo quien gestiona", async () => {
+    const c = await campaign({ kind: "raffle", shares: 30, sellers: ["dani"] });
+    await sale("dani", c.id, 2, { p_paid_cents: 1000 });
+    const gestor = await as("gestor"), javi = await as("javi");
+    ok(await gestor.db.from("lottery_campaigns").update({ status: "closed" }).eq("id", c.id));
+    ok(await gestor.db.rpc("lottery_draw_winner", { p_campaign_id: c.id, p_number: 2 }));
+    type Row = { id: string; winning_number: number; sold: boolean; seller_name: string | null; buyer_name: string | null; sold_count: number; raised_cents: number };
+    const mine = (ok(await gestor.db.rpc("raffle_draws")) as Row[]).find((r) => r.id === c.id)!;
+    assert.equal(mine.winning_number, 2);
+    assert.equal(mine.sold, true);
+    assert.ok(mine.buyer_name, "quien gestiona ve al comprador");
+    assert.equal(Number(mine.sold_count), 2);
+    assert.equal(Number(mine.raised_cents), 1000);
+    const player = (ok(await javi.db.rpc("raffle_draws", { p_campaign_id: c.id })) as Row[])[0];
+    assert.equal(player.winning_number, 2);
+    assert.ok(player.seller_name, "el jugador ve quién lo vendió");
+    assert.equal(player.buyer_name, null, "el jugador no ve al comprador");
+    const anon = await admin.rpc("raffle_draws", { p_campaign_id: c.id });
+    assert.equal((anon.data as Row[] | null)?.length ?? 0, 0, "sin sesión no sale nada");
+  });
+
+  test("4.51.0 · premio entregado: solo con la rifa sorteada, lo marca quien gestiona y quitarlo borra la foto", async () => {
+    const c = await campaign({ kind: "raffle", shares: 10, sellers: ["dani"] });
+    await sale("dani", c.id, 1);
+    const gestor = await as("gestor"), dani = await as("dani");
+    const now = new Date().toISOString();
+    await rejects(gestor.db.from("lottery_campaigns").update({ prize_delivered_at: now }).eq("id", c.id), /ya sorteada/);
+    ok(await gestor.db.from("lottery_campaigns").update({ status: "closed" }).eq("id", c.id));
+    ok(await gestor.db.rpc("lottery_draw_winner", { p_campaign_id: c.id, p_number: 1 }));
+    const touched = ok(await dani.db.from("lottery_campaigns").update({ prize_delivered_at: now }).eq("id", c.id).select("id")) as unknown[];
+    assert.equal(touched.length, 0, "un jugador no puede marcarlo");
+    ok(await gestor.db.from("lottery_campaigns").update({ prize_delivered_at: now, prize_photo_url: "https://x.test/f.jpg" }).eq("id", c.id));
+    ok(await gestor.db.from("lottery_campaigns").update({ prize_delivered_at: null }).eq("id", c.id));
+    const row = ok(await admin.from("lottery_campaigns").select("prize_delivered_at, prize_photo_url").eq("id", c.id).single()) as { prize_delivered_at: string | null; prize_photo_url: string | null };
+    assert.deepEqual(row, { prize_delivered_at: null, prize_photo_url: null });
+  });
+
   test("4.30.6 · con las ventas abiertas no se sortea: primero hay que cerrarlas", async () => {
     const c = await campaign({ kind: "raffle", shares: 20, sellers: ["dani"] });
     await sale("dani", c.id, 2);
