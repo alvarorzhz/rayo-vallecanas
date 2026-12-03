@@ -38,6 +38,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es" className={`${body.variable} ${display.variable} ${newsHead.variable} ${newsBody.variable}`}>
       <head>
+        {/* 4.49.1 · Las fotos (perfil, fichas) vienen de Supabase: abre la conexión mientras llega la página */}
+        {process.env.NEXT_PUBLIC_SUPABASE_URL && <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} />}
         {/* 4.19.0 · Apunta los fallos desde el primer momento (también el repintado de React al arrancar) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_SCRIPT }} />
         {/* 4.30.4 · Si la app no arranca en 15 s, lo apunta y ofrece reintentar o repararla */}
