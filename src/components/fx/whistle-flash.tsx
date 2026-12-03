@@ -2,7 +2,7 @@
 import { createPortal } from "react-dom";
 
 /**
- * 4.49.0 · Acta en vivo, al confirmar el final: suena el silbato (vibra con tres ondas) y el marcador pasa a
+ * 4.50.0 · Acta en vivo, al confirmar el final: suena el silbato (vibra con tres ondas) y el marcador pasa a
  * «FINAL» con un golpe dorado. Se queda mientras se guarda el acta; al terminar la app cambia de pantalla sola.
  */
 export function WhistleFlash({ score }: { score: string }) {

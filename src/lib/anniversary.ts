@@ -1,5 +1,5 @@
 /**
- * 4.49.0 · Aniversario en el club: años que se cumplen hoy desde «En el club desde» (joined_club_on),
+ * 4.50.0 · Aniversario en el club: años que se cumplen hoy desde «En el club desde» (joined_club_on),
  * o null si hoy no toca. Quien llegó un 29 de febrero lo celebra el 28 en los años no bisiestos.
  */
 export function clubYears(joined: string | null | undefined, today: string): number | null {

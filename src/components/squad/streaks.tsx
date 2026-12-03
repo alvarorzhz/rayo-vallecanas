@@ -2,7 +2,7 @@ import type { Streak } from "@/lib/streaks";
 import { StreakBolt } from "@/components/fx/streak-bolt";
 
 /** 4.20.0 · Rachas del jugador (debajo de Logros): las que están en marcha, en rojo; las cortadas, con su récord. */
-/** 4.49.0 · Las que están en marcha llevan un rayo que se carga la primera vez que se ven (por racha y número). */
+/** 4.50.0 · Las que están en marcha llevan un rayo que se carga la primera vez que se ven (por racha y número). */
 export function Streaks({ items, season, playerId }: { items: Streak[]; season: string; playerId: string }) {
   if (!items.length) return null;
   return (

@@ -2,7 +2,7 @@
 import { usePlayOnce } from "./play";
 
 /**
- * 4.49.0 · Inicio, el día que se cumplen años desde que llegó al club («En el club desde» de su ficha):
+ * 4.50.0 · Inicio, el día que se cumplen años desde que llegó al club («En el club desde» de su ficha):
  * una bufanda rojinegra que se despliega (la primera vez que lo ve ese día) y los años que lleva.
  */
 export function ClubAnniversary({ years, since, firstName, playKey }: { years: number; since: string; firstName: string; playKey: string }) {

@@ -6,6 +6,11 @@
 const VERSION = "rv-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
+// 4.49.1 · Fotos de perfil y de las fichas (Supabase). Cada subida tiene nombre nuevo, así que se guardan
+// para siempre en su propio cajón, que no se borra al cambiar de versión. Se queda con las últimas 300.
+const PHOTOS = "rv-fotos";
+const PHOTO_PATH = /\/storage\/v1\/object\/public\/(avatars|player-photos)\//;
+const PHOTO_MAX = 300;
 const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png"];
 
 self.addEventListener("install", (event) => {
@@ -16,7 +21,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION) && k !== PHOTOS).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -25,7 +30,10 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (PHOTO_PATH.test(url.pathname)) event.respondWith(photo(req));
+    return;
+  }
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
 
   if (url.pathname.startsWith("/_next/static/") || /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/.test(url.pathname)) {
@@ -45,6 +53,26 @@ self.addEventListener("fetch", (event) => {
 
   if (req.mode === "navigate") event.respondWith(navigate(req));
 });
+
+function photo(req) {
+  return caches.open(PHOTOS).then((c) =>
+    c.match(req).then(
+      (hit) =>
+        hit ||
+        // Se pide en modo CORS (Supabase lo permite) para guardar la foto de verdad y no una respuesta «opaca»,
+        // que en Chrome cuenta como ~7 MB de espacio cada una. Si falla, se pide como lo pediría el <img>.
+        fetch(req.url, { mode: "cors", credentials: "omit" }).catch(() => fetch(req)).then((res) => {
+          if (res.ok) {
+            c.put(req, res.clone())
+              .then(() => c.keys())
+              .then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.length - PHOTO_MAX)).map((k) => c.delete(k))))
+              .catch(() => {});
+          }
+          return res;
+        }),
+    ),
+  );
+}
 
 // 4.30.4 · Si la red no contesta en este tiempo, se enseña la última versión vista (o «Sin conexión», con botón
 // para reintentar) en vez de dejar la pantalla en blanco esperando.

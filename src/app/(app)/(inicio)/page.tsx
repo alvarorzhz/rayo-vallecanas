@@ -333,7 +333,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* Cumpleaños */}
       {bdayToday.map((b) => <BirthdayCard key={b.playerId} b={b} year={year} />)}
-      {/* 4.49.0 · Aniversario en el club (solo el suyo) */}
+      {/* 4.50.0 · Aniversario en el club (solo el suyo) */}
       {me && clubAnni && <ClubAnniversary years={clubAnni} since={fecha(me.player.joined_club_on)} firstName={firstName} playKey={`anni:${me.player_id}:${year}`} />}
       {bdaySoon.length > 0 && (
         <p className={`${bdayToday.length ? "-mt-3" : ""} mb-6 flex flex-wrap items-center gap-x-2 text-sm text-negro/70`}>

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { usePlayOnce } from "./play";
 
 /**
- * 4.49.0 · Venta recién registrada: el resguardo del boleto (lo que se lleva el comprador) se arranca por la
+ * 4.50.0 · Venta recién registrada: el resguardo del boleto (lo que se lleva el comprador) se arranca por la
  * línea de puntos y sale volando, y debajo aparecen los botones para mandarle el justificante. Una vez por venta y dispositivo, menos de 1 s.
  * Va encima de la tarjeta de la venta nueva (el padre, debajo de «¡Venta registrada!», tiene position relative) y no tapa los toques.
  */

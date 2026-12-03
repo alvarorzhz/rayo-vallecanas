@@ -2,7 +2,7 @@
 import { usePlayOnce } from "./play";
 
 /**
- * 4.49.0 · Aviso de «Movimiento guardado» de Finanzas con su hucha: con un ingreso caen tres monedas por la
+ * 4.50.0 · Aviso de «Movimiento guardado» de Finanzas con su hucha: con un ingreso caen tres monedas por la
  * ranura y la hucha da un saltito; con un gasto sale una moneda volando. Quieta con «reducir movimiento».
  */
 export function PiggyFlash({ kind, text, playKey }: { kind: "income" | "expense"; text: string; playKey: string | null }) {

@@ -41,7 +41,7 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [flash, setFlash] = useState<CardFlashInfo | null>(null);
-  // 4.49.0 · Silbato del final: sale al confirmar y se queda mientras se guarda el acta
+  // 4.50.0 · Silbato del final: sale al confirmar y se queda mientras se guarda el acta
   const [whistle, setWhistle] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {

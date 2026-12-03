@@ -11,7 +11,7 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
-    version: "4.49.0",
+    version: "4.50.0",
     date: "2026-12-03",
     title: "Más vida en la app",
     changes: [
@@ -24,6 +24,15 @@ export const CHANGELOG: Release[] = [
       { staff: "Al registrar una venta, el resguardo del boleto se arranca por la línea de puntos y sale volando; con la venta pagada entera, el justificante lleva el sello «PAGADO»." },
       { staff: "Finanzas: al guardar un ingreso caen monedas en la hucha; con un gasto sale una volando." },
       { staff: "Acta en vivo: al confirmar el final suena el silbato y sale el marcador final mientras se guarda el acta." },
+    ],
+  },
+  {
+    version: "4.49.1",
+    date: "2026-12-03",
+    title: "Fotos al momento",
+    changes: [
+      "Tu foto y las de las fichas salen al momento: la app las guarda en el móvil la primera vez que las ve y ya no las vuelve a descargar cada hora.",
+      { staff: "Las fotos de perfil y de ficha tenían caché de 1 hora en Supabase; al caducar, cada visita las pedía otra vez al servidor (1,4 s medido). Ahora el service worker las guarda en su propio cajón (rv-fotos, últimas 300, no se borra al cambiar de versión), las nuevas se suben con caché de un año y la app abre la conexión con Supabase mientras carga la página." },
     ],
   },
   {

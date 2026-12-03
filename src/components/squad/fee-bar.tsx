@@ -3,7 +3,7 @@ import { Ball } from "@/components/squad/ball";
 import { PaidStamp } from "@/components/fx/paid-stamp";
 
 /** Barra de lo pagado de la cuota, con el balón rodando hasta donde llega. */
-/** `stampId` (4.49.0): con la cuota pagada entera sale el sello «PAGADO» entre las dos cifras. */
+/** `stampId` (4.50.0): con la cuota pagada entera sale el sello «PAGADO» entre las dos cifras. */
 export function FeeBar({ due, paid, stampId }: { due: number | null; paid: number; stampId?: string }) {
   const pct = due ? Math.min(100, Math.round((paid / due) * 100)) : paid > 0 ? 100 : 0;
   return (

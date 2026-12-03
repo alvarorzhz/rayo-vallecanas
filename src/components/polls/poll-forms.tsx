@@ -18,7 +18,7 @@ type S = { error?: string; ok?: string } | undefined;
 export function VoteButtons({ action, mine, dark = false, compact = false }: { action: (vote: boolean) => Promise<S>; mine: boolean | null; dark?: boolean; compact?: boolean }) {
   const [choice, setChoice] = useState<boolean | null>(mine);
   const [state, setState] = useState<S>();
-  // 4.49.0 · Papeleta a la urna justo después de votar
+  // 4.50.0 · Papeleta a la urna justo después de votar
   const [dropped, setDropped] = useState(0);
   const [pending, start] = useTransition();
   function send(v: boolean) {

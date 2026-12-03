@@ -2,7 +2,7 @@
 import { usePlayOnce } from "./play";
 
 /**
- * 4.49.0 · Resultado sin goles en contra: chapa «Portería a cero» con un guante que baja y la atrapa.
+ * 4.50.0 · Resultado sin goles en contra: chapa «Portería a cero» con un guante que baja y la atrapa.
  * Se mueve la primera vez que se ve el resultado de ese partido en el dispositivo.
  */
 export function CleanSheet({ matchId, className = "" }: { matchId: string; className?: string }) {

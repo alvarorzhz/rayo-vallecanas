@@ -4,7 +4,7 @@ import { firstTime } from "./once";
 import { reducedMotion } from "./play";
 
 /**
- * 4.49.0 · Sello dorado «PAGADO» (cuota o venta pagada del todo). Se ve siempre quieto; cae de golpe la primera
+ * 4.50.0 · Sello dorado «PAGADO» (cuota o venta pagada del todo). Se ve siempre quieto; cae de golpe la primera
  * vez que este dispositivo la ve pagada o justo cuando se acaba de pagar con la pantalla abierta.
  */
 export function PaidStamp({ id, paid, className = "", label = "Pagado" }: { id: string; paid: boolean; className?: string; label?: string }) {

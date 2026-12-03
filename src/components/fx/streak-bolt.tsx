@@ -6,7 +6,7 @@ import { reducedMotion } from "./play";
 const BOLT = "M14 1 3 18h7l-2 13 13-18h-7z";
 
 /**
- * 4.49.0 · Racha en marcha: un rayo que se carga de dorado de abajo arriba y da un fogonazo. Una vez por racha
+ * 4.50.0 · Racha en marcha: un rayo que se carga de dorado de abajo arriba y da un fogonazo. Una vez por racha
  * y número (si la racha crece, vuelve a salir), cuando se ve en pantalla. Nada en bucle.
  */
 export function StreakBolt({ id, size = 26 }: { id: string; size?: number }) {

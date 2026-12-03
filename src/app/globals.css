@@ -1430,7 +1430,7 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
   background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--color-rojo) 16%, transparent) 5px 7px);
 }
 
-/* 4.49.0 · Más animaciones cortas (components/fx): boleto arrancado, sello PAGADO, hucha, silbato, urna,
+/* 4.50.0 · Más animaciones cortas (components/fx): boleto arrancado, sello PAGADO, hucha, silbato, urna,
    racha, aniversario y portería a cero. Solo transform/opacity/clip-path, una vez y < 1 s; quietas con
    «reducir movimiento». Lo de fuera del @media es cómo quedan en reposo. */
 .paid-stamp {

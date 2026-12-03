@@ -22,7 +22,7 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
 }) {
   const [choice, setChoice] = useState<string | null>(mine);
   const [state, setState] = useState<S>();
-  // 4.49.0 · Papeleta a la urna justo después de votar
+  // 4.50.0 · Papeleta a la urna justo después de votar
   const [dropped, setDropped] = useState(0);
   const [pending, start] = useTransition();
   async function send(id: string) {

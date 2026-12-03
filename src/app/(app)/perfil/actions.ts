@@ -5,6 +5,9 @@ import { getSession } from "@/lib/session";
 
 export type AvatarState = { error?: string; ok?: string } | undefined;
 
+// 4.49.1 · Cada foto tiene nombre propio (foto-<hora>), así que no cambia nunca: se guarda en caché un año
+// (antes 1 hora, y al caducar el móvil volvía a bajarla de Supabase, 1-2 s).
+const PHOTO_CACHE = "31536000";
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 export async function uploadAvatar(_: AvatarState, form: FormData): Promise<AvatarState> {
@@ -17,7 +20,7 @@ export async function uploadAvatar(_: AvatarState, form: FormData): Promise<Avat
 
   const supabase = await createClient();
   const path = `${s.user.id}/foto-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true });
+  const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true, cacheControl: PHOTO_CACHE });
   if (error) return { error: "No se pudo subir la foto: " + error.message };
   const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
 
