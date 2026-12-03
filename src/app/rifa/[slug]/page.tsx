@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CalendarDays, FileDown, HandHeart, Lock, LockOpen, ShieldCheck, Ticket, Trophy } from "lucide-react";
+import { CalendarDays, Dices, FileDown, HandHeart, Lock, LockOpen, Radio, ShieldCheck, Ticket, Trophy } from "lucide-react";
 import { euros, fecha, fechaLarga } from "@/lib/format";
 import { DRAW_MODE_LABEL, lastClose, reservedMap, type RafflePublicEvent } from "@/lib/lottery/public";
 import { CheckNumberForm, CopyButton, VerifyFingerprint } from "@/components/lottery/public-raffle";
@@ -171,6 +171,8 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
             </p>
           </div>
 
+          <HowItWorks drawDate={r.draw_date} />
+
           {r.events.length ? (
             <ol className="space-y-3 border-l-2 border-black/10 pl-4">
               {r.events.map((e, i) => <EventItem key={i} e={e} />)}
@@ -211,6 +213,78 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
         </footer>
       </div>
     </main>
+  );
+}
+
+/** 4.46.3 · El procedimiento del sorteo, contado tal y como lo hace la app (lottery_draw_winner y el acta en
+ *  lottery_raffle_events): solo con las ventas cerradas, al azar entre los vendidos o con el número sacado en directo,
+ *  una sola vez y sin poder cambiarlo. Si cambia cómo se sortea en la base de datos, hay que cambiar este texto. */
+function HowItWorks({ drawDate }: { drawDate: string | null }) {
+  const day = drawDate ? <>El <b>{fechaLarga(drawDate)}</b></> : <>El día del sorteo</>;
+  return (
+    <div className="space-y-4 rounded-xl bg-gris p-4 text-sm text-negro/80">
+      <h3 className="text-base font-bold text-negro">Cómo se hace el sorteo, paso a paso</h3>
+
+      <Phase title="1 · Mientras está a la venta">
+        <Step>Cada número se vende <b>una sola vez</b>. La app no deja vender un número que ya está vendido.</Step>
+        <Step>Al comprar recibes un justificante con tu número y una <b>referencia</b>. Con ella puedes comprobar aquí arriba, en
+          «Comprueba tu número», que tu número está registrado y pagado.</Step>
+        <Step>En la lista de números de esta página ves en todo momento cuáles están vendidos y cuáles libres (nunca a quién).</Step>
+      </Phase>
+
+      <Phase title="2 · Antes del sorteo: se cierran las ventas">
+        <Step>Un gestor del club <b>cierra las ventas</b>. La app no deja hacer el sorteo sin este paso.</Step>
+        <Step>Al cerrar, la lista de números vendidos queda <b>congelada</b> y se calcula su <b>huella digital</b>. Se publica
+          aquí abajo, en el acta, con la fecha y la hora y quién cerró. Si se añadiera o quitara una sola venta, la huella sería
+          otra y se notaría.</Step>
+        <Step>Si hiciera falta reabrir las ventas, también queda en el acta. Al volver a cerrar se guardan una lista y una huella
+          nuevas, y el sorteo se hace con la última.</Step>
+        <Step>Juegan <b>todos los números vendidos de esa lista</b>, también si alguno está pendiente de pago. Los números sin
+          vender y los anulados <b>no juegan</b>.</Step>
+      </Phase>
+
+      <Phase title="3 · El sorteo">
+        <Step>{day}, un gestor del club saca el número ganador de una de estas dos formas:</Step>
+        <li className="flex gap-2 pl-1">
+          <Dices size={16} className="mt-0.5 shrink-0 text-rojo" aria-hidden />
+          <span><b>Al azar con la app.</b> El gestor pulsa «Sortear al azar» y la app elige ella sola un número de entre los
+            vendidos de la lista cerrada. Todos tienen <b>la misma probabilidad</b>, nadie puede elegir cuál sale y un número sin
+            vender no puede salir.</span>
+        </li>
+        <li className="flex gap-2 pl-1">
+          <Radio size={16} className="mt-0.5 shrink-0 text-rojo" aria-hidden />
+          <span><b>En directo.</b> El número se saca a la vista de todos (con bombo o papeletas, por ejemplo) y el gestor apunta en
+            la app el número que ha salido.</span>
+        </li>
+        <Step>El sorteo se hace <b>una sola vez</b>: en cuanto hay número ganador, la app no deja sortear de nuevo ni cambiarlo.</Step>
+      </Phase>
+
+      <Phase title="4 · Después del sorteo">
+        <Step>El número ganador aparece arriba del todo en esta página y en el <b>acta</b>, con la fecha, la hora, la forma en que
+          se sorteó y quién lo registró. El acta no se puede modificar y se puede descargar en PDF.</Step>
+        <Step>Aquí solo se publica el número, nunca el nombre. Si es el tuyo, el club se pondrá en contacto contigo; también
+          puedes comprobarlo con la referencia de tu justificante.</Step>
+        <Step>Cuando se sortea, también se publica aquí cuánto se ha recaudado.</Step>
+      </Phase>
+    </div>
+  );
+}
+
+function Phase({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-rojo">{title}</h4>
+      <ul className="space-y-1.5">{children}</ul>
+    </section>
+  );
+}
+
+function Step({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex gap-2 pl-1">
+      <span className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-negro/60" aria-hidden />
+      <span>{children}</span>
+    </li>
   );
 }
 

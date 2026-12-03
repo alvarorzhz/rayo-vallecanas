@@ -8,6 +8,14 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.46.3",
+    date: "2026-12-03",
+    title: "Cómo se hace el sorteo",
+    changes: [
+      "En la web pública de cada rifa, el apartado de transparencia explica paso a paso cómo se hace el sorteo: ventas cerradas antes de sortear, qué números juegan, las dos formas de sacar el ganador (al azar con la app o en directo) y que el resultado queda en el acta sin poder cambiarse.",
+    ],
+  },
+  {
     version: "4.46.2",
     date: "2026-12-02",
     title: "Más ligera en el móvil",
