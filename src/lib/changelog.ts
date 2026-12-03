@@ -2,11 +2,27 @@
  * Registro de versiones de la app. La primera entrada es la versión actual.
  * Al publicar cambios: añadir una entrada arriba y subir "version" en package.json.
  * Versionado: MAYOR.MENOR.PARCHE (nueva fase o cambio grande · nueva función · arreglo).
+ * 4.47.0 · Los cambios que ven los jugadores van en palabras de jugador (qué notan ellos). Lo técnico (consultas,
+ * KB, base de datos, memoria) va en `{ staff: "…" }`; si no queda nada para ellos, Novedades les pone «Arreglos y
+ * mejoras por dentro».
  */
 import { pickRelease, type Release } from "./changelog-core.ts";
 export { announceWindow, changeText, visibleChanges, type Change, type Release } from "./changelog-core.ts";
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "4.47.0",
+    date: "2026-12-03",
+    title: "Se lee mejor",
+    changes: [
+      "Letra más grande en las etiquetas pequeñas (cromos, cifras, barra de abajo, cuentas atrás) y grises más oscuros: todo se lee mejor en el móvil y a pleno sol.",
+      "La franja roja de las tarjetas negras ya no pasa por encima de los textos ni de los botones en las tarjetas largas (votaciones, convocatoria con la porra, hitos del partido): se queda arriba y se funde.",
+      "«Cerrar sesión» ya no está en la cabecera del móvil, a un toque de tu foto: ahora está al final de Mi perfil. En el ordenador sigue abajo en el menú.",
+      "Más fácil de tocar con el dedo: las bolitas de la racha, los + y − de la porra, la flecha de las votaciones de Inicio, tu foto y los filtros de Plantilla.",
+      "El Rayo se llama «Rayo» en los marcadores cortos, como en la porra (antes salía «RVA»).",
+      { staff: "Novedades cuenta a los jugadores lo que notan ellos; los detalles técnicos de cada versión solo los ven gestores y superadministradores." },
+    ],
+  },
   {
     version: "4.46.6",
     date: "2026-12-03",
@@ -21,8 +37,9 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-03",
     title: "Si algo falla, se avisa",
     changes: [
-      "Si la base de datos no puede guardar o leer algo importante, la app ahora lo dice en vez de hacer como si nada. Por ejemplo, al anular una entrega de dinero de un vendedor, al quitar un escudo o un logo, o en el saldo y los informes de Finanzas.",
-      "Las exportaciones a Excel de sorteos y Finanzas ya no pueden salir incompletas sin avisar: si falla una parte, sale un error y se puede repetir.",
+      "Si algo no se puede guardar, la app te lo dice en vez de hacer como si nada, y puedes repetirlo.",
+      { staff: "Por ejemplo, al anular una entrega de dinero de un vendedor, al quitar un escudo o un logo, o en el saldo y los informes de Finanzas." },
+      { staff: "Las exportaciones a Excel de sorteos y Finanzas ya no pueden salir incompletas sin avisar: si falla una parte, sale un error y se puede repetir." },
       { staff: "Al dar acceso a alguien, si no se puede marcar su contraseña como provisional, la app lo avisa para generar otra." },
       { staff: "Lo accesorio (registros de uso, marcas de «ya avisado», tareas automáticas) no corta nada, pero los fallos quedan apuntados en el registro del servidor." },
     ],
@@ -32,7 +49,8 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-03",
     title: "Pantallas que esperan menos",
     changes: [
-      "Cada pantalla comprueba tu sesión, tus permisos y los mandos de la app con una sola petición en vez de cuatro, así que tarda menos en abrirse, sobre todo cuando la conexión va justa.",
+      "Las pantallas se abren un poco antes, sobre todo cuando hay poca cobertura.",
+      { staff: "Por dentro: la sesión, los permisos y los mandos de la app se comprueban con una sola petición en vez de cuatro." },
     ],
   },
   {
@@ -51,8 +69,8 @@ export const CHANGELOG: Release[] = [
       "La app se abre antes: el escudo de carga se quita en cuanto la app está lista, sin esperar a que bajen todas las fotos.",
       "Plantilla, Estadísticas y la ficha del jugador ya no gastan batería mientras las miras: el brillo de los cromos se ve igual pero lo mueve la tarjeta gráfica.",
       "El día de partido, el destello del título de la portada pasa tres veces y se queda quieto.",
-      "Cada pantalla descarga menos código (unos 45 KB menos): el historial de versiones, la sorpresa de madrugada y la presentación de fichajes solo se descargan cuando hacen falta.",
-      "En listas muy largas, a partir de la tarjeta 30 ya no se animan al hacer scroll, para que el iPhone no se quede sin memoria.",
+      { staff: "Cada pantalla descarga menos código (unos 45 KB menos): el historial de versiones, la sorpresa de madrugada y la presentación de fichajes solo se descargan cuando hacen falta." },
+      { staff: "En listas muy largas, a partir de la tarjeta 30 ya no se animan al hacer scroll, para que el iPhone no se quede sin memoria." },
     ],
   },
   {
@@ -81,7 +99,7 @@ export const CHANGELOG: Release[] = [
     title: "Novedades más ligera",
     quiet: true,
     changes: [
-      "Novedades enseña enteras las últimas versiones y deja las anteriores plegadas por tandas (4.40 a 4.49, 4.30 a 4.39…): toca una para abrirla. Con más de 160 versiones a la vez, el iPhone podía quedarse sin memoria y avisar de que la página había fallado repetidamente.",
+      "Novedades enseña enteras las últimas versiones y deja las anteriores plegadas por tandas (4.40 a 4.49, 4.30 a 4.39…): toca una para abrirla. Así ya no se cierra sola en el iPhone.",
     ],
   },
   {

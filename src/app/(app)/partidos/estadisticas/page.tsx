@@ -196,7 +196,7 @@ function Balance({ rec, rank, last }: { rec: Rec; rank: { pos: number; total: nu
           {rank && (
             <div className="ml-auto rounded-2xl bg-dorado px-3 py-1.5 text-center text-negro shadow-[0_6px_16px_-8px_rgba(213,175,50,0.9)]">
               <div className="sport text-3xl font-black italic leading-none">{rank.pos}º</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider">de {rank.total} {rank.label ? `· ${rank.label}` : "en liga"}</div>
+              <div className="text-[11px] font-bold uppercase tracking-wider">de {rank.total} {rank.label ? `· ${rank.label}` : "en liga"}</div>
             </div>
           )}
         </div>
@@ -227,7 +227,7 @@ function Balance({ rec, rank, last }: { rec: Rec; rank: { pos: number; total: nu
             <div className={`sport text-2xl font-black italic leading-none ${diff > 0 ? "text-green-400" : diff < 0 ? "text-[#ff6b6b]" : "text-white"}`}>
               {diff > 0 ? `+${diff}` : diff < 0 ? `−${-diff}` : "0"}
             </div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-white/60">diferencia</div>
+            <div className="mt-1 text-[11px] uppercase tracking-wider text-white/60">diferencia</div>
           </div>
           <div className="rounded-xl bg-white/[0.07] px-2.5 py-2 text-right">
             <div className="sport text-3xl font-black italic leading-none tabular-nums">{rec.ga}</div>
@@ -313,7 +313,7 @@ function Leader({ title, what, icon, list, unit, line, share, ss }: {
           {rest.map((x) => (
             <li key={x.row.id}>
               <Link href={`/plantilla/${x.row.player_id}?temporada=${ss}`} className="flex items-center gap-2.5 rounded-lg py-1.5 transition hover:bg-gris">
-                <span className="sport w-5 text-center text-lg font-black italic text-negro/45">{x.pos}</span>
+                <span className="sport w-5 text-center text-lg font-black italic text-negro/60">{x.pos}</span>
                 <Jersey number={x.row.number} goalkeeper={lineOf(x.row.position) === "GK"} size={24} />
                 <span className="w-24 min-w-0 truncate font-bold">{shirtName(x.row.player)}</span>
                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
@@ -345,7 +345,7 @@ function Mini({ title, what, icon, list, foot, fmt, tone, ss }: {
     <section className="anim-rise relative overflow-hidden rounded-2xl bg-white p-3 ring-1 ring-black/5">
       <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${TONE[tone]}`} />
       <h3 className="sport flex items-center gap-1.5 text-base font-black uppercase italic leading-none">{icon}{title}</h3>
-      <p className="mt-1 min-h-[2rem] text-[11px] leading-tight text-negro/60">{what}</p>
+      <p className="mt-1 min-h-[2rem] text-xs leading-tight text-negro/60">{what}</p>
       <Link href={`/plantilla/${top.row.player_id}?temporada=${ss}`} className="group mt-1.5 flex items-center gap-1.5">
         <Jersey number={top.row.number} goalkeeper={lineOf(top.row.position) === "GK"} size={26} />
         <span className="min-w-0 flex-1 truncate font-bold group-hover:text-rojo">
@@ -371,7 +371,7 @@ function Cards({ list, ss }: { list: Ranked<Row>[]; ss: string }) {
     <section className="anim-rise relative col-span-2 overflow-hidden rounded-2xl bg-white p-3 ring-1 ring-black/5 xl:col-span-1">
       <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-yellow-400" />
       <h3 className="sport flex items-center gap-1.5 text-base font-black uppercase italic leading-none"><RefCard /> Tarjetas</h3>
-      <p className="mt-1 text-[11px] leading-tight text-negro/60">amarillas y rojas de la temporada</p>
+      <p className="mt-1 text-xs leading-tight text-negro/60">amarillas y rojas de la temporada</p>
       <ol className="mt-1.5 space-y-1">
         {list.map((x) => (
           <li key={x.row.id}>
@@ -416,7 +416,7 @@ function Seasons({ history, season }: { history: { season: string; r: Rec; best:
               </div>
               <div className="text-right">
                 <div className="sport text-3xl font-black italic leading-none">{h.r.points}</div>
-                <div className="text-[10px] uppercase tracking-wider text-negro/60">{plural(h.r.points, "punto", "puntos")}</div>
+                <div className="text-[11px] uppercase tracking-wider text-negro/60">{plural(h.r.points, "punto", "puntos")}</div>
               </div>
             </div>
           </li>

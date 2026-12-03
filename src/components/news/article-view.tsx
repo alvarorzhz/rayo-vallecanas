@@ -129,8 +129,8 @@ function PlayerCard({ a, p }: { a: ArticleCard; p: PlayerLine }) {
         <p className="mt-1 text-xs font-bold uppercase tracking-wider text-white/60">{p.number != null ? `Dorsal ${p.number} · ` : ""}{p.position}</p>
       </div>
       <div className="flex shrink-0 gap-3 text-center">
-        <div><p className="sport text-2xl font-black leading-none text-dorado">{p.apps}</p><p className="text-[10px] font-bold uppercase text-white/60">Partidos</p></div>
-        <div><p className="sport text-2xl font-black leading-none text-dorado">{p.goals}</p><p className="text-[10px] font-bold uppercase text-white/60">Goles</p></div>
+        <div><p className="sport text-2xl font-black leading-none text-dorado">{p.apps}</p><p className="text-[11px] font-bold uppercase text-white/60">Partidos</p></div>
+        <div><p className="sport text-2xl font-black leading-none text-dorado">{p.goals}</p><p className="text-[11px] font-bold uppercase text-white/60">Goles</p></div>
       </div>
     </div>
   );

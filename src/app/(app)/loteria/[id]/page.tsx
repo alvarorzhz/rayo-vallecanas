@@ -218,7 +218,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             c.winning_number ? (
               <div className="flex flex-wrap items-center gap-4">
                 <div className="rounded-xl bg-dorado px-4 py-2 text-center text-negro">
-                  <div className="text-[10px] font-bold tracking-[0.3em]">GANADOR</div>
+                  <div className="text-[11px] font-bold tracking-[0.3em]">GANADOR</div>
                   <div className="font-mono text-3xl font-black">{c.winning_number}</div>
                 </div>
                 {winner?.sale_id ? (

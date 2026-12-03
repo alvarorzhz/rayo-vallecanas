@@ -117,7 +117,7 @@ export function MvpSection({ m, board, pool, canEdit, canClose = false, gala = n
             const p = by.get(r.id);
             return (
               <li key={r.id} className="flex items-center gap-2 text-sm">
-                <span className="sport w-5 shrink-0 text-center font-black text-negro/50">{i + 1}</span>
+                <span className="sport w-5 shrink-0 text-center font-black text-negro/60">{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
                     <span className={`truncate font-bold ${r.id === board.winner_id ? "text-negro" : "text-negro/80"}`}>{r.id === board.winner_id && "⭐ "}{p ? shirtName(p.player) : "?"}</span>

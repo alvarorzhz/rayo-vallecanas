@@ -64,7 +64,7 @@ export function InterviewAnswers({ action, name, photo, questions, status: initi
               <span className="sport shrink-0 text-rojo">{i + 1}.</span> <span>{x.q}</span>
             </label>
             {locked ? (
-              <p className={`news-body mt-2 whitespace-pre-line ${answers[i]?.trim() ? "text-negro/80" : "italic text-negro/45"}`}>{answers[i]?.trim() || "Sin contestar"}</p>
+              <p className={`news-body mt-2 whitespace-pre-line ${answers[i]?.trim() ? "text-negro/80" : "italic text-negro/60"}`}>{answers[i]?.trim() || "Sin contestar"}</p>
             ) : (
               <textarea id={`a-${i}`} rows={3} maxLength={MAX_ANSWER} value={answers[i]} onChange={(e) => setAnswers(answers.map((v, j) => (j === i ? e.target.value : v)))}
                 className="input news-body mt-2 !text-base" placeholder="Tu respuesta…" />

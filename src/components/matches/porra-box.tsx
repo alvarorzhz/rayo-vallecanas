@@ -10,7 +10,7 @@ type Score = { goals_for: number; goals_against: number } | null;
 
 /** Un marcador con − y + (goles de un equipo). */
 function Stepper({ value, onChange, label, dark, disabled }: { value: number; onChange: (n: number) => void; label: string; dark: boolean; disabled: boolean }) {
-  const btn = `grid h-9 w-9 place-items-center rounded-full ring-1 transition active:scale-90 disabled:opacity-40 ${dark ? "bg-white/10 ring-white/20 hover:bg-white/20" : "bg-white ring-black/15 hover:ring-negro/40"}`;
+  const btn = `hit grid h-10 w-10 place-items-center rounded-full ring-1 transition active:scale-90 disabled:opacity-40 ${dark ? "bg-white/10 ring-white/20 hover:bg-white/20" : "bg-white ring-black/15 hover:ring-negro/40"}`;
   return (
     <div className="flex items-center gap-1.5" role="group" aria-label={`Goles de ${label}`}>
       <button type="button" className={btn} disabled={disabled || value <= 0} onClick={() => onChange(value - 1)} aria-label={`Un gol menos para ${label}`}><Minus size={16} /></button>
@@ -67,7 +67,7 @@ export function PorraBox({ action, mine, rival, isHome, count, dark = false }: {
         </button>
       </div>
       {state?.error && <p className="mt-2 text-sm font-semibold text-rojo">{state.error}</p>}
-      <p className={`mt-2 text-[11px] ${muted}`}>3 puntos si clavas el resultado y 1 si aciertas quién gana o el empate. Los de los demás se ven al empezar el partido.</p>
+      <p className={`mt-2 text-xs ${muted}`}>3 puntos si clavas el resultado y 1 si aciertas quién gana o el empate. Los de los demás se ven al empezar el partido.</p>
     </div>
   );
 }

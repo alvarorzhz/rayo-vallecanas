@@ -10,7 +10,7 @@ export function PasswordInput({ id, name, autoComplete, minLength }: { id: strin
       <input id={id} name={name} type={show ? "text" : "password"} autoComplete={autoComplete} minLength={minLength} required
         autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input pr-12" />
       <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Ocultar la contraseña" : "Ver la contraseña"} aria-pressed={show}
-        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-negro/45 hover:text-rojo">
+        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-negro/60 hover:text-rojo">
         {show ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
       </button>
     </div>

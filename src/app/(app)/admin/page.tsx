@@ -136,7 +136,7 @@ export default async function OfficeDesk() {
                 {f.detail && <p className="mt-1.5 truncate text-xs text-negro/65">{f.detail}</p>}
                 {f.parts && (
                   <p className="mt-2 flex flex-wrap gap-1">
-                    {f.parts.map((p) => <span key={p} className="rounded-full bg-gris px-2 py-0.5 text-[11px] font-bold text-negro/70">{p}</span>)}
+                    {f.parts.map((p) => <span key={p} className="rounded-full bg-gris px-2 py-0.5 text-xs font-bold text-negro/70">{p}</span>)}
                   </p>
                 )}
               </div>

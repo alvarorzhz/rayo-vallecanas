@@ -156,7 +156,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
         <div className="flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5">
           {([["cromos", "Cromos", LayoutGrid], ["campo", "Campo", Shirt], ["lista", "Lista", List]] as const).map(([v, label, Icon]) => (
             <Link key={v} href={link({ vista: v })}
-              className={`sport flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-black transition ${view === v ? "tab-on bg-negro text-white" : "text-negro/60 hover:text-negro"}`}>
+              className={`sport flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-black transition ${view === v ? "tab-on bg-negro text-white" : "text-negro/60 hover:text-negro"}`}>
               <Icon size={15} /> {label}
             </Link>
           ))}
@@ -165,7 +165,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
           <div className="flex gap-1" role="group" aria-label="Ordenar">
             {SQUAD_ORDERS.map((o) => (
               <Link key={o.key} href={link({ orden: o.key })} aria-current={order === o.key ? "true" : undefined}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${order === o.key ? "tab-on bg-negro text-white" : "bg-white text-negro/70 ring-1 ring-black/10 hover:ring-negro/30"}`}>
+                className={`rounded-full px-3 py-2 text-xs font-bold transition ${order === o.key ? "tab-on bg-negro text-white" : "bg-white text-negro/70 ring-1 ring-black/10 hover:ring-negro/30"}`}>
                 {o.label}
               </Link>
             ))}
@@ -175,7 +175,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap gap-1">
             {seasons.map((t) => (
               <Link key={t} href={link({ temporada: seasonSlug(t) })}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
+                className={`rounded-lg px-2.5 py-2 text-xs font-bold ring-1 ${t === season ? "bg-rojo text-white ring-rojo" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
                 {t}
               </Link>
             ))}
@@ -296,7 +296,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
 function Chip({ href, on, dot, children }: { href: string; on: boolean; dot?: string; children: React.ReactNode }) {
   return (
     <Link href={href}
-      className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold transition ${on ? "tab-on bg-negro text-white" : "bg-white text-negro/70 ring-1 ring-black/10 hover:ring-negro/30"}`}>
+      className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition ${on ? "tab-on bg-negro text-white" : "bg-white text-negro/70 ring-1 ring-black/10 hover:ring-negro/30"}`}>
       {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}{children}
     </Link>
   );

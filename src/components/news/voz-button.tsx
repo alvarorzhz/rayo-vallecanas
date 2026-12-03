@@ -41,7 +41,7 @@ export function VozButton({ latest }: { latest: string | null }) {
       href="/la-voz"
       aria-label={fresh ? `${NEWS_NAME}: hay noticias nuevas` : NEWS_NAME}
       data-tour="/la-voz"
-      className="voz-btn relative flex h-8 items-center gap-1 whitespace-nowrap rounded-md border-b-[3px] border-rojo bg-white px-2 text-negro shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-transform active:scale-95"
+      className="voz-btn hit relative flex h-8 items-center gap-1 whitespace-nowrap rounded-md border-b-[3px] border-rojo bg-white px-2 text-negro shadow-[0_2px_6px_rgba(0,0,0,0.35)] transition-transform active:scale-95"
     >
       <span className="news-head text-[15px] font-black leading-none">La Voz</span>
       <span aria-hidden className="text-sm leading-none text-dorado max-[359px]:hidden">⚡</span>

@@ -109,7 +109,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
                 <div key={k} className="anim-score rounded-2xl bg-white/5 p-3 ring-1 ring-white/10" style={{ animationDelay: `${i * 90}ms` }}>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-white/60">{k}</div>
                   <div className="sport text-4xl font-black leading-none text-white"><CountUp value={v} /></div>
-                  {hint && <div className="mt-1 text-[11px] font-bold text-dorado">{hint}</div>}
+                  {hint && <div className="mt-1 text-xs font-bold text-dorado">{hint}</div>}
                 </div>
               ))}
             </div>
@@ -161,7 +161,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
             <div className="grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
               {([["PJ", team.played], ["V", team.W], ["E", team.D], ["D", team.L], ["GF", team.gf], ["GC", team.ga]] as [string, number][]).map(([k, v]) => (
                 <div key={k} className="rounded-xl bg-gris/60 py-2">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-negro/60">{k}</div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-negro/60">{k}</div>
                   <div className="sport text-2xl font-black tabular-nums">{v}</div>
                 </div>
               ))}

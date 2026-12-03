@@ -82,7 +82,7 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
             { k: "Resultado", v: euros(result), icon: <Scale size={14} aria-hidden />, tone: result >= 0 ? "text-dorado" : "text-red-400" },
           ].map((x, i) => (
             <div key={x.k} className="anim-rise px-3 py-3 sm:px-5" style={{ animationDelay: `${150 + i * 70}ms` }}>
-              <dt className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${x.tone}`}>{x.icon} {x.k}</dt>
+              <dt className={`flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider ${x.tone}`}>{x.icon} {x.k}</dt>
               <dd className="sport mt-0.5 text-lg leading-tight font-black tabular-nums sm:text-2xl">{x.v}</dd>
             </div>
           ))}

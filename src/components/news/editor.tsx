@@ -462,7 +462,7 @@ export function NewsEditor({ action, promptFor, draftWithAi, suggestQuestions, a
             <div className="paper min-h-40 rounded-xl p-4 ring-1 ring-black/10">
               {title && <p className="news-head text-2xl font-black leading-tight">{title}</p>}
               {summary && <p className="news-body mt-2 text-lg text-[#141210]/80">{summary}</p>}
-              {body ? <ArticleBody body={body} drop={kind !== "comunicado"} /> : <p className="text-sm text-negro/50">Aún no hay texto.</p>}
+              {body ? <ArticleBody body={body} drop={kind !== "comunicado"} /> : <p className="text-sm text-negro/60">Aún no hay texto.</p>}
             </div>
           )}
         </div>
@@ -640,7 +640,7 @@ function InterviewBox({ player, interview: iv, questions, setQuestions, aiReady,
           {iv.questions.map((x, i) => (
             <div key={i} className="text-sm">
               <p className="font-bold">{x.q}</p>
-              <p className={x.a ? "news-body whitespace-pre-line text-negro/80" : "italic text-negro/45"}>{x.a || "Sin contestar"}</p>
+              <p className={x.a ? "news-body whitespace-pre-line text-negro/80" : "italic text-negro/60"}>{x.a || "Sin contestar"}</p>
             </div>
           ))}
           <button type="button" onClick={onUseAnswers} className="btn-primary mt-1"><Wand2 size={18} /> Meter las respuestas en el texto</button>
@@ -655,7 +655,7 @@ function InterviewBox({ player, interview: iv, questions, setQuestions, aiReady,
           <li key={i} className="flex items-start gap-2">
             <span className="sport mt-2 w-5 shrink-0 text-right text-sm font-black text-rojo">{i + 1}</span>
             <textarea rows={2} maxLength={MAX_QUESTION} value={q} onChange={(e) => set(i, e.target.value)} aria-label={`Pregunta ${i + 1}`} className="input min-h-0 flex-1 !py-2 text-sm" placeholder="¿Cómo llegaste al Rayo?" />
-            <button type="button" onClick={() => setQuestions(questions.filter((_, j) => j !== i))} aria-label={`Quitar la pregunta ${i + 1}`} className="mt-1.5 rounded-full p-1.5 text-negro/50 hover:bg-gris hover:text-rojo"><X size={16} /></button>
+            <button type="button" onClick={() => setQuestions(questions.filter((_, j) => j !== i))} aria-label={`Quitar la pregunta ${i + 1}`} className="mt-1.5 rounded-full p-1.5 text-negro/60 hover:bg-gris hover:text-rojo"><X size={16} /></button>
           </li>
         ))}
       </ol>

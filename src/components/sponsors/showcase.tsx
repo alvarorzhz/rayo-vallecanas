@@ -9,7 +9,7 @@ export function SponsorStrip({ sponsors }: { sponsors: Showcase[] }) {
   if (!shown.length) return null;
   return (
     <aside aria-label="Patrocinadores" className="mt-10 mb-2 flex flex-col items-center gap-3">
-      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-negro/40">Con el apoyo de</span>
+      <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-negro/40">Con el apoyo de</span>
       <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
         {shown.map((s) => {
           // eslint-disable-next-line @next/next/no-img-element

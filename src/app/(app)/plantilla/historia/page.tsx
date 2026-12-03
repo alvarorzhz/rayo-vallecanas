@@ -117,7 +117,7 @@ export default async function HistoryPage() {
                           ["Tarjetas", totals.yellows + totals.reds],
                         ].map(([k, v]) => (
                           <div key={k} className="anim-score rounded-xl bg-gris p-2.5">
-                            <div className="text-[10px] font-bold uppercase tracking-wider text-negro/65">{k}</div>
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-negro/65">{k}</div>
                             <div className="sport text-2xl font-black leading-none">{v}</div>
                           </div>
                         ))}

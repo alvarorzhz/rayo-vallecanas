@@ -15,7 +15,7 @@ function RankChip({ r, dark = false, className = "" }: { r: Rank; dark?: boolean
   const zone = r.zone?.color;
   return (
     <span title={`${ordinal(r.pos)} de ${r.total} en la liga con ${pts(r.points)}${r.zone ? ` · zona de ${r.zone.label}` : ""}`}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums ${dark ? "bg-black/60 text-white ring-1 ring-white/20" : "bg-dorado/20 text-negro ring-1 ring-dorado/40"} ${className}`}>
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold leading-none tabular-nums ${dark ? "bg-black/60 text-white ring-1 ring-white/20" : "bg-dorado/20 text-negro ring-1 ring-dorado/40"} ${className}`}>
       {zone && <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: zone }} />}
       <span className="sport font-black">{ordinal(r.pos)}</span>
       <span aria-hidden className="opacity-50">·</span>
@@ -28,7 +28,7 @@ function RankChip({ r, dark = false, className = "" }: { r: Rank; dark?: boolean
 export function OutcomeDot({ m, size = "md", title = true }: { m: MatchRow; size?: "sm" | "md"; title?: boolean }) {
   const o = outcomeOf(m);
   if (!o) return null;
-  const dim = size === "sm" ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-xs";
+  const dim = size === "sm" ? "h-5 w-5 text-[11px]" : "h-7 w-7 text-xs";
   return (
     <span title={title ? `${OUTCOME_LABEL[o].long} ${m.goals_for}-${m.goals_against} contra ${m.rival.name}` : undefined}
       className={`sport inline-flex shrink-0 items-center justify-center rounded-full font-black ${dim} ${OUTCOME_TONE[o]}`}>
@@ -47,7 +47,7 @@ export function FormStrip({ rows, label = true }: { rows: MatchRow[]; label?: bo
       <ol className="flex gap-1">
         {rows.map((m, i) => (
           <li key={m.id} className="anim-score" style={{ animationDelay: `${i * 70}ms` }}>
-            <Link href={`/partidos/${m.id}`} prefetch={false}><OutcomeDot m={m} /></Link>
+            <Link href={`/partidos/${m.id}`} prefetch={false} className="hit block rounded-full"><OutcomeDot m={m} /></Link>
           </li>
         ))}
       </ol>

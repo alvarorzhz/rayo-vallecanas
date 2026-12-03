@@ -33,7 +33,7 @@ export function MyFeeCard({ fee }: { fee: MyFee }) {
               ["Falta", euros(left), left ? "text-rojo" : "text-green-700"],
             ].map(([k, v, tone]) => (
               <div key={k} className="rounded-xl bg-gris/60 px-2 py-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-negro/60">{k}</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-negro/60">{k}</div>
                 <div className={`sport text-xl font-black tabular-nums ${tone}`}>{v}</div>
               </div>
             ))}

@@ -51,7 +51,7 @@ export default async function SessionsPage() {
                       <DeviceLabel ua={r.user_agent} />
                       {r.ip && <span>IP {r.ip}</span>}
                     </div>
-                    <div className="mt-0.5 text-xs text-negro/55">
+                    <div className="mt-0.5 text-xs text-negro/60">
                       Última conexión: {ultimaConexion(r.last_seen)} · entró el {fecha(r.created_at, true)}
                     </div>
                   </div>
@@ -60,7 +60,7 @@ export default async function SessionsPage() {
               ))}
             </ul>
           )}
-          <p className="mt-3 text-xs text-negro/55">
+          <p className="mt-3 text-xs text-negro/60">
             El dispositivo y la IP salen de las entradas hechas desde la versión 3.21.0. En las sesiones abiertas antes sale «Dispositivo desconocido».
           </p>
         </div>

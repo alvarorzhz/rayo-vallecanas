@@ -137,7 +137,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                   </div>
                 ))}
               </div>
-              <div className="mt-1 flex justify-between text-[11px] text-negro/55">
+              <div className="mt-1 flex justify-between text-xs text-negro/60">
                 <span>{fecha(daily[0].day)}</span>
                 <span>Máximo: {maxDaily} {maxDaily === 1 ? "persona" : "personas"}</span>
                 <span>Hoy</span>
@@ -154,7 +154,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                   {used.map((a) => (
                     <li key={a.key}>
                       <div className="flex items-baseline justify-between gap-3">
-                        <span className="min-w-0 truncate font-semibold">{a.label} <span className="text-xs font-normal text-negro/50">· {a.group}</span></span>
+                        <span className="min-w-0 truncate font-semibold">{a.label} <span className="text-xs font-normal text-negro/60">· {a.group}</span></span>
                         <span className="shrink-0 tabular-nums text-xs text-negro/65"><b className="text-negro">{a.people}</b> {a.people === 1 ? "persona" : "personas"} · {a.hits} {a.hits === 1 ? "vez" : "veces"}</span>
                       </div>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/5">
@@ -173,7 +173,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                 <ul className="divide-y divide-black/5 text-sm">
                   {actions.map((x) => (
                     <li key={x.label} className="flex items-baseline justify-between gap-3 py-1.5">
-                      <span className={x.n ? "font-semibold" : "text-negro/55"}>{x.label}</span>
+                      <span className={x.n ? "font-semibold" : "text-negro/60"}>{x.label}</span>
                       <span className="shrink-0 tabular-nums text-xs text-negro/65">
                         <b className="text-negro">{x.n}</b>{x.people != null && x.n > 0 && ` · ${x.people} ${x.people === 1 ? "persona" : "personas"}`}
                       </span>
@@ -241,7 +241,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                       <code className="rounded bg-black/5 px-1.5 py-0.5 text-xs">{e.path}</code>
                     </div>
                     <p className="mt-1 break-words font-mono text-xs text-negro/80">{e.message}</p>
-                    <p className="mt-1 text-xs text-negro/55">
+                    <p className="mt-1 text-xs text-negro/60">
                       {e.hits} {e.hits === 1 ? "vez" : "veces"} · {e.people.length === 1 ? names.get(e.people[0]) ?? "1 persona" : `${e.people.length} personas`}
                       {" · "}{ultimaConexion(e.last_at)}
                       {e.versions.length > 0 && ` · v${e.versions.join(", v")}`}
@@ -252,7 +252,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
               </ul>
             )}
           </section>
-          <p className="mt-3 text-center text-xs text-negro/50">Se guarda una cuenta por persona, pantalla y día, durante un año. Los fallos, 90 días. Solo lo ve el superadministrador.</p>
+          <p className="mt-3 text-center text-xs text-negro/60">Se guarda una cuenta por persona, pantalla y día, durante un año. Los fallos, 90 días. Solo lo ve el superadministrador.</p>
         </>
       )}
     </>

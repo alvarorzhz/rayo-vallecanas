@@ -59,7 +59,7 @@ export async function PorraSection({ m, inlineShown }: { m: MatchRow; inlineShow
   const score = (gf: number, ga: number) => (m.is_home ? `${gf}-${ga}` : `${ga}-${gf}`);
   return (
     <FoldCard id="porra" title={<><Target size={18} className="shrink-0 text-rojo" /> La porra</>}
-      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{board.picks.length} {board.picks.length === 1 ? "pronóstico" : "pronósticos"}</span>}>
+      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{board.picks.length} {board.picks.length === 1 ? "pronóstico" : "pronósticos"}</span>}>
       <div className="space-y-3">
       <p className="text-sm text-negro/70">
         {!played ? `${board.picks.length} ${board.picks.length === 1 ? "pronóstico" : "pronósticos"}. Los puntos, en cuanto entre el resultado.`
@@ -72,7 +72,7 @@ export async function PorraSection({ m, inlineShown }: { m: MatchRow; inlineShow
             <span className="min-w-0 flex-1 truncate font-bold">{p.name}{p.me ? " (tú)" : ""}</span>
             <span className="sport text-lg font-black tabular-nums">{score(p.goals_for, p.goals_against)}</span>
             {p.points != null && (
-              <span className={`badge w-12 justify-center ${p.points === 3 ? "bg-dorado text-negro" : p.points === 1 ? "bg-green-100 text-green-800" : "bg-white text-negro/50"}`}>+{p.points}</span>
+              <span className={`badge w-12 justify-center ${p.points === 3 ? "bg-dorado text-negro" : p.points === 1 ? "bg-green-100 text-green-800" : "bg-white text-negro/60"}`}>+{p.points}</span>
             )}
           </li>
         ))}

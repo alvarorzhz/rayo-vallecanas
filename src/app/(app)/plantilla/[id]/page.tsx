@@ -211,7 +211,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                 ["Temporadas", seasons.length || "–"],
               ].map(([k, v], i) => (
                 <div key={k} className="anim-rise border-l-2 border-dorado/70 pl-2" style={{ animationDelay: `${250 + i * 60}ms` }}>
-                  <dt className="text-[10px] font-bold uppercase tracking-wider text-white/50">{k}</dt>
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-white/50">{k}</dt>
                   <dd className="sport truncate text-lg font-black leading-tight">{v}</dd>
                 </div>
               ))}
@@ -275,7 +275,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <div className="space-y-6">
           {(log.length > 0 || callupLog.length > 0) && (
             <FoldCard title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Partidos y convocatorias {season}</>}
-              meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{log.length} PJ</span>}>
+              meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{log.length} PJ</span>}>
               <div className="space-y-5">
               {log.length > 0 && (
               <div>
@@ -338,7 +338,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           )}
 
           {/* Trayectoria y estadísticas por temporada */}
-          <FoldCard title="Trayectoria en el Rayo" meta={seasons.length > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/55">{seasons.length} {seasons.length === 1 ? "temporada" : "temporadas"}</span>}>
+          <FoldCard title="Trayectoria en el Rayo" meta={seasons.length > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{seasons.length} {seasons.length === 1 ? "temporada" : "temporadas"}</span>}>
             {player.joined_club_on && <p className="mb-3 text-sm text-negro/60">En el club desde el <b>{fecha(player.joined_club_on)}</b>.</p>}
             {seasons.length ? (
               <div className="-mx-4 overflow-x-auto sm:-mx-5">
@@ -355,8 +355,8 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                         <td className="pl-4 sm:pl-5">
                           <Link href={`/plantilla/${id}?temporada=${seasonSlug(m.season)}`} className="sport text-base font-black hover:text-rojo">{m.season}</Link>
                           {m.status !== "active" && <span className={`badge ml-2 ${STATUS_TONE[m.status]}`}>{STATUS_LABEL[m.status]}</span>}
-                          {m.armband && <Armband kind={m.armband} className="ml-1 h-5 min-w-5 text-[10px]" />}
-                          {m.status === "left" && m.left_on && <span className="block text-[11px] text-negro/65">Baja el {fecha(m.left_on)}</span>}
+                          {m.armband && <Armband kind={m.armband} className="ml-1 h-5 min-w-5 text-[11px]" />}
+                          {m.status === "left" && m.left_on && <span className="block text-xs text-negro/65">Baja el {fecha(m.left_on)}</span>}
                         </td>
                         <td className="text-center"><span className="sport font-black">{m.number ?? "–"}</span></td>
                         <td><PositionChip code={m.position} /></td>
@@ -390,7 +390,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           {/* Datos personales, juntos (4.38.1): contacto, documentos y observaciones. Gestores con permiso y el propio jugador */}
           {((contact && (canPrivate || isMe)) || showDocs || hasNotes) && (
             <FoldCard title={<><FolderLock size={20} className="shrink-0 text-rojo" /> {isMe && !canPrivate ? "Mis datos" : "Datos personales"}</>}
-              meta={(docs?.length ?? 0) > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/55">{docs!.length} {docs!.length === 1 ? "doc." : "docs."}</span>}>
+              meta={(docs?.length ?? 0) > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{docs!.length} {docs!.length === 1 ? "doc." : "docs."}</span>}>
               <p className="mb-4 text-xs text-negro/65">Privados: solo los ven los gestores con permiso de datos personales{isMe ? " y tú" : " y el propio jugador"}.</p>
               <div className="space-y-5">
               {contact && (canPrivate || isMe) && (
@@ -420,8 +420,8 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               {hasNotes && (
                 <div className="border-t border-black/5 pt-5">
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Observaciones · solo gestores</h3>
-                  {priv!.sport_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/55">Deportivas</h4><p className="mb-3 whitespace-pre-line text-sm">{priv!.sport_notes}</p></>}
-                  {priv!.internal_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/55">Internas</h4><p className="whitespace-pre-line text-sm">{priv!.internal_notes}</p></>}
+                  {priv!.sport_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/60">Deportivas</h4><p className="mb-3 whitespace-pre-line text-sm">{priv!.sport_notes}</p></>}
+                  {priv!.internal_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/60">Internas</h4><p className="whitespace-pre-line text-sm">{priv!.internal_notes}</p></>}
                 </div>
               )}
               </div>
@@ -432,7 +432,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <div className="space-y-6">
           {showMaterial && (held.length > 0 || s.can("material")) && (
             <FoldCard title={<><Shirt size={20} className="shrink-0 text-rojo" /> {isMe ? "Mi material" : "Su material"}</>}
-              meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{held.reduce((n, l) => n + l.qty, 0)}</span>}>
+              meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{held.reduce((n, l) => n + l.qty, 0)}</span>}>
               {held.length ? (
                 <ul className="space-y-1.5">
                   {held.map((l) => {

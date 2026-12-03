@@ -18,7 +18,7 @@ export function Achievements({ badges, next, isMe }: { badges: Badge[]; next: Ne
     <section className="card mb-6">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2"><Medal size={18} className="text-dorado" /> Logros</h2>
-        <span className="text-xs font-bold uppercase tracking-wider text-negro/55">{badges.length} {badges.length === 1 ? "conseguido" : "conseguidos"}</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{badges.length} {badges.length === 1 ? "conseguido" : "conseguidos"}</span>
       </div>
 
       {badges.length > 0 ? (
@@ -30,7 +30,7 @@ export function Achievements({ badges, next, isMe }: { badges: Badge[]; next: Ne
                 <span className="relative text-2xl drop-shadow">{b.icon}</span>
               </span>
               <span className="sport mt-1.5 text-sm font-black leading-tight">{b.title}</span>
-              <span className="text-[11px] text-negro/60">{b.detail}</span>
+              <span className="text-xs text-negro/60">{b.detail}</span>
             </li>
           ))}
         </ul>
@@ -40,7 +40,7 @@ export function Achievements({ badges, next, isMe }: { badges: Badge[]; next: Ne
 
       {next.length > 0 && (
         <div className="mt-4 border-t border-black/5 pt-3">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/55">A tiro</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/60">A tiro</p>
           <ul className="space-y-2">
             {next.slice(0, 3).map((n) => (
               <li key={n.key} className="flex items-center gap-3 text-sm">

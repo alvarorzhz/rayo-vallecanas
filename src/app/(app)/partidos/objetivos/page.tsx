@@ -39,7 +39,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
                     <li key={g.id} className="flex items-center justify-between gap-2 py-1.5">
                       <span>{g.title}</span>
                       <ConfirmRemove action={removeSeasonGoal.bind(null, g.id)} question={`¿Quitar el objetivo «${g.title}»?`} label={`Quitar «${g.title}»`}
-                        className="rounded-lg p-2 text-negro/55 ring-1 ring-black/10 hover:text-rojo"><X size={15} /></ConfirmRemove>
+                        className="rounded-lg p-2 text-negro/60 ring-1 ring-black/10 hover:text-rojo"><X size={15} /></ConfirmRemove>
                     </li>
                   ))}
                 </ul>

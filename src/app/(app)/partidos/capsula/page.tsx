@@ -251,7 +251,7 @@ export default async function CapsulePage({ searchParams }: { searchParams: Prom
           <details className="card p-4" open={!!sp.nueva}>
             <summary className="flex cursor-pointer items-center gap-2 text-sm font-bold"><Settings size={15} /> Ajustes de la cápsula (gestores)</summary>
             <div className="mt-3"><CapsuleSettingsForm season={capsule.season} writeUntil={madridDay(new Date(capsule.write_until))} opensOn={capsule.opens_on} isNew={false} empty={empty} /></div>
-            <p className="mt-2 text-xs text-negro/55">Los gestores tampoco pueden leer nada antes de la gala: solo cambiar las fechas.</p>
+            <p className="mt-2 text-xs text-negro/60">Los gestores tampoco pueden leer nada antes de la gala: solo cambiar las fechas.</p>
           </details>
         )}
       </div>

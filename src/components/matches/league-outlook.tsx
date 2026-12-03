@@ -5,7 +5,7 @@ const TAG: Record<Goal["state"], { text: string; cls: string }> = {
   hecho: { text: "¡HECHO!", cls: "text-[#6b5410]" },
   "depende-de-nosotros": { text: "DEPENDE DE NOSOTROS", cls: "text-green-800" },
   "depende-de-otros": { text: "DEPENDE DE OTROS", cls: "text-[#6b5410]" },
-  imposible: { text: "YA NO SE PUEDE", cls: "text-negro/50" },
+  imposible: { text: "YA NO SE PUEDE", cls: "text-negro/60" },
 };
 
 function explain(g: Goal): string {
@@ -40,12 +40,12 @@ export function LeagueOutlook({ table, us }: { table: LeagueTable; us: string })
           <div key={g.key} className={`rounded-2xl p-3.5 ring-1 ${g.state === "hecho" ? "bg-dorado/15 ring-dorado/50" : "bg-white ring-black/10"}`}>
             <div className="flex items-baseline justify-between gap-2">
               <b className="text-sm">{g.label}</b>
-              <span className={`shrink-0 text-[11px] font-extrabold ${TAG[g.state].cls}`}>{TAG[g.state].text}</span>
+              <span className={`shrink-0 text-xs font-extrabold ${TAG[g.state].cls}`}>{TAG[g.state].text}</span>
             </div>
             <p className="mt-1 text-xs text-negro/70">{explain(g)}</p>
           </div>
       ))}
-      <p className="text-[11px] text-negro/60">Sale de la clasificación y el calendario de la web de la liga. Las cuentas son prudentes: se supone que cada rival puede ganar todo lo que le queda.</p>
+      <p className="text-xs text-negro/60">Sale de la clasificación y el calendario de la web de la liga. Las cuentas son prudentes: se supone que cada rival puede ganar todo lo que le queda.</p>
     </section>
   );
 }

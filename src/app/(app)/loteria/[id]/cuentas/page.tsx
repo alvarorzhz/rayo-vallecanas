@@ -17,7 +17,7 @@ const BADGE = {
   debe: "bg-dorado/25 text-[#6b5410]",
   "al-dia": "bg-green-700/15 text-green-900",
   "de-mas": "bg-black/5 text-negro/70",
-  "sin-ventas": "bg-black/5 text-negro/55",
+  "sin-ventas": "bg-black/5 text-negro/60",
 } as const;
 
 /** 4.20.0 · Lo que cada vendedor ha cobrado y lo que ya ha entregado al club. */
@@ -104,7 +104,7 @@ export default async function AccountsPage({ params }: { params: Promise<{ id: s
                               <span className="min-w-0 flex-1 truncate text-negro/60">{PAYMENT_METHOD_LABEL[h.method] ?? h.method}{h.notes ? ` · ${h.notes}` : ""}</span>
                               {canEdit && (
                                 <form action={voidHandover.bind(null, id, h.id)}>
-                                  <button aria-label="Anular esta entrega" className="rounded p-1 text-negro/50 hover:text-rojo"><X size={14} /></button>
+                                  <button aria-label="Anular esta entrega" className="rounded p-1 text-negro/60 hover:text-rojo"><X size={14} /></button>
                                 </form>
                               )}
                             </li>

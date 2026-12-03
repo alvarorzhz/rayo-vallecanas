@@ -23,7 +23,7 @@ export function Countdown({ to }: { to: string }) {
       {parts.map(([k, v]) => (
         <div key={k} className="min-w-12 rounded-lg bg-black/50 px-2 py-1 text-center ring-1 ring-white/10">
           <div className="sport text-2xl font-black leading-none tabular-nums text-dorado" suppressHydrationWarning>{now == null ? "–" : String(v).padStart(2, "0")}</div>
-          <div className="text-[10px] font-bold uppercase tracking-wider text-white/70">{k}</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-white/70">{k}</div>
         </div>
       ))}
     </div>

@@ -37,7 +37,7 @@ const SHAPE = "polygon(12% 0, 88% 0, 100% 7%, 100% 89%, 50% 100%, 0 89%, 0 7%)";
 export function SuspendedCard({ left, lg = false }: { left: number; lg?: boolean }) {
   return (
     <span title={`Sancionado: ${left === 1 ? "le queda 1 partido" : `le quedan ${left} partidos`}`} aria-label="Sancionado"
-      className={`sport flex items-center justify-center rounded-[3px] bg-rojo font-black leading-none text-white shadow ring-1 ring-white/80 rotate-6 ${lg ? "h-8 w-6 text-sm" : "h-5 w-3.5 text-[10px]"}`}>
+      className={`sport flex items-center justify-center rounded-[3px] bg-rojo font-black leading-none text-white shadow ring-1 ring-white/80 rotate-6 ${lg ? "h-8 w-6 text-sm" : "h-5 w-3.5 text-[11px]"}`}>
       {left}
     </span>
   );
@@ -70,22 +70,22 @@ export function FutCard({ entry, size = "sm", form = false, suspended }: { entry
         {/* Dorsal y posición (en pequeño) */}
         <div className={`absolute z-10 flex flex-col items-center leading-none ${hot ? "text-dorado" : "text-negro"} ${lg ? "left-[9%] top-[9%]" : "left-[8%] top-[9%]"}`}>
           <span className={`sport font-black ${lg ? "text-3xl" : "text-[1.35rem] sm:text-2xl"}`}>{entry.number ?? "–"}</span>
-          <span className={`sport font-black ${lg ? "mt-0.5 text-sm" : "mt-0.5 text-[10px] sm:text-[11px]"}`}>{entry.position}</span>
+          <span className={`sport font-black ${lg ? "mt-0.5 text-sm" : "mt-0.5 text-[11px] sm:text-xs"}`}>{entry.position}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/escudo.png" alt="" className={`${lg ? "mt-1.5 w-7" : "mt-1 w-[18px] sm:w-5"} drop-shadow`} />
         </div>
         <div className={`absolute z-10 flex flex-col items-end gap-1 ${lg ? "right-[9%] top-[9%]" : "right-[8%] top-[9%]"}`}>
           {/* 4.34.0 · Día de los Inocentes: media 12 (solo se ve con html.rv-inocentes) */}
           <span aria-hidden className={`inocente-media sport flex-col items-center rounded-md bg-negro font-black leading-none text-dorado shadow ring-1 ring-dorado/60 ${lg ? "px-2 py-1 text-2xl" : "px-1 py-0.5 text-base"}`}>
-            12<span className={lg ? "text-[10px]" : "text-[7px]"}>MED</span>
+            12<span className={lg ? "text-[11px]" : "text-[7px]"}>MED</span>
           </span>
           {hot && (
             <span title="En forma: MVP de la última jornada"
-              className={`sport anim-trophy flex items-center gap-0.5 rounded-md bg-dorado font-black uppercase text-negro shadow ring-1 ring-black/30 ${lg ? "px-1.5 py-0.5 text-xs" : "px-1 text-[9px] leading-4 sm:text-[10px]"}`}>
+              className={`sport anim-trophy flex items-center gap-0.5 rounded-md bg-dorado font-black uppercase text-negro shadow ring-1 ring-black/30 ${lg ? "px-1.5 py-0.5 text-xs" : "px-1 text-[10px] leading-4 sm:text-[11px]"}`}>
               <Flame size={lg ? 13 : 10} strokeWidth={3} /> En forma
             </span>
           )}
-          <Armband kind={entry.armband} className={lg ? "h-8 min-w-8 text-sm" : "h-5 min-w-5 text-[10px]"} />
+          <Armband kind={entry.armband} className={lg ? "h-8 min-w-8 text-sm" : "h-5 min-w-5 text-[11px]"} />
           {!!suspended && <SuspendedCard left={suspended} lg={lg} />}
           {entry.status === "injured" && (
             <span title="Lesionado" className={`flex items-center justify-center rounded-full bg-white text-rojo shadow ${lg ? "h-8 w-8" : "h-5 w-5"}`}><Cross size={lg ? 18 : 12} strokeWidth={3} /></span>
@@ -119,7 +119,7 @@ export function FutCard({ entry, size = "sm", form = false, suspended }: { entry
               {col.map((k) => (
                 <div key={k} className="flex items-baseline justify-center gap-1 leading-tight" title={STAT_LABEL[k].long}>
                   <span className={`sport font-black tabular-nums ${lg ? "text-lg" : "text-[0.8rem] sm:text-sm"}`}>{entry[k]}</span>
-                  <span className={`font-bold opacity-70 ${lg ? "text-xs" : "text-[9px] sm:text-[10px]"}`}>{STAT_LABEL[k].short}</span>
+                  <span className={`font-bold opacity-70 ${lg ? "text-xs" : "text-[10px] sm:text-[11px]"}`}>{STAT_LABEL[k].short}</span>
                 </div>
               ))}
             </div>

@@ -58,7 +58,7 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
               {/* Acreditación: banda del color del perfil con la ranura del cordón */}
               <div aria-hidden className={`-mx-4 -mt-4 mb-4 flex flex-col items-center gap-1.5 pb-2 pt-2.5 sm:-mx-5 sm:-mt-5 ${bandOf(base)}`}>
                 <span className="credential-slot" />
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Acreditación · {ROLE_LABEL[base] ?? base}</span>
+                <span className="text-[11px] font-black uppercase tracking-[0.3em] opacity-80">Acreditación · {ROLE_LABEL[base] ?? base}</span>
               </div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl">{name}</h2>

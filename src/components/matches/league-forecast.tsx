@@ -28,14 +28,14 @@ export function MatchOdds({ odds, className = "" }: { odds: Fixture; className?:
     <section className={`rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-black/5 ${className}`} aria-label="¿Ganamos? Probabilidades del partido">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h3 className="sport text-sm font-black tracking-[0.12em]">¿GANAMOS?</h3>
-        <span className="text-[11px] text-negro/55">según cómo vienen los dos</span>
+        <span className="text-xs text-negro/60">según cómo vienen los dos</span>
       </div>
       <OddsBar win={odds.win} draw={odds.draw} loss={odds.loss} />
       <dl className="mt-2 grid grid-cols-3 text-center">
         {rows.map(([k, v, tone]) => (
           <div key={k}>
             <dd className={`sport text-2xl font-black leading-none tabular-nums ${tone}`}>{pct(v)}</dd>
-            <dt className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-negro/55">{k}</dt>
+            <dt className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-negro/60">{k}</dt>
           </div>
         ))}
       </dl>
@@ -63,7 +63,7 @@ export function ForecastLine({ f }: { f: Forecast }) {
         <span className="font-bold text-negro/70">¿Subimos?</span>
         <span className="sport text-lg font-black">Ascenso {up}</span>
         {d && <span className={`text-xs font-black ${d.up ? "text-green-700" : "text-rojo"}`} title="Cambio tras nuestra última jornada">{d.text}</span>}
-        <ChevronDown size={16} className="ml-auto text-negro/50 transition group-open:rotate-180" aria-hidden />
+        <ChevronDown size={16} className="ml-auto text-negro/60 transition group-open:rotate-180" aria-hidden />
       </summary>
       <div className="space-y-4 border-t border-black/5 px-4 pb-4 pt-3">
         <ul className="space-y-2">
@@ -91,7 +91,7 @@ export function ForecastLine({ f }: { f: Forecast }) {
               </li>
             ))}
           </ol>
-          <div className="mt-0.5 flex gap-0.5 text-center text-[9px] text-negro/50" aria-hidden>
+          <div className="mt-0.5 flex gap-0.5 text-center text-[10px] text-negro/60" aria-hidden>
             {f.posDist.map((_, i) => <span key={i} className="flex-1">{i + 1}</span>)}
           </div>
         </div>
@@ -103,11 +103,11 @@ export function ForecastLine({ f }: { f: Forecast }) {
               {([["Si ganamos", n.ifWin, "text-green-700"], ["Si empatamos", n.ifDraw, "text-[#6b5410]"], ["Si perdemos", n.ifLoss, "text-rojo"]] as const).map(([k, v, tone]) => (
                 <div key={k}>
                   <dd className={`sport text-xl font-black leading-none tabular-nums ${tone}`}>{pct(v, f.upSure, f.upGone)}</dd>
-                  <dt className="mt-0.5 text-[11px] text-negro/60">{k}</dt>
+                  <dt className="mt-0.5 text-xs text-negro/60">{k}</dt>
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-[11px] text-negro/55">Probabilidad de ascenso según cómo acabe ese partido.</p>
+            <p className="mt-2 text-xs text-negro/60">Probabilidad de ascenso según cómo acabe ese partido.</p>
           </div>
         )}
 
@@ -116,7 +116,7 @@ export function ForecastLine({ f }: { f: Forecast }) {
             La probabilidad de ascenso {d.up ? "sube" : "baja"} <b>{Math.abs(f.delta!)} %</b> tras la {f.lastGame.round.toLowerCase()} ({f.lastGame.gf}-{f.lastGame.ga} ante {f.lastGame.oppName}).
           </p>
         )}
-        <p className="text-[11px] text-negro/55">
+        <p className="text-xs text-negro/60">
           Se juega el resto de la liga {f.sims.toLocaleString("es-ES")} veces con la fuerza de cada equipo (sus goles a favor y en contra, y cómo llega en los últimos partidos). Es una previsión, no una promesa.
         </p>
       </div>

@@ -16,8 +16,8 @@ const rivalOf = (rivals: TableRival[], row: StandingRow) =>
 const teamName = (row: StandingRow, us: string, rivals: TableRival[]) => (row.teamId === us ? CLUB_NAME : rivalOf(rivals, row).name);
 
 function Move({ v }: { v: number }) {
-  if (v > 0) return <span title={`Sube ${v} ${v === 1 ? "posición" : "posiciones"}`} className="inline-flex items-center text-[10px] font-black text-green-700"><ArrowUp size={12} strokeWidth={3} />{v}</span>;
-  if (v < 0) return <span title={`Baja ${-v} ${v === -1 ? "posición" : "posiciones"}`} className="inline-flex items-center text-[10px] font-black text-rojo"><ArrowDown size={12} strokeWidth={3} />{-v}</span>;
+  if (v > 0) return <span title={`Sube ${v} ${v === 1 ? "posición" : "posiciones"}`} className="inline-flex items-center text-[11px] font-black text-green-700"><ArrowUp size={12} strokeWidth={3} />{v}</span>;
+  if (v < 0) return <span title={`Baja ${-v} ${v === -1 ? "posición" : "posiciones"}`} className="inline-flex items-center text-[11px] font-black text-rojo"><ArrowDown size={12} strokeWidth={3} />{-v}</span>;
   return <span title="Mantiene la posición" className="text-negro/30"><Minus size={12} strokeWidth={3} /></span>;
 }
 
@@ -27,7 +27,7 @@ function Form({ form, start = false }: { form: StandingRow["form"]; start?: bool
     <ol className={`flex gap-0.5 ${start ? "justify-start" : "justify-end"}`} aria-label="Últimos partidos">
       {form.map((o, i) => (
         <li key={i} title={OUTCOME_LABEL[o].long}
-          className={`sport inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black ${OUTCOME_TONE[o]}`}>
+          className={`sport inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${OUTCOME_TONE[o]}`}>
           <span aria-hidden>{OUTCOME_LABEL[o].short}</span><span className="sr-only">{OUTCOME_LABEL[o].long}</span>
         </li>
       ))}
@@ -143,7 +143,7 @@ export function StandingsTable({ table, us, rivals }: Props) {
                   <td className="text-center tabular-nums">{r.gd > 0 ? `+${r.gd}` : r.gd}</td>
                   <td className="sport text-center text-base font-black tabular-nums">
                     {r.points}
-                    {r.penalty !== 0 && <sup className="ml-0.5 text-[9px] text-rojo" title={`${Math.abs(r.penalty)} de sanción`}>*</sup>}
+                    {r.penalty !== 0 && <sup className="ml-0.5 text-[10px] text-rojo" title={`${Math.abs(r.penalty)} de sanción`}>*</sup>}
                   </td>
                   <td className="hidden py-2 pr-3 md:table-cell"><Form form={r.form} /></td>
                 </tr>
@@ -230,7 +230,7 @@ export function RankDuel({ ranks, rival, href }: { ranks: MatchRanks; rival: Pic
             {r.zone && <span aria-hidden title={r.zone.label} className="absolute inset-y-2 left-0 w-1 rounded-r" style={{ background: r.zone.color }} />}
             <div className="w-10 shrink-0 text-center leading-none">
               <div className="sport text-3xl font-black">{ord(r.pos)}</div>
-              <div className="mt-0.5 text-[10px] font-bold uppercase text-negro/55">de {r.total}</div>
+              <div className="mt-0.5 text-[11px] font-bold uppercase text-negro/60">de {r.total}</div>
             </div>
             <Crest us={mine} rival={mine ? null : rival} size={30} className="shrink-0" />
             <div className="min-w-0 flex-1">
@@ -244,7 +244,7 @@ export function RankDuel({ ranks, rival, href }: { ranks: MatchRanks; rival: Pic
             </div>
             <div className="shrink-0 text-right leading-none">
               <div className="sport text-3xl font-black tabular-nums">{r.points}</div>
-              <div className="mt-0.5 text-[10px] font-bold uppercase text-negro/55">{r.points === 1 ? "punto" : "puntos"}</div>
+              <div className="mt-0.5 text-[11px] font-bold uppercase text-negro/60">{r.points === 1 ? "punto" : "puntos"}</div>
             </div>
           </li>
         ))}

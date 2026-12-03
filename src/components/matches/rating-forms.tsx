@@ -74,21 +74,21 @@ export function RatingPad({ players, initial, action }: {
             <li key={p.id} className="py-2.5">
               <div className="flex items-center gap-2">
                 <Jersey number={p.number} goalkeeper={p.goalkeeper} size={26} dim={p.me} />
-                <span className={`min-w-0 flex-1 truncate font-bold ${p.me ? "text-negro/45" : ""}`}>{p.name}</span>
+                <span className={`min-w-0 flex-1 truncate font-bold ${p.me ? "text-negro/60" : ""}`}>{p.name}</span>
                 {p.me ? (
-                  <span className="text-[0.65rem] font-black uppercase tracking-wider text-negro/45">Tú · no te puntúas</span>
+                  <span className="text-[11px] font-black uppercase tracking-wider text-negro/60">Tú · no te puntúas</span>
                 ) : score !== undefined ? (
                   <span className="flex items-center gap-1">
                     <button type="button" aria-label={`Bajar medio punto a ${p.name}`} disabled={score <= 1} onClick={() => set(p.id, nudge(score, -0.5))}
                       className="grid h-9 w-9 place-items-center rounded-lg bg-gris text-negro ring-1 ring-black/10 active:scale-95 disabled:opacity-40"><Minus size={16} /></button>
                     <span className="flex w-[4.5rem] flex-col items-center">
                       <ScorePill score={score} big />
-                      <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-negro/55">{saving[p.id] ? "Guardando…" : saved === p.id ? <span className="inline-flex items-center gap-0.5 text-green-700"><Check size={10} /> Guardada</span> : scoreWord(score)}</span>
+                      <span className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-negro/60">{saving[p.id] ? "Guardando…" : saved === p.id ? <span className="inline-flex items-center gap-0.5 text-green-700"><Check size={10} /> Guardada</span> : scoreWord(score)}</span>
                     </span>
                     <button type="button" aria-label={`Subir medio punto a ${p.name}`} disabled={score >= 10} onClick={() => set(p.id, nudge(score, 0.5))}
                       className="grid h-9 w-9 place-items-center rounded-lg bg-gris text-negro ring-1 ring-black/10 active:scale-95 disabled:opacity-40"><Plus size={16} /></button>
                     <button type="button" aria-label={`Quitar la nota de ${p.name}`} onClick={() => set(p.id, null)}
-                      className="grid h-9 w-7 place-items-center rounded-lg text-negro/45 hover:text-rojo active:scale-95"><X size={16} /></button>
+                      className="grid h-9 w-7 place-items-center rounded-lg text-negro/60 hover:text-rojo active:scale-95"><X size={16} /></button>
                   </span>
                 ) : null}
               </div>

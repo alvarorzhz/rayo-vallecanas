@@ -42,7 +42,7 @@ export function CalendarSubscribe() {
         }}>
         {msg?.ok ? <Check size={16} /> : <Copy size={16} />} Copiar enlace (Outlook y otros)
       </button>
-      <p className="break-all rounded-lg bg-black/[0.04] px-3 py-2 font-mono text-[11px] text-negro/65 select-all">{url}</p>
+      <p className="break-all rounded-lg bg-black/[0.04] px-3 py-2 font-mono text-xs text-negro/65 select-all">{url}</p>
       <FormMessage state={msg} />
       <p className="text-xs text-negro/65">
         El enlace es <b>personal</b>: no lo compartas. Si cambias la contraseña, deja de valer y tendrás que añadirlo otra vez.

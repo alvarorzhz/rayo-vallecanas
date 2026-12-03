@@ -178,7 +178,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
                     <span className="sport w-5 text-center font-black text-negro/60">{i + 1}</span>
                     <span className="flex h-8 w-14 shrink-0 items-center justify-center rounded-lg bg-white p-1 ring-1 ring-black/10"><SponsorLogo sponsor={m} className="max-h-6" /></span>
                     <b className="min-w-0 flex-1 truncate">{m.name}</b>
-                    {!m.logo_url && <span className="text-xs text-negro/55">sin logo</span>}
+                    {!m.logo_url && <span className="text-xs text-negro/60">sin logo</span>}
                     {canOrder && (
                       <span className="flex gap-1">
                         <form action={moveMainSponsor.bind(null, m.id, -1)}>

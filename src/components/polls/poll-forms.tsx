@@ -314,7 +314,7 @@ export function PollSuperPanel({ open, closesAt, reopenAt, shortcuts, votes, set
           ))}
         </ul>
       )}
-      {state ? <FormMessage state={state} /> : <p className={`text-xs ${dark ? "text-white/55" : "text-negro/55"}`}>Solo lo ves tú, como superadministrador.</p>}
+      {state ? <FormMessage state={state} /> : <p className={`text-xs ${dark ? "text-white/55" : "text-negro/60"}`}>Solo lo ves tú, como superadministrador.</p>}
     </div>
   );
 }

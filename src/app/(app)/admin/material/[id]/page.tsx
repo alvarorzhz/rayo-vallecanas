@@ -74,17 +74,17 @@ export default async function MaterialItemPage({ params, searchParams }: { param
       <section className="card stock-tag mb-5">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3 pr-5">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-negro/55">En buen estado</p>
-            <p className="sport text-5xl font-black leading-none tabular-nums">{t.usable}<span className="ml-1.5 text-lg text-negro/45">/ {t.total}</span></p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-negro/60">En buen estado</p>
+            <p className="sport text-5xl font-black leading-none tabular-nums">{t.usable}<span className="ml-1.5 text-lg text-negro/60">/ {t.total}</span></p>
           </div>
           {t.lent > 0 && (
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-negro/55">Prestadas</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-negro/60">Prestadas</p>
               <p className="sport text-3xl font-black leading-none tabular-nums">{t.lent}</p>
             </div>
           )}
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-negro/55">Mínimo</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-negro/60">Mínimo</p>
             <p className="sport text-3xl font-black leading-none tabular-nums">{item.min_qty ?? "—"}</p>
           </div>
         </div>
@@ -141,7 +141,7 @@ export default async function MaterialItemPage({ params, searchParams }: { param
       {/* Burra de camisetas: una por dorsal, colgada en su percha */}
       {showRail && (
         <section className="card mb-5">
-          <h2 className="flex items-center gap-2">Por dorsal <span className="text-sm font-semibold text-negro/55">{numbered.length}</span></h2>
+          <h2 className="flex items-center gap-2">Por dorsal <span className="text-sm font-semibold text-negro/60">{numbered.length}</span></h2>
           {numbered.length ? (
             <>
               <p className="mt-1 text-xs text-negro/60">Toca una camiseta para cambiar su talla, su estado o quién la tiene.</p>
@@ -151,10 +151,10 @@ export default async function MaterialItemPage({ params, searchParams }: { param
                     <Link href={pieceHref(l)} scroll={false} prefetch={false} aria-current={selected?.id === l.id ? "true" : undefined}
                       className={`group flex flex-col items-center rounded-2xl p-1.5 text-center transition hover:bg-gris ${selected?.id === l.id ? "bg-rojo/10 ring-2 ring-rojo/40" : ""}`}>
                       <KitShirt number={l.number} size={l.size} condition={l.condition} className="h-20 w-20 transition-transform duration-300 group-hover:-rotate-3" />
-                      <span className={`mt-1 max-w-full truncate text-xs font-bold ${l.holder_player_id ? "text-negro" : "text-negro/50"}`}>
+                      <span className={`mt-1 max-w-full truncate text-xs font-bold ${l.holder_player_id ? "text-negro" : "text-negro/60"}`}>
                         {nameOf(l.holder_player_id) ?? "En el almacén"}
                       </span>
-                      {l.condition !== "new" && <span className={`badge mt-0.5 !text-[10px] ${CONDITION_TONE[l.condition]}`}>{CONDITION_LABEL[l.condition]}</span>}
+                      {l.condition !== "new" && <span className={`badge mt-0.5 !text-[11px] ${CONDITION_TONE[l.condition]}`}>{CONDITION_LABEL[l.condition]}</span>}
                     </Link>
                   </li>
                 ))}
@@ -169,7 +169,7 @@ export default async function MaterialItemPage({ params, searchParams }: { param
       {/* Piezas sin dorsal, agrupadas */}
       {(loose.length > 0 || !showRail) && (
         <section className="card mb-5">
-          <h2 className="flex items-center gap-2">{showRail ? "Sin dorsal" : "Piezas"} <span className="text-sm font-semibold text-negro/55">{tally(loose).total}</span></h2>
+          <h2 className="flex items-center gap-2">{showRail ? "Sin dorsal" : "Piezas"} <span className="text-sm font-semibold text-negro/60">{tally(loose).total}</span></h2>
           {loose.length ? (
             <ul className="mt-2 divide-y divide-black/5">
               {loose.map((l) => (
@@ -199,13 +199,13 @@ export default async function MaterialItemPage({ params, searchParams }: { param
       )}
 
       {lent.length > 0 && (
-        <FoldCard className="mb-5" title={<><Users size={18} className="shrink-0 text-rojo" /> Quién tiene qué</>} meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{t.lent}</span>}>
+        <FoldCard className="mb-5" title={<><Users size={18} className="shrink-0 text-rojo" /> Quién tiene qué</>} meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{t.lent}</span>}>
           <ul className="divide-y divide-black/5 text-sm">
             {[...lent].sort((a, b) => (nameOf(a.holder_player_id) ?? "").localeCompare(nameOf(b.holder_player_id) ?? "", "es")).map((l) => (
               <li key={l.id} className="flex items-center gap-2 py-2">
                 <b className="min-w-0 flex-1 truncate">{nameOf(l.holder_player_id)}</b>
                 <span className="text-negro/70">{lotTitle(l)}</span>
-                {l.lent_on && <span className="hidden text-xs text-negro/50 sm:inline">desde el {fecha(l.lent_on)}</span>}
+                {l.lent_on && <span className="hidden text-xs text-negro/60 sm:inline">desde el {fecha(l.lent_on)}</span>}
               </li>
             ))}
           </ul>
@@ -221,7 +221,7 @@ export default async function MaterialItemPage({ params, searchParams }: { param
 
       {canEdit && missing.length > 0 && (
         <FoldCard className="mb-5" title={<><Users size={18} className="shrink-0 text-rojo" /> Una por dorsal de la plantilla</>}
-          meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">Faltan {missing.length}</span>}>
+          meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">Faltan {missing.length}</span>}>
           <FillFromSquadForm action={fillFromSquad.bind(null, id)} missing={missing} />
         </FoldCard>
       )}

@@ -158,7 +158,7 @@ export function WrappedStories({ slides, entry, imgBase, fileBase, backHref, sco
                 {totals.map((t) => (
                   <div key={t.label} className="rounded-xl bg-negro/85 py-2 text-center text-white">
                     <div className="sport text-2xl font-black leading-none">{t.value}</div>
-                    <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-white/65">{t.label}</div>
+                    <div className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-white/65">{t.label}</div>
                   </div>
                 ))}
               </div>
@@ -272,7 +272,7 @@ function Extra({ x, dark }: { x: NonNullable<Slide["extra"]>; dark: boolean }) {
             <span key={n} className={`wr-pop h-7 w-7 rounded-md ${g.played ? `${RESULT_TONE[g.result]} shadow` : "border-2 border-dashed border-white/40"}`} style={{ "--d": `${700 + n * 60}ms` } as React.CSSProperties} />
           ))}
         </div>
-        <p className="wr-in mt-2 text-[11px] font-semibold text-white/70" style={{ "--d": `${900 + x.games.length * 60}ms` } as React.CSSProperties}>
+        <p className="wr-in mt-2 text-xs font-semibold text-white/70" style={{ "--d": `${900 + x.games.length * 60}ms` } as React.CSSProperties}>
           Cada cuadro, un partido: dorado ganado, blanco empate, negro perdido; vacío, sin jugar
         </p>
       </div>

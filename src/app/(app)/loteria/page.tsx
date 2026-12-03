@@ -79,14 +79,14 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
                   <div aria-hidden className="franja pointer-events-none absolute inset-0 opacity-80" />
                   <div className="relative flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-dorado">{c.kind === "raffle" ? "Rifa" : "Lotería"} · {fecha(c.draw_date)}</div>
+                      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">{c.kind === "raffle" ? "Rifa" : "Lotería"} · {fecha(c.draw_date)}</div>
                       <Link href={`/loteria/${c.id}`} className="sport mt-0.5 block truncate text-2xl leading-tight font-black hover:text-dorado">{c.name}</Link>
                       <div className="truncate text-xs text-white/60">{c.draw_type}</div>
                     </div>
                     <span className="shrink-0 rounded-md bg-white"><CampaignBadge status={c.status} /></span>
                   </div>
                   <div className="relative mt-3 inline-flex items-baseline gap-2 rounded-lg border border-dashed border-dorado/60 bg-black/50 px-3 py-1.5">
-                    <span className="text-[10px] font-bold tracking-widest text-dorado">{c.kind === "raffle" ? "NÚMEROS" : "NÚMERO"}</span>
+                    <span className="text-[11px] font-bold tracking-widest text-dorado">{c.kind === "raffle" ? "NÚMEROS" : "NÚMERO"}</span>
                     <span className={`font-mono text-2xl leading-none font-black ${c.kind === "raffle" ? "" : "tracking-[0.2em]"}`}>
                       {c.kind === "raffle" ? `1–${c.total_shares}` : c.lottery_number}
                     </span>
@@ -105,7 +105,7 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
                     ...(isAdmin && sum?.paid_cents !== undefined ? [["Cobrado", euros(sum.paid_cents)]] : []),
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-xl bg-gris px-2 py-2">
-                      <dt className="text-[10px] font-bold uppercase tracking-wider text-negro/55">{k}</dt>
+                      <dt className="text-[11px] font-bold uppercase tracking-wider text-negro/60">{k}</dt>
                       <dd className="sport truncate text-lg leading-tight font-black">{v}</dd>
                     </div>
                   ))}

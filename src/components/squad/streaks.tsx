@@ -21,7 +21,7 @@ export function Streaks({ items, season }: { items: Streak[]; season: string }) 
                 {s.live ? (s.best > s.current ? `En marcha · su récord: ${s.best}` : "En marcha · ¡su mejor racha!") : "Su mejor racha"}
               </span>
             </span>
-            {s.live && <span className="shrink-0 text-[11px] font-extrabold text-rojo">EN RACHA</span>}
+            {s.live && <span className="shrink-0 text-xs font-extrabold text-rojo">EN RACHA</span>}
           </li>
         ))}
       </ul>
