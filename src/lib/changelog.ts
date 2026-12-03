@@ -11,6 +11,14 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.50.1",
+    date: "2026-12-03",
+    title: "La porra, en Estadísticas",
+    changes: [
+      "La clasificación de la porra ya no sale repetida en Partidos: está dentro de Estadísticas. Tu porra de cada partido sigue igual.",
+    ],
+  },
+  {
     version: "4.49.1",
     date: "2026-12-03",
     title: "Fotos al momento",

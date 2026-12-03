@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Target, CalendarDays, Lock, Plus, Trophy } from "lucide-react";
+import { BarChart3, CalendarDays, Lock, Plus, Trophy } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
@@ -107,10 +107,9 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       )}
       {sp.eliminado && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Partido eliminado del calendario.</p>}
 
-      {/* 4.31.2 · Los mismos accesos que en Plantilla, como mucho 4 (Rivales está dentro de Liga) */}
+      {/* 4.31.2 · Los mismos accesos que en Plantilla, como mucho 4 (Rivales está dentro de Liga). 4.50.1 · La Porra va solo dentro de Estadísticas */}
       <SectionShortcuts label="Más de Partidos" items={[
         { href: `/partidos/estadisticas?temporada=${seasonSlug(season)}`, icon: BarChart3, label: "Estadísticas" },
-        { href: `/partidos/porra?temporada=${seasonSlug(season)}`, icon: Target, label: "Porra", show: !s.off("porra") },
         { href: "/partidos/capsula", icon: Lock, label: "Cápsula", show: !s.off("capsule") },
         { href: "/partidos/liga", icon: Trophy, label: "Liga", show: s.can("matches", "update") },
       ]} />
