@@ -4,6 +4,7 @@ import { FEE_STATUS_LABEL, FEE_STATUS_TONE, feeOf, feeStatus } from "@/lib/squad
 import type { fetchMyFee } from "@/lib/squad-queries";
 import { Ball } from "@/components/squad/ball";
 import { madridDay } from "@/lib/dates";
+import { PaidStamp } from "@/components/fx/paid-stamp";
 
 type MyFee = NonNullable<Awaited<ReturnType<typeof fetchMyFee>>>;
 
@@ -48,7 +49,7 @@ export function MyFeeCard({ fee }: { fee: MyFee }) {
               <CalendarClock size={16} /> {late ? `Se tenía que pagar antes del ${fecha(fee.plan.due_on)}` : `Hay que pagarla antes del ${fecha(fee.plan.due_on)}`}
             </p>
           )}
-          {left === 0 && <p className="mt-3 text-sm font-bold text-green-700">¡Cuota pagada! Gracias por estar al día.</p>}
+          {left === 0 && <p className="mt-3 flex items-center gap-3 text-sm font-bold text-green-700"><PaidStamp id={`fee:${fee.season}:mine`} paid /> ¡Cuota pagada! Gracias por estar al día.</p>}
         </>
       )}
       {fee.plan?.notes && left > 0 && <p className="mt-2 rounded-xl bg-dorado/15 px-3 py-2 text-sm text-negro/80">{fee.plan.notes}</p>}

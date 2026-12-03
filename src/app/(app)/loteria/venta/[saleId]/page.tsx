@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga } from "@/lib/format";
 import { PageHeader, PaymentBadge } from "@/components/ui";
 import { TicketCut, TICKET_CARD } from "@/components/lottery/ticket";
+import { TicketTear } from "@/components/fx/ticket-tear";
+import { PaidStamp } from "@/components/fx/paid-stamp";
 import { CancelForm, PaymentForm, SendReceipt } from "@/components/lottery/sale-actions";
 import { loadReceipt } from "@/lib/lottery/receipt-data";
 import { headline, headlineLabel } from "@/lib/receipt";
@@ -64,7 +66,8 @@ export default async function SalePage({
               </div>
             </div>
           </div>
-          <div className="space-y-3 p-4">
+          <div className="relative space-y-3 p-4">
+            <TicketTear saleId={saleId} buyer={d.buyerName} numbers={headline(d)} />
             {!sp.enviado && (
               <>
                 <p className="text-sm text-negro/70">Pulsa el botón verde y en WhatsApp dale a enviar: el mensaje ya va escrito.</p>
@@ -97,6 +100,7 @@ export default async function SalePage({
         <article id="justificante" className={`${TICKET_CARD} self-start ${cancelled ? "opacity-70 grayscale" : ""}`}>
           <header className="relative overflow-hidden bg-negro px-5 pt-5 pb-6 text-center text-white">
             <div aria-hidden className="franja pointer-events-none absolute inset-0 opacity-80" />
+            {!cancelled && <PaidStamp id={`sale:${saleId}`} paid={sale.payment_status === "paid"} className="on-dark absolute right-3 top-4 z-10" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/escudo.png" alt="" width={56} height={66} className="relative mx-auto drop-shadow" />
             <div className="sport relative mt-1.5 text-xl font-black tracking-wide">RAYO VALLECAÑAS</div>

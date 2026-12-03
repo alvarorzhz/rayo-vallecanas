@@ -33,6 +33,8 @@ import { HomeFront, HomeLatest } from "@/components/news/home";
 import { competitionShort } from "@/lib/season-summary-queries";
 import { fetchLiveView } from "@/lib/live-queries";
 import { birthdays, whenLabel, type BirthdayRow } from "@/lib/birthdays";
+import { clubYears } from "@/lib/anniversary";
+import { ClubAnniversary } from "@/components/fx/club-anniversary";
 import { BirthdayCard, type BirthdayToday } from "@/components/squad/birthday-card";
 import { todayMadrid } from "@/lib/matches";
 import { after } from "next/server";
@@ -271,6 +273,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const sponsors = display.show_home ? ((showcase.data ?? []) as Showcase[]) : [];
 
   const firstName = s.profile.full_name.split(" ")[0];
+  const clubAnni = me && me.status !== "left" ? clubYears(me.player.joined_club_on, today) : null;
   const greeting = oracle?.nostradamus ? "¡Hola, Nostradamus! 🔮" : `¡Hola, ${firstName}! ⚡`;
   const recentForm = form(matchday?.recent ?? []);
   const sellNow = campaign && campaign.status === "active" && canSell;
@@ -330,6 +333,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* Cumpleaños */}
       {bdayToday.map((b) => <BirthdayCard key={b.playerId} b={b} year={year} />)}
+      {/* 4.50.0 · Aniversario en el club (solo el suyo) */}
+      {me && clubAnni && <ClubAnniversary years={clubAnni} since={fecha(me.player.joined_club_on)} firstName={firstName} playKey={`anni:${me.player_id}:${year}`} />}
       {bdaySoon.length > 0 && (
         <p className={`${bdayToday.length ? "-mt-3" : ""} mb-6 flex flex-wrap items-center gap-x-2 text-sm text-negro/70`}>
           <span aria-hidden>🎈</span> <b className="text-negro">Próximos cumples:</b> {bdaySoon.map((x) => `${x.name} ${x.when}`).join(" · ")}

@@ -6,6 +6,7 @@ import { MovementForm } from "@/components/finance/movement-form";
 import { fetchMovementLinks } from "@/lib/finance-links";
 import { kindFromSlug, today, type Category } from "@/lib/finance";
 import { createMovement } from "../actions";
+import { PiggyFlash } from "@/components/fx/piggy-flash";
 
 export const metadata = { title: "Nuevo movimiento" };
 
@@ -32,7 +33,7 @@ export default async function NewMovementPage({ searchParams }: { searchParams: 
             Cambiar a {income ? "gasto" : "ingreso"}
           </Link>
         } />
-      {sp.ok && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Guardado. Puedes apuntar el siguiente.</p>}
+      {sp.ok && <PiggyFlash kind={kind} text="Guardado. Puedes apuntar el siguiente." playKey={null} />}
       <MovementForm key={`${kind}-${sp.ok ?? ""}`} kind={kind} categories={cats ?? []} action={createMovement} today={today()} links={links} prefill={prefill} />
     </>
   );

@@ -9,6 +9,7 @@ import { Crest } from "@/components/matches/crest";
 import { Countdown } from "@/components/matches/countdown";
 import { ordinal, pts, type MatchRanks, type Rank } from "@/lib/standings";
 import { FlipScore } from "@/components/fx/flip-score";
+import { CleanSheet } from "@/components/fx/clean-sheet";
 
 /** «5º · 9 pts»: posición y puntos en la liga. */
 function RankChip({ r, dark = false, className = "" }: { r: Rank; dark?: boolean; className?: string }) {
@@ -99,6 +100,7 @@ export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m:
             </div>
           )}
           {o && <span className={`badge mt-2 ${OUTCOME_TONE[o]}`}>{OUTCOME_LABEL[o].long}</span>}
+          {played && m.goals_against === 0 && <CleanSheet matchId={m.id} className="mt-2" />}
           {!played && m.status !== "scheduled" && <span className={`badge mt-2 ${MATCH_STATUS_TONE[m.status]}`}>{MATCH_STATUS_LABEL[m.status]}</span>}
         </div>
         {team(b)}
