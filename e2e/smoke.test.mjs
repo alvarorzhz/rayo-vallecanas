@@ -34,6 +34,16 @@ async function signIn(email, viewport = PHONE) {
 }
 
 /** Cierra el tutorial, las novedades y el aviso de notificaciones si aparecen. */
+/** 4.48.0 · Las confirmaciones son una hoja propia de la app (components/confirm-dialog.tsx), no la ventana del
+ * navegador: espera la hoja, devuelve la pregunta y pulsa el botón de seguir. */
+async function confirmInApp(page) {
+  const sheet = page.locator("dialog[open]");
+  await sheet.waitFor({ state: "visible", timeout: 10_000 });
+  const question = await sheet.locator("#rv-confirm-q").innerText();
+  await sheet.getByRole("button").last().click();
+  return question;
+}
+
 async function dismissOverlays(page) {
   await page.waitForLoadState("networkidle");
   for (const sel of ['button[aria-label="Saltar el tutorial"]', 'button:has-text("Entendido")', 'button:has-text("Ahora no")']) {
@@ -292,8 +302,8 @@ describe("4.38.7 · cerrar ya la votación del MVP", () => {
     const close = s.page.getByRole("button", { name: /Cerrar la votación ya/ });
     assert.ok(await close.isVisible(), "no sale el botón para cerrar");
     let asked = "";
-    s.page.once("dialog", (d) => { asked = d.message(); d.accept(); });
     await close.click();
+    asked = await confirmInApp(s.page);
     await s.page.locator("#rv-gala").waitFor({ state: "visible", timeout: 20_000 });
     assert.match(asked, /Cerrar ya la votación del MVP y las notas/);
     const { data: poll } = await db.from("mvp_polls").select("closed_at, winner_id").eq("match_id", matchId).single();
@@ -378,8 +388,8 @@ describe("4.38.8 · reabrir, cambiar la hora y repetir la gala del MVP", () => {
     assert.ok(left > 2.5 * 3600_000 && left < 3.1 * 3600_000, `cierre a ${left / 60000} min`);
 
     // Cerrar ya: sale la gala del ganador (A sigue con más votos)
-    page.once("dialog", (d) => d.accept());
     await mvp.getByRole("button", { name: /Cerrar la votación ya/ }).click();
+    await confirmInApp(page);
     await page.locator("#rv-gala").waitFor({ state: "visible", timeout: 20_000 });
     await page.keyboard.press("Escape");
     await page.locator("#rv-gala").waitFor({ state: "detached" });
@@ -416,8 +426,8 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     await dismissOverlays(s.page);
     const card = s.page.locator("#tarea-mvp");
     assert.ok(await card.getByText("Cierre del MVP").isVisible());
-    s.page.once("dialog", (d) => d.accept());
     await card.getByRole("button", { name: /Lanzar ahora/ }).click();
+    await confirmInApp(s.page);
     await card.getByText(/ha terminado bien|falta CRON_SECRET/).waitFor({ timeout: 60_000 });
     if (await card.getByText(/ha terminado bien/).isVisible()) {
       await s.page.reload({ waitUntil: "networkidle" });
@@ -444,8 +454,8 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     await dismissOverlays(s.page);
     const card = s.page.locator(`[id="${poll.id}"]`);
     await card.getByRole("button", { name: "Quitar un voto" }).click();
-    s.page.once("dialog", (d) => d.accept());
     await card.locator("li", { hasText: /Dani|Daniel/ }).getByRole("button", { name: "Quitar" }).click();
+    await confirmInApp(s.page);
     await card.getByText(/quitado/).waitFor({ timeout: 20_000 });
     const { data: left } = await db.from("poll_votes").select("user_id").eq("poll_id", poll.id);
     assert.ok(!left.some((v) => v.user_id === dani.id), "el voto sigue ahí");
@@ -476,8 +486,8 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     const s = await signIn("alvaro@rayo.test");
     await s.page.goto(`${BASE}/admin/auditoria?t=finance_movements&r=${mv.id}`, { waitUntil: "networkidle" });
     await dismissOverlays(s.page);
-    s.page.once("dialog", (d) => d.accept());
     await s.page.getByRole("button", { name: "Volver a como estaba" }).first().click();
+    await confirmInApp(s.page);
     await s.page.getByText(/↩ Deshecho|vuelve a estar como antes/).first().waitFor({ timeout: 20_000 });
     let { data: now } = await db.from("finance_movements").select("concept, amount_cents").eq("id", mv.id).single();
     assert.deepEqual(now, { concept: "Balones (prueba)", amount_cents: 4500 });
@@ -492,8 +502,8 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     await db.from("player_suspensions").delete().eq("id", sus.id);
     await s.page.goto(`${BASE}/admin/auditoria?t=player_suspensions&r=${sus.id}`, { waitUntil: "networkidle" });
     await dismissOverlays(s.page);
-    s.page.once("dialog", (d) => d.accept());
     await s.page.getByRole("button", { name: "Recuperar lo borrado" }).first().click();
+    await confirmInApp(s.page);
     // Al terminar, la fila pasa a «↩ Deshecho» (el mensaje de «recuperado» puede durar un instante)
     await s.page.getByText(/↩ Deshecho|recuperado/).first().waitFor({ timeout: 20_000 });
     const { data: back } = await db.from("player_suspensions").select("matches, reason").eq("id", sus.id).single();
