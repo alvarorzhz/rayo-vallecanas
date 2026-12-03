@@ -7,11 +7,29 @@ Va junto al registro de la app (`src/lib/changelog.ts`, lo que se ve en *Novedad
 1. Añade una fila arriba del todo con la migración, la versión de la app, qué cambia y si toca datos o solo funciones.
 2. Deja «En producción» como **Pendiente** hasta que el SQL se haya ejecutado en el *SQL Editor* de producción; entonces cámbialo por la fecha.
 3. Una prueba (`src/lib/__tests__/docs.test.ts`) falla si alguna migración de `supabase/migrations/` no aparece en esta tabla.
+4. (4.46.6) El SQL que se pega en el *SQL Editor* lleva al final la línea que apunta la migración como ejecutada (`insert into supabase_migrations.schema_migrations …`; la escribe `registerSql()` de `scripts/schema-compare.mjs`). Esa línea **no** va en el archivo de `supabase/migrations/`: el Supabase local y la CI ya la apuntan solos y chocaría.
+5. Antes de fusionar, se comprueba que producción quedó igual que el repositorio (abajo).
 
-Producción: proyecto Supabase `cakmcerhielecrfxgdlk`. Para ver qué hay aplicado de verdad: *Database → Migrations* en el panel, o la lista de este documento si se ejecutaron a mano en el SQL Editor (lo normal en este proyecto).
+Producción: proyecto Supabase `cakmcerhielecrfxgdlk`.
+
+### ¿Tiene producción lo mismo que el repositorio? (4.46.6)
+
+`public.schema_fingerprint()` devuelve la huella (md5) de cada pieza: funciones con sus permisos, políticas, columnas, disparadores, índices, tipos, tablas, cajones de archivos y migraciones apuntadas. Solo lee el catálogo y solo la llama la clave de servicio. `scripts/comparar-bd.mjs` compara la del Supabase local (todas las migraciones del repositorio) con la de producción:
+
+```
+npx supabase start
+PROD_SUPABASE_URL=https://cakmcerhielecrfxgdlk.supabase.co PROD_SERVICE_ROLE_KEY=… node scripts/comparar-bd.mjs
+# o con la huella de producción guardada en un archivo (una pieza por línea, «tipo|nombre|huella»):
+node scripts/comparar-bd.mjs --prod huella-produccion.txt
+```
+
+Dice qué es distinto, qué falta, qué sobra y qué migraciones están sin apuntar (y, si el esquema coincide, el SQL para apuntarlas). Diferencias que son normales: el cajón `backups` (lo crea la primera copia) y las 9 primeras migraciones de producción, que se apuntaron con otro nombre (salen como `migracion-antigua`). Las funciones se comparan sin comentarios `--` ni saltos de línea de Windows, que el SQL Editor cambia sin que importe.
+
+Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas iguales salvo `session_bundle()`, que se ejecutó en producción antes de fusionar su PR (4.46.4, #169); no había ninguna migración apuntada desde la del 5 de noviembre.
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261203000320_schema_fingerprint.sql` | 4.46.6 | `schema_fingerprint()`: huella del esquema para comparar producción con el repositorio (solo clave de servicio, solo lee el catálogo). Con ella se apuntan como ejecutadas en `supabase_migrations.schema_migrations` todas las migraciones anteriores | Función nueva + apunta migraciones | Pendiente |
 | `20261203000310_session_bundle.sql` | 4.46.4 | La sesión en una sola consulta (auditoría de rendimiento, hallazgo 3): `session_bundle()` nueva devuelve perfil, permisos, sesión viva y mandos de una vez; los permisos se calculan con las mismas reglas que `user_has_perm` sin 44 llamadas sueltas. `my_permissions`, `session_alive` y `user_has_perm` no cambian | Solo funciones (una nueva) | 2026-12-03 |
 | `20261202000300_permission_hardening.sql` | 4.46.1 | Permisos (auditoría de seguridad): `can_manage_user()` nueva; a un gestor solo lo cambia el superadmin y nadie salvo él se cambia a sí mismo perfil, acceso o permisos a medida (`guard_profile_update`, políticas de `user_permissions`); desde la sesión ya no se tocan `must_change_password`, `email` ni `removed_at` de `profiles`; `log_export` pide permiso y como mucho 4 KB; `member_list` sin cuentas deshabilitadas ni perfil para los jugadores; `time_capsules_guard` sin EXECUTE; `notifications_update` con WITH CHECK | Solo funciones y políticas | 2026-12-03 |
 | `20261202000290_raffle_public_reserved.sql` | 4.45.1 | La página pública de la rifa enseña los reservados: `raffle_public` devuelve `reserved` (con el nombre del vendedor sin acceso, o null si se reservó a mano), solo mientras está a la venta | Solo funciones | 2026-12-02 |
