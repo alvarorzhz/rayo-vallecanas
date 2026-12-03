@@ -25,7 +25,7 @@ export default async function PorraPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="La porra" subtitle={<>Temporada <b>{season}</b> · {matches} {plural(matches, "partido jugado", "partidos jugados")}</>}
-        back={{ href: `/partidos?temporada=${seasonSlug(season)}`, label: "Partidos" }} />
+        back={{ href: `/partidos/estadisticas?temporada=${seasonSlug(season)}`, label: "Estadísticas" }} />
 
       {seasons.length > 1 && (
         <nav aria-label="Temporadas" className="mb-4 flex flex-wrap gap-2">
