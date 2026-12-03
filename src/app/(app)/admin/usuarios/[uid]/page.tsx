@@ -23,7 +23,9 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
   if (!profile) notFound();
   const isSuper = s.profile.role === "superadmin";
   const removed = Boolean(profile.removed_at);
-  const canEdit = !removed && s.can("users", "update") && (isSuper || profile.role !== "superadmin");
+  // 4.46.1 · A un gestor solo lo cambia el superadministrador, y nadie salvo él se cambia a sí mismo el perfil o los permisos
+  const lockedForMe = !isSuper && (profile.role === "admin" || profile.role === "superadmin" || uid === s.user.id);
+  const canEdit = !removed && s.can("users", "update") && !lockedForMe;
   // 4.30.7 · Dar de baja borrando sus datos: quien puede borrar usuarios (de serie, solo el superadmin)
   const canRemove = canEdit && s.can("users", "delete") && uid !== s.user.id;
   const def = defs.find((d) => d.key === profileKey(profile));
@@ -83,6 +85,9 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
           </form>
         )}
         {uid === s.user.id && <p className="text-xs text-negro/65">Es tu propio usuario: no puedes deshabilitarlo.</p>}
+        {!removed && uid !== s.user.id && lockedForMe && s.can("users", "update") && (
+          <p className="text-xs text-negro/65">Solo un superadministrador puede cambiar el perfil, el acceso o la contraseña de {profile.role === "admin" ? "un gestor" : "un superadministrador"}.</p>
+        )}
         {canEdit && uid !== s.user.id && profile.active && (
           <div className="basis-full border-t border-black/5 pt-3">
             <p className="mb-2 text-sm text-negro/60">¿Ha olvidado su contraseña? Crea una provisional y mándasela por WhatsApp.</p>

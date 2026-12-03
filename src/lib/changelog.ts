@@ -20,6 +20,17 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.46.1",
+    date: "2026-12-02",
+    title: "Permisos más seguros",
+    changes: [
+      { staff: "A un gestor solo lo cambia el superadministrador: su perfil, su acceso, su contraseña provisional, su baja y sus permisos a medida. Los gestores siguen gestionando a los jugadores como siempre." },
+      { staff: "Nadie, salvo el superadministrador, puede cambiarse a sí mismo el perfil, el acceso o los permisos a medida." },
+      { staff: "Auditoría más fiable: solo puede apuntar una exportación quien puede ver lo que exporta, y abrir un enlace de «salir» ya no deja apuntado un falso «Usuario deshabilitado»." },
+      { staff: "Los jugadores ya no ven las cuentas deshabilitadas ni qué perfil tiene cada usuario. Los nombres siguen saliendo igual en ventas, justificantes y votaciones." },
+    ],
+  },
+  {
     version: "4.46.0",
     date: "2026-12-02",
     title: "El número en el icono de la app",

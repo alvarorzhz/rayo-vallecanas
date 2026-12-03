@@ -11,12 +11,19 @@ export async function GET(request: NextRequest) {
     const { data } = await supabase.auth.getClaims();
     const c = data?.claims;
     if (c?.sub) {
+      // 4.46.1 · Esta ruta se abre con un simple enlace: «deshabilitado» (que además anula sus botones de los
+      // avisos y su calendario) solo se apunta si de verdad lo está; si no, es una salida normal
+      let disabled = false;
+      if (error === "inactivo") {
+        const { data: me } = await supabase.from("profiles").select("active").eq("id", c.sub).maybeSingle();
+        disabled = !me?.active;
+      }
       await logAccess({
-        event: error === "inactivo" ? "disabled" : "logout",
+        event: disabled ? "disabled" : "logout",
         userId: c.sub,
         email: (c.email as string) ?? null,
         sessionId: (c.session_id as string) ?? null,
-        detail: error === "inactivo" ? "Usuario deshabilitado: se le sacó de la app" : null,
+        detail: disabled ? "Usuario deshabilitado: se le sacó de la app" : null,
       });
     }
   }

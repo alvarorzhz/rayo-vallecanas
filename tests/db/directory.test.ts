@@ -12,8 +12,11 @@ describe("directorio de personas", () => {
     test(`${who} ve los nombres de los usuarios`, async () => {
       const { db, id } = await as(who);
       const rows = ok(await db.from("member_directory").select("id, full_name, role, active")) as { id: string; full_name: string }[];
-      const all = ok(await admin.from("profiles").select("id")) as { id: string }[];
-      assert.equal(rows.length, all.length);
+      // 4.46.1 · Los jugadores no ven las cuentas deshabilitadas (salvo vendedores sin acceso y bajas)
+      const all = ok(await admin.from("profiles").select("id, active, removed_at")) as { id: string; active: boolean; removed_at: string | null }[];
+      const ext = ok(await admin.from("lottery_external_sellers").select("profile_id")) as { profile_id: string }[];
+      const seen = who === "dani" ? all.filter((p) => p.active || p.removed_at || p.id === id || ext.some((e) => e.profile_id === p.id)) : all;
+      assert.equal(rows.length, seen.length);
       assert.ok(rows.find((r) => r.id === id)?.full_name, "su propio nombre aparece");
     });
   }

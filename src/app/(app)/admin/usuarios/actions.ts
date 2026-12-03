@@ -156,6 +156,12 @@ export async function resetPassword(uid: string): Promise<ActionState> {
   if (!target) return { error: "Usuario no encontrado" };
   const { data: me } = await supabase.rpc("is_superadmin");
   if (target.role === "superadmin" && !me) return { error: "Solo un superadministrador puede cambiar la contraseña de otro superadministrador" };
+  // 4.46.1 · Un gestor no puede quedarse con la cuenta de otro gestor (ni cambiarse aquí la suya)
+  if (!me) {
+    const { data: claims } = await supabase.auth.getClaims();
+    if (claims?.claims?.sub === uid) return { error: "Tu contraseña se cambia en Mi perfil" };
+    if (target.role === "admin") return { error: "Solo un superadministrador puede crear una contraseña provisional para un gestor" };
+  }
 
   const password = tempPassword();
   const admin = createAdminClient();
