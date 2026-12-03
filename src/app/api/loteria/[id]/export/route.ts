@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchNumbers } from "@/lib/lottery/queries";
 import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, ranges } from "@/lib/format";
 import { madridDay } from "@/lib/dates";
+import { logDbError, must } from "@/lib/db-result";
 
 export const runtime = "nodejs";
 
@@ -18,10 +19,11 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!c) return NextResponse.json({ error: "No encontrada" }, { status: 404 });
   const raffle = c.kind === "raffle";
 
-  const fetchAll = async <T,>(build: (from: number, to: number) => PromiseLike<{ data: T[] | null }>) => {
+  const fetchAll = async <T,>(build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) => {
     const out: T[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data } = await build(from, from + 999);
+      // 4.46.5 · Si una tanda falla, mejor un error que un Excel al que le faltan ventas sin avisar
+      const { data } = must(await build(from, from + 999), "No se ha podido leer el sorteo entero");
       out.push(...(data ?? []));
       if (!data || data.length < 1000) return out;
     }
@@ -37,7 +39,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const payments = saleIds.length
     ? await fetchAll((a, b) => supabase.from("lottery_payments").select("*").in("sale_id", saleIds).order("paid_at").range(a, b))
     : [];
-  const { data: people } = await supabase.from("member_directory").select("id, full_name");
+  const { data: people } = must(await supabase.from("member_directory").select("id, full_name"), "No se han podido leer los vendedores");
   const name = new Map((people ?? []).map((p) => [p.id, p.full_name]));
   const sharesBySale = new Map<string, number[]>();
   for (const s of shares) sharesBySale.set(s.sale_id, [...(sharesBySale.get(s.sale_id) ?? []), s.share_number]);
@@ -129,7 +131,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   for (const r of await fetchNumbers(supabase, id))
     wn.addRow({ n: r.share_number, status: STATUS[r.status], ref: r.reference, buyer: r.buyer_name, phone: r.buyer_phone, seller: r.seller_name });
 
-  await supabase.rpc("lottery_log_export", { p_campaign_id: id });
+  logDbError(await supabase.rpc("lottery_log_export", { p_campaign_id: id }), "exportar sorteo (registro)");
   const buf = await wb.xlsx.writeBuffer();
   const slug = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
   const file = `${raffle ? slug(c.name) : `loteria-${c.year}-${c.lottery_number}`}-${madridDay()}.xlsx`;

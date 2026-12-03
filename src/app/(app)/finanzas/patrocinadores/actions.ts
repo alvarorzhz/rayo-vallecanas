@@ -6,6 +6,7 @@ import { getSession } from "@/lib/session";
 import { euros, parseEuros } from "@/lib/format";
 import { splitInstallments } from "@/lib/sponsors";
 import { madridDay } from "@/lib/dates";
+import { must } from "@/lib/db-result";
 
 export type SponsorState = { error?: string; ok?: string } | undefined;
 
@@ -93,7 +94,7 @@ export async function saveSponsor(id: string | null, _: SponsorState, f: FormDat
     if (f.get("remove_logo") === "on") {
       const { data: old } = await supabase.storage.from("sponsor-logos").list(sid!);
       if (old?.length) await supabase.storage.from("sponsor-logos").remove(old.map((o) => `${sid}/${o.name}`));
-      await supabase.from("sponsors").update({ logo_url: null }).eq("id", sid);
+      must(await supabase.from("sponsors").update({ logo_url: null }).eq("id", sid), "No se ha podido quitar el logo");
     } else await uploadLogo(supabase, sid!, f);
   } catch (e) {
     return { error: msg(e) };

@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { driftedKeys, planUndo } from "@/lib/audit-undo";
 import { ACTION_LABEL, TABLE_LABEL, labelOf, type AuditRow } from "@/lib/audit";
 import { fecha } from "@/lib/format";
+import { logDbError } from "@/lib/db-result";
 
 export type CloseState = { error?: string; ok?: string } | undefined;
 
@@ -95,10 +96,11 @@ export async function undoAudit(auditId: number): Promise<UndoState> {
   if (error) return { error: `No se pudo deshacer: ${error.message}` };
 
   const what = `${ACTION_LABEL[r.action] ?? r.action} de ${(TABLE_LABEL[r.table_name] ?? r.table_name).toLowerCase()} del ${fecha(r.created_at, true)}`;
-  await admin.from("audit_log").insert({
+  const undoLog = await admin.from("audit_log").insert({
     user_id: s.user.id, action: "UNDO", table_name: r.table_name, record_id: r.record_id,
     new_data: { detail: `Deshecho: ${what}`, of: String(auditId) },
   });
+  logDbError(undoLog, "deshacer (registro en auditoría)");
   revalidatePath("/admin/auditoria", "layout");
   return { ok: plan.op === "update" ? "Listo: vuelve a estar como antes." : plan.op === "restore" ? "Listo: recuperado." : "Listo: alta deshecha." };
 }

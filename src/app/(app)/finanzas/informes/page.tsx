@@ -5,6 +5,7 @@ import { euros } from "@/lib/format";
 import { PageHeader, Stat } from "@/components/ui";
 import { BalanceLine, MonthlyBars, type MonthPoint } from "@/components/finance/charts";
 import { seasonOf, seasonRange, today, type FinanceSummary } from "@/lib/finance";
+import { must } from "@/lib/db-result";
 
 export const metadata = { title: "Informes de Finanzas" };
 
@@ -23,12 +24,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const rows: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data } = await supabase.from("finance_movements").select("kind, amount_cents, op_date, season, category:finance_categories(name)")
-      .is("voided_at", null).order("op_date").range(from, from + 999).returns<Row[]>();
+    const { data } = must(await supabase.from("finance_movements").select("kind, amount_cents, op_date, season, category:finance_categories(name)")
+      .is("voided_at", null).order("op_date").range(from, from + 999).returns<Row[]>(), "No se han podido leer los movimientos");
     rows.push(...(data ?? []));
     if (!data || data.length < 1000) break;
   }
-  const { data: sum } = await supabase.rpc("finance_summary", {});
+  const { data: sum } = must(await supabase.rpc("finance_summary", {}), "No se ha podido calcular el saldo");
   const s = sum as FinanceSummary;
   const opening = s.opening_date;
   const signed = (r: Row) => (r.kind === "income" ? r.amount_cents : -r.amount_cents);

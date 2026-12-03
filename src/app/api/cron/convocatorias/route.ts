@@ -7,6 +7,7 @@ import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
 import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/matches";
 import { sponsorReminders } from "@/lib/sponsor-alerts";
 import { birthdayPushes } from "@/lib/birthday-push";
+import { logDbError } from "@/lib/db-result";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -31,7 +32,7 @@ async function run(req: Request) {
   let sent = 0;
   for (const m of matches ?? []) {
     if (m.callup_reminded_at && todayMadrid(new Date(m.callup_reminded_at)) === today) continue;
-    await admin.from("matches").update({ callup_reminded_at: new Date().toISOString() }).eq("id", m.id);
+    logDbError(await admin.from("matches").update({ callup_reminded_at: new Date().toISOString() }).eq("id", m.id), "recordatorio de convocatoria (marca)");
 
     const isToday = m.match_date === today;
     const { data: rows } = await admin.from("match_callups").select("player_id, reply").eq("match_id", m.id)

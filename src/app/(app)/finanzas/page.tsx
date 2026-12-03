@@ -7,6 +7,7 @@ import { euros, fecha } from "@/lib/format";
 import { Empty, Hero, PageHeader } from "@/components/ui";
 import { MovementsTable } from "@/components/finance/movements-table";
 import { MOVEMENT_SELECT, seasonOf, seasonRange, type FinanceSummary, type MovementRow } from "@/lib/finance";
+import { must } from "@/lib/db-result";
 
 export const metadata = { title: "Finanzas" };
 
@@ -22,10 +23,10 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
 
   const canSponsors = s.can("sponsors");
   const [{ data: sum }, { data: seasons }, { data: latest }, { data: byCat }, sponsorsNow, dealsNow] = await Promise.all([
-    supabase.rpc("finance_summary", { p_from: range.from, p_to: range.to }),
+    supabase.rpc("finance_summary", { p_from: range.from, p_to: range.to }).then((r) => must(r, "No se ha podido calcular el saldo")),
     supabase.rpc("finance_seasons"),
-    supabase.from("finance_movements").select(MOVEMENT_SELECT).eq("season", season).order("op_date", { ascending: false }).order("created_at", { ascending: false }).limit(8).returns<MovementRow[]>(),
-    supabase.from("finance_movements").select("kind, amount_cents, category:finance_categories(name)").eq("season", season).is("voided_at", null).returns<{ kind: string; amount_cents: number; category: { name: string } | null }[]>(),
+    supabase.from("finance_movements").select(MOVEMENT_SELECT).eq("season", season).order("op_date", { ascending: false }).order("created_at", { ascending: false }).limit(8).returns<MovementRow[]>().then((r) => must(r, "No se han podido leer los últimos movimientos")),
+    supabase.from("finance_movements").select("kind, amount_cents, category:finance_categories(name)").eq("season", season).is("voided_at", null).returns<{ kind: string; amount_cents: number; category: { name: string } | null }[]>().then((r) => must(r, "No se ha podido hacer el reparto por categorías")),
     canSponsors ? supabase.from("sponsors").select("id", { count: "exact", head: true }).eq("active", true) : null,
     canSponsors ? supabase.from("sponsor_agreements").select("id", { count: "exact", head: true }).eq("season", season).eq("status", "signed") : null,
   ]);

@@ -11,6 +11,7 @@ import {
   capsuleStage, closest, computeReality, judge, numberText, seerTable, QUESTIONS,
   type Capsule, type CapsuleMessage, type CapsulePrediction, type Reality, type SeerRow, type Stage, type QuestionKey, type Verdict,
 } from "@/lib/capsule";
+import { logDbError } from "@/lib/db-result";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 
@@ -127,7 +128,7 @@ async function captureApertura(): Promise<number | null> {
     const st = await aperturaStandings(admin, season, 8000);
     const me = st?.table.rows.find((r) => r.teamId === st.us);
     if (!me?.pos || !st?.table.withCalendar || me.left !== 0) return null;
-    await admin.from("time_capsules").update({ final_position: me.pos }).eq("season", season).is("final_position", null);
+    logDbError(await admin.from("time_capsules").update({ final_position: me.pos }).eq("season", season).is("final_position", null), "cápsula (puesto final)");
     return me.pos;
   } catch (e) {
     console.error("No se ha podido apuntar el puesto del Apertura en la cápsula:", e instanceof Error ? e.message : e);

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logDbError } from "@/lib/db-result";
 
 const cache = new Map<string, string>();
 
@@ -15,7 +16,7 @@ export async function appSecret(name: string): Promise<string> {
   const read = async () => (await admin.from("app_secrets").select("value").eq("name", name).maybeSingle()).data?.value as string | undefined;
   let v = await read();
   if (!v) {
-    await admin.from("app_secrets").upsert([{ name, value: randomBytes(32).toString("base64url") }], { onConflict: "name", ignoreDuplicates: true });
+    logDbError(await admin.from("app_secrets").upsert([{ name, value: randomBytes(32).toString("base64url") }], { onConflict: "name", ignoreDuplicates: true }), "crear clave");
     v = await read();
   }
   if (!v) throw new Error(`No se pudo crear la clave «${name}»`);

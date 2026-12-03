@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push";
 import { alertText, nextLeagueText, problemSignature, type LeagueAlertSource, type LeagueStatus, type NextLeague } from "@/lib/league-status";
+import { logDbError } from "@/lib/db-result";
 
 export type { LeagueStatus } from "@/lib/league-status";
 
@@ -38,7 +39,7 @@ export async function alertLeagueProblem(p: { status: LeagueStatus; issues: stri
     const ids = await leagueAlertRecipients(p.except);
     const { title, body } = alertText(p.status, p.issues, p.source);
     const sent = await sendPush(ids, { title, body, url: "/partidos/liga", tag: "liga-sincronizacion" });
-    await admin.from("league_sync").update({ last_summary: { ...summary, alert: { sig, at: new Date().toISOString() } satisfies AlertMark } }).eq("id", 1);
+    logDbError(await admin.from("league_sync").update({ last_summary: { ...summary, alert: { sig, at: new Date().toISOString() } satisfies AlertMark } }).eq("id", 1), "liga (marca de aviso)");
     return sent;
   } catch (e) {
     console.error("No se ha podido avisar del problema con la liga:", e instanceof Error ? e.message : e);
@@ -52,7 +53,7 @@ export async function recordLeagueFailure(error: string) {
     const admin = createAdminClient();
     const { data: row } = await admin.from("league_sync").select("last_summary").eq("id", 1).maybeSingle();
     const summary = (row?.last_summary ?? {}) as Record<string, unknown>;
-    await admin.from("league_sync").update({ last_summary: { ...summary, status: "failed", issues: [error], failedAt: new Date().toISOString() } }).eq("id", 1);
+    logDbError(await admin.from("league_sync").update({ last_summary: { ...summary, status: "failed", issues: [error], failedAt: new Date().toISOString() } }).eq("id", 1), "liga (fallo)");
   } catch {
     /* el aviso sale igual */
   }
@@ -63,7 +64,7 @@ export async function recordLeagueHealth(health: { status: LeagueStatus; issues:
   const admin = createAdminClient();
   const { data: row } = await admin.from("league_sync").select("last_summary").eq("id", 1).maybeSingle();
   const summary = (row?.last_summary ?? {}) as Record<string, unknown>;
-  await admin.from("league_sync").update({ last_summary: { ...summary, health } }).eq("id", 1);
+  logDbError(await admin.from("league_sync").update({ last_summary: { ...summary, health } }).eq("id", 1), "liga (salud)");
 }
 
 /**
@@ -77,7 +78,7 @@ export async function announceNextLeague(found: { competition: string; name: str
     const summary = (row?.last_summary ?? {}) as Record<string, unknown>;
     if ((summary.next as NextLeague | undefined)?.competition === found.competition) return 0;
     const next: NextLeague = { competition: found.competition, name: found.name, matches: found.matches, at: new Date().toISOString() };
-    await admin.from("league_sync").update({ last_summary: { ...summary, next } }).eq("id", 1);
+    logDbError(await admin.from("league_sync").update({ last_summary: { ...summary, next } }).eq("id", 1), "liga (próximo)");
     return await sendPush(await leagueAlertRecipients(), { ...nextLeagueText(found.name), url: "/partidos/liga", tag: "liga-nueva" });
   } catch (e) {
     console.error("No se ha podido avisar de la liga nueva:", e instanceof Error ? e.message : e);

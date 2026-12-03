@@ -3,6 +3,7 @@ import { getSession } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { sendPush } from "@/lib/push";
+import { logDbError } from "@/lib/db-result";
 
 export type NoticeState = { error?: string; ok?: string } | undefined;
 
@@ -24,7 +25,7 @@ export async function sendNotice(_: NoticeState, f: FormData): Promise<NoticeSta
   const n = await sendPush(ids, { title, body, url: "/" });
 
   const supabase = await createClient();
-  await supabase.rpc("log_notice", { p_title: title, p_body: body, p_to: to, p_devices: n });
+  logDbError(await supabase.rpc("log_notice", { p_title: title, p_body: body, p_to: to, p_devices: n }), "aviso manual (registro)");
   return n
     ? { ok: `Aviso enviado a ${n} ${n === 1 ? "dispositivo" : "dispositivos"}.` }
     : { error: "Nadie tiene los avisos activados todavía. Cuando entren en la app les preguntará si quieren activarlos." };

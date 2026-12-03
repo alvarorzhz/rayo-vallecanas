@@ -1,5 +1,6 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
+import { logDbError } from "@/lib/db-result";
 
 /*
  * 4.30.4 · Lo que antes mandaba el navegador directamente a Supabase pasa por el servidor.
@@ -10,10 +11,11 @@ import { createClient } from "@/lib/supabase/server";
 export async function trackUsageAction(area: string, device?: string, installed?: boolean) {
   try {
     const supabase = await createClient();
-    await supabase.rpc("track_usage", {
+    const res = await supabase.rpc("track_usage", {
       p_area: String(area).slice(0, 40),
       ...(device ? { p_device: device, p_installed: Boolean(installed) } : {}),
     });
+    logDbError(res, "registro de uso");
   } catch {}
 }
 
@@ -21,10 +23,11 @@ export async function trackUsageAction(area: string, device?: string, installed?
 export async function logAppErrorAction(e: { kind: string; path: string; message: string; digest?: string | null; version?: string | null; device?: string | null }) {
   try {
     const supabase = await createClient();
-    await supabase.rpc("log_app_error", {
+    const res = await supabase.rpc("log_app_error", {
       p_kind: e.kind, p_path: String(e.path).slice(0, 120), p_message: String(e.message).slice(0, 400),
       p_digest: e.digest ?? null, p_version: e.version ?? null, p_device: e.device ?? null,
     });
+    logDbError(res, "registro de fallos");
   } catch {}
 }
 

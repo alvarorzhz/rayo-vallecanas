@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/session";
 import { sendPush, vapidKeys } from "@/lib/push";
+import { logDbError } from "@/lib/db-result";
 
 type Sub = { endpoint: string; keys: { p256dh: string; auth: string } };
 
@@ -34,7 +35,8 @@ export async function savePushSubscription(sub: Sub, userAgent: string) {
 export async function removePushSubscription(endpoint: string) {
   await getSession();
   const supabase = await createClient();
-  await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+  // Si no se borra no pasa nada grave: el navegador ya se da de baja y el primer aviso que falle lo limpia
+  logDbError(await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint), "desactivar avisos");
   return { ok: true };
 }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { cronDenied } from "@/lib/cron";
 import { cronDetail, cronOk } from "@/lib/cron-jobs";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logDbError } from "@/lib/db-result";
 
 /** Cabecera con la que el panel de salud marca que la tarea la lanzó a mano el superadministrador (lleva su id). */
 export const MANUAL_HEADER = "x-rv-manual";
@@ -32,12 +33,13 @@ export function cronRoute(job: string, handler: (req: Request) => Promise<Respon
     const manual = req.headers.get(MANUAL_HEADER);
     try {
       const admin = createAdminClient();
-      await admin.from("cron_runs").insert({
+      const saved = await admin.from("cron_runs").insert({
         job, started_at: new Date(t0).toISOString(), ms: Date.now() - t0, ok, detail,
         manual_by: manual && UUID.test(manual) ? manual : null,
       });
+      logDbError(saved, "tareas (registro)");
       // Se guardan 60 días
-      await admin.from("cron_runs").delete().lt("started_at", new Date(Date.now() - 60 * 86400_000).toISOString());
+      logDbError(await admin.from("cron_runs").delete().lt("started_at", new Date(Date.now() - 60 * 86400_000).toISOString()), "tareas (limpieza)");
     } catch { /* el registro no puede romper la tarea */ }
     return res;
   };

@@ -15,6 +15,7 @@ import { CopyButton } from "@/components/lottery/public-raffle";
 import { BomboReplay } from "@/components/lottery/bombo";
 import { publicRaffleUrl } from "@/lib/lottery/public";
 import type { Campaign, Summary } from "@/lib/types";
+import { must } from "@/lib/db-result";
 
 type Rank = { seller_id: string; full_name: string; sales_count: number; shares: number; sold_cents: number; paid_cents: number; pending_cents: number };
 
@@ -33,7 +34,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
   const { data: c } = await supabase.from("lottery_campaigns").select("*").eq("id", id).single<Campaign>();
   if (!c) notFound();
-  const { data: sum } = await supabase.rpc("lottery_campaign_summary", { p_campaign_id: id });
+  const { data: sum } = must(await supabase.rpc("lottery_campaign_summary", { p_campaign_id: id }), "No se ha podido calcular el resumen del sorteo");
   const summary = sum as Summary;
 
   const [{ rows: latest }, ranking] = await Promise.all([

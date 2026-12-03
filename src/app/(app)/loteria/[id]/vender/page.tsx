@@ -8,6 +8,7 @@ import { SaleForm } from "@/components/lottery/sale-form";
 import { emailConfigured, whatsappConfigured } from "@/lib/notify";
 import { registerSale } from "../../actions";
 import type { Campaign } from "@/lib/types";
+import { must } from "@/lib/db-result";
 
 export const metadata = { title: "Nueva venta" };
 
@@ -56,7 +57,7 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
         .select(withBooklet ? "share_number, status, booklet:lottery_booklets!inner(seller_id)" : "share_number, status")
         .eq("campaign_id", id);
       if (withBooklet && !isAdmin) q = q.eq("booklet.seller_id", s.user.id);
-      const { data } = await q.order("share_number").range(from, from + 999);
+      const { data } = must(await q.order("share_number").range(from, from + 999), "No se han podido leer los números");
       out.push(...((data ?? []) as unknown as ShareRow[]));
       if ((data?.length ?? 0) < 1000) break;
     }

@@ -1,6 +1,7 @@
 import "server-only";
 import webpush from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logDbError } from "@/lib/db-result";
 
 /**
  * Notificaciones push (Web Push con claves VAPID).
@@ -20,10 +21,11 @@ export async function vapidKeys() {
   }
   const fresh = webpush.generateVAPIDKeys();
   // Si dos peticiones las crean a la vez, gana la primera y se relee
-  await admin.from("app_secrets").upsert(
+  const saved = await admin.from("app_secrets").upsert(
     [{ name: "vapid_public", value: fresh.publicKey }, { name: "vapid_private", value: fresh.privateKey }],
     { onConflict: "name", ignoreDuplicates: true },
   );
+  logDbError(saved, "avisos (claves VAPID)");
   keys = null;
   const { data: again } = await admin.from("app_secrets").select("name, value").in("name", ["vapid_public", "vapid_private"]);
   keys = {
@@ -66,11 +68,11 @@ export async function sendPush(userIds: string[], payload: PushPayload, perUser?
             { TTL: 60 * 60 * 24 },
           );
           ok++;
-          await admin.from("push_subscriptions").update({ last_used_at: new Date().toISOString() }).eq("id", s.id);
+          logDbError(await admin.from("push_subscriptions").update({ last_used_at: new Date().toISOString() }).eq("id", s.id), "avisos (último uso)");
         } catch (e) {
           const code = (e as { statusCode?: number }).statusCode;
           // El dispositivo ya no acepta avisos (desinstalada o permiso retirado): se borra
-          if (code === 404 || code === 410) await admin.from("push_subscriptions").delete().eq("id", s.id);
+          if (code === 404 || code === 410) logDbError(await admin.from("push_subscriptions").delete().eq("id", s.id), "avisos (quitar móvil dado de baja)");
         }
       }),
     );
@@ -86,8 +88,8 @@ async function logPush(p: PushPayload, people: number, devices: number) {
   if (p.tag === "prueba") return; // el aviso de prueba de Mi perfil no se apunta
   try {
     const admin = createAdminClient();
-    await admin.from("push_log").insert({ title: p.title.slice(0, 120), body: p.body.slice(0, 400), url: p.url ?? "/", tag: p.tag ?? null, people, devices });
-    if (Math.random() < 0.1) await admin.from("push_log").delete().lt("created_at", new Date(Date.now() - 90 * 86_400_000).toISOString());
+    logDbError(await admin.from("push_log").insert({ title: p.title.slice(0, 120), body: p.body.slice(0, 400), url: p.url ?? "/", tag: p.tag ?? null, people, devices }), "avisos (registro)");
+    if (Math.random() < 0.1) logDbError(await admin.from("push_log").delete().lt("created_at", new Date(Date.now() - 90 * 86_400_000).toISOString()), "avisos (limpieza del registro)");
   } catch {
     // el registro es informativo: si falla, el aviso ya ha salido
   }

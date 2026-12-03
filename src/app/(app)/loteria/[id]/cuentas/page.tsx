@@ -7,6 +7,7 @@ import { Empty, PageHeader } from "@/components/ui";
 import { HandoverForm } from "@/components/lottery/client-forms";
 import { accountBar, accountsTotals, sellerAccount, type SellerAccountRow } from "@/lib/lottery/accounts";
 import { addHandover, voidHandover } from "../../actions";
+import { must } from "@/lib/db-result";
 
 export const metadata = { title: "Cuentas de vendedores" };
 
@@ -31,7 +32,8 @@ export default async function AccountsPage({ params }: { params: Promise<{ id: s
   const [{ data: rows, error }, { data: hs }] = await Promise.all([
     supabase.rpc("lottery_seller_accounts", { p_campaign_id: id }),
     supabase.from("lottery_handovers").select("id, seller_id, amount_cents, method, handed_on, notes, voided_at").eq("campaign_id", id)
-      .is("voided_at", null).order("handed_on", { ascending: false }).order("created_at", { ascending: false }).returns<Handover[]>(),
+      .is("voided_at", null).order("handed_on", { ascending: false }).order("created_at", { ascending: false }).returns<Handover[]>()
+      .then((r) => must(r, "No se han podido leer las entregas")),
   ]);
   const accounts = ((rows ?? []) as SellerAccountRow[]).map(sellerAccount);
   const totals = accountsTotals(accounts);

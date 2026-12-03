@@ -8,6 +8,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.46.5",
+    date: "2026-12-03",
+    title: "Si algo falla, se avisa",
+    changes: [
+      "Si la base de datos no puede guardar o leer algo importante, la app ahora lo dice en vez de hacer como si nada. Por ejemplo, al anular una entrega de dinero de un vendedor, al quitar un escudo o un logo, o en el saldo y los informes de Finanzas.",
+      "Las exportaciones a Excel de sorteos y Finanzas ya no pueden salir incompletas sin avisar: si falla una parte, sale un error y se puede repetir.",
+      { staff: "Al dar acceso a alguien, si no se puede marcar su contraseña como provisional, la app lo avisa para generar otra." },
+      { staff: "Lo accesorio (registros de uso, marcas de «ya avisado», tareas automáticas) no corta nada, pero los fallos quedan apuntados en el registro del servidor." },
+    ],
+  },
+  {
     version: "4.46.4",
     date: "2026-12-03",
     title: "Pantallas que esperan menos",

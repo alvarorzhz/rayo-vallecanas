@@ -7,6 +7,7 @@ import { announceNextLeague } from "@/lib/league-alerts";
 import { storedLeagueDone } from "@/lib/league-plan";
 import { madridDay } from "@/lib/dates";
 import type { StoredSummary } from "@/lib/league-status";
+import { logDbError } from "@/lib/db-result";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -45,7 +46,7 @@ async function lookForNextLeague() {
   if ((cfg.last_summary as StoredSummary)?.next) return { status: "ya-avisada" };
   const { data: ms } = await admin.from("matches").select("status, match_date").eq("league_competition", cfg.competition);
   if (!storedLeagueDone(ms ?? [], madridDay())) return { status: "en-juego" };
-  await admin.from("league_competitions").update({ finished: true }).eq("competition", cfg.competition).eq("finished", false);
+  logDbError(await admin.from("league_competitions").update({ finished: true }).eq("competition", cfg.competition).eq("finished", false), "fichajes (liga terminada)");
   const found = (await discoverLeagues({ current: cfg.competition, teamName: cfg.team_name })).find((f) => !f.finished);
   if (!found) return { status: "sin-liga-nueva" };
   return { status: "encontrada", competition: found.competition, name: found.name, announced: await announceNextLeague(found) };

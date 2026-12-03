@@ -12,6 +12,7 @@ import { fetchDatoDonRayo } from "@/lib/match-queries";
 import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
 import { shirtName } from "@/lib/squad";
 import { REACTIONS, type Reaction } from "@/lib/news";
+import { logDbError } from "@/lib/db-result";
 
 export type NewsState = { error?: string; ok?: string } | undefined;
 
@@ -229,7 +230,7 @@ export async function answerInterview(id: string, answers: string[], submit: boo
     // Si el borrador aún no tiene texto, las respuestas se montan solas como P/R
     const { data: a } = await admin.from("news_articles").select("id, body, created_by").eq("id", iv.article_id).maybeSingle<{ id: string; body: string; created_by: string | null }>();
     const filled = !!a && !a.body.trim();
-    if (filled) await admin.from("news_articles").update({ body: interviewToBody(qas) }).eq("id", a.id);
+    if (filled) logDbError(await admin.from("news_articles").update({ body: interviewToBody(qas) }).eq("id", a.id), "entrevista (montar el texto)");
     let to = [iv.sent_by ?? a?.created_by].filter((u): u is string => !!u);
     if (!to.length) {
       const { data: writers } = await admin.rpc("users_with_perm", { p_module: "news", p_action: "update" });
