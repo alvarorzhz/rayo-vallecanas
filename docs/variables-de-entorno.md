@@ -41,4 +41,5 @@ No van en Vercel.
 | `E2E_URL` | Dirección de la app para la prueba de humo (`npm run test:e2e`). Por defecto `http://localhost:3000` |
 | `LEAGUE_LIVE`, `LEAGUE_COMPETITION`, `LEAGUE_TEAM` | `npm run test:live`: lee la web de la liga de verdad (competición y equipo de futormes; por defecto la Apertura 2026/27) |
 | `RESTORE_SUPABASE_URL`, `RESTORE_SERVICE_ROLE_KEY` | `scripts/restaurar-copia.mjs`: proyecto de destino de una restauración, ver [recuperacion.md](recuperacion.md) |
+| `PROD_SUPABASE_URL`, `PROD_SERVICE_ROLE_KEY` | `scripts/comparar-bd.mjs`: producción, para comparar su base de datos con la del repositorio (solo lee), ver [cambios-base-de-datos.md](cambios-base-de-datos.md) |
 | `NODE_ENV` | La pone Next.js sola; no se toca |

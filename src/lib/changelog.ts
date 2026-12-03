@@ -8,6 +8,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.46.6",
+    date: "2026-12-03",
+    title: "Base de datos vigilada",
+    quiet: true,
+    changes: [
+      { staff: "Por dentro: la base de datos de producción lleva la cuenta de sus cambios y se puede comparar pieza a pieza con la del repositorio, para saber que no falta ni sobra nada después de cada actualización." },
+    ],
+  },
+  {
     version: "4.46.5",
     date: "2026-12-03",
     title: "Si algo falla, se avisa",
