@@ -11,6 +11,22 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.49.0",
+    date: "2026-12-03",
+    title: "Más vida en la app",
+    changes: [
+      "Al votar (al MVP o en una votación), tu papeleta entra en la urna.",
+      "Cuando tu cuota queda pagada entera, cae un sello dorado de «PAGADO» en Mi cuota.",
+      "Si llevas una racha en marcha, en tu ficha se carga un rayo dorado al lado de «EN RACHA».",
+      "El día que cumples años en el club (según «En el club desde» de tu ficha), Inicio te lo celebra con una bufanda.",
+      "Si no nos marcan, el resultado lleva su chapa de «Portería a cero» con el guante que la atrapa.",
+      "Todas duran menos de un segundo y salen una sola vez. Con «reducir movimiento» en el móvil se ven quietas.",
+      { staff: "Al registrar una venta, el resguardo del boleto se arranca por la línea de puntos y sale volando; con la venta pagada entera, el justificante lleva el sello «PAGADO»." },
+      { staff: "Finanzas: al guardar un ingreso caen monedas en la hucha; con un gasto sale una volando." },
+      { staff: "Acta en vivo: al confirmar el final suena el silbato y sale el marcador final mientras se guarda el acta." },
+    ],
+  },
+  {
     version: "4.48.0",
     date: "2026-12-03",
     title: "Cada cosa en su sitio",

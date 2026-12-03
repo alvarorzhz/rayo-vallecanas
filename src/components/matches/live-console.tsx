@@ -10,6 +10,8 @@ import type { LiveView } from "@/lib/live-queries";
 import { CLUB_SHORT, rivalShort, type Rival } from "@/lib/matches";
 import { CYCLE } from "@/lib/discipline";
 import { CardFlash, type CardFlashInfo } from "@/components/fx/card-flash";
+import { WhistleFlash } from "@/components/fx/whistle-flash";
+import { reducedMotion } from "@/components/fx/play";
 import { askConfirm } from "@/components/confirm-dialog";
 
 /** inCycle: amarillas del ciclo de liga que ya lleva (null si el partido no es de liga); yellowsToday: las apuntadas hoy en vivo. */
@@ -39,6 +41,8 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [flash, setFlash] = useState<CardFlashInfo | null>(null);
+  // 4.49.0 · Silbato del final: sale al confirmar y se queda mientras se guarda el acta
+  const [whistle, setWhistle] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 10_000);
@@ -49,6 +53,7 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
   const run = (fn: () => Promise<LiveState>) => start(async () => {
     const r = await fn();
     setMsg(r?.error ? r : undefined);
+    if (r?.error) setWhistle(null);
   });
   const add = (kind: LiveKind, extra: { player_id?: string | null; assist_id?: string | null; own_goal?: boolean } = {}) => {
     setSheet(null);
@@ -167,8 +172,15 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
 
       {finishing && (
         <FinishDialog score={`${a.name} ${a.goals} - ${b.goals} ${b.name}`} pending={pending} onClose={() => setFinishing(false)}
-          onConfirm={(notify) => run(() => finishLive(matchId, notify))} />
+          onConfirm={(notify) => {
+            // El silbato suena entero (menos de 1 s) antes de guardar: al guardar la app cambia de pantalla
+            const wait = reducedMotion() ? 0 : 900;
+            setFinishing(false);
+            setWhistle(`${a.name} ${a.goals}-${b.goals} ${b.name}`);
+            setTimeout(() => run(() => finishLive(matchId, notify)), wait);
+          }} />
       )}
+      {whistle && <WhistleFlash score={whistle} />}
     </div>
   );
 }

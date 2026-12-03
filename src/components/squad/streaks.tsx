@@ -1,7 +1,9 @@
 import type { Streak } from "@/lib/streaks";
+import { StreakBolt } from "@/components/fx/streak-bolt";
 
 /** 4.20.0 · Rachas del jugador (debajo de Logros): las que están en marcha, en rojo; las cortadas, con su récord. */
-export function Streaks({ items, season }: { items: Streak[]; season: string }) {
+/** 4.49.0 · Las que están en marcha llevan un rayo que se carga la primera vez que se ven (por racha y número). */
+export function Streaks({ items, season, playerId }: { items: Streak[]; season: string; playerId: string }) {
   if (!items.length) return null;
   return (
     <section className="card mb-6" aria-labelledby="rachas">
@@ -21,7 +23,7 @@ export function Streaks({ items, season }: { items: Streak[]; season: string }) 
                 {s.live ? (s.best > s.current ? `En marcha · su récord: ${s.best}` : "En marcha · ¡su mejor racha!") : "Su mejor racha"}
               </span>
             </span>
-            {s.live && <span className="shrink-0 text-xs font-extrabold text-rojo">EN RACHA</span>}
+            {s.live && <span className="flex shrink-0 items-center gap-1 text-xs font-extrabold text-rojo"><StreakBolt id={`${playerId}:${season}:${s.key}:${s.current}`} /> EN RACHA</span>}
           </li>
         ))}
       </ul>

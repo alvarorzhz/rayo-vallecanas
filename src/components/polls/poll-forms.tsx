@@ -9,6 +9,7 @@ import { madridInput } from "@/lib/mvp";
 import { fecha } from "@/lib/format";
 import { UntilForm, type Until } from "@/components/until-form";
 import { askConfirm } from "@/components/confirm-dialog";
+import { BallotDrop } from "@/components/fx/ballot-drop";
 
 type S = { error?: string; ok?: string } | undefined;
 
@@ -17,6 +18,8 @@ type S = { error?: string; ok?: string } | undefined;
 export function VoteButtons({ action, mine, dark = false, compact = false }: { action: (vote: boolean) => Promise<S>; mine: boolean | null; dark?: boolean; compact?: boolean }) {
   const [choice, setChoice] = useState<boolean | null>(mine);
   const [state, setState] = useState<S>();
+  // 4.49.0 · Papeleta a la urna justo después de votar
+  const [dropped, setDropped] = useState(0);
   const [pending, start] = useTransition();
   function send(v: boolean) {
     const before = choice;
@@ -24,7 +27,7 @@ export function VoteButtons({ action, mine, dark = false, compact = false }: { a
     start(async () => {
       const r = await action(v);
       if (r?.error) setChoice(before);
-      else badgeChanged();
+      else { badgeChanged(); setDropped((n) => n + 1); }
       setState(r);
     });
   }
@@ -52,7 +55,7 @@ export function VoteButtons({ action, mine, dark = false, compact = false }: { a
       ) : state?.error ? (
         <FormMessage state={state} />
       ) : choice !== null ? (
-        <p className={`text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>Has votado <b>{choice ? "SÍ" : "NO"}</b>. Puedes cambiarlo hasta el cierre.</p>
+        <p className={`flex items-center gap-2 text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>{dropped > 0 && <BallotDrop key={dropped} />}<span>Has votado <b>{choice ? "SÍ" : "NO"}</b>. Puedes cambiarlo hasta el cierre.</span></p>
       ) : null}
     </div>
   );
@@ -63,6 +66,7 @@ export function VoteButtons({ action, mine, dark = false, compact = false }: { a
 export function ChoiceButtons({ action, options, mine, dark = false, compact = false }: { action: (choice: number) => Promise<S>; options: string[]; mine: number | null; dark?: boolean; compact?: boolean }) {
   const [choice, setChoice] = useState<number | null>(mine);
   const [state, setState] = useState<S>();
+  const [dropped, setDropped] = useState(0);
   const [pending, start] = useTransition();
   function send(i: number) {
     if (i === choice) return;
@@ -71,7 +75,7 @@ export function ChoiceButtons({ action, options, mine, dark = false, compact = f
     start(async () => {
       const r = await action(i);
       if (r?.error) setChoice(before);
-      else badgeChanged();
+      else { badgeChanged(); setDropped((n) => n + 1); }
       setState(r);
     });
   }
@@ -104,7 +108,7 @@ export function ChoiceButtons({ action, options, mine, dark = false, compact = f
       ) : state?.error ? (
         <FormMessage state={state} />
       ) : choice !== null ? (
-        <p className={`text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>Has votado <b>«{options[choice]}»</b>. Puedes cambiarlo hasta el cierre.</p>
+        <p className={`flex items-center gap-2 text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>{dropped > 0 && <BallotDrop key={dropped} />}<span className="min-w-0">Has votado <b>«{options[choice]}»</b>. Puedes cambiarlo hasta el cierre.</span></p>
       ) : null}
     </div>
   );

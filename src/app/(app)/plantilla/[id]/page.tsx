@@ -269,7 +269,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       )}
 
       <Achievements badges={ach.badges} next={ach.next} isMe={isMe} />
-      <Streaks items={streakList} season={season} />
+      <Streaks items={streakList} season={season} playerId={id} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
@@ -473,7 +473,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           )}
           {fees && (
             <FoldCard title={<><Wallet size={20} className="shrink-0 text-rojo" /> Cuota {season}</>} meta={<span className={`badge ${FEE_STATUS_TONE[feeStatus(feeDue, feePaid)]}`}>{FEE_STATUS_LABEL[feeStatus(feeDue, feePaid)]}</span>}>
-              <FeeBar due={feeDue} paid={feePaid} />
+              <FeeBar due={feeDue} paid={feePaid} stampId={`fee:${season}:${id}`} />
               {fees.overrides.get(id) && <p className="mt-2 text-xs text-negro/60">Cuota especial{fees.overrides.get(id)!.reason ? `: ${fees.overrides.get(id)!.reason}` : ""}.</p>}
               {!fees.plan && !fees.overrides.get(id) && <p className="mt-2 text-xs text-negro/60">Aún no hay cuota para {season}. <Link href={`/plantilla/cuotas?temporada=${seasonSlug(season)}`} className="font-semibold text-rojo">Ponerla</Link></p>}
               {fees.payments.length > 0 && (
