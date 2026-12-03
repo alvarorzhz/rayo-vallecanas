@@ -19,6 +19,14 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.46.4",
+    date: "2026-12-03",
+    title: "Pantallas que esperan menos",
+    changes: [
+      "Cada pantalla comprueba tu sesión, tus permisos y los mandos de la app con una sola petición en vez de cuatro, así que tarda menos en abrirse, sobre todo cuando la conexión va justa.",
+    ],
+  },
+  {
     version: "4.46.3",
     date: "2026-12-03",
     title: "Cómo se hace el sorteo",
