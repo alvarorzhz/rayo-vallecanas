@@ -68,7 +68,7 @@ export default async function NovedadesPage() {
                     <li key={r.version}>
                       <details className="group/v">
                         <summary className="flex cursor-pointer list-none items-baseline gap-2 px-4 py-2.5 text-sm [&::-webkit-details-marker]:hidden">
-                          <span className="badge shrink-0 -skew-x-[10deg] bg-negro px-2 font-mono text-[11px] not-italic text-white">v{r.version}</span>
+                          <span className="badge shrink-0 -skew-x-[10deg] bg-negro px-2 font-mono text-xs not-italic text-white">v{r.version}</span>
                           <span className="min-w-0 flex-1 font-semibold">{r.title}</span>
                           <span className="shrink-0 text-xs text-negro/65">{fecha(r.date)}</span>
                         </summary>

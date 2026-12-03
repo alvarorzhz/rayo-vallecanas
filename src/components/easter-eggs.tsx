@@ -74,7 +74,7 @@ function Glitter() {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0">
       {dots.map(([x, y, d], i) => (
-        <span key={i} className="egg-twinkle absolute text-[10px] leading-none text-dorado" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }}>✦</span>
+        <span key={i} className="egg-twinkle absolute text-[11px] leading-none text-dorado" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }}>✦</span>
       ))}
     </span>
   );
@@ -357,7 +357,7 @@ export function EasterEggs() {
               <div className="relative flex items-start gap-3">
                 <span aria-hidden className="w-9 shrink-0 text-center text-3xl leading-none">{s.emoji}</span>
                 <div className="min-w-0">
-                  {s.f === "inocentes" && <p className="text-[10px] font-black uppercase tracking-widest text-rojo">La Voz del Rayo · exclusiva</p>}
+                  {s.f === "inocentes" && <p className="text-[11px] font-black uppercase tracking-widest text-rojo">La Voz del Rayo · exclusiva</p>}
                   <p className="sport text-xl font-black leading-tight text-dorado">{s.title}</p>
                   <p className="mt-1 text-sm text-white/85">{s.text}</p>
                   {!!s.lines?.length && (

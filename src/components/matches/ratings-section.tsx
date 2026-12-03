@@ -65,11 +65,11 @@ export function RatingsSection({ m, board, mvp, pool }: { m: MatchRow; board: Ra
             const mvpWinner = r.id === mvp.winner_id;
             return (
               <li key={r.id} className={`flex items-center gap-2 rounded-xl px-1.5 py-1.5 ${r.rank === 1 ? "bg-dorado/10" : ""}`}>
-                <span className="sport w-5 shrink-0 text-center font-black text-negro/45">{r.rank ?? (r.hidden ? "·" : "–")}</span>
+                <span className="sport w-5 shrink-0 text-center font-black text-negro/60">{r.rank ?? (r.hidden ? "·" : "–")}</span>
                 <Jersey number={p.number} goalkeeper={lineOf(p.position) === "GK"} size={24} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1 truncate font-bold">{shirtName(p.player)}{mvpWinner && <Star size={13} className="shrink-0 fill-dorado text-dorado" aria-label="MVP" />}</span>
-                  <span className="block text-[11px] text-negro/60">
+                  <span className="block text-xs text-negro/60">
                     {r.avg !== null || r.hidden ? ratingsLabel(r.n) : r.n ? `${ratingsLabel(r.n)}: no llega a media` : "sin notas"}
                     {r.mine !== null && <> · tu nota <b className="text-negro/80">{fmtScore(r.mine)}</b></>}
                   </span>

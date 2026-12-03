@@ -58,19 +58,19 @@ export function SalesTable({ rows, showSeller = true, unit = "part." }: { rows: 
                 {/* Matriz del boleto: cuántos números se lleva */}
                 <div className={`flex w-14 shrink-0 flex-col items-center justify-center border-r-2 border-dashed border-white/60 text-white ${stub}`}>
                   <span className="sport text-2xl leading-none font-black">{r.quantity}</span>
-                  {unit && <span className="text-[9px] font-bold uppercase tracking-wider text-white/80">{unit}</span>}
+                  {unit && <span className="text-[10px] font-bold uppercase tracking-wider text-white/80">{unit}</span>}
                 </div>
                 <div className="flex min-w-0 flex-1 items-center justify-between gap-3 p-3">
                   <div className="min-w-0">
-                    <div className={`truncate font-bold ${r.payment_status === "cancelled" ? "text-negro/45 line-through" : ""}`}>{r.buyer?.full_name}</div>
-                    <div className="truncate text-xs text-negro/55">
+                    <div className={`truncate font-bold ${r.payment_status === "cancelled" ? "text-negro/60 line-through" : ""}`}>{r.buyer?.full_name}</div>
+                    <div className="truncate text-xs text-negro/60">
                       <span className="font-mono">{r.reference}</span> · {fecha(r.created_at)}{showSeller && r.seller_name ? ` · ${r.seller_name}` : ""}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
                     <div className="sport text-lg leading-tight font-black tabular-nums">{euros(r.total_cents)}</div>
                     {owed > 0 && r.payment_status !== "cancelled"
-                      ? <div className="text-[11px] font-bold text-rojo">Debe {euros(owed)}</div>
+                      ? <div className="text-xs font-bold text-rojo">Debe {euros(owed)}</div>
                       : <PaymentBadge status={r.payment_status} />}
                   </div>
                 </div>

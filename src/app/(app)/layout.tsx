@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { Avatar } from "@/components/avatar";
 import { PushPrompt } from "@/components/push-prompt";
 import { BottomNav, Sidebar, type NavItem } from "@/components/nav";
 import { CrestEgg } from "@/components/easter-eggs";
-import { signOut } from "@/app/login/actions";
 import { Suspense } from "react";
 import { WhatsNew } from "@/components/whats-new";
 import { NavProgress } from "@/components/nav-progress";
@@ -84,14 +82,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
           <div className="relative flex shrink-0 items-center gap-2">
             {newsOn && <VozButton latest={newsAt} />}
-            <Link href="/perfil" aria-label="Mi perfil" data-tour="/perfil">
+            {/* 4.47.0 · Salir ya no está en la cabecera (un toque sin querer sacaba de la app): está al final de Mi perfil.
+                La foto lleva un margen invisible para que se pueda tocar con el dedo (44 px). */}
+            <Link href="/perfil" aria-label="Mi perfil" data-tour="/perfil" className="-m-[5px] rounded-full p-[5px]">
               <Avatar name={s.profile.full_name} url={s.profile.avatar_url} size={34} />
             </Link>
-            <form action={signOut}>
-              <button aria-label="Cerrar sesión" className="rounded-lg bg-black/30 p-2 text-white/80 hover:text-white">
-                <LogOut size={18} />
-              </button>
-            </form>
           </div>
         </header>
         <AppStrips settings={s.settings} isSuper={s.realRole === "superadmin"} viewingAs={s.viewingAs} />

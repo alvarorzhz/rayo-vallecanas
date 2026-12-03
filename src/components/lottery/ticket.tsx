@@ -26,7 +26,7 @@ export function TicketHead({ eyebrow, title, sub, aside, children }: {
       <div aria-hidden className="franja pointer-events-none absolute inset-0 opacity-80" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-dorado">{eyebrow}</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">{eyebrow}</div>
           <div className="sport mt-0.5 truncate text-2xl leading-tight font-black">{title}</div>
           {sub && <div className="truncate text-xs text-white/60">{sub}</div>}
         </div>
@@ -41,7 +41,7 @@ export function TicketHead({ eyebrow, title, sub, aside, children }: {
 export function TicketNumber({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`inline-flex max-w-full items-baseline gap-2 rounded-lg border border-dashed border-dorado/60 bg-black/50 px-3 py-1.5 ${className}`}>
-      <span className="shrink-0 text-[10px] font-bold tracking-widest text-dorado">{label}</span>
+      <span className="shrink-0 text-[11px] font-bold tracking-widest text-dorado">{label}</span>
       <span className="min-w-0 font-mono text-2xl leading-none font-black break-words">{children}</span>
     </div>
   );

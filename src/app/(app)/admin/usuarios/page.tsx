@@ -57,10 +57,10 @@ export default async function UsersPage() {
                     <div className="truncate text-xs text-negro/65">{u.email}</div>
                     <div className="mt-1 flex items-center gap-2">
                       <span className={`badge ${bandOf(def?.base ?? u.role)}`}>{def?.name ?? u.role}</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-negro/40">Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-negro/40">Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")}</span>
                     </div>
                   </div>
-                  {!u.active && <span className="ink-stamp shrink-0 text-[11px] text-rojo">Sin acceso</span>}
+                  {!u.active && <span className="ink-stamp shrink-0 text-xs text-rojo">Sin acceso</span>}
                 </div>
               </Link>
             </li>
@@ -78,7 +78,7 @@ export default async function UsersPage() {
                   <Avatar name={u.full_name} url={null} size={36} className="grayscale" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold">{u.full_name}</div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-negro/40">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-negro/40">
                       Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")} · baja el {new Date(u.removed_at!).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Madrid" })}
                     </div>
                   </div>

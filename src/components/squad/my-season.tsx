@@ -75,7 +75,7 @@ export function MySeason({ entry, squad, log, season }: { entry: RosterEntry; sq
           <dl className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
             {stats.map(([k, v]) => (
               <div key={k} className="flex flex-col-reverse rounded-xl bg-white/[0.08] px-1 py-2 text-center ring-1 ring-white/10">
-                <dt className="mt-1 truncate text-[10px] font-bold uppercase tracking-wide text-white/70 sm:text-[11px]">{k}</dt>
+                <dt className="mt-1 truncate text-[11px] font-bold uppercase tracking-wide text-white/70 sm:text-[11px]">{k}</dt>
                 <dd className="sport text-2xl font-black leading-none tabular-nums text-dorado sm:text-3xl"><CountUp value={v} /></dd>
               </div>
             ))}
@@ -96,7 +96,7 @@ export function MySeason({ entry, squad, log, season }: { entry: RosterEntry; sq
                     <li key={r.id} className="relative">
                       <Link href={`/partidos/${r.match_id}`} prefetch={false} title={`${r.match.rival.name}${r.goals ? ` · ${r.goals} gol${r.goals > 1 ? "es" : ""}` : ""}`}>
                         {outcomeOf(r.match) ? <OutcomeDot m={r.match} title={false} /> : null}
-                        {r.goals > 0 && <span aria-hidden className="absolute -right-1 -top-1 text-[10px]">⚽</span>}
+                        {r.goals > 0 && <span aria-hidden className="absolute -right-1 -top-1 text-[11px]">⚽</span>}
                       </Link>
                     </li>
                   ))}

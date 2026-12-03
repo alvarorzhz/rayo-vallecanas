@@ -4,7 +4,8 @@ import { AvatarUpload } from "@/components/avatar-upload";
 import { PushSettings } from "@/components/push-settings";
 import { TourButton } from "@/components/tour";
 import Link from "next/link";
-import { Shirt, Vote } from "lucide-react";
+import { LogOut, Shirt, Vote } from "lucide-react";
+import { signOut } from "@/app/login/actions";
 import { createClient } from "@/lib/supabase/server";
 import { removeAvatar, uploadAvatar } from "./actions";
 import { fetchMyFee } from "@/lib/squad-queries";
@@ -83,6 +84,16 @@ export default async function ProfilePage() {
           <h2 className="mb-1 font-bold">Tutorial</h2>
           <p className="mb-3 text-sm text-negro/65">Un recorrido rápido por todas las secciones de la app.</p>
           <TourButton />
+        </section>
+        {/* 4.47.0 · Antes estaba en la cabecera del móvil, a un toque de la foto */}
+        <section className="card">
+          <h2 className="mb-1 font-bold">Cerrar sesión</h2>
+          <p className="mb-3 text-sm text-negro/65">Sales de la app en este dispositivo. Para volver a entrar necesitarás tu email y tu contraseña.</p>
+          <form action={signOut}>
+            <button className="btn-ghost w-full sm:w-auto">
+              <LogOut size={16} /> Cerrar sesión
+            </button>
+          </form>
         </section>
       </div>
     </>

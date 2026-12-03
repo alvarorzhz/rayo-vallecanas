@@ -100,9 +100,9 @@ export default async function SalePage({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/escudo.png" alt="" width={56} height={66} className="relative mx-auto drop-shadow" />
             <div className="sport relative mt-1.5 text-xl font-black tracking-wide">RAYO VALLECAÑAS</div>
-            <div className="relative text-[10px] font-bold tracking-[0.3em] text-dorado">{d.kind === "raffle" ? "JUSTIFICANTE DE RIFA" : "JUSTIFICANTE DE LOTERÍA"}</div>
+            <div className="relative text-[11px] font-bold tracking-[0.3em] text-dorado">{d.kind === "raffle" ? "JUSTIFICANTE DE RIFA" : "JUSTIFICANTE DE LOTERÍA"}</div>
             <div className="relative mx-auto mt-4 max-w-full rounded-xl border border-dashed border-dorado/60 bg-black/50 px-4 py-3">
-              <div className="text-[10px] font-bold tracking-[0.3em] text-dorado">{headlineLabel(d)}</div>
+              <div className="text-[11px] font-bold tracking-[0.3em] text-dorado">{headlineLabel(d)}</div>
               <div className={`anim-number-in font-mono font-black ${d.kind === "raffle" ? "break-words text-3xl tracking-wider" : "text-5xl tracking-[0.25em]"}`}>{headline(d)}</div>
               <div className="text-xs text-white/70">{d.drawDate ? `Sorteo: ${fechaLarga(d.drawDate)}` : d.drawType}</div>
             </div>

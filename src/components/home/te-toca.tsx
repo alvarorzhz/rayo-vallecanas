@@ -72,7 +72,7 @@ function Item({ it }: { it: TeTocaItem }) {
             <Link href={`/votaciones#${p.id}`} prefetch={false} className="min-w-0 flex-1 hover:text-rojo">
               <Head title={p.question} sub={<>Votación{p.live ? " en directo" : ""} · {timeLeft(p.closes_at).toLowerCase()}</>} />
             </Link>
-            <Link href={`/votaciones#${p.id}`} prefetch={false} aria-label="Ver la votación" className="shrink-0 text-negro/40 hover:text-rojo"><ChevronRight size={20} /></Link>
+            <Link href={`/votaciones#${p.id}`} prefetch={false} aria-label="Ver la votación" className="hit shrink-0 text-negro/40 hover:text-rojo"><ChevronRight size={20} /></Link>
           </div>
           {p.options?.length
             ? <ChoiceButtons compact action={votePollChoice.bind(null, p.id)} options={p.options} mine={p.my_choice ?? null} />
@@ -127,7 +127,7 @@ export function TeToca({ items, openPolls }: { items: TeTocaItem[]; openPolls: n
     <section aria-label="Te toca" className="mb-6 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
       <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-1">
         <h2 className="sport flex items-center gap-2 text-xl font-black">Te toca <span className="grid h-6 min-w-6 place-items-center rounded-full bg-rojo px-1.5 text-sm text-white tabular-nums">{items.length}</span></h2>
-        <span className="text-xs text-negro/55">Contesta y sale de aquí</span>
+        <span className="text-xs text-negro/60">Contesta y sale de aquí</span>
       </div>
       <ul className="divide-y divide-black/5">
         {items.map((it) => <Item key={it.kind === "poll" ? it.p.id : `${it.kind}-${"m" in it ? it.m.id : it.kind === "interview" ? it.id : ""}`} it={it} />)}

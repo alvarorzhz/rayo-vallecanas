@@ -10,7 +10,7 @@ export function RetrySoon() {
   return (
     <>
       <button type="button" onClick={() => location.reload()} className="btn-primary w-full">Volver a intentar</button>
-      <p className="text-xs text-negro/50">Esta pantalla se comprueba sola cada minuto.</p>
+      <p className="text-xs text-negro/60">Esta pantalla se comprueba sola cada minuto.</p>
     </>
   );
 }

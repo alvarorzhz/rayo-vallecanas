@@ -138,14 +138,14 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
 
                   {changes.length > 0 && (
                     <div className="mt-2 overflow-hidden rounded-lg ring-1 ring-black/10">
-                      <div className="hidden grid-cols-[minmax(8rem,12rem)_1fr_1fr] bg-black/5 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-negro/55 sm:grid">
+                      <div className="hidden grid-cols-[minmax(8rem,12rem)_1fr_1fr] bg-black/5 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-negro/60 sm:grid">
                         <span>Campo</span><span>Antes</span><span>Ahora</span>
                       </div>
                       {changes.map((c) => (
                         <div key={c.key} className="grid gap-x-3 border-t border-black/5 px-3 py-1.5 first:border-t-0 sm:grid-cols-[minmax(8rem,12rem)_1fr_1fr] sm:[&:nth-child(2)]:border-t-0">
                           <span className="text-xs font-bold text-negro/70 sm:text-sm sm:font-semibold">{c.label}</span>
                           <div className="flex flex-wrap items-baseline gap-x-2 sm:contents">
-                            <span className={`break-words text-negro/50 ${c.before !== "—" ? "line-through decoration-rojo/50" : ""}`}>{c.before}</span>
+                            <span className={`break-words text-negro/60 ${c.before !== "—" ? "line-through decoration-rojo/50" : ""}`}>{c.before}</span>
                             <span aria-hidden className="text-negro/40 sm:hidden">→</span>
                             <span className="break-words font-semibold text-negro">{c.after}</span>
                           </div>

@@ -41,7 +41,7 @@ export default async function MySalesPage({ searchParams }: { searchParams: Prom
               className="lift group flex items-center gap-3 overflow-hidden rounded-2xl bg-rojo p-4 text-white shadow-lg shadow-rojo/25">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15"><ShoppingCart size={20} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-dorado">Vender {c.kind === "raffle" ? "rifa" : "lotería"} · {euros(c.price_cents)}</span>
+                <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">Vender {c.kind === "raffle" ? "rifa" : "lotería"} · {euros(c.price_cents)}</span>
                 <span className="sport block truncate text-xl leading-tight font-black">{c.name}</span>
               </span>
               <ChevronRight size={20} className="shrink-0 transition group-hover:translate-x-1" />
@@ -52,15 +52,15 @@ export default async function MySalesPage({ searchParams }: { searchParams: Prom
 
       <div className={`${TICKET_CARD} mb-6 animate-fade-up`}>
         <TicketHead eyebrow="Tu taquilla" title={<>{t.q} {t.q === 1 ? "vendido" : "vendidos"}</>} sub="Sin contar las anuladas"
-          aside={<div className="text-right"><div className="text-[10px] font-bold uppercase tracking-widest text-dorado">Vendido</div><div className="sport text-2xl leading-tight font-black">{euros(t.total)}</div></div>} />
+          aside={<div className="text-right"><div className="text-[11px] font-bold uppercase tracking-widest text-dorado">Vendido</div><div className="sport text-2xl leading-tight font-black">{euros(t.total)}</div></div>} />
         <TicketCut notch="bg-gris" />
         <dl className="grid grid-cols-2 divide-x divide-black/5 text-center">
           <div className="p-3">
-            <dt className="text-[10px] font-bold uppercase tracking-wider text-negro/55">Cobrado</dt>
+            <dt className="text-[11px] font-bold uppercase tracking-wider text-negro/60">Cobrado</dt>
             <dd className="sport text-2xl leading-tight font-black text-green-700">{euros(t.paid)}</dd>
           </div>
           <div className="p-3">
-            <dt className="text-[10px] font-bold uppercase tracking-wider text-negro/55">Por cobrar</dt>
+            <dt className="text-[11px] font-bold uppercase tracking-wider text-negro/60">Por cobrar</dt>
             <dd className={`sport text-2xl leading-tight font-black ${owed > 0 ? "text-rojo" : "text-negro/35"}`}>{euros(owed)}</dd>
           </div>
         </dl>

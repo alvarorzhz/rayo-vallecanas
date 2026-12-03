@@ -22,7 +22,7 @@ export type Shortcut = {
 export const SHORTCUTS_MAX = 4;
 
 const TILE =
-  "stub group relative block h-full text-center text-[11.5px] font-bold leading-tight max-[380px]:text-[10px] max-[380px]:tracking-tight transition hover:-translate-y-0.5 active:scale-[0.97] sm:text-xs";
+  "stub group relative block h-full text-center text-[11.5px] font-bold leading-tight max-[380px]:text-[11px] max-[380px]:tracking-tight transition hover:-translate-y-0.5 active:scale-[0.97] sm:text-xs";
 
 function Inner({ icon: Icon, label, badge }: Shortcut) {
   return (
@@ -34,7 +34,7 @@ function Inner({ icon: Icon, label, badge }: Shortcut) {
         <span className="stub-label">{label}</span>
       </span>
       {badge != null && badge > 0 && (
-        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-black text-white ring-2 ring-gris">{badge}</span>
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-xs font-black text-white ring-2 ring-gris">{badge}</span>
       )}
     </>
   );

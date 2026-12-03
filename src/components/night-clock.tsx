@@ -82,7 +82,7 @@ export function Nightcap({ size }: { size: number }) {
         <rect x="1" y="25" width="33" height="7" rx="3.5" fill="#fff" />
         <circle cx="33" cy="17" r="4.2" fill="#D5AF32" />
       </svg>
-      <span aria-hidden className="pointer-events-none absolute -right-3 -top-2 text-[10px] font-black leading-none text-white/90">
+      <span aria-hidden className="pointer-events-none absolute -right-3 -top-2 text-[11px] font-black leading-none text-white/90">
         <span className="noche-z absolute">z</span>
         <span className="noche-z absolute" style={{ animationDelay: "1s" }}>z</span>
         <span className="noche-z absolute" style={{ animationDelay: "2s" }}>Z</span>

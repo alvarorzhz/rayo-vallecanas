@@ -122,7 +122,7 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
                 <span className="sport w-12 shrink-0 text-center font-black tabular-nums text-negro/70">{clockLabel(e)}</span>
                 <span aria-hidden className="text-lg leading-none">{KIND_ICON[e.kind]}</span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{e.text}</span>
-                <button type="button" disabled={pending} aria-label={`Borrar: ${e.text}`} className="rounded-lg p-1.5 text-negro/50 hover:bg-rojo/10 hover:text-rojo"
+                <button type="button" disabled={pending} aria-label={`Borrar: ${e.text}`} className="rounded-lg p-1.5 text-negro/60 hover:bg-rojo/10 hover:text-rojo"
                   onClick={() => { if (confirm(`¿Borrar «${e.text}»?`)) run(() => deleteLiveEvent(matchId, e.id)); }}>
                   <Trash2 size={16} />
                 </button>

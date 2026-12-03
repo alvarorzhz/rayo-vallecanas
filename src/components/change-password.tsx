@@ -40,7 +40,7 @@ export function ChangePassword({ email }: { email: string | null }) {
         </div>
         <FormMessage state={state} />
         <SubmitButton pendingText="Cambiando…">Cambiar contraseña</SubmitButton>
-        <p className="text-xs text-negro/55">¿No te acuerdas de la actual? Sal de la app y pulsa «¿Has olvidado la contraseña?».</p>
+        <p className="text-xs text-negro/60">¿No te acuerdas de la actual? Sal de la app y pulsa «¿Has olvidado la contraseña?».</p>
       </form>
     </details>
   );

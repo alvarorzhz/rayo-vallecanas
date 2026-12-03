@@ -30,7 +30,7 @@ export function HomeLatest({ a, pending }: { a: ArticleCard | null; pending: { i
         <Link href={`/la-voz/${a.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#141210] text-white"><Newspaper size={18} /></span>
           <span className="min-w-0">
-            <span className="news-kicker block text-[11px]">{NEWS_NAME} · {kickerOf(a)} · {newsDate(a.published_at)}</span>
+            <span className="news-kicker block text-xs">{NEWS_NAME} · {kickerOf(a)} · {newsDate(a.published_at)}</span>
             <span className="news-head block truncate text-lg font-bold leading-tight group-hover:text-rojo">{a.title}</span>
           </span>
         </Link>

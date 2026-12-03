@@ -161,11 +161,11 @@ function LegendFace({ d }: { d: LegendData }) {
 
         <div className="absolute left-[8%] top-[8%] z-10 flex flex-col items-center leading-none text-dorado">
           <span className="sport text-[1.6rem] font-black drop-shadow-[0_2px_0_#000] sm:text-3xl">99</span>
-          <span className="sport mt-0.5 text-[10px] font-black sm:text-[11px]">{d.position}</span>
+          <span className="sport mt-0.5 text-[11px] font-black sm:text-xs">{d.position}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/escudo.png" alt="" className="mt-1 w-[18px] drop-shadow sm:w-5" />
         </div>
-        <div className="absolute right-[7%] top-[9%] z-10 rotate-6 rounded bg-dorado px-1 text-[9px] font-black uppercase tracking-wider text-negro shadow sm:text-[10px]">⚡ Leyenda</div>
+        <div className="absolute right-[7%] top-[9%] z-10 rotate-6 rounded bg-dorado px-1 text-[10px] font-black uppercase tracking-wider text-negro shadow sm:text-[11px]">⚡ Leyenda</div>
 
         <div className={`absolute top-[5%] flex h-[53%] items-end justify-center ${d.photo ? "left-[24%] right-[7%]" : "inset-x-0"}`}>
           {d.photo ? (
@@ -186,7 +186,7 @@ function LegendFace({ d }: { d: LegendData }) {
               {col.map((s) => (
                 <div key={s.short} className="flex items-baseline justify-center gap-1 leading-tight" title={s.long}>
                   <span className="sport text-[0.8rem] font-black tabular-nums sm:text-sm">99</span>
-                  <span className="text-[9px] font-bold opacity-75 sm:text-[10px]">{s.short}</span>
+                  <span className="text-[10px] font-bold opacity-75 sm:text-[11px]">{s.short}</span>
                 </div>
               ))}
             </div>

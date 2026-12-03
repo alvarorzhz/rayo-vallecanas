@@ -69,7 +69,7 @@ export function MessageForm({ season, players, msg, onDone, count }: { season: s
       <textarea id={`body-${msg?.id ?? "new"}`} name="body" required rows={4} maxLength={MAX_BODY} value={text} onChange={(e) => setText(e.target.value)}
         placeholder="«Este año subimos. Y si no, que alguien me recuerde que lo dije en noviembre…»" className="input resize-y leading-relaxed" />
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs tabular-nums text-negro/55">{text.length}/{MAX_BODY}</span>
+        <span className="text-xs tabular-nums text-negro/60">{text.length}/{MAX_BODY}</span>
         <div className="flex gap-2">
           {onDone && msg && <button type="button" onClick={onDone} className="rounded-xl px-3 py-2 text-sm font-bold text-negro/65 hover:text-negro">Cancelar</button>}
           <SubmitButton className="btn-primary" pendingText="Guardando…"><Send size={16} /> {msg ? "Guardar cambios" : "Meter en la cápsula"}</SubmitButton>
@@ -92,8 +92,8 @@ export function MyMessage({ season, players, msg, to, editable }: { season: stri
       <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{msg.body}</p>
       {editable && (
         <div className="absolute right-2 top-2 flex gap-1">
-          <button type="button" onClick={() => setEditing(true)} aria-label="Cambiar el mensaje" className="rounded-lg p-2 text-negro/55 hover:bg-black/5 hover:text-negro"><Pencil size={15} /></button>
-          <button type="button" disabled={pending} aria-label="Borrar el mensaje" className="rounded-lg p-2 text-negro/55 hover:bg-rojo/10 hover:text-rojo"
+          <button type="button" onClick={() => setEditing(true)} aria-label="Cambiar el mensaje" className="rounded-lg p-2 text-negro/60 hover:bg-black/5 hover:text-negro"><Pencil size={15} /></button>
+          <button type="button" disabled={pending} aria-label="Borrar el mensaje" className="rounded-lg p-2 text-negro/60 hover:bg-rojo/10 hover:text-rojo"
             onClick={() => { if (window.confirm("¿Borrar este mensaje de la cápsula?")) start(async () => { const r = await deleteMessage(msg.id); setErr(r?.error ?? null); }); }}>
             <Trash2 size={15} />
           </button>
@@ -126,12 +126,12 @@ export function CapsuleSettingsForm({ season, seasons, writeUntil, opensOn, fina
         <div>
           <label className="label" htmlFor="cap-until">Se puede escribir hasta el</label>
           <input id="cap-until" type="date" name="write_until" required defaultValue={writeUntil} disabled={open} className="input" />
-          <p className="mt-1 text-[11px] text-negro/55">Hasta las 23:59 de ese día. Lo normal: el primer partido.</p>
+          <p className="mt-1 text-xs text-negro/60">Hasta las 23:59 de ese día. Lo normal: el primer partido.</p>
         </div>
         <div>
           <label className="label" htmlFor="cap-opens">Día de la gala</label>
           <input id="cap-opens" type="date" name="opens_on" required defaultValue={opensOn} disabled={open} className="input" />
-          <p className="mt-1 text-[11px] text-negro/55">Nunca se abre antes de que acabe el último partido de la temporada que haya en el calendario.</p>
+          <p className="mt-1 text-xs text-negro/60">Nunca se abre antes de que acabe el último partido de la temporada que haya en el calendario.</p>
         </div>
       </div>
       {open && (
@@ -141,7 +141,7 @@ export function CapsuleSettingsForm({ season, seasons, writeUntil, opensOn, fina
           <div>
             <label className="label" htmlFor="cap-pos">Puesto final en el Apertura</label>
             <input id="cap-pos" name="final_position" inputMode="numeric" pattern="\d{1,2}" defaultValue={finalPosition ?? ""} placeholder="Se apunta solo al acabar el Apertura" className="input max-w-40" />
-            <p className="mt-1 text-[11px] text-negro/55">Para corregir el puesto con el que se comparan las predicciones.</p>
+            <p className="mt-1 text-xs text-negro/60">Para corregir el puesto con el que se comparan las predicciones.</p>
           </div>
         </>
       )}

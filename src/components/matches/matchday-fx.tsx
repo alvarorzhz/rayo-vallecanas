@@ -34,7 +34,7 @@ export function MatchdayCountdown({ to }: { to: string }) {
                 {now == null ? "–" : String(v).padStart(2, "0")}
               </span>
             </div>
-            <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70 sm:text-xs">{k}</div>
+            <div className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 sm:text-xs">{k}</div>
           </div>
         </div>
       ))}

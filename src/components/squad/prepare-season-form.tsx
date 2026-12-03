@@ -53,7 +53,7 @@ export function PrepareSeasonForm({ action, from, to, candidates }: { action: (s
                           <span className="block truncate font-semibold">{c.name}</span>
                           <span className={`block truncate text-xs ${on ? "text-white/60" : "text-negro/65"}`}>{c.sub}</span>
                         </span>
-                        <span className={`sport shrink-0 rounded px-1.5 py-0.5 text-[11px] font-black ${LINE_TONE[lineOf(c.position)].chip}`}>{c.position}</span>
+                        <span className={`sport shrink-0 rounded px-1.5 py-0.5 text-xs font-black ${LINE_TONE[lineOf(c.position)].chip}`}>{c.position}</span>
                       </label>
                     </li>
                   );

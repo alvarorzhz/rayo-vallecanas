@@ -67,13 +67,13 @@ function JornadaCard({ j }: { j: Jornada }) {
           <ul className="divide-y divide-black/5 text-sm">
             {j.others.map((g, i) => (
               <li key={i} className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1 ${g.near ? "font-bold" : "text-negro/75"}`}>
-                <span className="truncate text-right">{g.home}{g.homePos && <span className="ml-1 text-[10px] font-bold text-negro/50">{g.homePos}º</span>}</span>
+                <span className="truncate text-right">{g.home}{g.homePos && <span className="ml-1 text-[11px] font-bold text-negro/60">{g.homePos}º</span>}</span>
                 <span className="sport w-12 rounded bg-negro px-1 text-center font-black tabular-nums text-white">{g.gh != null && g.ga != null ? `${g.gh}-${g.ga}` : "—"}</span>
-                <span className="truncate">{g.awayPos && <span className="mr-1 text-[10px] font-bold text-negro/50">{g.awayPos}º</span>}{g.away}</span>
+                <span className="truncate">{g.awayPos && <span className="mr-1 text-[11px] font-bold text-negro/60">{g.awayPos}º</span>}{g.away}</span>
               </li>
             ))}
           </ul>
-          {j.others.some((g) => g.near) && <p className="mt-1 text-[11px] text-negro/55">En negrita, los partidos de los que van cerca de nosotros.</p>}
+          {j.others.some((g) => g.near) && <p className="mt-1 text-xs text-negro/60">En negrita, los partidos de los que van cerca de nosotros.</p>}
         </div>
       )}
     </section>

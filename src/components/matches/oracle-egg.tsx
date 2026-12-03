@@ -49,7 +49,7 @@ export function OracleEgg({ oracle, name, photo }: { oracle: Oracle; name: strin
     <div role="dialog" aria-modal="true" aria-labelledby="rv-oraculo-titulo" id="rv-oraculo" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       className="oraculo-fondo fixed inset-0 z-[80] flex items-center justify-center overflow-hidden px-5">
       {Array.from({ length: 18 }, (_, i) => (
-        <span key={i} aria-hidden className="oraculo-chispa absolute text-[10px] text-[#E9D8FF]"
+        <span key={i} aria-hidden className="oraculo-chispa absolute text-[11px] text-[#E9D8FF]"
           style={{ left: `${(i * 53) % 100}%`, top: `${(i * 29) % 100}%`, animationDelay: `${(i % 6) * 0.45}s` }}>✦</span>
       ))}
       <div className="relative w-full max-w-sm text-center text-white">

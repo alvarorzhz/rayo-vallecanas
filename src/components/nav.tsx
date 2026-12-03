@@ -38,7 +38,7 @@ export function Sidebar({ items, name, role, version, avatar }: { items: NavItem
             return (
               <div key={it.href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/30">
                 <Icon size={18} /> {it.label}
-                <span className="ml-auto rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase">Pronto</span>
+                <span className="ml-auto rounded bg-white/10 px-1.5 py-0.5 text-[11px] uppercase">Pronto</span>
               </div>
             );
           const active = isActive(path, it.href, it.also, it.not);
@@ -112,7 +112,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             href={it.href}
             data-tour={it.href}
             aria-current={active ? "page" : undefined}
-            className={`nav-tab relative flex min-w-0 flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold transition-colors duration-200 ${active ? "text-white" : "text-white/50"}`}
+            className={`nav-tab relative flex min-w-0 flex-col items-center gap-1 pb-2 pt-2.5 text-xs font-semibold transition-colors duration-200 ${active ? "text-white" : "text-white/50"}`}
           >
             <span className="nav-ico flex h-8 w-12 items-center justify-center" style={active ? GOLD : undefined}>
               <Icon key={active ? "on" : "off"} size={20} className={active ? "nav-ico-on" : ""} />

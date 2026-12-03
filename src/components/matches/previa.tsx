@@ -21,7 +21,7 @@ function Dots({ form }: { form: Outcome[] }) {
   return (
     <ol className="flex gap-0.5" aria-label="Últimos partidos">
       {form.map((o, i) => (
-        <li key={i} title={OUTCOME_LABEL[o].long} className={`sport inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black ${OUTCOME_TONE[o]}`}>
+        <li key={i} title={OUTCOME_LABEL[o].long} className={`sport inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-black ${OUTCOME_TONE[o]}`}>
           <span aria-hidden>{OUTCOME_LABEL[o].short}</span><span className="sr-only">{OUTCOME_LABEL[o].long}</span>
         </li>
       ))}
@@ -68,7 +68,7 @@ export function PreviaTable({ ranks, m }: { ranks: MatchRanks; m: MatchRow }) {
                 {mine ? CLUB_NAME : m.rival.name}
               </span>
               <Dots form={r.form} />
-              <span className="sport w-12 shrink-0 text-right text-lg font-black leading-none tabular-nums">{r.points}<span className="ml-0.5 text-[10px] font-bold text-negro/55">pts</span></span>
+              <span className="sport w-12 shrink-0 text-right text-lg font-black leading-none tabular-nums">{r.points}<span className="ml-0.5 text-[11px] font-bold text-negro/60">pts</span></span>
             </div>
             {!mine && <RivalTrend r={r} />}
           </li>

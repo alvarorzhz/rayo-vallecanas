@@ -142,7 +142,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
 
           <FoldCard id="rival" open={!played}
             title={<><Swords size={18} className="shrink-0 text-rojo" /> Contra {m.rival.name}</>}
-            meta={h2hRec.played > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/55">{h2hRec.played} {h2hRec.played === 1 ? "partido" : "partidos"}</span>}>
+            meta={h2hRec.played > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{h2hRec.played} {h2hRec.played === 1 ? "partido" : "partidos"}</span>}>
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <Crest rival={m.rival} size={44} />

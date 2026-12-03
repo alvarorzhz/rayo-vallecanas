@@ -60,7 +60,7 @@ export default async function SponsorPage({ params }: { params: Promise<{ id: st
         {hasMoney(a) && (
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="sport text-3xl font-black tabular-nums leading-none">{euros(m.paid)}<span className="ml-1.5 text-base font-bold text-negro/55">de {euros(m.total)}</span></span>
+              <span className="sport text-3xl font-black tabular-nums leading-none">{euros(m.paid)}<span className="ml-1.5 text-base font-bold text-negro/60">de {euros(m.total)}</span></span>
               {m.pending > 0 ? <span className="text-sm font-semibold text-negro/70">Faltan {euros(m.pending)}</span> : m.total > 0 && <span className="flex items-center gap-1 text-sm font-bold text-green-700"><Check size={16} /> Todo cobrado</span>}
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/5">

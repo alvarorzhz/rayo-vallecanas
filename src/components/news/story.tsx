@@ -118,7 +118,7 @@ export function StoryCard({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hre
 export function StoryLine({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
     <Link href={href} className="group block py-3">
-      <p className="news-kicker text-[11px]">{kickerOf(a)}</p>
+      <p className="news-kicker text-xs">{kickerOf(a)}</p>
       <h3 className="news-head text-lg font-bold leading-tight group-hover:text-rojo">{a.title}</h3>
       <Meta a={a} />
     </Link>
@@ -131,7 +131,7 @@ export function StoryThumb({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hr
     <Link href={href} className="group grid grid-cols-[7.5rem_1fr] items-center gap-3 py-3 sm:grid-cols-[9rem_1fr]">
       <div className="overflow-hidden transition duration-300 group-hover:brightness-105"><StoryArt a={a} /></div>
       <div className="min-w-0">
-        <p className="news-kicker text-[11px]">{kickerOf(a)}</p>
+        <p className="news-kicker text-xs">{kickerOf(a)}</p>
         <h3 className="news-head text-[17px] font-bold leading-tight group-hover:text-rojo">{a.title}</h3>
         <Meta a={a} />
       </div>

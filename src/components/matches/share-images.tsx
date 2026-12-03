@@ -19,7 +19,7 @@ export function ShareImages({ m, hasCallup }: { m: MatchRow; hasCallup: boolean 
 
   return (
     <FoldCard id="imagenes" title={<><Images size={18} className="shrink-0 text-rojo" /> Imágenes para compartir</>}
-      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{tiles.length}</span>}>
+      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{tiles.length}</span>}>
       <p className="mb-3 text-sm text-negro/65">Para el grupo o las redes, en publicación o historia.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {tiles.map(({ key, ...t }) => <ShareImageTile key={key} {...t} />)}

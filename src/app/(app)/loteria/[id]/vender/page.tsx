@@ -111,7 +111,7 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
             sub={c.draw_type}
             aside={
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-dorado">{c.kind === "raffle" ? "Cada número" : "Cada una"}</div>
+                <div className="text-[11px] font-bold uppercase tracking-widest text-dorado">{c.kind === "raffle" ? "Cada número" : "Cada una"}</div>
                 <div className="sport text-2xl leading-tight font-black">{euros(c.price_cents)}</div>
               </div>
             }

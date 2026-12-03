@@ -43,12 +43,12 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
               title={c.me ? "No puedes votarte a ti mismo" : undefined}
               className={`flex min-h-12 items-center gap-2 rounded-xl p-2 text-left text-sm font-bold ring-2 transition active:scale-95 disabled:cursor-not-allowed ${
                 on ? "scale-[1.02] bg-dorado text-negro shadow-lg ring-dorado"
-                  : c.me ? (dark ? "bg-white/5 text-white/45 ring-white/10" : "bg-gris text-negro/45 ring-transparent")
+                  : c.me ? (dark ? "bg-white/5 text-white/45 ring-white/10" : "bg-gris text-negro/60 ring-transparent")
                   : dark ? "bg-white/10 text-white ring-white/15 hover:bg-white/20" : "bg-white text-negro ring-black/10 hover:ring-negro/30"
               }`}>
               {on ? <Star size={22} className="shrink-0 fill-negro text-negro" /> : <span className="shrink-0"><Jersey number={c.number} goalkeeper={c.goalkeeper} size={24} dim={c.me} /></span>}
               <span className="min-w-0 flex-1 truncate">{c.name}</span>
-              {c.me && <span className="text-[0.65rem] font-black uppercase tracking-wider">Tú</span>}
+              {c.me && <span className="text-[11px] font-black uppercase tracking-wider">Tú</span>}
             </button>
           );
         })}
@@ -156,7 +156,7 @@ export function MvpSuperPanel({ open, voters, eligible, closesAt, reopenAt, shor
         </form>
       )}
 
-      {state ? <FormMessage state={state} /> : <p className={`text-xs ${dark ? "text-white/55" : "text-negro/55"}`}>Solo lo ves tú, como superadministrador.</p>}
+      {state ? <FormMessage state={state} /> : <p className={`text-xs ${dark ? "text-white/55" : "text-negro/60"}`}>Solo lo ves tú, como superadministrador.</p>}
     </div>
   );
 }

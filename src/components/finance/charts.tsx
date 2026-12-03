@@ -44,11 +44,11 @@ export function MonthlyBars({ data }: { data: MonthPoint[] }) {
         {[-1, -0.5, 0.5, 1].map((t) => (
           <g key={t}>
             <line x1={L} x2={W - R} y1={zero - t * (plotH / 2)} y2={zero - t * (plotH / 2)} stroke="currentColor" className="text-black/[0.06]" />
-            <text x={L - 6} y={zero - t * (plotH / 2) + 3} textAnchor="end" className="fill-negro/40 text-[10px]">{short(Math.abs(t) * max)}</text>
+            <text x={L - 6} y={zero - t * (plotH / 2) + 3} textAnchor="end" className="fill-negro/40 text-[11px]">{short(Math.abs(t) * max)}</text>
           </g>
         ))}
         <line x1={L} x2={W - R} y1={zero} y2={zero} stroke="currentColor" className="text-black/30" />
-        <text x={L - 6} y={zero + 3} textAnchor="end" className="fill-negro/40 text-[10px]">0 €</text>
+        <text x={L - 6} y={zero + 3} textAnchor="end" className="fill-negro/40 text-[11px]">0 €</text>
         {data.map((d, i) => {
           const cx = L + step * i + step / 2;
           const active = hover === null || hover === i;
@@ -60,7 +60,7 @@ export function MonthlyBars({ data }: { data: MonthPoint[] }) {
               {d.expense > 0 && (
                 <path d={barDown(cx - bw / 2, zero + 1, bw, Math.max(2, y(d.expense)))} className="fill-rojo" />
               )}
-              <text x={cx} y={H - 8} textAnchor="middle" className="fill-negro/50 text-[10px] uppercase">{d.label}</text>
+              <text x={cx} y={H - 8} textAnchor="middle" className="fill-negro/50 text-[11px] uppercase">{d.label}</text>
               <rect x={L + step * i} y={T} width={step} height={plotH} fill="transparent"
                 onMouseEnter={() => setHover(i)} onTouchStart={() => setHover(i)} />
             </g>
@@ -102,7 +102,7 @@ export function BalanceLine({ data }: { data: MonthPoint[] }) {
         {[bottom, (bottom + top) / 2, top].map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="currentColor" className={v === 0 ? "text-black/30" : "text-black/[0.06]"} />
-            <text x={L - 6} y={y(v) + 3} textAnchor="end" className="fill-negro/40 text-[10px]">{short(v)}</text>
+            <text x={L - 6} y={y(v) + 3} textAnchor="end" className="fill-negro/40 text-[11px]">{short(v)}</text>
           </g>
         ))}
         <path d={path} fill="none" strokeWidth={2} strokeLinejoin="round" className="stroke-negro" />
@@ -113,7 +113,7 @@ export function BalanceLine({ data }: { data: MonthPoint[] }) {
         ))}
         {data.map((d, i) => (
           <g key={d.label}>
-            <text x={x(i)} y={H - 8} textAnchor="middle" className="fill-negro/50 text-[10px] uppercase">{d.label}</text>
+            <text x={x(i)} y={H - 8} textAnchor="middle" className="fill-negro/50 text-[11px] uppercase">{d.label}</text>
             <rect x={L + step * i} y={T} width={step} height={H - T - B} fill="transparent" onMouseEnter={() => setHover(i)} onTouchStart={() => setHover(i)} />
           </g>
         ))}

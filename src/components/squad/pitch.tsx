@@ -29,7 +29,7 @@ export function Pitch({ roster, hrefFor }: { roster: RosterEntry[]; hrefFor: (id
             <div className={`absolute left-1/2 h-2 w-[15%] -translate-x-1/2 rounded-sm border-2 border-white/80 bg-white/10 ${side === "top" ? "-top-2.5" : "-bottom-2.5"}`} />
           </div>
         ))}
-        <span className="sport absolute bottom-[1%] right-[2%] text-[10px] font-black tracking-widest text-white/40">FÚTBOL 7</span>
+        <span className="sport absolute bottom-[1%] right-[2%] text-[11px] font-black tracking-widest text-white/40">FÚTBOL 7</span>
       </div>
 
       <div className="relative flex min-h-[36rem] flex-col justify-between gap-4 px-3 py-8 sm:min-h-[44rem]  sm:px-8">
@@ -50,7 +50,7 @@ export function Pitch({ roster, hrefFor }: { roster: RosterEntry[]; hrefFor: (id
                       <span className="relative drop-shadow-[0_6px_6px_rgba(0,0,0,0.45)] transition group-hover:scale-110">
                         <Jersey number={r.number} goalkeeper={l.key === "GK"} size={50} dim={dim} />
                         {r.armband && (
-                          <span className="sport absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded bg-dorado px-0.5 text-[10px] font-black text-negro ring-1 ring-black/30">
+                          <span className="sport absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded bg-dorado px-0.5 text-[11px] font-black text-negro ring-1 ring-black/30">
                             {r.armband === "captain" ? "C" : "2C"}
                           </span>
                         )}
@@ -58,8 +58,8 @@ export function Pitch({ roster, hrefFor }: { roster: RosterEntry[]; hrefFor: (id
                           <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-black text-rojo ring-1 ring-black/20">+</span>
                         )}
                       </span>
-                      <span className="mt-0.5 w-full truncate rounded bg-black/55 px-1 text-[11px] font-bold leading-5 text-white">{shirtName(r.player)}</span>
-                      <span className="sport text-[10px] font-black text-white/75">{r.position}</span>
+                      <span className="mt-0.5 w-full truncate rounded bg-black/55 px-1 text-xs font-bold leading-5 text-white">{shirtName(r.player)}</span>
+                      <span className="sport text-[11px] font-black text-white/75">{r.position}</span>
                     </Link>
                   );
                 })}

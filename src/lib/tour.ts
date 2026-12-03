@@ -121,7 +121,7 @@ export function buildTour(s: Session): TourStep[] {
       "Sube tu foto: sale en el menú y en tu cromo.",
       "Activa los avisos: convocatorias, resultados, el MVP y las noticias.",
       "Mi cuota (si juegas): lo que llevas pagado y lo que te falta. Y todas las votaciones.",
-      "Desde aquí puedes repetir este tutorial cuando quieras.",
+      "Desde aquí puedes repetir este tutorial cuando quieras y, al final, cerrar sesión.",
     ],
   });
 

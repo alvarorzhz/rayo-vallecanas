@@ -91,7 +91,8 @@ export function outcomeOf(m: Pick<Match, "status" | "goals_for" | "goals_against
 }
 
 export const CLUB_NAME = "Rayo Vallecañas";
-export const CLUB_SHORT = "RVA";
+/** 4.47.0 · «Rayo» en todo lo corto (antes «RVA»; la porra ya decía «Rayo»). */
+export const CLUB_SHORT = "Rayo";
 
 /** Siglas del rival para el marcador: las suyas o las tres primeras letras. */
 export const rivalShort = (r: Pick<Rival, "name" | "short_name">) =>

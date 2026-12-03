@@ -72,7 +72,7 @@ export function PressDesk({ id, text, voiced, write, save, voice, remove }: {
           <label className="mt-1 block text-sm font-semibold" htmlFor={`press-${id}`}>Lo que dice {PRESIDENT}</label>
           <textarea id={`press-${id}`} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={PRESS_MAX} rows={5} disabled={busy}
             className="mt-1 w-full rounded-lg border border-black/15 bg-gris/40 p-2 text-[15px] leading-snug" />
-          <p className="text-right text-[11px] text-negro/50">{draft.length}/{PRESS_MAX}</p>
+          <p className="text-right text-xs text-negro/60">{draft.length}/{PRESS_MAX}</p>
           {!voiced && !changed && <p className="text-xs font-medium text-amber-800">Aún sin voz grabada: mientras, habla con la voz del móvil.</p>}
           <div className="mt-2 grid grid-cols-2 gap-2">
             <button type="button" onClick={saveAndVoice} disabled={busy || draft.trim().length < 20} className="btn-primary col-span-2 justify-center">
@@ -85,7 +85,7 @@ export function PressDesk({ id, text, voiced, write, save, voice, remove }: {
       )}
       {step && <p className="mt-2 text-sm font-semibold text-negro/70" role="status">{step}</p>}
       {error && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-600/15" role="alert">{error}</p>}
-      <p className="mt-2 text-[11px] leading-snug text-negro/50">La voz sale de la IA gratis de Google, que da pocas al día: con una por partido sobra.</p>
+      <p className="mt-2 text-xs leading-snug text-negro/60">La voz sale de la IA gratis de Google, que da pocas al día: con una por partido sobra.</p>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function CallupHistory({ m, rows, report, myPlayerId }: { m: MatchRow; ro
     <FoldCard id="convocatoria"
       title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Convocatoria
         <span className="badge bg-dorado/20 text-negro"><History size={12} className="mr-1 inline" />Historial</span></>}
-      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/55">{t.yes} «Voy»</span>}>
+      meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{t.yes} «Voy»</span>}>
       <div className="space-y-4">
       <p className="text-xs text-negro/65">
         {published ? <>Publicada el {fecha(m.callup_published_at, true)}</> : "No se llegó a publicar"}

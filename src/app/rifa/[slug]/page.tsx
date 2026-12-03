@@ -77,7 +77,7 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
           <section className="overflow-hidden rounded-2xl bg-dorado text-negro shadow-lg">
             <div className="flex flex-wrap items-center gap-5 p-5">
               <div className="rounded-xl bg-negro px-5 py-3 text-center text-white">
-                <div className="text-[10px] font-bold tracking-[0.3em] text-dorado">NÚMERO GANADOR</div>
+                <div className="text-[11px] font-bold tracking-[0.3em] text-dorado">NÚMERO GANADOR</div>
                 <div className="font-mono text-5xl font-black tabular-nums">{r.winning_number}</div>
               </div>
               <div className="min-w-0 flex-1 text-[15px]">
@@ -146,7 +146,7 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
                   : voided.has(n)
                     ? "bg-black/10 text-negro/40 line-through"
                     : reserved.has(n)
-                      ? reserved.get(n) ? "bg-dorado/30 text-negro ring-1 ring-dorado" : "bg-black/5 text-negro/50 ring-1 ring-black/15"
+                      ? reserved.get(n) ? "bg-dorado/30 text-negro ring-1 ring-dorado" : "bg-black/5 text-negro/60 ring-1 ring-black/15"
                       : "bg-white text-negro/70 ring-1 ring-black/10";
               const state = win ? "ganador" : sold.has(n) ? "vendido" : voided.has(n) ? "anulado"
                 : reserved.has(n) ? (reserved.get(n) ? `en venta en ${reserved.get(n)}` : "reservado") : "libre";
@@ -293,7 +293,7 @@ function Fact({ label, value, hint }: { label: string; value: string; hint: stri
     <div className="rounded-2xl bg-white p-3 text-center ring-1 ring-black/5">
       <div className="text-[11px] font-semibold uppercase tracking-wider text-negro/60">{label}</div>
       <div className="sport text-2xl font-black tabular-nums">{value}</div>
-      <div className="text-[11px] text-negro/60">{hint}</div>
+      <div className="text-xs text-negro/60">{hint}</div>
     </div>
   );
 }
@@ -317,7 +317,7 @@ function EventItem({ e }: { e: RafflePublicEvent }) {
       <p className="text-sm font-semibold">{title}</p>
       <p className="text-xs text-negro/65">{fecha(e.at, true)}{by}</p>
       {e.kind === "drawn" && e.draw_mode && <p className="text-xs text-negro/65">Cómo se sorteó: {DRAW_MODE_LABEL[e.draw_mode]}</p>}
-      {e.kind === "closed" && e.fingerprint && <p className="font-mono text-[11px] text-negro/55">Huella: {e.fingerprint.slice(0, 16)}…</p>}
+      {e.kind === "closed" && e.fingerprint && <p className="font-mono text-xs text-negro/60">Huella: {e.fingerprint.slice(0, 16)}…</p>}
       {e.kind === "reopened" && <p className="text-xs text-negro/65">Al volver a cerrar se guarda una lista y una huella nuevas.</p>}
     </li>
   );

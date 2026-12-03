@@ -235,7 +235,7 @@ export function StarterForm({ action }: { action: A }) {
           <label key={k} className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-black/10 has-[:checked]:ring-rojo/50">
             <input type="checkbox" name={k} defaultChecked className="h-4 w-4 accent-rojo" />
             <span className="font-bold">{label}</span>
-            {hint && <span className="ml-auto text-xs text-negro/55">{hint}</span>}
+            {hint && <span className="ml-auto text-xs text-negro/60">{hint}</span>}
           </label>
         ))}
       </div>

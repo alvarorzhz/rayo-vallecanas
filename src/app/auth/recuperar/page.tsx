@@ -30,7 +30,7 @@ export default function RecoverPage() {
         <SubmitButton className="btn-ghost w-full" pendingText="Avisando…" disabled={!email.includes("@")}>
           <LifeBuoy size={16} className="text-rojo" aria-hidden /> Avisar a un gestor
         </SubmitButton>
-        {!email.includes("@") && <p className="text-center text-xs text-negro/50">Escribe arriba tu email para poder avisar.</p>}
+        {!email.includes("@") && <p className="text-center text-xs text-negro/60">Escribe arriba tu email para poder avisar.</p>}
       </form>
       <Link href="/login" className="mt-4 block text-center text-sm text-negro/60 hover:text-rojo">Volver</Link>
     </AuthShell>

@@ -44,7 +44,7 @@ export function SeasonGoals({ goals, season, canEdit, editHref }: { goals: GoalC
                     <Progress value={g.pct} total={100} />
                   </div>
                 )}
-                {!g.done && g.hint && <p className="mt-1 text-[11px] text-negro/60">{g.hint}</p>}
+                {!g.done && g.hint && <p className="mt-1 text-xs text-negro/60">{g.hint}</p>}
               </li>
             ))}
           </ul>

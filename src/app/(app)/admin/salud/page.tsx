@@ -114,7 +114,7 @@ export default async function HealthPage() {
           );
         })}
       </div>
-      <p className="mt-3 text-center text-xs text-negro/50">Cada vez que una tarea corre queda apuntada 60 días. Las horas son de Madrid.</p>
+      <p className="mt-3 text-center text-xs text-negro/60">Cada vez que una tarea corre queda apuntada 60 días. Las horas son de Madrid.</p>
     </>
   );
 }

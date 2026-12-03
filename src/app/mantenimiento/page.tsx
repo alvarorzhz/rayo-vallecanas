@@ -28,7 +28,7 @@ export default async function Maintenance() {
         <p className="whitespace-pre-line text-negro/80">{st.message || "Estamos mejorando la app del Rayo. En un rato vuelve a estar disponible."}</p>
         {back && <p className="rounded-xl bg-dorado/15 px-3 py-2 text-sm font-bold ring-1 ring-dorado/40">Volvemos {back}</p>}
         <RetrySoon />
-        {uid && <a href="/auth/salir" className="block text-xs text-negro/50 underline hover:text-rojo">Cerrar sesión</a>}
+        {uid && <a href="/auth/salir" className="block text-xs text-negro/60 underline hover:text-rojo">Cerrar sesión</a>}
       </div>
     </AuthShell>
   );

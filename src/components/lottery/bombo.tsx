@@ -88,7 +88,7 @@ function BomboShow({ number, total, buyer, seller, campaign, onClose }: Props & 
             {/* Bolas dentro */}
             {Array.from({ length: 14 }, (_, i) => (
               <span key={i} aria-hidden
-                className={`bb-ball absolute grid h-8 w-8 place-items-center rounded-full text-[10px] font-black text-negro ${spinning ? "bb-jump" : ""}`}
+                className={`bb-ball absolute grid h-8 w-8 place-items-center rounded-full text-[11px] font-black text-negro ${spinning ? "bb-jump" : ""}`}
                 style={{
                   left: `${22 + rnd(i, 1) * 52}%`, top: `${30 + rnd(i, 2) * 45}%`,
                   animationDelay: `${-rnd(i, 3) * 0.8}s`, animationDuration: `${0.45 + rnd(i, 4) * 0.4}s`,

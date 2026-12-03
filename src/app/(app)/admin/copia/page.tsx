@@ -24,7 +24,7 @@ export default async function BackupPage() {
         <section className="drawer card space-y-3 rounded-xl pt-0 sm:pt-0">
           <div aria-hidden className="flex flex-col items-center gap-2">
             <span className="drawer-handle" />
-            <span className="drawer-label rounded px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.25em] text-negro/70">Cajón 1 · Para consultar</span>
+            <span className="drawer-label rounded px-3 py-0.5 text-[11px] font-black uppercase tracking-[0.25em] text-negro/70">Cajón 1 · Para consultar</span>
           </div>
           <h2 className="flex items-center gap-2 font-bold"><Download size={18} className="text-rojo" /> Excel (para consultar)</h2>
           <p className="text-sm text-negro/60">
@@ -35,7 +35,7 @@ export default async function BackupPage() {
         <section className="drawer card space-y-3 rounded-xl pt-0 sm:pt-0">
           <div aria-hidden className="flex flex-col items-center gap-2">
             <span className="drawer-handle" />
-            <span className="drawer-label rounded px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.25em] text-negro/70">Cajón 2 · Para restaurar</span>
+            <span className="drawer-label rounded px-3 py-0.5 text-[11px] font-black uppercase tracking-[0.25em] text-negro/70">Cajón 2 · Para restaurar</span>
           </div>
           <h2 className="flex items-center gap-2 font-bold"><FileJson size={18} className="text-rojo" /> Archivo completo (para restaurar)</h2>
           <p className="text-sm text-negro/60">
@@ -55,7 +55,7 @@ export default async function BackupPage() {
           <ul className="divide-y divide-black/5">
             {saved.map((b) => (
               <li key={b.where + b.name} className="flex items-center gap-3 py-2">
-                <Archive size={18} className="shrink-0 text-negro/50" />
+                <Archive size={18} className="shrink-0 text-negro/60" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold">{fecha(b.at, true)}</span>
                   <span className="block text-xs text-negro/60">{size(b.size)} · {b.where === "blob" ? "Vercel Blob" : "Supabase"}</span>

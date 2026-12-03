@@ -24,7 +24,7 @@ export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(213,175,50,0.2),transparent_70%)]" />
         <p className="relative flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
           <span>{f.competition}{f.round ? ` · ${f.round}` : ""}</span>
-          {result && <span className={`rounded px-1.5 py-0.5 text-[10px] ${win ? "bg-dorado text-negro" : draw ? "bg-white/15 text-white" : "bg-rojo text-white"}`}>{result}</span>}
+          {result && <span className={`rounded px-1.5 py-0.5 text-[11px] ${win ? "bg-dorado text-negro" : draw ? "bg-white/15 text-white" : "bg-rojo text-white"}`}>{result}</span>}
         </p>
         <div className="relative mt-3 flex items-center justify-center gap-3">
           <div className="flex w-16 flex-col items-center gap-1"><Crest {...lh} size={44} /><span className="sport text-[11px] font-bold tracking-widest text-white/75">{"us" in lh ? CLUB_SHORT : rivalShort(m.rival)}</span></div>
@@ -38,7 +38,7 @@ export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?
         <div className="flex items-center gap-3 bg-gradient-to-r from-dorado to-[#ecd37a] px-4 py-2.5 text-negro">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-negro text-dorado"><Star size={17} className="fill-dorado" aria-hidden /></span>
           <span className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-negro/70">MVP del partido · votado por el equipo</span>
+            <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-negro/70">MVP del partido · votado por el equipo</span>
             <span className="sport block truncate text-xl font-black leading-tight">{f.mvp}</span>
           </span>
         </div>
