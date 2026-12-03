@@ -8,6 +8,7 @@ import { madridInput } from "@/lib/mvp";
 import { Notify, UntilForm, type Until } from "@/components/until-form";
 import { fecha } from "@/lib/format";
 import { askConfirm } from "@/components/confirm-dialog";
+import { BallotDrop } from "@/components/fx/ballot-drop";
 
 type S = { error?: string; ok?: string } | undefined;
 export type MvpChoice = { id: string; name: string; number: number | null; goalkeeper: boolean; me: boolean };
@@ -21,6 +22,8 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
 }) {
   const [choice, setChoice] = useState<string | null>(mine);
   const [state, setState] = useState<S>();
+  // 4.50.0 · Papeleta a la urna justo después de votar
+  const [dropped, setDropped] = useState(0);
   const [pending, start] = useTransition();
   async function send(id: string) {
     if (mode === "pick" && !(await askConfirm(`¿${choices.find((c) => c.id === id)?.name} es el MVP del partido? No se puede cambiar después.`))) return;
@@ -29,7 +32,7 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
     start(async () => {
       const r = await action(id);
       if (r?.error) setChoice(before);
-      else badgeChanged();
+      else { badgeChanged(); if (mode === "vote") setDropped((n) => n + 1); }
       setState(r);
     });
   }
@@ -59,7 +62,7 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
       ) : state?.error ? (
         <FormMessage state={state} />
       ) : mode === "vote" && picked ? (
-        <p className={`flex items-center gap-1.5 text-sm ${dark ? "text-white/80" : "text-negro/65"}`}><Vote size={15} className="shrink-0 text-dorado" /> <span>Has votado a <b>{picked.name}</b>. Puedes cambiarlo hasta el cierre.</span></p>
+        <p className={`flex items-center gap-1.5 text-sm ${dark ? "text-white/80" : "text-negro/65"}`}>{dropped > 0 ? <BallotDrop key={dropped} /> : <Vote size={15} className="shrink-0 text-dorado" />} <span>Has votado a <b>{picked.name}</b>. Puedes cambiarlo hasta el cierre.</span></p>
       ) : null}
     </div>
   );

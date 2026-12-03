@@ -1,8 +1,10 @@
 import { euros } from "@/lib/format";
 import { Ball } from "@/components/squad/ball";
+import { PaidStamp } from "@/components/fx/paid-stamp";
 
 /** Barra de lo pagado de la cuota, con el balón rodando hasta donde llega. */
-export function FeeBar({ due, paid }: { due: number | null; paid: number }) {
+/** `stampId` (4.50.0): con la cuota pagada entera sale el sello «PAGADO» entre las dos cifras. */
+export function FeeBar({ due, paid, stampId }: { due: number | null; paid: number; stampId?: string }) {
   const pct = due ? Math.min(100, Math.round((paid / due) * 100)) : paid > 0 ? 100 : 0;
   return (
     <div>
@@ -11,6 +13,7 @@ export function FeeBar({ due, paid }: { due: number | null; paid: number }) {
           <div className="text-[11px] font-bold uppercase tracking-wider text-negro/65">Pagado</div>
           <div className="sport text-3xl font-black leading-none text-green-700">{euros(paid)}</div>
         </div>
+        {stampId && due != null && due > 0 && <PaidStamp id={stampId} paid={paid >= due} className="mb-1" />}
         <div className="text-right">
           <div className="text-[11px] font-bold uppercase tracking-wider text-negro/65">{due == null ? "Cuota" : due > paid ? "Falta" : "Cuota"}</div>
           <div className={`sport text-3xl font-black leading-none ${due != null && due > paid ? "text-rojo" : ""}`}>

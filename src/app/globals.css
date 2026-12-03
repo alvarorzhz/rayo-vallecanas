@@ -1429,3 +1429,115 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
   background-color: color-mix(in srgb, var(--color-rojo) 12%, white);
   background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--color-rojo) 16%, transparent) 5px 7px);
 }
+
+/* 4.50.0 · Más animaciones cortas (components/fx): boleto arrancado, sello PAGADO, hucha, silbato, urna,
+   racha, aniversario y portería a cero. Solo transform/opacity/clip-path, una vez y < 1 s; quietas con
+   «reducir movimiento». Lo de fuera del @media es cómo quedan en reposo. */
+.paid-stamp {
+  display: inline-block; transform: rotate(-10deg); border: 3px solid #a9861c; color: #a9861c;
+  background: color-mix(in srgb, var(--color-dorado) 12%, transparent); border-radius: 6px;
+  padding: 0 0.5rem; font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; line-height: 1.5;
+  letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none; white-space: nowrap;
+}
+.paid-stamp.on-dark { color: var(--color-dorado); border-color: var(--color-dorado); background: rgba(0, 0, 0, 0.35); }
+
+.piggy { position: relative; flex-shrink: 0; width: 34px; height: 34px; }
+.piggy-jar {
+  position: absolute; left: 3px; right: 3px; bottom: 0; height: 22px; display: grid; place-items: center; padding-top: 3px;
+  background: var(--color-rojo); color: var(--color-dorado); border-radius: 9px 9px 7px 7px; z-index: 1;
+}
+.piggy-jar::before { content: ""; position: absolute; top: 3px; left: 50%; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; background: #3a0306; }
+.piggy-coin {
+  position: absolute; left: 50%; top: 0; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 9999px; opacity: 0;
+  background: radial-gradient(circle at 35% 35%, #f3d76b, var(--color-dorado) 60%, #a9861c); border: 1px solid #a9861c;
+}
+
+.whistle-icon { pointer-events: none; }
+.whistle-wave {
+  position: absolute; left: 52px; top: -4px; width: 18px; height: 18px; border-radius: 9999px; opacity: 0;
+  border: 2px solid var(--color-dorado); border-left-color: transparent; border-bottom-color: transparent; transform: rotate(45deg);
+}
+
+.ballot { position: relative; display: inline-block; flex-shrink: 0; width: 34px; height: 30px; vertical-align: middle; overflow: hidden; }
+.ballot-box { position: absolute; inset: auto 1px 1px 1px; height: 17px; border-radius: 4px 4px 6px 6px; background: var(--color-negro); box-shadow: 0 0 0 1.5px var(--color-dorado); z-index: 1; }
+.ballot-box::before { content: ""; position: absolute; top: 2px; left: 50%; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--color-dorado); }
+.ballot-paper {
+  position: absolute; left: 50%; top: 0; width: 22px; height: 16px; margin-left: -11px; opacity: 0; transform-origin: 50% 100%;
+  border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 2px; background: #fff;
+  background-image: linear-gradient(var(--color-rojo), var(--color-rojo)), linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25));
+  background-size: 12px 2px, 14px 2px; background-position: 4px 5px, 4px 9px; background-repeat: no-repeat;
+}
+
+.streak-bolt { position: relative; display: inline-block; flex-shrink: 0; }
+.streak-bolt svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.streak-off path { fill: color-mix(in srgb, var(--color-rojo) 25%, transparent); }
+.streak-on path { fill: var(--color-dorado); stroke: var(--color-negro); stroke-width: 1; }
+.streak-glow { position: absolute; inset: -60%; border-radius: 9999px; opacity: 0; background: radial-gradient(circle, rgba(213, 175, 50, 0.6), transparent 65%); }
+
+.scarf {
+  position: relative; margin: 0 10px; height: 44px; display: grid; place-items: center; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--color-rojo) 0 26px, var(--color-negro) 26px 40px, var(--color-dorado) 40px 44px, var(--color-negro) 44px 58px);
+}
+.scarf b { background: #fff; color: var(--color-negro); font-family: var(--font-display); font-weight: 900; font-style: italic; font-size: 1rem; letter-spacing: 0.06em; padding: 1px 10px; border-radius: 2px; white-space: nowrap; }
+.scarf::before, .scarf::after { content: ""; position: absolute; top: 4px; bottom: 4px; width: 8px; background: repeating-linear-gradient(180deg, var(--color-rojo) 0 3px, transparent 3px 6px); }
+.scarf::before { left: -8px; } .scarf::after { right: -8px; }
+
+.clean-sheet {
+  position: relative; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem 0.15rem 0.3rem;
+  border-radius: 9999px; background: var(--color-dorado); color: var(--color-negro);
+  font-family: var(--font-display); font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.clean-glove { width: 20px; height: 23px; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-tear-piece { transform-origin: 0 0; animation: tear-off 0.75s var(--ease-out) 0.3s both; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.4); }
+  @keyframes tear-off {
+    0% { transform: none; opacity: 1; }
+    22% { transform: rotate(-2deg) translateX(-2px); opacity: 1; }
+    40% { transform: rotate(3deg) translate(4px, -4px); opacity: 1; }
+    100% { transform: translate(70vw, -60px) rotate(24deg); opacity: 0; }
+  }
+
+  .paid-stamp.is-playing { animation: stamp-in 0.5s var(--ease-spring) both; }
+  @keyframes stamp-in { 0% { opacity: 0; transform: rotate(-18deg) scale(2.6); } 55% { opacity: 1; transform: rotate(-10deg) scale(0.9); } 100% { opacity: 1; transform: rotate(-10deg); } }
+
+  .piggy.is-in .piggy-coin { animation: coin-drop 0.5s cubic-bezier(0.5, 0, 0.75, 0) both; }
+  .piggy.is-in .piggy-coin:nth-child(2) { animation-delay: 0.12s; }
+  .piggy.is-in .piggy-coin:nth-child(3) { animation-delay: 0.24s; }
+  .piggy.is-in .piggy-jar { animation: piggy-jiggle 0.35s var(--ease-spring) 0.6s both; }
+  .piggy.is-out .piggy-coin:nth-child(1) { animation: coin-fly 0.6s var(--ease-out) both; }
+  .piggy.is-out .piggy-jar { animation: piggy-shrink 0.35s var(--ease-out) both; }
+  @keyframes coin-drop { 0% { opacity: 1; transform: translateY(-18px); } 85% { opacity: 1; transform: translateY(9px); } 100% { opacity: 0; transform: translateY(12px) scaleY(0.4); } }
+  @keyframes coin-fly { 0% { opacity: 1; transform: translateY(12px); } 100% { opacity: 0; transform: translate(26px, -24px) rotate(160deg); } }
+  @keyframes piggy-jiggle { 40% { transform: scale(1.1, 0.9); } 100% { transform: none; } }
+  @keyframes piggy-shrink { 50% { transform: scale(0.9); } 100% { transform: none; } }
+
+  .whistle-flash { animation: whistle-fade 0.2s ease-out both; }
+  .whistle-icon { animation: whistle-buzz 0.45s linear both; }
+  .whistle-wave { animation: whistle-wave 0.7s var(--ease-out) both; }
+  .whistle-wave:nth-of-type(2) { animation-delay: 0.12s; }
+  .whistle-wave:nth-of-type(3) { animation-delay: 0.24s; }
+  .whistle-final { animation: whistle-fade 0.3s 0.45s both; }
+  .whistle-card { animation: whistle-lock 0.5s var(--ease-out) 0.5s both; }
+  @keyframes whistle-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes whistle-buzz { 0%, 100% { transform: none; } 10%, 30%, 50%, 70% { transform: translate(-1px, 1px) rotate(-5deg); } 20%, 40%, 60%, 80% { transform: translate(1px, -1px) rotate(5deg); } }
+  @keyframes whistle-wave { 0% { opacity: 1; transform: rotate(45deg) scale(0.4); } 100% { opacity: 0; transform: rotate(45deg) translate(8px, -8px) scale(1.8); } }
+  @keyframes whistle-lock { 40% { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(213, 175, 50, 0.35); } 100% { transform: none; } }
+
+  .ballot-paper { animation: ballot-in 0.8s var(--ease-out) both; }
+  .ballot-box { animation: piggy-jiggle 0.3s var(--ease-spring) 0.65s both; }
+  @keyframes ballot-in { 0% { opacity: 0; transform: translateY(-8px); } 15% { opacity: 1; transform: none; } 40% { opacity: 1; transform: scaleY(0.5); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(16px) scaleY(0.5) scaleX(0.7); } }
+
+  .streak-bolt.is-playing .streak-on { animation: bolt-charge 0.6s var(--ease-out) 0.15s both; }
+  .streak-bolt.is-playing .streak-glow { animation: bolt-glow 0.5s 0.7s both; }
+  @keyframes bolt-charge { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes bolt-glow { 40% { opacity: 1; } 100% { opacity: 0; } }
+
+  .scarf.is-playing { animation: scarf-unroll 0.8s var(--ease-out) both; }
+  @keyframes scarf-unroll { 0% { clip-path: inset(0 100% 0 0); transform: skewY(-3deg); } 70% { transform: skewY(1deg); } 100% { clip-path: inset(-10px -12px -10px -12px); transform: none; } }
+
+  .clean-sheet.is-playing { animation: zero-pop 0.4s var(--ease-spring) 0.45s both; }
+  .clean-sheet.is-playing .clean-glove { animation: glove-save 0.6s var(--ease-spring) both; }
+  @keyframes zero-pop { from { transform: scale(0.6); } to { transform: none; } }
+  @keyframes glove-save { 0% { opacity: 0; transform: translateY(-40px) rotate(-30deg) scale(0.7); } 70% { opacity: 1; transform: translateY(2px) rotate(4deg) scale(1.1); } 100% { opacity: 1; transform: none; } }
+}

@@ -29,6 +29,7 @@ import { Ball } from "@/components/squad/ball";
 import { LiveFeed, LiveScoreBox, LiveWaiter } from "@/components/matches/live-score";
 import type { LiveView } from "@/lib/live-queries";
 import { FlipScore } from "@/components/fx/flip-score";
+import { CleanSheet } from "@/components/fx/clean-sheet";
 import { DonRayo } from "@/components/news/don-rayo";
 import type { PressCues } from "@/lib/president";
 
@@ -138,6 +139,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
             ) : (
               <span className="md-vs sport text-4xl font-black italic text-white sm:text-6xl">VS</span>
             )}
+            {done && m.goals_against === 0 && <CleanSheet matchId={m.id} className="mt-2" />}
             {!done && time && phase !== "live" && <span className="sport md-vs mt-1 rounded-md bg-rojo px-2 py-0.5 text-xl font-black leading-none shadow-lg">{time}</span>}
           </div>
           {team(b, "right")}
