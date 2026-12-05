@@ -140,7 +140,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
       )}
 
       {!sponsors.length ? (
-        <Empty>Todavía no hay patrocinadores.</Empty>
+        <Empty art="billboard" title="Valla libre">Todavía no hay patrocinadores.</Empty>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{activeSponsors.map(card)}</ul>
       )}

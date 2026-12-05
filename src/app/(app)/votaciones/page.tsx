@@ -44,7 +44,7 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
         {open.length ? (
           <div className="grid gap-4 lg:grid-cols-2">{open.map((p) => <PollCard key={p.id} p={p} canManage={canManage} superVotes={sv(p.id)} />)}</div>
         ) : (
-          <Empty>No hay ninguna votación abierta ahora mismo.</Empty>
+          <Empty art="ballot" title="Urna vacía">No hay ninguna votación abierta ahora mismo.</Empty>
         )}
       </section>
 

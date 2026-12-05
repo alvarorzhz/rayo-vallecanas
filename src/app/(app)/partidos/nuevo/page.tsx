@@ -5,6 +5,7 @@ import { todayMadrid } from "@/lib/matches";
 import { PageHeader } from "@/components/ui";
 import { MatchForm } from "@/components/matches/match-forms";
 import { createMatch } from "../actions";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Nuevo partido" };
 
@@ -16,7 +17,7 @@ export default async function NewMatchPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Nuevo partido" subtitle="Añádelo al calendario de la temporada" back={{ href: "/partidos", label: "Partidos" }} />
-      {sp.ok && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">¡Partido añadido! Puedes meter el siguiente.</p>}
+      {sp.ok && <BoardMessage className="mb-4">¡Partido añadido! Puedes meter el siguiente.</BoardMessage>}
       <MatchForm key={sp.ok ?? "new"} action={createMatch} rivals={rivals} defaultDate={todayMadrid()} />
     </>
   );

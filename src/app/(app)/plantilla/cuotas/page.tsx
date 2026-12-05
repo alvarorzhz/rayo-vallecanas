@@ -114,9 +114,9 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       </div>
 
       {!roster.length ? (
-        <Empty>No hay plantilla en {season}.</Empty>
+        <Empty art="shirt" title="Vestuario vacío">No hay plantilla en {season}.</Empty>
       ) : !shown.length ? (
-        <Empty>Nadie en este filtro. {filter === "debe" && "¡Todo cobrado!"}</Empty>
+        <Empty art={filter === "debe" ? "trophy" : "flag"} title={filter === "debe" ? "¡Todo cobrado!" : "El linier no ve nada"}>Nadie en este filtro. {filter === "debe" && "¡Todo cobrado!"}</Empty>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {shown.map(({ r, due, paid, status, override }, i) => {

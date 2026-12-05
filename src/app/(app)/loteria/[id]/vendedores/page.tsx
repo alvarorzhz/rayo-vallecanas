@@ -59,7 +59,7 @@ export default async function SellersPage({ params }: { params: Promise<{ id: st
               ))}
             </ul>
           ) : (
-            <Empty>Nadie asignado todavía.</Empty>
+            <Empty art="bench" title="Banquillo vacío">Nadie asignado todavía.</Empty>
           )}
         </section>
         {canEdit && (

@@ -119,7 +119,7 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
             <h2 className="sport text-xl font-black">Últimos movimientos</h2>
             <Link href={`/finanzas/movimientos?t=${encodeURIComponent(season)}`} className="flex items-center gap-1 text-sm font-bold text-rojo"><List size={16} /> Ver todos</Link>
           </div>
-          {latest?.length ? <MovementsTable rows={latest} /> : <Empty>Aún no hay movimientos en esta temporada.</Empty>}
+          {latest?.length ? <MovementsTable rows={latest} /> : <Empty art="piggy" title="Caja en calma">Aún no hay movimientos en esta temporada.</Empty>}
         </section>
         <aside className="space-y-6">
           {(["income", "expense"] as const).map((k) => (

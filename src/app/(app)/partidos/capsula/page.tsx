@@ -12,6 +12,7 @@ import { fetchCapsule, fetchCapsuleSeasons, fetchGala, fetchMine, fetchPickPlaye
 import { PageHeader } from "@/components/ui";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
 import { CapsuleSettingsForm, MessageForm, MyMessage, PredictionsForm, type Pick } from "@/components/capsule/capsule-forms";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Cápsula del tiempo" };
 
@@ -174,7 +175,7 @@ export default async function CapsulePage({ searchParams }: { searchParams: Prom
       <PageHeader title={`Cápsula ${capsule.season}`} subtitle="Bajo llave hasta el final de la temporada" back={{ href: "/partidos", label: "Partidos" }} />
       {seasonNav}
       <div className="mx-auto max-w-2xl space-y-6">
-        {sp.creada && <p className="flash rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Cápsula creada. Ya puede escribir todo el equipo.</p>}
+        {sp.creada && <BoardMessage>Cápsula creada. Ya puede escribir todo el equipo.</BoardMessage>}
         <section className="franja relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
           <div className="relative flex items-center gap-5">
             <CapsuleVault size={104} />

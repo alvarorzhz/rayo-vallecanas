@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PAYMENT_STATUS_LABEL, CAMPAIGN_STATUS_LABEL } from "@/lib/format";
+import { EmptyArt, type EmptyArtKind } from "@/components/empty-art";
 
 export function PageHeader({
   title,
@@ -94,18 +95,17 @@ export function CampaignBadge({ status }: { status: string }) {
   return <span className={`badge ${CAMP_TONE[status] ?? ""}`}>{CAMPAIGN_STATUS_LABEL[status] ?? status}</span>;
 }
 
-/** Sin datos: un balón botando sobre el césped y el mensaje. */
-export function Empty({ children }: { children: React.ReactNode }) {
+/**
+ * Sin datos. 4.54.0 · Cada pantalla vacía tiene su dibujo y su titular futbolero («Banquillo vacío»,
+ * «Sin goles… de momento»); el texto de debajo explica qué falta. Dibujos en components/empty-art.tsx.
+ */
+export function Empty({ children, art = "ball", title }: { children: React.ReactNode; art?: EmptyArtKind; title?: string }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-black/10 bg-white/50 px-6 py-8 text-center text-sm text-negro/65">
-      <span aria-hidden className="relative mb-3 flex h-14 w-14 items-end justify-center">
-        <svg viewBox="0 0 32 32" className="empty-ball h-8 w-8">
-          <circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#080808" strokeWidth="2" />
-          <path d="M16 9.5l5.6 4.1-2.1 6.6h-7l-2.1-6.6z" fill="#080808" />
-          <path d="M16 9.5V3.2M21.6 13.6l6-2M19.5 20.2l3.8 5.2M12.5 20.2l-3.8 5.2M10.4 13.6l-6-2" stroke="#080808" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-        <span className="empty-shadow absolute -bottom-1 h-1.5 w-8 rounded-full bg-negro" />
+    <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-black/10 bg-white/60 px-6 py-7 text-center text-sm text-negro/65">
+      <span className="mb-3 block">
+        <EmptyArt kind={art} />
       </span>
+      {title && <p className="mb-1 text-lg font-extrabold uppercase italic leading-tight tracking-wide text-negro [font-family:var(--font-display)]">{title}</p>}
       <div className="max-w-sm">{children}</div>
     </div>
   );

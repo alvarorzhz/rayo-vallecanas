@@ -9,6 +9,7 @@ import { DeleteReportButton, ReportEditor } from "@/components/matches/report-ed
 import { deleteReport, leaguePrefill, saveReport } from "../../report-actions";
 import { fetchLiveEvents } from "@/lib/live-queries";
 import { draftFromLive } from "@/lib/live";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Acta del partido" };
 export const maxDuration = 30;
@@ -51,9 +52,9 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         back={{ href: `/partidos/${m.id}`, label: "Partido" }}
       />
       {live.length > 0 && (
-        <p className="mb-4 rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800">
+        <BoardMessage className="mb-4">
           📋 Rellenada con el acta en vivo: revisa quién jugó y de titular, y guárdala para abrir la votación del MVP.
-        </p>
+        </BoardMessage>
       )}
       <ReportEditor action={saveReport.bind(null, m.id)} prefill={m.ext_id ? leaguePrefill.bind(null, m.id) : null} match={m} pool={report.pool} initial={initial} />
       {m.report_saved_at && <div className="mt-6"><DeleteReportButton action={deleteReport.bind(null, m.id)} /></div>}

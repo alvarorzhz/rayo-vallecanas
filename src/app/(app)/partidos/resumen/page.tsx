@@ -82,9 +82,9 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
       )}
 
       {!data.matches.length ? (
-        <Empty>Todavía no hay partidos jugados con acta en {scope.kind === "season" ? `la ${scopeName}` : `el ${scopeName}`}.</Empty>
+        <Empty art="goal" title="Sin goles… de momento">Todavía no hay partidos jugados con acta en {scope.kind === "season" ? `la ${scopeName}` : `el ${scopeName}`}.</Empty>
       ) : !who || !sum ? (
-        <Empty>No hay jugadores con partidos en {scopeName}.</Empty>
+        <Empty art="bench" title="Banquillo vacío">No hay jugadores con partidos en {scopeName}.</Empty>
       ) : (
         <div className="mx-auto max-w-2xl space-y-5">
           {/* La portada del resumen */}

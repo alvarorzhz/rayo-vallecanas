@@ -342,7 +342,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             <h2 className="font-bold">{isAdmin ? "Últimas operaciones" : "Mis últimas ventas"}</h2>
             <Link href={isAdmin ? `/loteria/${id}/ventas` : "/mis-ventas"} className="text-sm font-semibold text-rojo">Ver todas</Link>
           </div>
-          {latest.length ? <SalesTable rows={latest} showSeller={isAdmin} unit={raffle ? "núm." : "part."} /> : <Empty>Aún no hay ventas.</Empty>}
+          {latest.length ? <SalesTable rows={latest} showSeller={isAdmin} unit={raffle ? "núm." : "part."} /> : <Empty art="ticket" title="Talonario sin estrenar">Aún no hay ventas.</Empty>}
         </section>
         {isAdmin && (
           <section className="card min-w-0">
@@ -361,7 +361,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                 ))}
               </ol>
             ) : (
-              <Empty>Asigna vendedores a la campaña.</Empty>
+              <Empty art="bench" title="Banquillo vacío">Asigna vendedores a la campaña.</Empty>
             )}
           </section>
         )}

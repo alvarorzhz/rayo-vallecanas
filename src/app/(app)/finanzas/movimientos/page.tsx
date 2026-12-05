@@ -102,7 +102,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section className="card">
-        {rows?.length ? <MovementsTable rows={rows} /> : <Empty>No hay movimientos con estos filtros.</Empty>}
+        {rows?.length ? <MovementsTable rows={rows} /> : <Empty art="flag" title="El linier no ve nada">No hay movimientos con estos filtros.</Empty>}
         <Pager page={page} pageSize={PAGE} total={count ?? 0} href={(p) => `/finanzas/movimientos?${filtersQuery(sp, { p: String(p) })}`} />
       </section>
     </>

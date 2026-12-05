@@ -755,13 +755,62 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 .flash { animation: flash-in 0.4s var(--ease-spring) both; }
 @keyframes flash-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
 
+/* --- 4.54.0 · Cartel del cuarto árbitro: los avisos de «guardado» (verde, flecha arriba) y errores (rojo, abajo) */
+.board {
+  --led: #3BEA77; --led-soft: rgba(59, 234, 119, 0.45);
+  position: relative; display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.45rem; border-radius: 0.9rem;
+  background: linear-gradient(180deg, #1c1c1c, #0a0a0a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 8px 20px -12px rgba(0, 0, 0, 0.55);
+  color: #fff; font-size: 0.875rem; font-weight: 600; line-height: 1.35;
+  animation: board-up 0.5s var(--ease-spring) both;
+}
+.board-error { --led: #FF4747; --led-soft: rgba(255, 71, 71, 0.5); }
+/* La pantallita de la flecha: una matriz de luces (board-message.tsx) */
+.board-panel {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 2.5rem; height: 2.5rem; border-radius: 0.55rem; overflow: hidden;
+  background: #040404; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: var(--led);
+}
+.board-arrow { filter: drop-shadow(0 0 3px var(--led-soft)); }
+.board-text { min-width: 0; color: color-mix(in srgb, var(--led) 22%, #fff); text-shadow: 0 0 8px var(--led-soft); }
+.board-text a { color: inherit; text-decoration: underline; }
+@keyframes board-up { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .board-panel, .board-text { animation: board-led 0.7s steps(1, end) 0.18s both; }
+}
+@keyframes board-led { 0% { opacity: 0.15; } 20% { opacity: 1; } 35% { opacity: 0.35; } 50%, 100% { opacity: 1; } }
+
+/* --- 4.54.0 · Pantallas vacías: cada dibujo mueve solo una pieza pequeña */
+.empty-art .ea-bounce { animation: ea-bounce 0.9s cubic-bezier(0.5, 0.05, 0.5, 1) infinite alternate; }
+.empty-art .ea-shadow { transform-box: fill-box; transform-origin: center; animation: ea-shadow 0.9s cubic-bezier(0.5, 0.05, 0.5, 1) infinite alternate; }
+.empty-art .ea-float { animation: ea-float 3.2s ease-in-out infinite; }
+.empty-art .ea-sway { animation: ea-sway 3.6s ease-in-out infinite; }
+.empty-art .ea-nudge { animation: ea-nudge 2.8s ease-in-out infinite; }
+.empty-art .ea-coin { animation: ea-coin 2.4s var(--ease-out) infinite; }
+.empty-art .ea-tilt { animation: ea-tilt 4s ease-in-out infinite; }
+.empty-art .ea-wave { animation: ea-wave 2.6s ease-in-out infinite; }
+.empty-art .ea-twinkle { animation: ea-twinkle 2.2s ease-in-out infinite; }
+.empty-art .ea-zz { animation: ea-zz 2.8s ease-in-out infinite; }
+@keyframes ea-bounce { from { transform: translateY(-14px); } to { transform: none; } }
+@keyframes ea-shadow { from { transform: scaleX(0.55); opacity: 0.1; } to { transform: none; opacity: 0.22; } }
+@keyframes ea-float { 0%, 100% { transform: none; } 50% { transform: translateY(-2.5px); } }
+@keyframes ea-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes ea-nudge { 0%, 60%, 100% { transform: none; } 75% { transform: translateX(3px); } 88% { transform: translateX(-1px); } }
+@keyframes ea-coin { 0% { transform: translateY(-4px); opacity: 0; } 25% { opacity: 1; } 70% { transform: translateY(8px); opacity: 1; } 85%, 100% { transform: translateY(10px); opacity: 0; } }
+@keyframes ea-tilt { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes ea-wave { 0%, 100% { transform: skewY(0); } 50% { transform: skewY(-5deg) scaleX(0.96); } }
+@keyframes ea-twinkle { 0%, 100% { transform: scale(0.6); opacity: 0.4; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes ea-zz { 0%, 100% { transform: none; opacity: 0.6; } 50% { transform: translate(1.5px, -2px); opacity: 1; } }
+
 /* --- Entrada a la app: la franja barre la pantalla y los focos se mueven */
 .auth-franja { animation: rv-sweep 1s var(--ease-out) both; }
 .auth-card { animation: page-in 0.55s var(--ease-out) 0.2s both; }
 .auth-crest { animation: splash-escudo 0.7s var(--ease-spring) both, md-float 3.4s ease-in-out 0.9s infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .empty-ball, .empty-shadow, .auth-crest { animation: none !important; }
+  .empty-ball, .empty-shadow, .auth-crest, .board, .empty-art * { animation: none !important; }
   .nav-slider { transition: none; }
 }
 

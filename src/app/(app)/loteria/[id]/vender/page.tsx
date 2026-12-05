@@ -29,7 +29,7 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
     return (
       <>
         <PageHeader title="Nueva venta" back={back} />
-        <Empty>La campaña no está activa ahora mismo.</Empty>
+        <Empty art="whistle" title="Partido parado">La campaña no está activa ahora mismo.</Empty>
       </>
     );
   }
@@ -39,7 +39,7 @@ export default async function SellPage({ params }: { params: Promise<{ id: strin
     return (
       <>
         <PageHeader title="Nueva venta" back={back} />
-        <Empty>No estás asignado como vendedor en esta campaña. Pídeselo a un gestor.</Empty>
+        <Empty art="bench" title="No estás convocado">No estás asignado como vendedor en esta campaña. Pídeselo a un gestor.</Empty>
       </>
     );
   }

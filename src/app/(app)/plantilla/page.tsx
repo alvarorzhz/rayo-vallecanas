@@ -22,6 +22,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { storedNewcomers } from "@/lib/newcomers";
 import { madridDay } from "@/lib/dates";
 import { ViewTabs } from "@/components/view-tabs";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Plantilla" };
 
@@ -89,9 +90,9 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
         actions={canCreate && <Link href={`/plantilla/nuevo?temporada=${seasonSlug(season)}`} className="btn-primary"><Plus size={18} /> Fichar</Link>}
       />
       {sp.preparada && (
-        <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">
+        <BoardMessage className="mb-4">
           ¡Temporada {season} preparada con {sp.preparada} jugadores!{sp.sindorsal ? ` ${sp.sindorsal} se han quedado sin dorsal porque estaba repetido: pónselo desde su ficha.` : ""} Ahora puedes fichar a los nuevos.
-        </p>
+        </BoardMessage>
       )}
 
       {canCreate && current && <LeagueNewcomers items={newcomers} />}
@@ -180,8 +181,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       )}
 
       {roster.length === 0 ? (
-        <Empty>
-          <span aria-hidden className="mb-3 block h-8 overflow-hidden"><span className="inline-block [--roll:90px]"><Ball size={30} className="anim-roll" /></span></span>
+        <Empty art="shirt" title="Vestuario vacío">
           {canCreate ? (
             <>
               Aún no hay jugadores en la temporada {season}.{" "}
@@ -202,7 +202,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
           <p className="mt-2 text-center text-xs text-negro/65">Cada jugador aparece en su línea. Los lesionados y las bajas temporales salen atenuados.</p>
         </>
       ) : shown.length === 0 ? (
-        <Empty>Ningún jugador cumple esos filtros.</Empty>
+        <Empty art="flag" title="El linier no ve nada">Ningún jugador cumple esos filtros.</Empty>
       ) : view === "lista" ? (
         <div className="card overflow-x-auto p-0 sm:p-0">
           <table className="table">

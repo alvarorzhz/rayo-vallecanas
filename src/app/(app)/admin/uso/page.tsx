@@ -116,7 +116,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
 
           {rows.length === 0 && (
             <div className="mb-4">
-              <Empty>Todavía no hay datos: el uso se empieza a contar desde la versión 4.16.0. Vuelve en unos días.</Empty>
+              <Empty art="notebook" title="Libreta en blanco">Todavía no hay datos: el uso se empieza a contar desde la versión 4.16.0. Vuelve en unos días.</Empty>
             </div>
           )}
 

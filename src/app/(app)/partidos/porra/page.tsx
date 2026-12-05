@@ -82,7 +82,7 @@ export default async function PorraPage({ searchParams }: { searchParams: Promis
             </table>
           </section>
         ) : (
-          <Empty>Todavía no hay puntos esta temporada. La porra de cada partido se juega desde la convocatoria o desde la ficha del partido.</Empty>
+          <Empty art="trophy" title="Marcador a cero">Todavía no hay puntos esta temporada. La porra de cada partido se juega desde la convocatoria o desde la ficha del partido.</Empty>
         )}
 
         <p className="flex items-start gap-2 text-xs text-negro/65"><Target size={14} className="mt-0.5 shrink-0 text-rojo" />

@@ -10,6 +10,7 @@ import { VoidMovementForm } from "@/components/finance/client-forms";
 import { KIND_LABEL, MOVEMENT_SELECT, type MovementRow } from "@/lib/finance";
 import { voidMovement } from "../actions";
 import { PiggyFlash } from "@/components/fx/piggy-flash";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Movimiento" };
 
@@ -43,7 +44,7 @@ export default async function MovementPage({ params, searchParams }: { params: P
         actions={!m.voided_at && s.can("finances", "update") && (
           <Link href={`/finanzas/${id}/editar`} className="btn-ghost"><Pencil size={16} /> Editar</Link>
         )} />
-      {sp.ok === "2" && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Cambios guardados.</p>}
+      {sp.ok === "2" && <BoardMessage className="mb-4">Cambios guardados.</BoardMessage>}
       {sp.ok && sp.ok !== "2" && <PiggyFlash kind={m.kind} text={income ? "Ingreso guardado. ¡A la hucha!" : "Gasto guardado."} playKey={`piggy:${m.id}`} />}
       {m.voided_at && (
         <div className="mb-4 rounded-xl bg-black/5 p-4 text-sm">

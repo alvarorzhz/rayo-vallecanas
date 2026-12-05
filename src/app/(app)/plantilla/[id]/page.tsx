@@ -40,6 +40,7 @@ import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLo
 import { addSuspension, createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, removeSuspension, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
 import { registerFeePayment, saveFeeOverride } from "../cuotas/actions";
 import { madridDay } from "@/lib/dates";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Ficha del jugador" };
 
@@ -160,7 +161,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
     <>
       <Link href={back} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-negro/65 hover:text-rojo">← Plantilla</Link>
       {sp.ok && (
-        <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">{sp.ok === "1" ? "¡Jugador fichado!" : "Cambios guardados."}</p>
+        <BoardMessage className="mb-4">{sp.ok === "1" ? "¡Jugador fichado!" : "Cambios guardados."}</BoardMessage>
       )}
 
       {/* Cabecera de la ficha */}
