@@ -22,6 +22,8 @@ function refresh(id?: string) {
   revalidatePath("/");
   // 4.38.3 · Las noticias públicas se guardan hechas unos minutos: cualquier cambio las renueva al momento
   revalidatePath("/noticias", "layout");
+  // 4.52.0 · y el mapa del sitio para Google (entra o sale la noticia)
+  revalidatePath("/sitemap.xml");
 }
 
 /** La portada solo puede ser una foto subida a la carpeta de La Voz del Rayo. */

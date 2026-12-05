@@ -4,6 +4,8 @@ import { NEWS_NAME, teaser } from "@/lib/news";
 import { loadPublicArticle, loadPublicList } from "@/lib/news-public";
 import { ArticleView } from "@/components/news/article-view";
 import { ShareButton } from "@/components/news/share-button";
+import { JsonLd } from "@/components/seo/json-ld";
+import { articleLd } from "@/lib/seo";
 
 // 4.38.3 · Página pública: se guarda hecha 5 min (cada visita no gasta servidor). Al vender, sortear o
 // publicar se renueva al momento (revalidatePath en las acciones).
@@ -20,8 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${p.card.title} · ${NEWS_NAME}`,
     description,
-    robots: { index: false, follow: false },
-    openGraph: { type: "article", title: p.card.title, description, siteName: `${NEWS_NAME} · Rayo Vallecañas`, publishedTime: p.card.published_at ?? undefined, locale: "es_ES" },
+    // 4.52.0 · Las noticias públicas sí salen en Google, con su dirección única
+    robots: { index: true, follow: true },
+    alternates: { canonical: `/noticias/${p.card.id}` },
+    openGraph: { type: "article", url: `/noticias/${p.card.id}`, title: p.card.title, description, siteName: `${NEWS_NAME} · Rayo Vallecañas`, publishedTime: p.card.published_at ?? undefined, locale: "es_ES" },
     twitter: { card: "summary_large_image", title: p.card.title, description },
   };
 }
@@ -31,8 +35,11 @@ export default async function PublicArticlePage({ params }: { params: Promise<{ 
   const [p, list] = await Promise.all([loadPublicArticle(slug), loadPublicList(4)]);
   if (!p) notFound();
   return (
+    <>
+    <JsonLd data={articleLd(p.card)} />
     <ArticleView a={p.card} sheet={p.sheet} player={p.player} others={list.filter((x) => x.id !== p.card.id).slice(0, 3)}
       home="/noticias" hrefOf={(x) => `/noticias/${x.id}`} sheetLink={false}
       actions={<ShareButton title={p.card.title} />} share={<ShareButton title={p.card.title} />} />
+    </>
   );
 }

@@ -52,6 +52,6 @@ export async function proxy(request: NextRequest) {
 // ya comprueba la sesión ella sola y app-status es público. Cada paso por el proxy gasta CPU de Vercel.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|api/app-status|api/partidos/.+/directo|favicon.ico|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp)$).*)",
+    "/((?!_next/static|_next/image|api/app-status|api/partidos/.+/directo|favicon.ico|robots.txt|sitemap.xml|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp)$).*)",
   ],
 };

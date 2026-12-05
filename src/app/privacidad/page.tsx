@@ -81,6 +81,8 @@ export default function PrivacyPage() {
             falta la referencia de tu justificante.</p>
           <p><b>Noticias públicas:</b> algunas noticias de La Voz del Rayo se pueden publicar en abierto (en la web del club, para
             compartirlas). Pueden incluir tu nombre deportivo, tu foto y tus datos del partido, como cualquier crónica deportiva.
+            Estas noticias públicas pueden aparecer en buscadores como Google. El resto de la app (plantilla, fichas, cuotas,
+            finanzas, rifas…) está marcado para que los buscadores no lo guarden.
             Si no quieres salir, díselo a un gestor y se retira.</p>
           <p><b>Imágenes para compartir:</b> la convocatoria, el resultado o el resumen de temporada pueden llevar tu nombre deportivo
             y tu foto, y el club los puede compartir en sus redes.</p>

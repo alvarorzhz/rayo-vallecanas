@@ -1,0 +1,62 @@
+/**
+ * 4.52.0 · Lo que se le cuenta a Google de la parte pública: quién es el club y de qué va cada noticia (schema.org).
+ * Solo datos que ya se ven en la página pública: apodos, nunca nombres y apellidos; nada de la app privada.
+ */
+import { NEWS_NAME, teaser, type Article } from "@/lib/news";
+import { SITE_URL } from "@/lib/site";
+
+export const NEWS_DESCRIPTION =
+  "La Voz del Rayo, el periódico del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: crónicas de cada partido, previas, entrevistas a los jugadores y comunicados del club.";
+
+const CLUB_ID = `${SITE_URL}/noticias#club`;
+const LOGO = `${SITE_URL}/escudo.png`;
+
+/** El club, para que al buscar su nombre Google sepa qué equipo es. */
+export const CLUB_LD = {
+  "@context": "https://schema.org",
+  "@type": "SportsTeam",
+  "@id": CLUB_ID,
+  name: "Rayo Vallecañas",
+  sport: "Fútbol 7",
+  url: `${SITE_URL}/noticias`,
+  logo: LOGO,
+  image: LOGO,
+  location: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Salamanca", addressCountry: "ES" } },
+};
+
+/** La web de La Voz del Rayo. */
+export const NEWS_SITE_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: `${NEWS_NAME} · Rayo Vallecañas`,
+  url: `${SITE_URL}/noticias`,
+  inLanguage: "es-ES",
+  publisher: { "@id": CLUB_ID },
+};
+
+type CardForLd = Pick<Article, "id" | "title" | "summary" | "body" | "byline" | "published_at" | "updated_at">;
+
+/** Una noticia: titular, entradilla, fechas, imagen y quién la firma. */
+export function articleLd(a: CardForLd) {
+  const url = `${SITE_URL}/noticias/${a.id}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    url,
+    // Google corta el titular a 110 caracteres
+    headline: a.title.length > 110 ? a.title.slice(0, 109) + "…" : a.title,
+    description: teaser(a, 200),
+    image: [`${url}/opengraph-image`],
+    datePublished: a.published_at ?? undefined,
+    dateModified: a.updated_at ?? a.published_at ?? undefined,
+    inLanguage: "es-ES",
+    author: { "@type": "Organization", name: a.byline || NEWS_NAME, url: `${SITE_URL}/noticias` },
+    publisher: {
+      "@type": "Organization",
+      name: "Rayo Vallecañas",
+      logo: { "@type": "ImageObject", url: LOGO },
+    },
+    isPartOf: { "@type": "WebSite", name: `${NEWS_NAME} · Rayo Vallecañas`, url: `${SITE_URL}/noticias` },
+  };
+}
