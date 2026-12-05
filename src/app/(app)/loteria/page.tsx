@@ -6,6 +6,7 @@ import { euros, fecha, NUMBERING_MODE_LABEL } from "@/lib/format";
 import { CampaignBadge, Empty, PageHeader, Progress } from "@/components/ui";
 import type { Campaign, Summary } from "@/lib/types";
 import { must } from "@/lib/db-result";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Sorteos" };
 
@@ -53,7 +54,7 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
         }
       />
       {sp.eliminada && (
-        <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Campaña eliminada definitivamente.</p>
+        <BoardMessage className="mb-4">Campaña eliminada definitivamente.</BoardMessage>
       )}
       {isAdmin && (showArchived || (archivedCount ?? 0) > 0) && (
         <div className="mb-4 flex gap-1">
@@ -64,8 +65,8 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
         </div>
       )}
       {!campaigns?.length ? (
-        showArchived ? <Empty>No hay campañas archivadas.</Empty> :
-        <Empty>
+        showArchived ? <Empty art="ticket" title="Archivo vacío">No hay campañas archivadas.</Empty> :
+        <Empty art={isAdmin ? "ticket" : "bench"} title={isAdmin ? "Talonario sin estrenar" : "No estás convocado"}>
           {isAdmin ? "Aún no hay campañas. Crea la primera para empezar a vender." : "No estás asignado a ninguna campaña activa."}
         </Empty>
       ) : (

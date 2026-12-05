@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui";
 import { bandOf } from "@/components/admin-office";
 import { MENU_BY_MODULE, MODULE_GUIDE, ROLE_INFO } from "@/lib/role-guide";
 import { ACTS, allows, fetchProfileDefs, profileKey } from "@/lib/roles";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Perfiles y permisos" };
 
@@ -32,9 +33,9 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
         subtitle="Qué hace y qué ve cada perfil en la app. Se lee directamente de los permisos configurados, así que siempre está al día."
         actions={isSuper && <Link href="/admin/perfiles/nuevo" className="btn-primary"><Plus size={18} /> Nuevo perfil</Link>}
       />
-      {sp.guardado && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Perfil guardado. Los cambios ya se aplican a todas sus personas.</p>}
+      {sp.guardado && <BoardMessage className="mb-4">Perfil guardado. Los cambios ya se aplican a todas sus personas.</BoardMessage>}
       {sp.error === "permiso" && <p className="mb-4 rounded-lg bg-rojo/10 px-3 py-2 text-sm font-medium text-rojo">Solo el superadministrador puede cambiar o crear perfiles. Aquí puedes ver qué hace cada uno.</p>}
-      {sp.borrado && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Perfil eliminado. Sus personas han vuelto a su perfil base.</p>}
+      {sp.borrado && <BoardMessage className="mb-4">Perfil eliminado. Sus personas han vuelto a su perfil base.</BoardMessage>}
 
       <div className="mb-6 rounded-2xl bg-dorado/15 p-4 text-sm text-negro/80">
         Cada persona tiene un <b>perfil</b> que decide lo que puede hacer. {isSuper

@@ -33,7 +33,7 @@ export function NoticeHistory({ rows }: { rows: LogRow[] }) {
             </ul>
           </div>
         ) : (
-          <Empty>Todavía no se ha apuntado ningún aviso. A partir de ahora, aquí verás cada aviso que salga, automático o manual.</Empty>
+          <Empty art="megaphone" title="Megáfono en silencio">Todavía no se ha apuntado ningún aviso. A partir de ahora, aquí verás cada aviso que salga, automático o manual.</Empty>
         )}
       </section>
   );

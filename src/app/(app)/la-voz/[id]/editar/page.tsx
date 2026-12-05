@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui";
 import { NewsEditor } from "@/components/news/editor";
 import { geminiConfigured } from "@/lib/gemini";
 import { deleteArticle, draftWithAi, promptFor, saveArticle, suggestQuestions, unpublishArticle } from "../../actions";
+import { BoardMessage } from "@/components/board-message";
 
 const INTERVIEW_ERROR: Record<string, string> = {
   jugador: "Ese jugador ya no está en la plantilla.",
@@ -32,7 +33,7 @@ export default async function EditArticle({ params, searchParams }: { params: Pr
   return (
     <>
       <PageHeader title={a.status === "draft" ? "Borrador" : "Editar pieza"} subtitle={a.title} back={{ href: a.status === "published" ? `/la-voz/${id}` : "/la-voz", label: a.status === "published" ? "Ver la pieza" : NEWS_NAME }} />
-      {sp.guardada && !sp.enviada && <p className="mb-4 rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800 ring-1 ring-green-600/15">Borrador guardado. Solo lo ve la redacción.</p>}
+      {sp.guardada && !sp.enviada && <BoardMessage className="mb-4">Borrador guardado. Solo lo ve la redacción.</BoardMessage>}
       {sp.retirada && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 ring-1 ring-amber-600/20">Retirada de la portada: vuelve a ser un borrador.</p>}
       <NewsEditor action={saveArticle.bind(null, id)} promptFor={promptFor} draftWithAi={draftWithAi} suggestQuestions={suggestQuestions} aiReady={geminiConfigured()} interview={interview}
         interviewFlash={sp.enviada ? { ok: "Preguntas mandadas. Le ha llegado un aviso al móvil y te avisaremos cuando las entregue." } : sp.entrevista ? { error: INTERVIEW_ERROR[sp.entrevista] ?? INTERVIEW_ERROR.fallo } : undefined}

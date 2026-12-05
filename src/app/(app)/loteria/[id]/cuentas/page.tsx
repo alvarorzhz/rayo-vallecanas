@@ -63,7 +63,7 @@ export default async function AccountsPage({ params }: { params: Promise<{ id: s
           </section>
 
           {!accounts.length ? (
-            <Empty>Asigna vendedores a la campaña.</Empty>
+            <Empty art="bench" title="Banquillo vacío">Asigna vendedores a la campaña.</Empty>
           ) : (
             <ul className="grid gap-3 md:grid-cols-2">
               {accounts.map((a) => {

@@ -15,6 +15,7 @@ import { DonRayo, DonRayoTeaser } from "@/components/news/don-rayo";
 import { PressDesk } from "@/components/news/press-desk";
 import { readCues, splitSentences } from "@/lib/president";
 import { reactNews, removePress, savePressText, setNewsPublic, voicePress, writePress } from "../actions";
+import { BoardMessage } from "@/components/board-message";
 
 // Escribir la rueda de prensa y ponerle voz llama a Gemini dos veces: hasta un minuto
 export const maxDuration = 60;
@@ -69,7 +70,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
       <ArticleView a={a} sheet={sheet} player={player} others={more.filter((x) => x.id !== a.id).slice(0, 3)} home="/la-voz" hrefOf={(x) => `/la-voz/${x.id}`}
         notice={
           <>
-            {sp.publicada && <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800 ring-1 ring-green-600/15">¡Publicada! Ya está en la portada de {NEWS_NAME}.</p>}
+            {sp.publicada && <BoardMessage className="mt-3">¡Publicada! Ya está en la portada de {NEWS_NAME}.</BoardMessage>}
             {a.status === "draft" && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 ring-1 ring-amber-600/20">Borrador: solo lo ve la redacción.</p>}
           </>
         }

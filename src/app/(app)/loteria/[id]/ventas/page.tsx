@@ -63,7 +63,7 @@ export default async function SalesPage({
         <button className="btn-dark">Filtrar</button>
       </form>
       <div className="card">
-        {rows.length ? <SalesTable rows={rows} unit={c.kind === "raffle" ? "núm." : "part."} /> : <Empty>No hay ventas con estos filtros.</Empty>}
+        {rows.length ? <SalesTable rows={rows} unit={c.kind === "raffle" ? "núm." : "part."} /> : <Empty art="flag" title="El linier no ve nada">No hay ventas con estos filtros.</Empty>}
         <Pager page={page} pageSize={PAGE} total={count} href={qs} />
       </div>
     </>

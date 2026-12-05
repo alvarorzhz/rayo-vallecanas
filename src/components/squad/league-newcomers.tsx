@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { Check, UserPlus, X } from "lucide-react";
 import { addLeagueNewcomers, ignoreLeagueNewcomer, type ActionState } from "@/app/(app)/plantilla/actions";
 import { POSITION_LABEL } from "@/lib/squad";
+import { BoardMessage } from "@/components/board-message";
 
 export type NewcomerItem = {
   extId: string; name: string; number: number | null; line: string; returning: boolean;
@@ -27,7 +28,7 @@ export function LeagueNewcomers({ items }: { items: NewcomerItem[] }) {
     });
   };
 
-  if (!items.length) return msg?.ok ? <p role="status" className="anim-rise mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">{msg.ok}</p> : null;
+  if (!items.length) return msg?.ok ? <BoardMessage className="mb-4">{msg.ok}</BoardMessage> : null;
 
   return (
     <section id="nuevos-liga" aria-labelledby="nuevos-liga-t" className="anim-rise mb-6 scroll-mt-20 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-rojo/25">

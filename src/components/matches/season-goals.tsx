@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, Pencil } from "lucide-react";
 import type { GoalCard } from "@/lib/season-goals-server";
 import { GoalDone } from "@/components/fx/goal-done";
-import { Progress } from "@/components/ui";
+import { Empty, Progress } from "@/components/ui";
 
 /** 4.20.0 · Objetivos de la temporada con su barra (Estadísticas y la página de objetivos). */
 export function SeasonGoals({ goals, season, canEdit, editHref }: { goals: GoalCard[]; season: string; canEdit: boolean; editHref?: string }) {
@@ -20,7 +20,7 @@ export function SeasonGoals({ goals, season, canEdit, editHref }: { goals: GoalC
         )}
       </div>
       {!goals.length ? (
-        <p className="rounded-2xl bg-white p-4 text-sm text-negro/65 ring-1 ring-black/10">Todavía no hay objetivos para esta temporada. Elige unos cuantos y la app los irá midiendo sola con las actas.</p>
+        <Empty art="trophy" title="Sin objetivos todavía">Elige unos cuantos y la app los irá midiendo sola con las actas.</Empty>
       ) : (
         <>
           <div className="franja relative mb-2.5 overflow-hidden rounded-2xl bg-negro px-4 py-3 text-white">

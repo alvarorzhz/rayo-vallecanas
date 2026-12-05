@@ -9,7 +9,6 @@ import { seasonFromSlug, seasonSlug } from "@/lib/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { MatchLine, Scoreboard } from "@/components/matches/match-bits";
-import { Ball } from "@/components/squad/ball";
 import { LeagueProblem } from "@/components/matches/league-problem";
 import type { StoredSummary } from "@/lib/league-status";
 import { Suspense } from "react";
@@ -25,6 +24,7 @@ import { cookies } from "next/headers";
 import { tablaInocente } from "@/lib/fiestas-datos";
 import { InocentesSwap } from "@/components/fiesta-eggs";
 import { ViewTabs } from "@/components/view-tabs";
+import { BoardMessage } from "@/components/board-message";
 
 export const maxDuration = 60;
 export const metadata = { title: "Partidos" };
@@ -105,7 +105,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           <Trophy size={16} className="text-dorado" /> Conecta la web de la liga para traer el calendario y los resultados solos →
         </Link>
       )}
-      {sp.eliminado && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Partido eliminado del calendario.</p>}
+      {sp.eliminado && <BoardMessage className="mb-4">Partido eliminado del calendario.</BoardMessage>}
 
       {/* 4.31.2 · Los mismos accesos que en Plantilla, como mucho 4 (Rivales está dentro de Liga). 4.50.1 · La Porra va solo dentro de Estadísticas */}
       <SectionShortcuts label="Más de Partidos" items={[
@@ -140,13 +140,12 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           <FullTable supabase={supabase} competition={shownComp!.competition} team={shownComp!.team} final={finalTable} />
         </Suspense>
       ) : matches.length === 0 ? (
-        <Empty>
-          <span aria-hidden className="mb-3 block h-8 overflow-hidden"><span className="inline-block [--roll:90px]"><Ball size={30} className="anim-roll" /></span></span>
+        <Empty art="calendar" title="Calendario en blanco">
           Aún no hay partidos en la temporada {season}.{" "}
           {canCreate && <Link href="/partidos/nuevo" className="font-semibold text-rojo">Añade el primero</Link>}
         </Empty>
       ) : shown.length === 0 ? (
-        <Empty>{view === "resultados" ? "Aún no se ha jugado ningún partido." : "No hay partidos pendientes."}</Empty>
+        <Empty art={view === "resultados" ? "goal" : "calendar"} title={view === "resultados" ? "Sin goles… de momento" : "Sin partidos a la vista"}>{view === "resultados" ? "Aún no se ha jugado ningún partido." : "No hay partidos pendientes."}</Empty>
       ) : (
         <div className="space-y-6">
           {months.map((g) => (
@@ -186,7 +185,7 @@ async function FullTable(p: TableProps) {
   const { table, forecast, rivals } = await tableData(p);
   if (!table) {
     return (
-      <Empty>
+      <Empty art="whistle" title="Tiempo muerto">
         Ahora mismo no se puede leer la clasificación de la web de la liga.{" "}
         <a href={`https://www.futormes.com/mod/soccer/situation.aspx?itm=${p.competition}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-rojo">Verla en la web de la liga</a>
       </Empty>

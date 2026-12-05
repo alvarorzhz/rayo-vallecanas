@@ -36,7 +36,7 @@ export default async function SessionsPage() {
             Si alguien pierde el móvil, ciérrala desde aquí.
           </p>
           {!rows.length ? (
-            <Empty>No hay sesiones abiertas.</Empty>
+            <Empty art="shirt" title="Vestuario vacío">No hay sesiones abiertas.</Empty>
           ) : (
             <ul className="divide-y divide-black/5 text-sm">
               {rows.map((r) => (

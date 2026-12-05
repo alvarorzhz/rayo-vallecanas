@@ -6,6 +6,7 @@ import { seasonFromSlug, seasonSlug, shirtName } from "@/lib/squad";
 import { PageHeader } from "@/components/ui";
 import { PlayerForm } from "@/components/squad/player-form";
 import { createPlayer } from "../actions";
+import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Nuevo jugador" };
 
@@ -22,7 +23,7 @@ export default async function NewPlayerPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="Fichar jugador" subtitle={`Alta en la plantilla de la temporada ${season}`} back={{ href: `/plantilla?temporada=${seasonSlug(season)}`, label: "Plantilla" }} />
-      {sp.ok && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">¡Fichado! Puedes dar de alta al siguiente.</p>}
+      {sp.ok && <BoardMessage className="mb-4">¡Fichado! Puedes dar de alta al siguiente.</BoardMessage>}
       <PlayerForm key={sp.ok ?? "new"} action={createPlayer} season={season} usedNumbers={used} canCreate={s.can("squad", "create")} canPrivate={s.can("squad_private", "update")} />
     </>
   );

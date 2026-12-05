@@ -25,7 +25,7 @@ export default async function RivalsPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="min-w-0 space-y-2">
           {rivals.length === 0 ? (
-            <Empty>Aún no hay rivales. Añade el primero o créalo al meter un partido.</Empty>
+            <Empty art="shield" title="Sin rivales todavía">Aún no hay rivales. Añade el primero o créalo al meter un partido.</Empty>
           ) : (
             rivals.map((r) => {
               const rows = byRival.get(r.id) ?? [];

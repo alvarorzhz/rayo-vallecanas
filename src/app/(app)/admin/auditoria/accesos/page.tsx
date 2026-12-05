@@ -136,7 +136,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
 
           <div className="card ledger">
             {!rows.length ? (
-              <Empty>{filtered ? "No hay accesos con esos filtros." : "Todavía no hay accesos apuntados. Se empiezan a guardar desde la versión 3.21.0."}</Empty>
+              <Empty art={filtered ? "flag" : "notebook"} title={filtered ? "El linier no ve nada" : "Libreta en blanco"}>{filtered ? "No hay accesos con esos filtros." : "Todavía no hay accesos apuntados. Se empiezan a guardar desde la versión 3.21.0."}</Empty>
             ) : (
               <ul className="divide-y divide-black/5 text-sm">
                 {rows.map((r) => (

@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.54.0",
+    date: "2026-12-05",
+    title: "El cartel del cuarto árbitro y pantallas vacías con gracia",
+    changes: [
+      "Cuando guardas algo, el aviso sale como el cartel luminoso del cuarto árbitro: flecha verde que entra si ha ido bien y flecha roja que sale si algo ha fallado.",
+      "Las pantallas sin datos ya no son todas iguales: cada una tiene su dibujo y su titular, como «Banquillo vacío», «Sin goles… de momento», «Caja en calma», «Urna vacía» o «El linier no ve nada» cuando un filtro no encuentra nada.",
+      { staff: "Sin SQL. Componentes nuevos BoardMessage (board-message.tsx, lo usa FormMessage y los avisos de ?guardado) y EmptyArt (15 dibujos SVG en línea; Empty acepta art y title). Las animaciones solo mueven una pieza con transform y se apagan con «reducir movimiento»." },
+    ],
+  },
+  {
     version: "4.53.0",
     date: "2026-12-05",
     title: "La red de la portería, de fondo",

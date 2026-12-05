@@ -78,7 +78,7 @@ export default async function MySalesPage({ searchParams }: { searchParams: Prom
         ))}
       </div>
       <div className="md:card">
-        {rows.length ? <SalesTable rows={rows} showSeller={false} unit="" /> : <Empty>Todavía no has registrado ventas.</Empty>}
+        {rows.length ? <SalesTable rows={rows} showSeller={false} unit="" /> : <Empty art="ticket" title="Talonario sin estrenar">Todavía no has registrado ventas.</Empty>}
         <Pager page={page} pageSize={PAGE} total={count} href={(p) => `?p=${p}${sp.estado ? `&estado=${sp.estado}` : ""}`} />
       </div>
     </>

@@ -57,7 +57,7 @@ export default async function HistoryPage() {
         back={{ href: "/plantilla", label: "Plantilla" }} />
 
       {!rows.length ? (
-        <Empty>Aún no hay ninguna temporada con plantilla.</Empty>
+        <Empty art="shirt" title="Vestuario vacío">Aún no hay ninguna temporada con plantilla.</Empty>
       ) : (
         <>
           {/* Récords */}

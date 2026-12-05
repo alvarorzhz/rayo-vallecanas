@@ -71,9 +71,9 @@ export default async function DocsPage({ searchParams }: { searchParams: Promise
       </div>
 
       {!squad.length ? (
-        <Empty>No hay plantilla en {season}.</Empty>
+        <Empty art="shirt" title="Vestuario vacío">No hay plantilla en {season}.</Empty>
       ) : !shown.length ? (
-        <Empty>¡Todo en regla en este filtro!</Empty>
+        <Empty art="trophy" title="¡Todo en regla!">Nadie tiene nada pendiente en este filtro.</Empty>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {shown.map(({ r, list, missing, warn }, i) => (

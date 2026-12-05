@@ -116,7 +116,7 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
 
       <div className="card ledger">
         {!rows.length ? (
-          <Empty>{filtered ? "No hay registros con esos filtros." : "Todavía no hay nada apuntado aquí."}</Empty>
+          <Empty art={filtered ? "flag" : "notebook"} title={filtered ? "El linier no ve nada" : "Libreta en blanco"}>{filtered ? "No hay registros con esos filtros." : "Todavía no hay nada apuntado aquí."}</Empty>
         ) : (
           <ul className="divide-y divide-black/5 text-sm">
             {rows.map((r) => {

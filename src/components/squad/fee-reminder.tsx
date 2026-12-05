@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { BellRing, MessageCircle } from "lucide-react";
 import type { FeeReminderState } from "@/app/(app)/plantilla/cuotas/actions";
+import { BoardMessage } from "@/components/board-message";
 
 /** Botón «Recordar a los que deben»: aviso a quien lo tiene activado y WhatsApp ya escrito para el resto. */
 export function FeeReminder({ action, owing }: { action: () => Promise<FeeReminderState>; owing: number }) {
@@ -18,8 +19,8 @@ export function FeeReminder({ action, owing }: { action: () => Promise<FeeRemind
           <BellRing size={16} /> {pending ? "Enviando…" : "Recordar a los que deben"}
         </button>
       </div>
-      {state?.error && <p className="mt-3 text-sm font-semibold text-rojo">{state.error}</p>}
-      {state?.ok && <p className="mt-3 text-sm font-semibold text-green-700">{state.ok}</p>}
+      {state?.error && <BoardMessage tone="error" className="mt-3">{state.error}</BoardMessage>}
+      {state?.ok && <BoardMessage className="mt-3">{state.ok}</BoardMessage>}
       {state?.info && <p className="mt-3 text-sm font-semibold text-negro/70">{state.info}</p>}
       {!!state?.whatsapp?.length && (
         <div className="mt-3 rounded-xl bg-gris/60 p-3">

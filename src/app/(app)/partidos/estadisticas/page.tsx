@@ -92,7 +92,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
         <div className="lg:col-start-2 lg:row-start-1">
           {!anyStats ? (
-            <Empty>Aún no hay estadísticas de jugadores esta temporada. Salen solas de las actas de los partidos.</Empty>
+            <Empty art="goal" title="Sin goles… de momento">Aún no hay estadísticas de jugadores esta temporada. Salen solas de las actas de los partidos.</Empty>
           ) : (
             <>
               <SectionTitle>Cuadro de honor</SectionTitle>

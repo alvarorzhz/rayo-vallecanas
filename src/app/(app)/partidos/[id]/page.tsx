@@ -35,6 +35,7 @@ import { oddsFor } from "@/lib/league-forecast";
 import { MatchOdds } from "@/components/matches/league-forecast";
 import { RankDuel } from "@/components/matches/league-table";
 import { deleteMatch, saveResult, setMatchStatus } from "../actions";
+import { BoardMessage } from "@/components/board-message";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -102,10 +103,10 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
           {canEdit && <Link href={`/partidos/${m.id}/editar`} className="btn-dark"><Pencil size={18} /> Editar</Link>}
         </>}
       />
-      {sp.nuevo && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">¡Partido añadido al calendario!</p>}
-      {sp.acta && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Acta guardada. Las estadísticas ya están al día.</p>}
-      {sp.convocatoria && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">{sp.convocatoria === "publicada" ? "¡Convocatoria publicada! Los convocados ya pueden contestar." : "Convocatoria guardada."}</p>}
-      {sp.guardado && <p className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800">Cambios guardados.</p>}
+      {sp.nuevo && <BoardMessage className="mb-4">¡Partido añadido al calendario!</BoardMessage>}
+      {sp.acta && <BoardMessage className="mb-4">Acta guardada. Las estadísticas ya están al día.</BoardMessage>}
+      {sp.convocatoria && <BoardMessage className="mb-4">{sp.convocatoria === "publicada" ? "¡Convocatoria publicada! Los convocados ya pueden contestar." : "Convocatoria guardada."}</BoardMessage>}
+      {sp.guardado && <BoardMessage className="mb-4">Cambios guardados.</BoardMessage>}
 
       <OpenFoldOnHash />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
