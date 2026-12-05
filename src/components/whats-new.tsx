@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
-import { pickRelease, type Release } from "@/lib/changelog-core";
+import { laterVersion, pickRelease, type Release } from "@/lib/changelog-core";
+import { freshSeenNovedadesAction, saveSeenAction } from "@/app/account-actions";
 
 const KEY = "rv-version-vista";
 
@@ -10,18 +11,36 @@ const KEY = "rv-version-vista";
  * Muestra las novedades una vez cuando la app se actualiza a una versión nueva.
  * 4.46.2 · `log` llega del servidor ya recortado (announceWindow): solo las versiones que hacen falta para decidir,
  * con los cambios que ve esta persona. Antes se importaba el registro entero y viajaba en todas las pantallas.
+ * 4.52.2 · Lo ya visto se guarda también en la cuenta (`seen`): cerrada en un dispositivo, no sale en los demás.
+ * Manda la marca más reciente entre la del móvil y la de la cuenta; y antes de abrir la ventana se pregunta
+ * a la cuenta en el momento, porque la copia de la sesión puede tener hasta una hora.
  */
-export function WhatsNew({ log, skip = false }: { log: Release[]; skip?: boolean }) {
+export function WhatsNew({ log, seen = null, skip = false }: { log: Release[]; seen?: string | null; skip?: boolean }) {
   const APP_VERSION = log[0]?.version ?? "";
   const [release, setRelease] = useState<Release | null>(null);
   const open = release !== null;
   useEffect(() => {
-    try {
-      const news = skip ? null : pickRelease(localStorage.getItem(KEY), log);
+    let alive = true;
+    let local: string | null = null;
+    try { local = localStorage.getItem(KEY); } catch {}
+    const remember = (v: string) => { try { localStorage.setItem(KEY, v); } catch {} };
+    const mark = laterVersion(local, seen);
+    if (skip || !pickRelease(mark, log)) {
+      remember(APP_VERSION);
+      // Visto aquí (o en el tutorial) pero la cuenta aún no lo sabe: se apunta para los demás dispositivos
+      if (!skip && mark === APP_VERSION && seen !== APP_VERSION) saveSeenAction({ novedades: APP_VERSION }).catch(() => {});
+      return;
+    }
+    freshSeenNovedadesAction().then((fresh) => {
+      if (!alive) return;
+      const news = pickRelease(laterVersion(mark, fresh), log);
       if (news) setRelease(news);
-      else localStorage.setItem(KEY, APP_VERSION);
-    } catch {}
-  }, [skip, log, APP_VERSION]);
+      else remember(APP_VERSION);
+    }, () => {
+      if (alive) setRelease(pickRelease(mark, log));
+    });
+    return () => { alive = false; };
+  }, [skip, log, seen, APP_VERSION]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -33,6 +52,7 @@ export function WhatsNew({ log, skip = false }: { log: Release[]; skip?: boolean
     try {
       localStorage.setItem(KEY, APP_VERSION);
     } catch {}
+    saveSeenAction({ novedades: APP_VERSION }).catch(() => {});
   }
   if (!release) return null;
   const r = release;

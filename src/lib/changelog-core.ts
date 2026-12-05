@@ -16,6 +16,16 @@ export const changeText = (c: Change) => (typeof c === "string" ? c : c.staff);
 /** Los cambios que ve cada uno: todo el equipo directivo, o solo los que no son de gestión para un jugador. */
 export const visibleChanges = (r: Release, staff: boolean): string[] => r.changes.filter((c) => staff || typeof c === "string").map(changeText);
 
+/** 4.52.2 · La más reciente de dos versiones «4.52.1» (null si ninguna vale). Sirve para juntar la marca del móvil y la de la cuenta. */
+export function laterVersion(a: string | null | undefined, b: string | null | undefined): string | null {
+  const parse = (v: string | null | undefined) => (v && /^\d+\.\d+\.\d+$/.test(v) ? v.split(".").map(Number) : null);
+  const pa = parse(a), pb = parse(b);
+  if (!pa) return pb ? b! : null;
+  if (!pb) return a!;
+  for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] > pb[i] ? a! : b!;
+  return a!;
+}
+
 /**
  * Qué versión hay que anunciar a alguien que ya vio `seen`: la más reciente con algo que contar
  * entre las que le faltan. Así una entrega sin cambios a la vista (quiet) no se come el aviso

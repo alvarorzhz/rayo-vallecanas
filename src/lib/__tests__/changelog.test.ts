@@ -76,3 +76,16 @@ test("4.46.2 · el trozo que va al navegador anuncia lo mismo que el registro en
   }
   assert.deepEqual(announceWindow(log, false).at(-1)?.changes, ["para todos"]);
 });
+
+test("4.52.2 · se queda con la marca más reciente entre la del móvil y la de la cuenta", async () => {
+  const { laterVersion, pickRelease } = await import("../changelog-core.ts");
+  assert.equal(laterVersion("4.52.1", "4.52.2"), "4.52.2");
+  assert.equal(laterVersion("4.52.10", "4.52.9"), "4.52.10");
+  assert.equal(laterVersion("4.9.0", "4.10.0"), "4.10.0");
+  assert.equal(laterVersion(null, "4.52.1"), "4.52.1");
+  assert.equal(laterVersion("4.52.1", undefined), "4.52.1");
+  assert.equal(laterVersion("basura", "4.0.0"), "4.0.0");
+  assert.equal(laterVersion(null, null), null);
+  // Vista en otro dispositivo (marca en la cuenta) y este móvil sin marca: no se vuelve a anunciar
+  assert.equal(pickRelease(laterVersion(null, APP_VERSION), CHANGELOG), null);
+});

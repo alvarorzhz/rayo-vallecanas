@@ -16,6 +16,8 @@ export type Session = {
   user: { id: string; email: string | null };
   /** Versión del tutorial de bienvenida que ya ha visto (se guarda en los metadatos de su cuenta). */
   tutorialSeen: number;
+  /** 4.52.2 · Última versión cuyas novedades vio (en su cuenta, vale para todos sus dispositivos). */
+  novedadesSeen: string | null;
   /** Alta del último fichaje que ya se le presentó (null: aún no se ha estrenado la presentación). */
   signingsSeen: string | null;
   profile: { id: string; full_name: string; role: string; custom_role_id: string | null; role_label: string; email: string | null; phone: string | null; avatar_url: string | null; notify_sales: boolean };
@@ -89,7 +91,7 @@ export const getSession = cache(async (): Promise<Session> => {
   for (const r of permRows) {
     perms[r.module] = { read: r.can_read, create: r.can_create, update: r.can_update, delete: r.can_delete };
   }
-  const meta = (claims.user_metadata ?? {}) as { tutorial?: number; fichajes?: string };
+  const meta = (claims.user_metadata ?? {}) as { tutorial?: number; fichajes?: string; novedades?: string };
   let shown = {
     id: profile.id, full_name: profile.full_name, role: profile.role, custom_role_id: profile.custom_role_id, email: profile.email,
     phone: profile.phone, avatar_url: profile.avatar_url, notify_sales: profile.notify_sales,
@@ -109,6 +111,7 @@ export const getSession = cache(async (): Promise<Session> => {
   return {
     user,
     tutorialSeen: Number(meta.tutorial) || 0,
+    novedadesSeen: typeof meta.novedades === "string" ? meta.novedades : null,
     signingsSeen: typeof meta.fichajes === "string" ? meta.fichajes : null,
     profile: shown,
     perms,
