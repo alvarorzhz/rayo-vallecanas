@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.53.0",
+    date: "2026-12-05",
+    title: "La red de la portería, de fondo",
+    changes: [
+      "El fondo de la app ya no es gris liso: lleva la red de la portería, muy suave, para que se note el Rayo sin quitar protagonismo a lo importante.",
+      { staff: "Solo CSS (un SVG diminuto que se repite), sin imágenes. El fondo ya no va fijo (background-attachment: fixed): el iPhone lo ignoraba y en el ordenador repintaba en cada scroll." },
+    ],
+  },
+  {
     version: "4.52.2",
     date: "2026-12-05",
     title: "Novedades vistas, en todos tus dispositivos",
