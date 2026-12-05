@@ -3,14 +3,24 @@ import { NEWS_NAME } from "@/lib/news";
 import { loadPublicList } from "@/lib/news-public";
 import { Masthead } from "@/components/news/masthead";
 import { LeadStory, StoryCard, StoryLine } from "@/components/news/story";
+import { JsonLd } from "@/components/seo/json-ld";
+import { CLUB_LD, NEWS_DESCRIPTION, NEWS_SITE_LD } from "@/lib/seo";
 
 // 4.38.3 · Página pública: se guarda hecha 5 min (cada visita no gasta servidor). Al vender, sortear o
 // publicar se renueva al momento (revalidatePath en las acciones).
 export const revalidate = 300;
 export const metadata: Metadata = {
-  title: `${NEWS_NAME} · Rayo Vallecañas`,
-  description: "Crónicas, previas, entrevistas y comunicados del Rayo Vallecañas, equipo de fútbol 7 de Salamanca.",
-  robots: { index: false, follow: false },
+  // 4.52.0 · « · Rayo Vallecañas» ya lo pone la plantilla del layout (antes salía dos veces)
+  title: NEWS_NAME,
+  description: NEWS_DESCRIPTION,
+  // 4.52.0 · La Voz pública sí sale en Google
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/noticias" },
+  openGraph: {
+    type: "website", url: "/noticias", title: `${NEWS_NAME} · Rayo Vallecañas`, description: NEWS_DESCRIPTION,
+    siteName: `${NEWS_NAME} · Rayo Vallecañas`, locale: "es_ES", images: [{ url: "/escudo.png", alt: "Escudo del Rayo Vallecañas" }],
+  },
+  twitter: { card: "summary", title: `${NEWS_NAME} · Rayo Vallecañas`, description: NEWS_DESCRIPTION },
 };
 
 export default async function PublicNewsFront() {
@@ -19,6 +29,7 @@ export default async function PublicNewsFront() {
   const href = (slug: string) => `/noticias/${slug}`;
   return (
     <div className="paper -mx-4 -mt-5 px-4 pb-8 pt-5 sm:mx-0 sm:mt-0 sm:rounded-sm sm:px-8 sm:pt-6 sm:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)] lg:px-10">
+      <JsonLd data={[CLUB_LD, NEWS_SITE_LD]} />
       <Masthead />
       {!lead ? (
         <p className="news-head py-16 text-center text-2xl font-black">Muy pronto, las primeras noticias.</p>

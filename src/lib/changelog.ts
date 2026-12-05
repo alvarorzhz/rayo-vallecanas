@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.52.0",
+    date: "2026-12-05",
+    title: "La Voz del Rayo, en Google",
+    changes: [
+      "Las noticias públicas de La Voz del Rayo ya pueden salir en Google, con su titular, su foto y la fecha.",
+      "El resto de la app sigue siendo solo del equipo: está marcado para que Google no lo guarde, y las rifas tampoco salen en el buscador (se ven solo con el enlace, como siempre).",
+      { staff: "Nuevo robots.txt (todo cerrado salvo /noticias) y mapa del sitio en /sitemap.xml con las noticias públicas; se pone al día solo al publicar o retirar una noticia." },
+      { staff: "Google ya entiende quién es el club (Rayo Vallecañas, fútbol 7, Salamanca) y cada noticia como artículo deportivo. Protección de datos explica que las noticias públicas pueden salir en buscadores." },
+      { staff: "Preparado Google Search Console: con la variable GOOGLE_SITE_VERIFICATION en Vercel se verifica la web y se ve qué busca la gente." },
+    ],
+  },
+  {
     version: "4.51.0",
     date: "2026-12-03",
     title: "¡Ya tenemos ganador!",

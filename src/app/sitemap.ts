@@ -1,0 +1,25 @@
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
+import { loadPublicList } from "@/lib/news-public";
+
+// 4.52.0 · Se rehace como mucho cada hora; al publicar una noticia se renueva al momento (revalidatePath)
+export const revalidate = 3600;
+
+/** Mapa del sitio para Google: la portada de La Voz y cada noticia pública (solo las publicadas en abierto). */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  let items: Awaited<ReturnType<typeof loadPublicList>> = [];
+  try {
+    items = await loadPublicList(60);
+  } catch {
+    /* sin base de datos: solo la portada */
+  }
+  return [
+    { url: `${SITE_URL}/noticias`, lastModified: items[0]?.updated_at ?? undefined, changeFrequency: "weekly", priority: 1 },
+    ...items.map((a) => ({
+      url: `${SITE_URL}/noticias/${a.id}`,
+      lastModified: a.updated_at ?? a.published_at ?? undefined,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
+}
