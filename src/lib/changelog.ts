@@ -11,6 +11,14 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.52.1",
+    date: "2026-12-05",
+    title: "Nuestro campo, en Google",
+    changes: [
+      { staff: "La web pública le dice a Google que el Rayo juega en el Campo del Rayo Vallecañas (Villares de la Reina), enlazado con su ficha de Google Maps, para que relacione el club con el campo." },
+    ],
+  },
+  {
     version: "4.52.0",
     date: "2026-12-05",
     title: "La Voz del Rayo, en Google",

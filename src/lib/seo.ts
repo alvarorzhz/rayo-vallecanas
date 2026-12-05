@@ -11,6 +11,21 @@ export const NEWS_DESCRIPTION =
 const CLUB_ID = `${SITE_URL}/noticias#club`;
 const LOGO = `${SITE_URL}/escudo.png`;
 
+/** Campo del Rayo Vallecañas (ficha de Google Maps que ya tiene el club). */
+const HOME_GROUND = {
+  "@type": "SportsActivityLocation",
+  name: "Campo del Rayo Vallecañas",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Ronda Acacias, 45",
+    postalCode: "37005",
+    addressLocality: "Villares de la Reina",
+    addressRegion: "Salamanca",
+    addressCountry: "ES",
+  },
+  hasMap: "https://maps.google.com/?cid=11156020576019890045",
+};
+
 /** El club, para que al buscar su nombre Google sepa qué equipo es. */
 export const CLUB_LD = {
   "@context": "https://schema.org",
@@ -21,7 +36,8 @@ export const CLUB_LD = {
   url: `${SITE_URL}/noticias`,
   logo: LOGO,
   image: LOGO,
-  location: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Salamanca", addressCountry: "ES" } },
+  // 4.52.1 · El campo donde juega, enlazado con su ficha de Google Maps (la que ya existe: no se crea otra)
+  location: HOME_GROUND,
 };
 
 /** La web de La Voz del Rayo. */
