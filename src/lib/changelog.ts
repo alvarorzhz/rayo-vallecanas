@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.52.2",
+    date: "2026-12-05",
+    title: "Novedades vistas, en todos tus dispositivos",
+    changes: [
+      "Si ya has visto las novedades de una versión en el móvil, no te vuelven a salir en el ordenador ni en otro móvil (y al revés). Los avisos siguen llegando a todos tus dispositivos, como siempre.",
+      { staff: "Lo visto se guarda en la cuenta (marca «novedades» de los datos del usuario en Supabase Auth, sin SQL) además de en el móvil; antes de abrir la ventana se pregunta a la cuenta en el momento por si se cerró hace un rato en otro dispositivo." },
+    ],
+  },
+  {
     version: "4.52.1",
     date: "2026-12-05",
     title: "Nuestro campo, en Google",

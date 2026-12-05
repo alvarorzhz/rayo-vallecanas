@@ -53,9 +53,12 @@ export function Tour({ steps, version, seen, appVersion }: { steps: TourStep[]; 
       // Las novedades de esta versión ya las cuenta el propio recorrido
       localStorage.setItem("rv-version-vista", appVersion);
     } catch {}
-    if (seen >= version) return;
+    if (seen >= version) {
+      saveSeenAction({ novedades: appVersion }).catch(() => {});
+      return;
+    }
     // Se guarda en la cuenta para que no vuelva a salir en otros móviles u ordenadores
-    saveSeenAction({ tutorial: version }).catch(() => {});
+    saveSeenAction({ tutorial: version, novedades: appVersion }).catch(() => {});
   }, [seen, version, appVersion]);
 
   const step = i === null ? null : steps[i];

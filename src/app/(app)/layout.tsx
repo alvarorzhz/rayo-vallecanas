@@ -101,7 +101,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
       <BottomNav items={items} />
       {/* El tutorial de bienvenida ya enseña la app: las novedades salen a partir de la siguiente versión */}
-      <WhatsNew skip={s.tutorialSeen < TOUR_VERSION} log={announceWindow(CHANGELOG, s.profile.role !== "player")} />
+      <WhatsNew skip={s.tutorialSeen < TOUR_VERSION} seen={s.novedadesSeen} log={announceWindow(CHANGELOG, s.profile.role !== "player")} />
       <Tour steps={buildTour(s)} version={TOUR_VERSION} seen={s.tutorialSeen} appVersion={APP_VERSION} />
       {s.can("squad") && (
         <SigningsOnEnter entries={signings} init={!s.signingsSeen} now={new Date().toISOString()} me={s.user.id} />
