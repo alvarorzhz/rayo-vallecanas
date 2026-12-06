@@ -1596,3 +1596,45 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
   @keyframes zero-pop { from { transform: scale(0.6); } to { transform: none; } }
   @keyframes glove-save { 0% { opacity: 0; transform: translateY(-40px) rotate(-30deg) scale(0.7); } 70% { opacity: 1; transform: translateY(2px) rotate(4deg) scale(1.1); } 100% { opacity: 1; transform: none; } }
 }
+
+/* --- 4.55.0 · Separadores: la línea de medio campo con su círculo central y el punto de saque.
+       Va en lugar de un border-t: la raya cruza el círculo como en el campo. Sin imágenes ni capas. */
+.halfway { position: relative; --hw: rgb(8 8 8 / 0.11); }
+.halfway::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--hw) 12%, var(--hw) 88%, transparent);
+}
+.halfway::after {
+  content: ""; position: absolute; top: -8px; left: 50%; width: 17px; height: 17px; margin-left: -8.5px; pointer-events: none;
+  border: 1px solid var(--hw); border-radius: 9999px;
+  background: radial-gradient(circle, rgb(8 8 8 / 0.22) 1.7px, transparent 2.2px);
+}
+.halfway-dark { --hw: rgb(255 255 255 / 0.16); }
+.halfway-dark::after { background: radial-gradient(circle, rgb(255 255 255 / 0.4) 1.7px, transparent 2.2px); }
+
+/* --- 4.55.0 · Fechas de partido como una entrada: talón con la fecha, línea troquelada y dos mordiscos
+       de verdad en el borde (máscara: se ve el fondo por el agujero). --perf es dónde se corta la entrada. */
+.ticket {
+  --perf: calc(4.5rem + 1px); --notch: 7px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--perf) 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--perf) 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--perf) 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--perf) 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+@media (min-width: 40rem) { .ticket { --perf: calc(4.75rem + 1px); } }
+.ticket-perf { align-self: stretch; width: 0; flex: none; border-left: 2px dashed rgb(8 8 8 / 0.13); }
+
+/* La fecha en el videomarcador: una entrada pequeña con mordiscos a los lados y el troquel por dentro */
+.ticket-chip {
+  --notch: 6px;
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 1rem;
+  background: rgb(255 255 255 / 0.09); outline: 1px dashed rgb(213 175 50 / 0.5); outline-offset: -4px; border-radius: 6px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+}

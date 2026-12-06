@@ -156,7 +156,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
         <h2 className="mb-1">Dónde se muestran los logos</h2>
         <p className="mb-3 text-xs text-negro/65">Solo salen los patrocinadores actuales que tienen logo. Nunca se enseñan importes.</p>
         <DisplayForm action={saveDisplay} display={display} canEdit={s.can("sponsors", "update")} />
-        <div className="mt-4 border-t border-black/5 pt-3">
+        <div className="mt-4 halfway pt-4">
           <h3 className="text-sm font-bold">Principales en las imágenes para compartir</h3>
           {mains.length < 2 ? (
             <p className="mt-1 text-xs text-negro/65">

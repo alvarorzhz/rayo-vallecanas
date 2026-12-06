@@ -230,7 +230,7 @@ export default async function MaterialItemPage({ params, searchParams }: { param
         <FoldCard className="mb-5" title={<><Pencil size={18} className="shrink-0 text-rojo" /> Editar artículo</>}>
           <ItemForm action={saveItem.bind(null, id)} item={item} />
           {s.can("material", "delete") && (
-            <div className="mt-5 border-t border-black/5 pt-4"><DeleteItemButton action={deleteItem.bind(null, id)} name={item.name} /></div>
+            <div className="mt-5 halfway pt-4"><DeleteItemButton action={deleteItem.bind(null, id)} name={item.name} /></div>
           )}
         </FoldCard>
       )}

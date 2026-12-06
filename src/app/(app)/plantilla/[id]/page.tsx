@@ -306,7 +306,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               </div>
               )}
               {callupLog.length > 0 && (
-              <div className={log.length > 0 ? "border-t border-black/5 pt-5" : ""}>
+              <div className={log.length > 0 ? "halfway pt-5" : ""}>
               <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Sus convocatorias · {callupLog.length}</h3>
               <p className="mb-3 text-sm text-negro/65">
                 Convocado <b className="text-negro">{callupLog.length} {callupLog.length === 1 ? "vez" : "veces"}</b>
@@ -412,14 +412,14 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                 </div>
               )}
               {showDocs && (
-                <div className="border-t border-black/5 pt-5">
+                <div className="halfway pt-5">
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">{isMe && !canPrivate ? "Mis documentos" : "Documentos"}</h3>
                   <PlayerDocs playerId={id} docs={docs ?? []} canUpload={s.can("squad_private", "create") || isMe} deletable={deletable}
                     save={savePlayerDoc.bind(null, id)} remove={deletePlayerDoc} />
                 </div>
               )}
               {hasNotes && (
-                <div className="border-t border-black/5 pt-5">
+                <div className="halfway pt-5">
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Observaciones · solo gestores</h3>
                   {priv!.sport_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/60">Deportivas</h4><p className="mb-3 whitespace-pre-line text-sm">{priv!.sport_notes}</p></>}
                   {priv!.internal_notes && <><h4 className="text-[11px] font-bold uppercase tracking-wide text-negro/60">Internas</h4><p className="whitespace-pre-line text-sm">{priv!.internal_notes}</p></>}
@@ -540,7 +540,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                   </div>
                 )}
                 {isManager && member && (
-                  <div className={canSuspend || susp.all.length > 0 ? "border-t border-black/5 pt-5" : ""}>
+                  <div className={canSuspend || susp.all.length > 0 ? "halfway pt-5" : ""}>
                     <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Baja del equipo</h3>
                     <p className="mb-3 text-sm text-negro/60">
                       {member.status === "left"
@@ -552,7 +552,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                   </div>
                 )}
                 {s.can("squad", "delete") && (
-                  <div className="border-t border-black/5 pt-5">
+                  <div className="halfway pt-5">
                     <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Eliminar ficha</h3>
                     <p className="mb-3 text-sm text-negro/60">Solo para fichas creadas por error. Si se va del equipo, márcalo como <b>baja definitiva</b> y se conserva su historia.</p>
                     <DeletePlayerForm action={deletePlayer.bind(null, id)} />
@@ -580,7 +580,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                 </div>
               )}
               {canUsers && (
-              <div className={`space-y-4 ${isMe || isManager ? "border-t border-black/5 pt-5" : ""}`}>
+              <div className={`space-y-4 ${isMe || isManager ? "halfway pt-5" : ""}`}>
               <h3 className="text-xs font-bold uppercase tracking-wide text-negro/65">Acceso a la app</h3>
               {linked ? (
                 <>
@@ -600,7 +600,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                   <p className="text-sm text-negro/60">Esta ficha no tiene usuario. Con usuario, el jugador ve la plantilla y corrige sus propios datos.</p>
                   <LinkUserForm action={linkUser.bind(null, id)} users={free} />
                   {s.can("users", "create") && (
-                    <div className="border-t border-black/5 pt-4"><CreateAccessForm action={createAccess.bind(null, id)} email={priv?.email ?? null} /></div>
+                    <div className="halfway pt-4"><CreateAccessForm action={createAccess.bind(null, id)} email={priv?.email ?? null} /></div>
                   )}
                 </>
               )}

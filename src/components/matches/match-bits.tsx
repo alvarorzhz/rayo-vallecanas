@@ -107,7 +107,7 @@ export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m:
       </div>
       <div className="relative mt-4 flex flex-col items-center gap-3">
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-white/80">
-          <span className="inline-flex items-center gap-1.5 first-letter:uppercase"><CalendarClock size={15} className="text-dorado" /> <span className="first-letter:uppercase">{longDay(m.match_date)}</span>{relativeDay(m.match_date) && <b className="text-white">· {relativeDay(m.match_date)}</b>}</span>
+          <span className="ticket-chip"><CalendarClock size={15} className="text-dorado" /> <span className="first-letter:uppercase">{longDay(m.match_date)}</span>{relativeDay(m.match_date) && <b className="text-white">· {relativeDay(m.match_date)}</b>}</span>
           {m.venue && <span className="inline-flex items-center gap-1.5"><MapPin size={15} className="text-dorado" /> {m.venue}</span>}
         </p>
         {countdown && m.status === "scheduled" && kickoffDate(m).getTime() > Date.now() && <Countdown to={kickoffDate(m).toISOString()} />}
@@ -123,13 +123,14 @@ export function MatchLine({ m, rank }: { m: MatchRow; rank?: Rank | null }) {
   const time = hhmm(m.kickoff);
   return (
     <Link href={`/partidos/${m.id}`} prefetch={false}
-      className={`group flex items-center gap-3 reveal lift rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5 hover:ring-rojo/40 sm:p-4 ${off ? "opacity-70" : ""}`}>
+      className={`ticket group flex items-center gap-3 reveal lift rounded-2xl border border-black/5 bg-white p-3 hover:border-rojo/40 sm:p-4 ${off ? "opacity-70" : ""}`}>
       <div className="w-12 shrink-0 text-center leading-none">
         <div className="text-[11px] font-bold uppercase text-negro/65">{shortDay(m.match_date).split(" ")[0].replace(",", "")}</div>
         <div className="sport text-2xl font-black">{Number(m.match_date.slice(8, 10))}</div>
-        <div className="text-[11px] font-bold uppercase text-negro/65">{shortDay(m.match_date).split(" ").slice(-1)[0]}</div>
+        <div className="text-[11px] font-bold uppercase text-rojo">{shortDay(m.match_date).split(" ").slice(-1)[0]}</div>
       </div>
-      <span className="h-10 w-px shrink-0 bg-black/10" />
+      {/* 4.55.0 · Como una entrada: talón con la fecha, troquel y dos mordiscos en el borde (.ticket en globals.css) */}
+      <span aria-hidden className="ticket-perf -my-3 sm:-my-4" />
       <Crest rival={m.rival} size={34} />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">

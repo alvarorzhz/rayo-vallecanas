@@ -1,7 +1,7 @@
 import type { Dato } from "@/lib/absurdo";
 import { DatoAbsurdo } from "@/components/matches/dato-absurdo";
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Star, Swords, Trophy } from "lucide-react";
+import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Star, Swords, Trophy } from "lucide-react";
 import {
   CLUB_SHORT, COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, relativeDay, rivalShort, shortDay, sides, streak,
   type MatchRow,
@@ -160,7 +160,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
             </p>
           )}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/85">
-            <span className="first-letter:uppercase">{phase === "post" && when ? `${when}, ` : ""}{longDay(m.match_date)}</span>
+            <span className="ticket-chip"><CalendarClock size={15} className="text-dorado" /> <span className="first-letter:uppercase">{phase === "post" && when ? `${when}, ` : ""}{longDay(m.match_date)}</span></span>
             {m.venue && <span className="inline-flex items-center gap-1.5"><MapPin size={15} className="text-dorado" /> {m.venue}</span>}
           </div>
           {ahead && weather && <WeatherChip w={weather} time={time} />}
@@ -292,7 +292,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
             {canEdit && !m.report_saved_at && <Link href={`/partidos/${m.id}/acta`} className="btn-primary shrink-0 px-3 py-1.5 text-sm">Rellenar</Link>}
           </div>
         )}
-        <div className="border-t border-black/5 pt-3">
+        <div className="halfway pt-4">
           <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-negro/65"><Ball size={14} /> Goles del Rayo</h3>
           {byScorer.size ? (
             <ul className="flex flex-wrap gap-2">
@@ -393,7 +393,7 @@ function MyMatchLine({ app, report }: { app: ReportView["appearances"][number]; 
     : assists ? "Diste una asistencia 🎯"
     : app.goalkeeper && app.conceded === 0 ? "¡Portería a cero! 🧤" : "Gracias por dejarte la piel 💪";
   return (
-    <div className="flex items-center gap-3 border-t border-black/5 pt-3">
+    <div className="flex items-center gap-3 halfway pt-4">
       <Jersey number={app.number} goalkeeper={keeper} size={34} />
       <div className="min-w-0 flex-1">
         <h3 className="text-xs font-bold uppercase tracking-wider text-negro/65">Tu partido</h3>

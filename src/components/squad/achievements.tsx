@@ -39,7 +39,7 @@ export function Achievements({ badges, next, isMe }: { badges: Badge[]; next: Ne
       )}
 
       {next.length > 0 && (
-        <div className="mt-4 border-t border-black/5 pt-3">
+        <div className="mt-4 halfway pt-4">
           <p className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/60">A tiro</p>
           <ul className="space-y-2">
             {next.slice(0, 3).map((n) => (

@@ -71,7 +71,7 @@ export default async function ExternalBookletPage({ params }: { params: Promise<
         <SettleForm action={registerExternalSale.bind(null, id, b.seller_id)} numbers={numbers} sold={sold}
           sellerName={name} priceCents={c.price_cents} active={active} />
         {left > 0 && (
-          <div className="mt-5 border-t border-black/5 pt-4">
+          <div className="mt-5 halfway pt-4">
             <p className="mb-2 text-sm text-negro/70">
               ¿Ya te ha devuelto las papeletas que no vendió? Devuélvelas aquí y esos números quedarán libres para el resto.
             </p>

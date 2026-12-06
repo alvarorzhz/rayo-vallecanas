@@ -176,7 +176,7 @@ export default async function SalePage({
                 pdfUrl={`/api/loteria/venta/${saleId}/pdf`}
               />
               {(notifications?.length ?? 0) > 0 && (
-                <ul className="mt-4 space-y-1 border-t border-black/5 pt-3 text-xs">
+                <ul className="mt-4 space-y-1 halfway pt-4 text-xs">
                   {notifications!.map((n) => (
                     <li key={n.id} className="flex justify-between gap-2">
                       <span>{n.channel === "email" ? "Email" : "WhatsApp"} · {fecha(n.created_at, true)}</span>

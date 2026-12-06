@@ -89,13 +89,13 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
           <p className="text-xs text-negro/65">Solo un superadministrador puede cambiar el perfil, el acceso o la contraseña de {profile.role === "admin" ? "un gestor" : "un superadministrador"}.</p>
         )}
         {canEdit && uid !== s.user.id && profile.active && (
-          <div className="basis-full border-t border-black/5 pt-3">
+          <div className="basis-full halfway pt-4">
             <p className="mb-2 text-sm text-negro/60">¿Ha olvidado su contraseña? Crea una provisional y mándasela por WhatsApp.</p>
             <ResetPasswordForm action={resetPassword.bind(null, uid)} />
           </div>
         )}
         {canRemove && (
-          <div className="basis-full border-t border-black/5 pt-3">
+          <div className="basis-full halfway pt-4">
             <p className="mb-2 text-sm text-negro/60">¿Se ha ido del club y no va a volver? Puedes darle de baja y borrar sus datos personales.</p>
             <RemoveMemberForm action={removeMember.bind(null, uid)} name={profile.full_name} />
           </div>

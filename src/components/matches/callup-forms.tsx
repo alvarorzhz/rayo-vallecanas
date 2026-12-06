@@ -2,6 +2,7 @@
 import { useActionState, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Bell, BellRing, Megaphone, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
+import { whistle } from "@/lib/haptics";
 import { Jersey } from "@/components/squad/jersey";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
 import { LINES, STATUS_LABEL, lineOf, shirtName, type RosterEntry } from "@/lib/squad";
@@ -237,6 +238,7 @@ export function ReplyBox({ action, reply, note, dark = false, compact = false }:
   function send(r: Reply) {
     if (r === "yes" && choice !== "yes" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setShot((n) => n + 1);
     setChoice(r);
+    whistle(); // 4.55.0 · el silbato al tocar: en Inicio la tarjeta se va antes de que salga el cartel
     const fd = new FormData();
     fd.set("reply", r);
     fd.set("note", text);

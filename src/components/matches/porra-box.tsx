@@ -1,4 +1,5 @@
 "use client";
+import { whistle } from "@/lib/haptics";
 import { useState, useTransition } from "react";
 import { badgeChanged } from "@/components/app-badge";
 import { Minus, Plus } from "lucide-react";
@@ -61,7 +62,7 @@ export function PorraBox({ action, mine, rival, isHome, count, dark = false }: {
           onClick={() => start(async () => {
             const r = await action(gf, ga);
             setState(r);
-            if (r?.ok) { setSaved({ goals_for: gf, goals_against: ga }); badgeChanged(); }
+            if (r?.ok) { setSaved({ goals_for: gf, goals_against: ga }); badgeChanged(); whistle(); }
           })}>
           {pending ? "Guardando…" : saved && !dirty ? "✓ Porra guardada" : saved ? "Cambiar mi porra" : "Guardar mi porra"}
         </button>

@@ -113,7 +113,7 @@ export async function PostMatchHitos({ m, report }: { m: MatchRow; report: Repor
     </li>
   );
   return (
-    <div className="border-t border-black/5 pt-3">
+    <div className="halfway pt-4">
       <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-negro/65"><Sparkles size={14} className="text-dorado" /> Hitos del partido</h3>
       <ul className="space-y-1.5">{hitos.slice(0, 3).map(row)}</ul>
       {hitos.length > 3 && (

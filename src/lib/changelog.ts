@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.55.0",
+    date: "2026-12-06",
+    title: "Medio campo, entradas y silbato",
+    changes: [
+      "Las rayas que separan los apartados (en la ficha del jugador, en el partido, en los sorteos…) son ahora la línea de medio campo, con su círculo central y el punto de saque.",
+      "Las fechas de los partidos parecen una entrada: en el calendario, cada partido lleva el talón con el día, la línea troquelada y los mordiscos en el borde; en el marcador del próximo partido, la fecha va en una entrada pequeña.",
+      "Al confirmar algo en el móvil (Voy/No voy, votar, guardar…), el teléfono vibra corto, como un silbato. En el iPhone no vibra porque Safari no lo permite.",
+      { staff: "Sin SQL. Clases .halfway (en lugar de border-t en los separadores de apartado), .ticket/.ticket-perf (MatchLine, con máscara CSS: agujeros de verdad) y .ticket-chip (Scoreboard e Inicio). La vibración sale de FormMessage cuando llega un «ok» (lib/haptics.ts + components/whistle.tsx); sin navigator.vibrate no hace nada." },
+    ],
+  },
+  {
     version: "4.54.0",
     date: "2026-12-05",
     title: "El cartel del cuarto árbitro y pantallas vacías con gracia",
