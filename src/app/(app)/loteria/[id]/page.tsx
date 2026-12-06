@@ -237,7 +237,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                     buyer={winner?.sale_id ? winner.buyer_name ?? null : null} seller={winner?.sale_id ? winner.seller_name ?? null : null} />
                 </div>
                 {/* 4.51.0 · Anunciarlo: imagen para compartir y mensajes de WhatsApp ya escritos */}
-                <div className="flex w-full flex-wrap gap-2 border-t border-black/5 pt-3">
+                <div className="flex w-full flex-wrap gap-2 halfway pt-4">
                   <ShareImageButton url={`/api/loteria/${id}/ganador`} name={`rifa-ganador-${c.winning_number}.png`} title="Imagen del ganador" label="Imagen del ganador" />
                   {winnerWa && (
                     <a href={winnerWa} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm"><MessageCircle size={15} className="text-green-600" /> Avisar al ganador</a>
@@ -384,7 +384,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               )}
             </div>
             {s.profile.role === "superadmin" && (
-              <div className="space-y-3 border-t border-black/5 pt-4">
+              <div className="space-y-3 halfway pt-4">
                 <div>
                   <h2 className="flex items-center gap-2 font-bold"><ShieldAlert size={18} className="text-rojo" /> Archivar o eliminar</h2>
                   <p className="text-sm text-negro/60">

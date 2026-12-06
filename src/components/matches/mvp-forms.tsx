@@ -4,6 +4,7 @@ import { badgeChanged } from "@/components/app-badge";
 import { Clapperboard, Clock, Lock, LockOpen, Sparkles, Star, Vote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { FormMessage } from "@/components/form-message";
+import { whistle } from "@/lib/haptics";
 import { madridInput } from "@/lib/mvp";
 import { Notify, UntilForm, type Until } from "@/components/until-form";
 import { fecha } from "@/lib/format";
@@ -32,7 +33,7 @@ export function MvpChoices({ choices, mine, action, mode, dark = false }: {
     start(async () => {
       const r = await action(id);
       if (r?.error) setChoice(before);
-      else { badgeChanged(); if (mode === "vote") setDropped((n) => n + 1); }
+      else { badgeChanged(); whistle(); if (mode === "vote") setDropped((n) => n + 1); }
       setState(r);
     });
   }

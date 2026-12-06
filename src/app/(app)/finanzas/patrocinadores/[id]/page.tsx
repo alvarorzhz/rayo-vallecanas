@@ -157,7 +157,7 @@ export default async function SponsorPage({ params }: { params: Promise<{ id: st
         )}
 
         {(canEdit || canDelete) && (
-          <div className="flex flex-wrap items-start gap-x-4 border-t border-black/5 pt-3">
+          <div className="flex flex-wrap items-start gap-x-4 halfway pt-4">
             {canEdit && (
               <details className="w-full">
                 <summary className="cursor-pointer text-sm font-bold text-negro/70">Editar acuerdo</summary>

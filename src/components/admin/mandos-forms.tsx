@@ -160,7 +160,7 @@ export function SessionsAndVersion({ openOthers, openSessions, lastReload }: { o
         </p>
         <ConfirmButton testId="mandos-sesiones" label="Cerrar sesión a todos" icon={<LogOut size={16} />} confirm="¿Sacar a todos? Tendrán que volver a entrar." run={closeAllSessions} />
       </div>
-      <div className="space-y-2 border-t border-black/5 pt-4">
+      <div className="space-y-2 halfway pt-4">
         <Head icon={<RefreshCw size={18} />} title="Forzar actualización" />
         <p className="text-sm text-negro/65">
           Tras un arreglo, cada móvil carga la última versión en cuanto abre la app o cambia de pantalla, sin cerrar nada ni borrar datos.
