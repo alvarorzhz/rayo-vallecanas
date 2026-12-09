@@ -32,6 +32,7 @@ import { FlipScore } from "@/components/fx/flip-score";
 import { CleanSheet } from "@/components/fx/clean-sheet";
 import { DonRayo } from "@/components/news/don-rayo";
 import type { PressCues } from "@/lib/president";
+import { FRIENDLY_CARD, FriendlyBackdrop, FriendlyStamp, isFriendly } from "@/components/matches/friendly";
 
 const darkBtn = "btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20";
 
@@ -64,6 +65,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
 }) {
   const [a, b] = sides(m, m.rival);
   const o = outcomeOf(m);
+  const friendly = isFriendly(m);
   const link = mapsLink(m);
   const time = hhmm(m.kickoff);
   const done = phase === "final" || phase === "post";
@@ -97,8 +99,10 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
   );
 
   return (
-    <section aria-label={`${title}: ${a.name} contra ${b.name}`} className="matchday relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl ring-1 ring-dorado/20">
-      {/* Fondo: focos del estadio, líneas del campo y la franja del Rayo */}
+    <section aria-label={`${title}: ${a.name} contra ${b.name}`} className={`matchday relative mb-6 overflow-hidden rounded-3xl text-white shadow-2xl ring-1 ${friendly ? FRIENDLY_CARD : "bg-negro ring-dorado/20"}`}>
+      {/* 4.58.0 · Amistoso: portada clara de pretemporada en lugar del estadio de noche */}
+      {friendly ? <FriendlyBackdrop /> : (
+      /* Fondo: focos del estadio, líneas del campo y la franja del Rayo */
       <div aria-hidden className="absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.35),transparent_60%)]" />
         <span className="md-light md-light-l" />
@@ -110,13 +114,14 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
         </svg>
         <div className="franja anim-sweep absolute inset-0 opacity-60" />
       </div>
+      )}
       {done && o === "W" && <Confetti />}
 
       <div className="relative px-5 pb-4 pt-5 sm:px-8 sm:pt-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="sport text-sm font-bold tracking-[0.15em] text-white/80">{greeting}</p>
           <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em]">
-            <span className="rounded bg-rojo px-1.5 py-0.5">{COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""}</span>
+            {friendly ? <FriendlyStamp className="mr-1" /> : <span className="rounded bg-rojo px-1.5 py-0.5">{COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""}</span>}
             <span className="rounded bg-white/10 px-1.5 py-0.5">{m.is_home ? "En casa 🏠" : "Fuera 🚌"}</span>
           </p>
         </div>
