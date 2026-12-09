@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.58.0",
+    date: "2026-12-09",
+    title: "Los amistosos, con su propia portada",
+    changes: [
+      "Los amistosos se distinguen de un vistazo: en Inicio y en la ficha del partido salen con una portada clara de pretemporada, con borde discontinuo y el sello «Amistoso». Los partidos de liga siguen con la portada negra de siempre.",
+      "En Partidos ya no están las pestañas «Próximos» y «Resultados»: todo se ve en el calendario. Queda también la de «Clasificación».",
+      { staff: "Sin SQL. components/matches/friendly.tsx (isFriendly, FriendlyBackdrop, FriendlyStamp) en MatchdayHero y Scoreboard; clase .pretemporada en globals.css que pasa a oscuro los text-white/bg-white de la portada y deja el marcador en su caja negra. ?ver=proximos y ?ver=resultados abren el calendario." },
+    ],
+  },
+  {
     version: "4.57.1",
     date: "2026-12-09",
     title: "Amistosos: el resultado, solo ese día",
