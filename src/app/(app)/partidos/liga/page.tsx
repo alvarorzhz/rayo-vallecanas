@@ -11,6 +11,12 @@ import { LeagueForm, SyncButton } from "@/components/matches/league-forms";
 import { LeagueHealthy, LeagueProblem } from "@/components/matches/league-problem";
 import type { StoredSummary } from "@/lib/league-status";
 import { findLeagues, runLeagueSync, saveLeague } from "../actions";
+import { setLeagueFinished, setSeasonClosed } from "../season-actions";
+import { ConfirmAction } from "@/components/matches/season-end-forms";
+import { getAppSettings } from "@/lib/app-settings-server";
+import { seasonOf } from "@/lib/finance";
+import { nextSeason } from "@/lib/off-season";
+import { todayMadrid } from "@/lib/matches";
 
 export const maxDuration = 60;
 export const metadata = { title: "Liga" };
@@ -19,8 +25,15 @@ type Cfg = { competition: string; competition_name: string | null; team: string;
 type Past = { competition: string; name: string | null; season: string | null; finished: boolean; last_synced_at: string | null };
 
 export default async function LeaguePage() {
-  await requirePerm("matches", "update");
+  const s = await requirePerm("matches", "update");
   const supabase = await createClient();
+  const season = seasonOf();
+  // 4.57.0 · Partidos que quedan por jugar esta temporada (para avisar antes de darla por terminada)
+  const [settings, { count: pendingSeason }] = await Promise.all([
+    getAppSettings(),
+    supabase.from("matches").select("id", { count: "exact", head: true }).eq("season", season).eq("status", "scheduled").gte("match_date", todayMadrid()),
+  ]);
+  const seasonClosed = settings.season_closed === season;
   const { data: cfg } = await supabase.from("league_sync").select("competition, competition_name, team, last_synced_at, last_summary").eq("id", 1).maybeSingle<Cfg>();
   const [{ data: past }, { data: tagged }] = await Promise.all([
     supabase.from("league_competitions").select("competition, name, season, finished, last_synced_at").order("created_at", { ascending: false }).returns<Past[]>(),
@@ -32,6 +45,7 @@ export default async function LeaguePage() {
   const sum = cfg?.last_summary ?? null;
   const over = leagueOver(sum);
   const next = sum?.next && sum.next.competition !== cfg?.competition ? sum.next : null;
+  const current = cfg ? past?.find((c) => c.competition === cfg.competition) ?? null : null;
   return (
     <>
       <PageHeader title="Liga" subtitle="Trae el calendario, los campos, los rivales con su escudo, los resultados y la plantilla de la web de la liga" back={{ href: "/partidos", label: "Partidos" }}
@@ -95,6 +109,38 @@ export default async function LeaguePage() {
           )}
         </section>
       </div>
+
+      {/* 4.57.0 · Fin de liga y de temporada: lo que ve el equipo en Inicio mientras no hay partidos */}
+      <section className="card mt-6 space-y-5" data-testid="season-end">
+        <h2 className="flex items-center gap-2"><Flag size={18} className="text-rojo" /> Fin de liga y de temporada</h2>
+        {current && (
+          <div className="space-y-2">
+            <p className="font-bold">{current.name ?? "La liga actual"}: {current.finished ? "terminada" : "en juego"}</p>
+            <p className="text-sm text-negro/70">
+              {current.finished
+                ? "Mientras no haya partidos de la liga siguiente, Inicio enseña «Cargando la Clausura» con el Wrapped y las cifras de cada jugador."
+                : "Se da por terminada sola cuando no queda ningún partido por jugar en futormes. El botón es por si acaso (por ejemplo, un partido aplazado que ya no se va a jugar)."}
+            </p>
+            {current.finished
+              ? <ConfirmAction testId="league-reopen" dark={false} label="Deshacer: la liga sigue" confirm="¿Volver a dar la liga por en juego?" run={setLeagueFinished.bind(null, false)} />
+              : <ConfirmAction testId="league-finish" label="Dar por terminada esta liga" confirm="¿Dar por terminada la liga actual?" run={setLeagueFinished.bind(null, true)} />}
+          </div>
+        )}
+        <div className="halfway space-y-2 pt-5">
+          <p className="font-bold">Temporada {season}: {seasonClosed ? "terminada" : "en juego"}</p>
+          <p className="text-sm text-negro/70">
+            {seasonClosed
+              ? <>Inicio enseña a todos «Cargando la temporada {nextSeason(season)}», sin nada de la temporada pasada, hasta que haya un partido nuevo programado.</>
+              : <>Tras el último partido, dala por terminada: Inicio pasa a «Cargando la temporada {nextSeason(season)}» y deja de enseñar la temporada pasada. Si no lo haces, pasa solo el 1 de septiembre.</>}
+          </p>
+          {!seasonClosed && !!pendingSeason && <p className="text-sm font-semibold text-rojo">Ojo: aún quedan {pendingSeason} {pendingSeason === 1 ? "partido programado" : "partidos programados"} esta temporada. Mientras haya un partido a la vista, Inicio lo sigue enseñando.</p>}
+          {s.realRole === "superadmin"
+            ? seasonClosed
+              ? <ConfirmAction testId="season-reopen" dark={false} label="Deshacer: la temporada sigue" confirm={`¿Volver a abrir la temporada ${season}?`} run={setSeasonClosed.bind(null, false)} />
+              : <ConfirmAction testId="season-close" label="Dar la temporada por terminada" confirm={`¿Dar por terminada la temporada ${season}?`} run={setSeasonClosed.bind(null, true)} />
+            : <p className="text-xs text-negro/60">Solo un superadministrador puede darla por terminada.</p>}
+        </div>
+      </section>
 
       <section className="card mt-6" data-testid="league-data">
         <h2 className="flex items-center gap-2"><Info size={18} className="text-rojo" /> Qué datos se traen</h2>

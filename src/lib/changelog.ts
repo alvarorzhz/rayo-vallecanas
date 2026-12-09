@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.57.0",
+    date: "2026-12-09",
+    title: "Cargando la siguiente temporada",
+    changes: [
+      "Cuando se acaba la temporada, Inicio ya no se queda vacío: sale «Cargando la temporada…» con engranajes girando y balones rodando por la barra de carga, y ya no se ve nada de la temporada que ha terminado.",
+      "Entre el Apertura y la Clausura sale «Cargando la Clausura» con la misma animación, y debajo tu Wrapped y tu cromo con las cifras del Apertura hasta que empiece la Clausura.",
+      "Si hay un amistoso en el parón, Inicio lo enseña como siempre (previa, día de partido y resultado) y después vuelve el «Cargando…».",
+      { staff: "Partidos → Liga → «Fin de liga y de temporada»: «Dar la temporada por terminada» (solo superadministrador; si nadie la cierra, entra sola el 1 de septiembre mientras la temporada nueva no tenga partidos de liga o copa) y «Dar por terminada esta liga» por si acaso (normalmente se marca sola al no quedar partidos en futormes). Ambos se pueden deshacer." },
+      { staff: "SQL 20261209000340_season_closed.sql: columna app_settings.season_closed. Lógica en lib/off-season.ts (con pruebas); animación solo SVG y CSS (.sl-* en globals.css), quieta con «reducir movimiento»." },
+    ],
+  },
+  {
     version: "4.56.0",
     date: "2026-12-09",
     title: "La app se abre al momento",

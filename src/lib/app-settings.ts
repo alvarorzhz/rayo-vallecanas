@@ -16,6 +16,8 @@ export type AppSettings = {
   banner_until: string | null;
   modules_off: string[];
   reload_at: string | null;
+  /** 4.57.0 · Temporada dada por terminada («2026/27») desde Partidos → Liga */
+  season_closed: string | null;
   updated_at?: string | null;
 };
 
@@ -33,7 +35,7 @@ export const moduleLabel = (k: string) => APP_MODULES.find((m) => m.key === k)?.
 /** Si la tabla aún no existe (SQL sin ejecutar) o falla la lectura, la app sigue como siempre. */
 export const DEFAULT_SETTINGS: AppSettings = {
   maintenance: false, maintenance_message: null, maintenance_until: null, maintenance_public: false,
-  banner_text: null, banner_tone: "info", banner_until: null, modules_off: [], reload_at: null,
+  banner_text: null, banner_tone: "info", banner_until: null, modules_off: [], reload_at: null, season_closed: null,
 };
 
 export function normalizeSettings(row: Partial<AppSettings> | null | undefined): AppSettings {
