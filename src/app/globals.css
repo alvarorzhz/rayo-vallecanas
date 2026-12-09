@@ -1673,3 +1673,26 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
   .sl-ball { left: 60%; opacity: 1; }
   .sl-bar { width: 62%; }
 }
+
+/* 4.58.0 · Portada de los amistosos, «de pretemporada»: clara, borde discontinuo y sin dorado
+   (components/matches/friendly.tsx). Pasa a oscuro los textos claros de la portada; el marcador
+   conserva su caja negra con los números en blanco. */
+.pretemporada {
+  background-color: #f7f6f2 !important;
+  color: #0b0b0b;
+  outline: 2px dashed rgb(11 11 11 / 0.25);
+  outline-offset: -8px;
+  --tw-ring-color: rgb(11 11 11 / 0.08);
+}
+.pretemporada .text-white { color: #0b0b0b; }
+.pretemporada :is(.text-white\/90, .text-white\/85, .text-white\/80, .text-white\/75) { color: rgb(11 11 11 / 0.75); }
+.pretemporada .text-white\/70 { color: rgb(11 11 11 / 0.65); }
+.pretemporada :is(.text-white\/40, .text-white\/30) { color: rgb(11 11 11 / 0.35); }
+.pretemporada .text-dorado { color: #0b0b0b; }
+.pretemporada :is(.bg-white\/10, .bg-white\/15, .bg-white\/20) { background-color: rgb(11 11 11 / 0.06); }
+.pretemporada :is(.ring-white\/15, .ring-white\/20, .ring-dorado\/40) { --tw-ring-color: rgb(11 11 11 / 0.12); }
+.pretemporada :is(.bg-black\/60, .bg-black\/70) { background-color: #0b0b0b; color: #fff; }
+.pretemporada :is(.bg-black\/60, .bg-black\/70) :is(.text-white, .text-dorado) { color: #fff; }
+.pretemporada :is(.bg-black\/60, .bg-black\/70) :is(.text-white\/40) { color: rgb(255 255 255 / 0.4); }
+.pretemporada .md-title { background: none; color: #0b0b0b; filter: none; }
+.pretemporada .ticket-chip { background: rgb(11 11 11 / 0.05); outline-color: rgb(11 11 11 / 0.3); }

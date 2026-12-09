@@ -9,6 +9,7 @@ import { Crest } from "@/components/matches/crest";
 import { Countdown } from "@/components/matches/countdown";
 import { ordinal, pts, type MatchRanks, type Rank } from "@/lib/standings";
 import { FlipScore } from "@/components/fx/flip-score";
+import { FRIENDLY_CARD, FriendlyBackdrop, FriendlyStamp, isFriendly } from "@/components/matches/friendly";
 import { CleanSheet } from "@/components/fx/clean-sheet";
 
 /** «5º · 9 pts»: posición y puntos en la liga. */
@@ -78,10 +79,11 @@ export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m:
     </div>
   );
   return (
-    <div className="franja relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.12),transparent_60%)]" />
+    <div className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-xl sm:p-6 ${isFriendly(m) ? FRIENDLY_CARD : "franja bg-negro"}`}>
+      {/* 4.58.0 · Amistoso: portada clara de pretemporada y el sello */}
+      {isFriendly(m) ? <FriendlyBackdrop /> : <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.12),transparent_60%)]" />}
       <div className="relative mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] font-bold uppercase tracking-[0.15em] text-dorado">
-        <span>{COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""}</span>
+        {isFriendly(m) ? <FriendlyStamp /> : <span>{COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""}</span>}
         <span className="text-white/40">|</span>
         <span className="text-white/80">{m.is_home ? "En casa" : "Fuera"}</span>
       </div>

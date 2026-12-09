@@ -37,7 +37,8 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const s = await requirePerm("matches", "read");
   const supabase = await createClient();
   const season = seasonFromSlug(sp.temporada) ?? seasonOf();
-  const view = sp.ver === "resultados" || sp.ver === "proximos" || sp.ver === "clasificacion" ? sp.ver : "todos";
+  // 4.58.0 · Fuera «Próximos» y «Resultados»: ya se ve todo en el calendario (los enlaces viejos abren el calendario)
+  const view = sp.ver === "clasificacion" ? sp.ver : "todos";
   const current = season === seasonOf();
   const leagueP = supabase.from("league_sync").select("competition, team, last_summary").eq("id", 1).maybeSingle<{ competition: string; team: string; last_summary: StoredSummary }>().then((r) => r.data);
   // Clasificación para la posición y los puntos de cada rival (sin esperar más de 2,5 s a la web de la liga)
@@ -57,17 +58,12 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const ranks = standings && league ? matchRanks(standings.rows, league.team, matches, season) : new Map<string, MatchRanks>();
 
   const today = todayMadrid();
-  const upcoming = matches.filter((m) => (m.status === "scheduled" && m.match_date >= today) || m.status === "postponed");
   const next = matches.find((m) => m.status === "scheduled" && m.match_date >= today) ?? null;
   const last = [...matches].reverse().find((m) => m.status === "played") ?? null;
 
-  const shown =
-    view === "resultados" ? [...matches].filter((m) => m.status === "played").reverse()
-    : view === "proximos" ? upcoming
-    : matches;
   // Agrupados por mes
   const months: { key: string; label: string; rows: MatchRow[] }[] = [];
-  for (const m of shown) {
+  for (const m of matches) {
     const key = m.match_date.slice(0, 7);
     let g = months.find((x) => x.key === key);
     if (!g) months.push((g = { key, label: monthLabel(m.match_date), rows: [] }));
@@ -124,7 +120,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
 
       {/* Vista y temporada */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <ViewTabs label="Vista" items={([["todos", "Calendario"], ["proximos", "Próximos"], ["resultados", "Resultados"], ...(withTable ? [["clasificacion", "Clasificación"]] as const : [])] as const)
+        <ViewTabs label="Vista" items={([["todos", "Calendario"], ...(withTable ? [["clasificacion", "Clasificación"]] as const : [])] as const)
           .map(([v, label]) => ({ key: v, href: link({ ver: v }), label, on: view === v }))} />
         {tableView && (
           <ViewTabs label="Competición" items={tables.map((c) => ({ key: c.competition, href: link({ liga: c.competition }), label: competitionShort(c.name), on: c === shownComp }))} />
@@ -144,8 +140,6 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           Aún no hay partidos en la temporada {season}.{" "}
           {canCreate && <Link href="/partidos/nuevo" className="font-semibold text-rojo">Añade el primero</Link>}
         </Empty>
-      ) : shown.length === 0 ? (
-        <Empty art={view === "resultados" ? "goal" : "calendar"} title={view === "resultados" ? "Sin goles… de momento" : "Sin partidos a la vista"}>{view === "resultados" ? "Aún no se ha jugado ningún partido." : "No hay partidos pendientes."}</Empty>
       ) : (
         <div className="space-y-6">
           {months.map((g) => (
