@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (req.mode === "navigate") event.respondWith(navigate(req));
+  if (req.mode === "navigate") event.respondWith(STALE_OK(url) ? quickOpen(req, event) : navigate(req));
 });
 
 function photo(req) {
@@ -74,6 +74,76 @@ function photo(req) {
   );
 }
 
+// ------------------------------------------------------------------ 4.56.0 · Abrir al momento
+// Al abrir la app (o recargar), si el móvil tiene guardada esa pantalla de hace poco, se enseña YA, sin esperar a
+// que el servidor despierte ni a que se renueve la sesión (1-2 s). A la vez se pide la pantalla de verdad; cuando
+// llega, se guarda y se le dice a la página qué hacer (components/quick-open.tsx):
+//   - «same»: mismo despliegue → la página pide sus datos nuevos sin recargarse (router.refresh).
+//   - «build»: hay versión nueva → se recarga (la copia guardada ya es la nueva).
+//   - «go»: el servidor manda a otro sitio (sesión caducada → login, mantenimiento…) → se va allí.
+// La copia guardada lleva window.__rvStale = 1 para que la página sepa que es una copia y enseñe «Actualizando».
+// Nunca para el login ni para las páginas públicas, y nunca con una copia de más de 3 días.
+const STALE_MAX = 3 * 864e5;
+const NO_STALE = /^\/(login|auth|offline|privacidad|rifa|noticias|reparar|mantenimiento)(\/|$)/;
+const STALE_OK = (url) => !NO_STALE.test(url.pathname);
+const STALE_MARK = "<script>window.__rvStale=1</script>";
+// Resultado de la pantalla de verdad, por dirección, para cuando la página pregunte (se borra al contestar)
+const pending = new Map();
+
+function quickOpen(req, event) {
+  return caches.open(PAGES).then((c) =>
+    c.match(req).then((hit) => {
+      const age = hit ? Date.now() - new Date(hit.headers.get("date") || 0).getTime() : Infinity;
+      if (!hit || !(age >= 0 && age < STALE_MAX)) return navigate(req);
+      const key = keyOf(req.url);
+      const result = refreshPage(req, hit, c);
+      pending.set(key, { at: Date.now(), result });
+      event.waitUntil(result.catch(() => {}));
+      return hit.text().then((html) => {
+        const headers = new Headers(hit.headers);
+        headers.delete("content-length");
+        const marked = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (h) => h + STALE_MARK) : STALE_MARK + html;
+        return new Response(marked, { status: hit.status, statusText: hit.statusText, headers });
+      });
+    }),
+  );
+}
+
+function keyOf(href) {
+  const u = new URL(href);
+  return u.pathname + u.search;
+}
+
+function refreshPage(req, hit, c) {
+  // Se sigue la redirección aquí (y no en el navegador) para saber adónde manda el servidor
+  return fetch(req.url, { credentials: "same-origin", redirect: "follow", cache: "no-store" }).then((res) => {
+    if (res.redirected) {
+      c.delete(req);
+      const to = new URL(res.url);
+      // Sesión cerrada o caducada: fuera también las demás copias (eran de esa sesión)
+      if (to.pathname === "/login") caches.delete(PAGES);
+      return { type: "go", url: to.pathname + to.search };
+    }
+    if (!res.ok || res.type !== "basic") return { type: "same" };
+    const build = (hit.headers.get("x-rv-build") || "") !== (res.headers.get("x-rv-build") || "-");
+    return c.put(req, res).then(() => ({ type: build ? "build" : "same" }));
+  });
+}
+
+self.addEventListener("message", (event) => {
+  const d = event.data || {};
+  // La página que se abrió con la copia pregunta cómo ha ido la de verdad
+  if (d.type === "rv-fresh?" && typeof d.key === "string" && event.source) {
+    const p = pending.get(d.key);
+    pending.delete(d.key);
+    for (const [k, v] of pending) if (Date.now() - v.at > 60000) pending.delete(k);
+    const reply = (r) => event.source.postMessage({ type: "rv-fresh", key: d.key, result: r.type, url: r.url || null });
+    event.waitUntil((p ? p.result : Promise.resolve({ type: "unknown" })).then(reply, () => reply({ type: "same" })));
+  }
+  // Al salir o entrar con otra cuenta no se guarda ninguna pantalla de la sesión anterior
+  if (d.type === "rv-clear-pages") event.waitUntil(caches.delete(PAGES));
+});
+
 // 4.30.4 · Si la red no contesta en este tiempo, se enseña la última versión vista (o «Sin conexión», con botón
 // para reintentar) en vez de dejar la pantalla en blanco esperando.
 const NAV_TIMEOUT = 10000;
@@ -84,7 +154,11 @@ function navigate(req) {
     // Safari (la app instalada del iPhone) no acepta que el service worker le dé una página que llegó tras
     // una redirección (p. ej. «/» → «/login» con la sesión caducada) y se queda en blanco: se rehace como
     // una redirección normal para que el navegador la siga él.
-    if (res.redirected) return Response.redirect(res.url, 303);
+    if (res.redirected) {
+      // 4.56.0 · Mandado al login: la sesión ya no vale, fuera las copias de sus pantallas
+      if (new URL(res.url).pathname === "/login") caches.delete(PAGES);
+      return Response.redirect(res.url, 303);
+    }
     if (res.ok && res.type === "basic") {
       const copy = res.clone();
       caches.open(PAGES).then((c) => c.put(req, copy));

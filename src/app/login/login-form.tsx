@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { signIn } from "./actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
@@ -8,6 +8,12 @@ import { PasswordInput } from "@/components/password-input";
 
 export function LoginForm({ next, error }: { next?: string; error?: string }) {
   const [state, action] = useActionState(signIn, error ? { error } : undefined);
+  // 4.56.0 · En el login no se guarda ninguna pantalla de la sesión anterior: si entra otra persona en este
+  // móvil, la app no le enseñará al abrir el Inicio del de antes (public/sw.js, «Abrir al momento»)
+  useEffect(() => {
+    navigator.serviceWorker?.controller?.postMessage({ type: "rv-clear-pages" });
+    if ("caches" in window) caches.delete("rv-v2-pages").catch(() => {});
+  }, []);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? "/"} />

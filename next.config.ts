@@ -30,7 +30,12 @@ const csp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// 4.56.0 · Marca del despliegue en cada respuesta: el service worker la compara para saber si la copia de una
+// pantalla que ha enseñado al abrir es de esta versión (se refresca) o de otra (se recarga)
+const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || `local-${Date.now()}`;
+
 const securityHeaders = [
+  { key: "X-Rv-Build", value: BUILD },
   { key: "Content-Security-Policy", value: csp },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },

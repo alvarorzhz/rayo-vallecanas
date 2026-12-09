@@ -8,7 +8,7 @@
 flowchart LR
   subgraph Dispositivos
     M["Móvil / ordenador<br/>PWA instalada o navegador"]
-    SW["Service worker<br/>public/sw.js<br/>(pantallas sin conexión + avisos)"]
+    SW["Service worker<br/>public/sw.js<br/>(abrir al momento, sin conexión + avisos)"]
     M --- SW
   end
 
