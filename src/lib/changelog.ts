@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.57.1",
+    date: "2026-12-09",
+    title: "Amistosos: el resultado, solo ese día",
+    changes: [
+      "El resultado de un amistoso sale en Inicio solo el mismo día del partido. Al día siguiente ya no hay post partido (en los de liga sigue como siempre).",
+      { staff: "Sin SQL. matchdayPhase: un partido jugado con competition «friendly» no pasa a «post» después de su día. Fila de 20261209000340_season_closed en docs/cambios-base-de-datos.md con su fecha de producción." },
+    ],
+  },
+  {
     version: "4.57.0",
     date: "2026-12-09",
     title: "Cargando la siguiente temporada",

@@ -39,10 +39,12 @@ export function addDays(date: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-export function matchdayPhase(m: Pick<MatchRow, "match_date" | "kickoff" | "status" | "live_started_at">, now: Date = new Date(), mvpCloses: string | null = null): MatchdayPhase | null {
+export function matchdayPhase(m: Pick<MatchRow, "match_date" | "kickoff" | "status" | "live_started_at"> & { competition?: MatchRow["competition"] }, now: Date = new Date(), mvpCloses: string | null = null): MatchdayPhase | null {
   const today = todayMadrid(now);
   if (m.status === "played") {
     if (m.match_date === today) return "final";
+    // 4.57.1 · El resultado de un amistoso solo se queda en portada ese mismo día (sin post partido al día siguiente)
+    if (m.competition === "friendly") return null;
     return m.match_date < today && now.getTime() < postUntil(m, mvpCloses).getTime() ? "post" : null;
   }
   if (m.status !== "scheduled") return null;

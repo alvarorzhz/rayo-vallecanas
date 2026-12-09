@@ -31,3 +31,11 @@ test("sin hora, el post partido se cuenta desde las 14:00 de Madrid", () => {
   assert.equal(matchdayPhase(m, at("2026-11-15T12:59:00Z")), "post");
   assert.equal(matchdayPhase(m, at("2026-11-15T13:01:00Z")), null);
 });
+
+test("4.57.1 · el resultado de un amistoso solo sale ese día: al siguiente ya no hay post partido", () => {
+  const m = { ...played("2026-11-14", "18:30:00"), competition: "friendly" as const };
+  assert.equal(matchdayPhase(m, at("2026-11-14T22:50:00Z")), "final");
+  assert.equal(matchdayPhase(m, at("2026-11-14T23:01:00Z")), null);
+  assert.equal(matchdayPhase(m, at("2026-11-15T10:00:00Z"), "2026-11-15T12:00:00Z"), null);
+  assert.equal(matchdayPhase({ ...m, competition: "league" as const }, at("2026-11-15T10:00:00Z")), "post");
+});

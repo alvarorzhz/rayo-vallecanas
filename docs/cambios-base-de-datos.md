@@ -29,7 +29,7 @@ Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas ig
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
-| `20261209000340_season_closed.sql` | 4.57.0 | Dar la temporada por terminada: `app_settings.season_closed` | Columna | Pendiente |
+| `20261209000340_season_closed.sql` | 4.57.0 | Dar la temporada por terminada: `app_settings.season_closed` | Columna | 2026-12-09 |
 | `20261203000330_raffle_winner.sql` | 4.51.0 | Anunciar el ganador de la rifa: `raffle_draws()` nueva (rifas sorteadas para todo el equipo, el comprador solo a quien gestiona sorteos); `lottery_campaigns.prize_delivered_at` y `prize_photo_url` (premio entregado, con `raffle_delivery_guard`), cajón público `raffle-photos` y `raffle_public` las devuelve | Columnas + función nueva + cajón | 2026-12-03 |
 | `20261203000320_schema_fingerprint.sql` | 4.46.6 | `schema_fingerprint()`: huella del esquema para comparar producción con el repositorio (solo clave de servicio, solo lee el catálogo). Con ella se apuntan como ejecutadas en `supabase_migrations.schema_migrations` todas las migraciones anteriores | Función nueva + apunta migraciones | 2026-12-03 |
 | `20261203000310_session_bundle.sql` | 4.46.4 | La sesión en una sola consulta (auditoría de rendimiento, hallazgo 3): `session_bundle()` nueva devuelve perfil, permisos, sesión viva y mandos de una vez; los permisos se calculan con las mismas reglas que `user_has_perm` sin 44 llamadas sueltas. `my_permissions`, `session_alive` y `user_has_perm` no cambian | Solo funciones (una nueva) | 2026-12-03 |
