@@ -30,12 +30,15 @@ export async function fetchRosterEntry(supabase: DB, season: string, playerId: s
  * Fichajes por presentar: jugadores dados de alta después de `since` (a mano o desde la web de la liga)
  * que están en la plantilla de esta temporada. Como mucho del último mes.
  */
-export async function fetchNewSignings(supabase: DB, since: string): Promise<RosterEntry[]> {
+export async function fetchNewSignings(supabase: DB, since: string, recent?: { id: string; created_at: string }[]): Promise<RosterEntry[]> {
   const month = new Date(Date.now() - 30 * 864e5).toISOString();
   const from = since > month ? since : month;
   // 4.31.5 · Va en todas las pantallas: primero se mira en la tabla de jugadores (casi siempre no hay ninguno nuevo)
   // y solo si hay alguno se piden sus cromos con las estadísticas (la vista que las suma es la consulta más cara)
-  const { data: fresh } = await supabase.from("players").select("id").gt("created_at", from).limit(30);
+  // 4.56.0 · El layout ya trae las altas del mes de la caché de la cabecera (recent): sin fichajes, cero consultas
+  const fresh = recent
+    ? recent.filter((p) => new Date(p.created_at).getTime() > new Date(from).getTime())
+    : (await supabase.from("players").select("id").gt("created_at", from).limit(30)).data;
   if (!fresh?.length) return [];
   const { data } = await supabase
     .from("squad_members_full")

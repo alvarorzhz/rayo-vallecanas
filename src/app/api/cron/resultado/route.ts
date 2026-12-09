@@ -3,6 +3,7 @@ import { cronDenied } from "@/lib/cron";
 import { cronRoute } from "@/lib/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncLeague } from "@/lib/league-sync";
+import { refreshHeader } from "@/lib/header-cache";
 import { awaitingResult, madridNow, type WatchMatch } from "@/lib/result-watch";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,8 @@ async function run(req: Request) {
 
   try {
     const summary = await syncLeague();
+    // 4.56.0 · Si ha llegado el resultado, la tira «Hoy jugamos» de la cabecera lo enseña ya
+    if (summary.matchesNew || summary.matchesUpdated) refreshHeader();
     return NextResponse.json({ status: "sincronizado", now, waiting: waiting.length, results: summary.results, sync: summary.status });
   } catch (e) {
     // syncLeague ya ha avisado a los gestores del problema

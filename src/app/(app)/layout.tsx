@@ -7,6 +7,7 @@ import { CrestEgg } from "@/components/easter-eggs";
 import { Suspense } from "react";
 import { WhatsNew } from "@/components/whats-new";
 import { NavProgress } from "@/components/nav-progress";
+import { QuickOpen } from "@/components/quick-open";
 import { PageWipe } from "@/components/page-wipe";
 import { ButtonSpark } from "@/components/button-spark";
 import { RefreshOnVisit } from "@/components/refresh-on-visit";
@@ -17,7 +18,7 @@ import { Tour } from "@/components/tour";
 import { EasterEggs } from "@/components/easter-eggs";
 import { buildTour, TOUR_VERSION } from "@/lib/tour";
 import { createClient } from "@/lib/supabase/server";
-import { fetchTodayMatch } from "@/lib/match-queries";
+import { getHeaderData } from "@/lib/header-cache";
 import { TodayStrip } from "@/components/matches/matchday-fx";
 import { CLUB_SHORT, hhmm, rivalShort } from "@/lib/matches";
 import { fetchNewSignings } from "@/lib/squad-queries";
@@ -26,10 +27,10 @@ import { AppStrips } from "@/components/app-strips";
 import { ForceUpdate } from "@/components/force-update";
 import { AppBadgeSync } from "@/components/app-badge";
 import { VozButton } from "@/components/news/voz-button";
-import { fetchLatestNewsAt } from "@/lib/news-queries";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const s = await getSession();
+  // 4.56.0 · La cabecera común se pide a la vez que la sesión (si está en caché, no espera a nada)
+  const [s, header] = await Promise.all([getSession(), getHeaderData()]);
   const items: NavItem[] = [{ href: "/", label: "Inicio", icon: "Home" }];
   if (s.can("matches")) items.push({ href: "/partidos", label: "Partidos", icon: "CalendarDays" });
   if (s.can("squad")) items.push({ href: "/plantilla", label: "Plantilla", icon: "Shirt", not: ["/plantilla/cuotas"] });
@@ -47,14 +48,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     items.push({ href: "/admin", label: "Gestión", icon: "Settings" });
 
   // Especial Matchday: el día del partido, una tira «Hoy jugamos» arriba en todas las páginas
-  const supabase = await createClient();
-  const [today, signings, newsAt] = await Promise.all([
-    s.can("matches") ? fetchTodayMatch(supabase) : null,
-    // Fichajes nuevos que aún no se le han presentado (la primera vez solo se pone la marca)
-    s.can("squad") && s.signingsSeen ? fetchNewSignings(supabase, s.signingsSeen) : [],
-    // 4.39.2 · Cuándo salió la última pieza, para el sello «¡Nuevo!» del acceso a La Voz
-    newsOn ? fetchLatestNewsAt(supabase) : null,
-  ]);
+  // 4.56.0 · Partido de hoy, última pieza y altas del mes salen de una caché común de 2 minutos (lib/header-cache.ts)
+  const today = s.can("matches") ? header.today : null;
+  // 4.39.2 · Cuándo salió la última pieza, para el sello «¡Nuevo!» del acceso a La Voz
+  const newsAt = newsOn ? header.newsAt : null;
+  // Fichajes nuevos que aún no se le han presentado (la primera vez solo se pone la marca)
+  const signings = s.can("squad") && s.signingsSeen ? await fetchNewSignings(await createClient(), s.signingsSeen, header.fresh) : [];
   const strip = today && {
     id: today.id,
     time: hhmm(today.kickoff),
@@ -114,6 +113,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* 4.41.0 · Barrido de la franja al cambiar de pestaña y destello del rayo en los botones */}
       <PageWipe />
       <ButtonSpark />
+      {/* 4.56.0 · Si la pantalla salió de la copia del móvil, la pone al día */}
+      <QuickOpen />
       <Suspense>
         <NavProgress />
         <RefreshOnVisit />
