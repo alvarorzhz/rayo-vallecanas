@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath, updateTag } from "next/cache";
+import { refreshHeader } from "@/lib/header-cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,6 +29,7 @@ const url = (f: FormData, k: string) => {
 };
 
 function refresh(id?: string) {
+  refreshHeader(); // 4.56.0 · la tira «Hoy jugamos» de la cabecera
   revalidatePath("/partidos", "layout");
   revalidatePath("/");
   if (id) revalidatePath(`/partidos/${id}`);

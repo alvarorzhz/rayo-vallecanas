@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { refreshHeader } from "@/lib/header-cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ import { logDbError } from "@/lib/db-result";
 export type NewsState = { error?: string; ok?: string } | undefined;
 
 function refresh(id?: string) {
+  refreshHeader(); // 4.56.0 · cabecera común (sello de La Voz, fichajes nuevos)
   revalidatePath("/la-voz", "layout");
   if (id) revalidatePath(`/la-voz/${id}`);
   revalidatePath("/");

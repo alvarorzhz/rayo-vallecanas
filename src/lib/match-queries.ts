@@ -151,9 +151,9 @@ async function fetchAbsurdoInput(supabase: DB, m: Pick<MatchRow, "id" | "match_d
 }
 
 /** Lo justo para la tira «Hoy jugamos» de todas las páginas. */
-export async function fetchTodayMatch(supabase: DB) {
+export async function fetchTodayMatch(supabase: DB, day = todayMadrid()) {
   const { data } = await supabase.from("matches").select("id, kickoff, status, is_home, goals_for, goals_against, match_date, rival:rivals!inner(name, short_name)")
-    .eq("match_date", todayMadrid()).in("status", ["scheduled", "played"]).order("kickoff", { nullsFirst: false }).limit(2)
+    .eq("match_date", day).in("status", ["scheduled", "played"]).order("kickoff", { nullsFirst: false }).limit(2)
     .returns<(Pick<Match, "id" | "kickoff" | "status" | "is_home" | "goals_for" | "goals_against" | "match_date"> & { rival: Pick<Rival, "name" | "short_name"> })[]>();
   return (data ?? []).find((x) => x.status === "scheduled") ?? data?.[0] ?? null;
 }

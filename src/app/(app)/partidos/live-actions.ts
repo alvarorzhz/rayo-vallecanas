@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { refreshHeader } from "@/lib/header-cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -122,6 +123,7 @@ export async function finishLive(matchId: string, notify: boolean): Promise<Live
     return { error: errMsg(e) };
   }
   revalidatePath("/partidos", "layout");
+  refreshHeader(); // 4.56.0 · el resultado en la tira «Hoy jugamos»
   refresh(matchId);
   redirect(`/partidos/${matchId}/acta?directo=1`);
 }

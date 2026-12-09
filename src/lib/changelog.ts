@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.56.0",
+    date: "2026-12-09",
+    title: "La app se abre al momento",
+    changes: [
+      "Al abrir la app después de un rato, ya no hay que esperar a que el servidor despierte: sale al instante la última pantalla que viste y, mientras rueda el balón de arriba, se pone al día sola en uno o dos segundos.",
+      "Si mientras tanto ha salido una versión nueva, la app se recarga sola; si tu sesión ha caducado, te lleva a entrar. Al salir de la app no queda guardada ninguna pantalla tuya en el móvil.",
+      "Cada pantalla tarda un poco menos: la parte de arriba (el partido de hoy, el aviso de pieza nueva en La Voz y los fichajes) ya no se pide cada vez.",
+      { staff: "Sin SQL. public/sw.js: quickOpen sirve la copia de rv-v2-pages (máx. 3 días, nunca login ni páginas públicas) con window.__rvStale y pide la de verdad; components/quick-open.tsx pregunta al service worker (same → router.refresh, build → recarga, go → redirección). Cabecera X-Rv-Build (next.config.ts) para saber si la copia es de otro despliegue. El login y cualquier redirección al login borran las copias. lib/header-cache.ts: partido de hoy, última pieza y altas del mes con unstable_cache 120 s (clave de servicio, tag app-header), refreshHeader() en los refresh() de partidos, La Voz y Plantilla, en el pitido final y en la tarea de resultados. Medido en local con 1,5 s de retraso del servidor: contenido a 0,25 s frente a 1,8 s." },
+    ],
+  },
+  {
     version: "4.55.0",
     date: "2026-12-06",
     title: "Medio campo, entradas y silbato",

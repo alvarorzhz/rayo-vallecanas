@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { refreshHeader } from "@/lib/header-cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,6 +29,7 @@ const errMsg = (e: unknown) => {
 };
 
 function refresh(id?: string) {
+  refreshHeader(); // 4.56.0 · cabecera común (sello de La Voz, fichajes nuevos)
   revalidatePath("/plantilla", "layout");
   revalidatePath("/");
   if (id) revalidatePath(`/plantilla/${id}`);
