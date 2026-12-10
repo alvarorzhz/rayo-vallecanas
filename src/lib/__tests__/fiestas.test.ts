@@ -61,12 +61,21 @@ test("Pascua, Lunes de Aguas y Nochevieja Universitaria", () => {
   assert.equal(lunesDeAguas(2027), "2027-04-05");
   assert.deepEqual(at("2027-04-05T12:00:00Z").adornos, ["hornazo"]);
   assert.deepEqual(saludos("2027-04-05T12:00:00Z"), ["aguas"]);
-  // Segundo jueves de diciembre; si es el 8 (fiesta), el siguiente
+  // El jueves entre el 11 y el 17 de diciembre (en 2026, el 17: dicho por Alvaro)
+  assert.equal(nocheUniversitaria(2022), "2022-12-15");
+  assert.equal(nocheUniversitaria(2023), "2023-12-14");
   assert.equal(nocheUniversitaria(2024), "2024-12-12");
   assert.equal(nocheUniversitaria(2025), "2025-12-11");
-  assert.equal(nocheUniversitaria(2026), "2026-12-10");
-  assert.equal(nocheUniversitaria(2022), "2022-12-15");
-  assert.deepEqual(saludos("2026-12-10T12:00:00Z"), ["nocheuni"]);
+  assert.equal(nocheUniversitaria(2026), "2026-12-17");
+  assert.equal(nocheUniversitaria(2027), "2027-12-16");
+  assert.equal(nocheUniversitaria(2028), "2028-12-14");
+  for (let y = 2020; y <= 2040; y++) {
+    const d = new Date(`${nocheUniversitaria(y)}T12:00:00Z`);
+    assert.equal(d.getUTCDay(), 4);
+    assert.ok(d.getUTCDate() >= 11 && d.getUTCDate() <= 17);
+  }
+  assert.deepEqual(saludos("2026-12-17T12:00:00Z"), ["nocheuni"]);
+  assert.deepEqual(saludos("2026-12-10T12:00:00Z"), []);
 });
 
 test("estaciones: equinoccios y solsticios en su día (hora de Madrid)", () => {

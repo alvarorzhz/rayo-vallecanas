@@ -42,12 +42,14 @@ export function easter(y: number): string {
 /** Lunes de Aguas: el lunes siguiente al de Pascua, a merendar el hornazo junto al Tormes. */
 export const lunesDeAguas = (y: number) => addDays(easter(y), 8);
 
-/** Nochevieja Universitaria de Salamanca: el segundo jueves de diciembre (si cae en la Inmaculada, el siguiente). */
+/**
+ * Nochevieja Universitaria de Salamanca: el jueves entre el 11 y el 17 de diciembre, una semana antes de las
+ * vacaciones de Navidad (2022-12-15, 2023-12-14, 2024-12-12, 2025-12-11, 2026-12-17, 2027-12-16, 2028-12-14).
+ * 4.60.1 · Antes era «el segundo jueves» y en 2026 caía el 10, una semana antes.
+ */
 export function nocheUniversitaria(y: number): string {
-  const first = new Date(Date.UTC(y, 11, 1)).getUTCDay();
-  let day = 1 + ((4 - first + 7) % 7) + 7;
-  if (day === 8) day = 15;
-  return iso(y, 12, day);
+  const dow11 = new Date(Date.UTC(y, 11, 11)).getUTCDay();
+  return iso(y, 12, 11 + ((4 - dow11 + 7) % 7));
 }
 
 type Estacion = "primavera" | "verano" | "otono" | "invierno";
