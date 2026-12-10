@@ -17,6 +17,8 @@ export type CleanResult = Pixels & { removedBackground: boolean };
 
 /** Diferencia de color aceptada como «fondo» (suma de diferencias R+G+B). */
 export const TOLERANCE = 48;
+/** Salto máximo entre dos píxeles vecinos para seguir un fondo en degradado. */
+const GRADIENT_STEP = 12;
 /** Proporción del marco que tiene que ser de un mismo color para tratarlo como fondo. */
 const FRAME_SHARE = 0.6;
 
@@ -75,7 +77,11 @@ export function removeBackground(px: Pixels): CleanResult {
     for (const q of next) {
       if (q < 0 || gone[q]) continue;
       const i = q * 4;
-      if (data[i + 3] < 40 || dist(data, i, r, g, b) <= TOLERANCE) { gone[q] = 1; stack.push(q); }
+      // Parecido al fondo, o (para fondos en degradado, como una captura de pantalla) casi igual que el
+      // píxel de fondo de al lado sin alejarse demasiado del color del fondo
+      const d = dist(data, i, r, g, b);
+      const step = dist(data, i, data[p * 4], data[p * 4 + 1], data[p * 4 + 2]);
+      if (data[i + 3] < 40 || d <= TOLERANCE || (step <= GRADIENT_STEP && d <= TOLERANCE * 4)) { gone[q] = 1; stack.push(q); }
     }
   }
   let removed = 0;

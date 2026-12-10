@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.59.1",
+    date: "2026-12-10",
+    title: "Escudos sacados de una captura",
+    changes: [
+      "Si subes el escudo de un rival sacado de una captura de pantalla, con un fondo que va cambiando de color, ahora también se le quita entero.",
+      { staff: "Sin SQL. crest-clean: el relleno sigue un fondo en degradado si el salto entre píxeles vecinos es pequeño (≤ 12) y no se aleja más de 4 veces la tolerancia del color del marco." },
+    ],
+  },
+  {
     version: "4.59.0",
     date: "2026-12-10",
     title: "Escudos de los rivales, sin fondo",
