@@ -7,6 +7,10 @@ import { getSession } from "@/lib/session";
 import { sendPush } from "@/lib/push";
 import { CLUB_NAME, hhmm, longDay, type MatchRow } from "@/lib/matches";
 import { isFormation, slotsOf, type Reply } from "@/lib/callups";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { callupLinkSigner } from "@/lib/callup-wa-server";
+import { callupWaText, waSendUrl } from "@/lib/callup-wa";
+import { shirtName } from "@/lib/squad";
 
 export type CallupState = { error?: string; ok?: string } | undefined;
 
@@ -172,4 +176,61 @@ export async function remindPending(matchId: string): Promise<CallupState> {
     tag: `convocatoria-${matchId}`,
   }, await replyButtons(matchId, m.match_date));
   return { ok: sent ? `Recordatorio enviado a ${users.length} ${users.length === 1 ? "jugador" : "jugadores"}.` : "Ninguno de ellos tiene los avisos activados en el móvil." };
+}
+
+// ---------------------------------------------------------------- Avisar por WhatsApp (4.60.0)
+export type CallupWaItem = { playerId: string; name: string; reply: Reply; push: boolean; url: string | null };
+export type CallupWaState = { error?: string; items?: CallupWaItem[] } | undefined;
+
+/**
+ * WhatsApp ya escrito para cada convocado, con su enlace personal para contestar. Lo pide el gestor al pulsar
+ * «Avisar por WhatsApp»: los teléfonos no van en la página hasta entonces. Con permiso de editar partidos,
+ * como «Recordar la cuota» con el de Finanzas.
+ */
+export async function callupWhatsapp(matchId: string): Promise<CallupWaState> {
+  const s = await getSession();
+  if (!s.can("matches", "update")) return { error: "No tienes permiso para hacer esto" };
+  if (!UUID.test(matchId)) return { error: "Partido no encontrado" };
+  const supabase = await createClient();
+  const { data: m } = await supabase.from("matches").select("*, rival:rivals!inner(*)").eq("id", matchId).maybeSingle<MatchRow>();
+  if (!m) return { error: "Partido no encontrado" };
+  if (!m.callup_published_at) return { error: "Publica antes la convocatoria" };
+  if (m.status !== "scheduled" && m.status !== "postponed") return { error: "Esta convocatoria ya está cerrada" };
+
+  const { data: rows, error } = await supabase.from("match_callups")
+    .select("player_id, reply, player:players!inner(id, first_name, last_name, nickname, user_id)")
+    .eq("match_id", matchId)
+    .returns<{ player_id: string; reply: Reply; player: { id: string; first_name: string; last_name: string; nickname: string | null; user_id: string | null } }[]>();
+  if (error) return { error: "No se pudo cargar la convocatoria" };
+  if (!rows?.length) return { items: [] };
+
+  const admin = createAdminClient();
+  const ids = rows.map((r) => r.player_id);
+  const users = [...new Set(rows.map((r) => r.player.user_id).filter((u): u is string => !!u))];
+  const [{ data: priv }, { data: subs }] = await Promise.all([
+    admin.from("player_private").select("player_id, phone").in("player_id", ids),
+    users.length ? admin.from("push_subscriptions").select("user_id").in("user_id", users) : Promise.resolve({ data: [] as { user_id: string }[] }),
+  ]);
+  const phoneOf = new Map((priv ?? []).map((p) => [p.player_id as string, p.phone as string | null]));
+  const withPush = new Set((subs ?? []).map((x) => x.user_id as string));
+  let link: (playerId: string) => string;
+  try {
+    link = await callupLinkSigner(matchId, m.match_date);
+  } catch {
+    return { error: "No se pudieron preparar los enlaces. Prueba otra vez." };
+  }
+
+  const items = rows.map((r): CallupWaItem => {
+    const hello = r.player.nickname?.trim() || r.player.first_name;
+    const text = callupWaText(m, hello, link(r.player_id));
+    return {
+      playerId: r.player_id,
+      name: shirtName(r.player),
+      reply: r.reply,
+      push: !!r.player.user_id && withPush.has(r.player.user_id),
+      url: waSendUrl(phoneOf.get(r.player_id), text),
+    };
+  });
+  items.sort((a, b) => a.name.localeCompare(b.name, "es"));
+  return { items };
 }

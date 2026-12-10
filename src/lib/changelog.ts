@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.60.0",
+    date: "2026-12-10",
+    title: "Convocatoria por WhatsApp, uno a uno",
+    changes: [
+      "Si te avisan de una convocatoria por WhatsApp, el mensaje trae un enlace tuyo: lo tocas y contestas Voy, Duda o No voy sin entrar en la app. Puedes cambiar la respuesta hasta el partido.",
+      { staff: "En la convocatoria publicada, «Avisar por WhatsApp, uno a uno»: un botón por convocado que abre su chat con el mensaje ya escrito (partido, día, quedada y su enlace). Tú solo le das a Enviar. Por defecto salen los que no han contestado; el móvil recuerda a quién se lo has mandado. Usa el teléfono de su ficha." },
+      { staff: "Sin SQL ni coste: sale del WhatsApp del gestor (api.whatsapp.com/send), sin la API de Meta. Enlace /convocatoria/<token> con uso «callup_wa» firmado para partido + ficha (vale sin cuenta), caduca el día siguiente al partido (tope 15 días) y se anula si a esa cuenta le cierran las sesiones. Abrir la página no cambia nada (la vista previa de WhatsApp la abre sola). Privacidad: WhatsApp también para avisos de convocatoria." },
+    ],
+  },
+  {
     version: "4.59.3",
     date: "2026-12-10",
     title: "Partidos jugados del cromo, como en las actas",
