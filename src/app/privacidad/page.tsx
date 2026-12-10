@@ -115,7 +115,7 @@ export default function PrivacyPage() {
             <li><b>Vercel</b> (alojamiento de la app), con servidores en Frankfurt. Es una empresa de EE. UU. adherida al Marco de
               Privacidad de Datos UE-EE. UU. y con cláusulas contractuales tipo.</li>
             <li><b>WhatsApp</b>, cuando el vendedor te manda el justificante desde su propio WhatsApp, o un gestor te pasa tus datos de
-              acceso o te recuerda la cuota.</li>
+              acceso, te recuerda la cuota o te avisa de una convocatoria (con un enlace personal para contestar).</li>
             <li><b>Google (Gemini)</b>, la inteligencia artificial que ayuda a redactar los borradores de La Voz del Rayo. Solo le
               mandamos los apodos y los datos del partido (o, para la felicitación de cumpleaños de Don Rayo, el apodo y los números de
               la temporada), nunca nombres completos, teléfonos ni otros datos personales. Usamos la

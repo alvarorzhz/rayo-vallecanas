@@ -3,7 +3,8 @@ import { Clock, ClipboardList, Pencil, StickyNote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
 import { RemindButton, ReplyBox, ReplyForSelect } from "@/components/matches/callup-forms";
-import { remindPending, replyCallup, setReplyFor } from "@/app/(app)/partidos/callup-actions";
+import { callupWhatsapp, remindPending, replyCallup, setReplyFor } from "@/app/(app)/partidos/callup-actions";
+import { CallupWhatsapp } from "@/components/matches/callup-whatsapp";
 import { REPLY_LABEL, REPLY_TONE, tally, type CallupRow, type Reply } from "@/lib/callups";
 import { hhmm, shortDay, type MatchRow } from "@/lib/matches";
 import { lineOf, shirtName } from "@/lib/squad";
@@ -139,6 +140,7 @@ export function CallupSection({ m, rows, myPlayerId, canEdit }: { m: MatchRow; r
             })}
           </div>
           {canEdit && open && <RemindButton action={remindPending.bind(null, m.id)} count={t.pending} />}
+          {canEdit && open && <CallupWhatsapp matchId={m.id} action={callupWhatsapp.bind(null, m.id)} />}
         </>
       )}
     </section>

@@ -11,14 +11,15 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Lo de «una sola vez» y «revocado» lo comprueba quien lo usa (token-guard.ts), porque necesita la BD.
  * Los tokens antiguos (4 partes, sin uso ni fecha de emisión) ya no valen.
  */
-export type TokenPurpose = "callup" | "poll";
+/** 4.60.0 · «callup_wa»: enlace personal del WhatsApp de la convocatoria; ahí el «usuario» es la FICHA del jugador. */
+export type TokenPurpose = "callup" | "poll" | "callup_wa";
 export type ReadToken = { subjectId: string; userId: string; issuedAt: number };
 
 /** Ningún botón de un aviso vale más de 15 días, aunque el partido o la votación estén más lejos. */
 export const MAX_LIFETIME_MS = 15 * 24 * 3600 * 1000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PURPOSES: readonly string[] = ["callup", "poll"];
+const PURPOSES: readonly string[] = ["callup", "poll", "callup_wa"];
 
 const sign = (key: string, body: string) => createHmac("sha256", key).update(body).digest("base64url");
 
