@@ -44,15 +44,18 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     fetchGoalsBoard(supabase, season),
   ]);
   const roster = sortRoster(rosterData ?? []) as Row[];
-  const played = (allMatches ?? []).filter((m) => m.season === season);
+  // 4.59.4 · Los amistosos no cuentan en las cifras de la temporada (se ven en su ficha)
+  const friendlies = (allMatches ?? []).filter((m) => m.season === season && m.competition === "friendly").length;
+  const official = (allMatches ?? []).filter((m) => m.competition !== "friendly");
+  const played = official.filter((m) => m.season === season);
   const rec = record(played);
   const withReport = played.filter((m) => m.report_saved_at).length;
   const last = form(played, 5);
   const ss = seasonSlug(season);
 
   // Histórico: balance de cada temporada
-  const history = [...new Set((allMatches ?? []).map((m) => m.season))].sort().reverse().map((s) => {
-    const list = (allMatches ?? []).filter((m) => m.season === s);
+  const history = [...new Set(official.map((m) => m.season))].sort().reverse().map((s) => {
+    const list = official.filter((m) => m.season === s);
     const best = [...list].filter((m) => outcomeOf(m) === "W").sort((a, b) => (b.goals_for! - b.goals_against!) - (a.goals_for! - a.goals_against!))[0];
     return { season: s, r: record(list), best };
   });
@@ -72,7 +75,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Estadísticas" subtitle={<>Temporada <b>{season}</b> · {played.length} {plural(played.length, "partido jugado", "partidos jugados")} · {withReport} con acta</>}
+      <PageHeader title="Estadísticas" subtitle={<>Temporada <b>{season}</b> · {played.length} {plural(played.length, "partido jugado", "partidos jugados")} · {withReport} con acta{friendlies > 0 && <> · sin contar {friendlies} {plural(friendlies, "amistoso", "amistosos")}</>}</>}
         back={{ href: `/partidos?temporada=${ss}`, label: "Partidos" }} />
 
       {/* 4.48.0 · Ir a otra pantalla: entradas, como en Partidos y Plantilla (antes, botones blancos en la cabecera) */}

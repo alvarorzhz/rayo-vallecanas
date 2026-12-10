@@ -81,7 +81,7 @@ async function playerNames(supabase: DB, ids: string[]) {
 
 /** La realidad de la temporada: actas de los partidos jugados y el puesto final. */
 async function fetchReality(supabase: DB, c: Capsule): Promise<Reality> {
-  const { data: ms } = await supabase.from("matches").select("id, goals_for, goals_against, mvp_player_id").eq("season", c.season).eq("status", "played");
+  const { data: ms } = await supabase.from("matches").select("id, goals_for, goals_against, mvp_player_id").eq("season", c.season).eq("status", "played").neq("competition", "friendly");
   const ids = (ms ?? []).map((m) => m.id as string);
   const [{ data: apps }, { data: goals }] = ids.length
     ? await Promise.all([

@@ -36,7 +36,8 @@ export async function resolveScope(supabase: DB, slug: string | undefined, fallb
 /** Todo lo que hace falta para los resúmenes de un alcance: partidos jugados, actas, goles, convocatorias y porra. */
 export async function fetchSummaryData(supabase: DB, scope: Scope) {
   let q = supabase.from("matches").select("id, match_date, status, goals_for, goals_against, mvp_player_id, is_home, rival:rivals!inner(name)").eq("status", "played");
-  q = scope.kind === "season" ? q.eq("season", scope.season) : q.eq("league_competition", scope.competition);
+  // 4.59.4 · Los amistosos no cuentan en los resúmenes
+  q = scope.kind === "season" ? q.eq("season", scope.season).neq("competition", "friendly") : q.eq("league_competition", scope.competition);
   const { data: rows } = await q.order("match_date");
   const matches: SumMatch[] = (rows ?? []).map((m) => ({
     id: m.id as string, match_date: m.match_date as string, status: m.status as string, goals_for: m.goals_for as number | null, goals_against: m.goals_against as number | null,
