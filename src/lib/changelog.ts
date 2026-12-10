@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.59.2",
+    date: "2026-12-10",
+    title: "Vender papeletas, sin casilla de comunicaciones",
+    changes: [
+      { staff: "Al vender una papeleta ya no está la casilla «El comprador acepta recibir otras comunicaciones del club»: el club no manda nada aparte del justificante, así que sobraba. La política de privacidad lo dice así." },
+      { staff: "Sin SQL. buyers.marketing_consent se queda en la base de datos, pero la app siempre manda false (auditoría legal M6: el permiso no se podía demostrar)." },
+    ],
+  },
+  {
     version: "4.59.1",
     date: "2026-12-10",
     title: "Escudos sacados de una captura",
