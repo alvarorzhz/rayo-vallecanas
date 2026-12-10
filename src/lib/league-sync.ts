@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cleanStoredCrests, crestPath, prepareCrest } from "@/lib/crest-image";
 import { sendPush } from "@/lib/push";
 import { CLUB_NAME, hhmm, longDay } from "@/lib/matches";
 import { seasonOf } from "@/lib/finance";
@@ -293,8 +294,10 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
           if (!img.ok || !img.headers.get("content-type")?.startsWith("image/png")) continue;
           const buf = await img.arrayBuffer();
           if (buf.byteLength >= 1024 * 1024) continue;
-          const path = `${r!.id}/${Date.now()}.png`;
-          const up = await admin.storage.from("rival-crests").upload(path, buf, { contentType: "image/png", upsert: true });
+          // 4.59.0: sin el cuadrado de fondo, recortado y del mismo tamaño que los demás
+          const clean = await prepareCrest(buf);
+          const path = clean ? crestPath(r!.id) : `${r!.id}/${Date.now()}.png`;
+          const up = await admin.storage.from("rival-crests").upload(path, clean ?? buf, { contentType: "image/png", upsert: true });
           if (!up.error) {
             const url = admin.storage.from("rival-crests").getPublicUrl(path).data.publicUrl;
             logDbError(await admin.from("rivals").update({ crest_url: url }).eq("id", r!.id), "liga (escudo del rival)");
@@ -305,6 +308,13 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
         /* sin escudo: se pinta el genérico */
       }
     }
+  }
+
+  // ---- Escudos guardados antes de la 4.59.0 (o subidos a mano sin limpiar): se limpian ahora
+  try {
+    await cleanStoredCrests(admin);
+  } catch {
+    /* se intenta en la próxima sincronización */
   }
 
   // ---- Partidos

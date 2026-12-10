@@ -4,6 +4,7 @@ import { Bell, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { Crest } from "@/components/matches/crest";
+import { previewCrest } from "@/components/matches/crest-preview";
 import { COMPETITIONS, hhmm, CLUB_NAME, type Match, type Rival } from "@/lib/matches";
 import type { MatchState } from "@/app/(app)/partidos/actions";
 import { askConfirm } from "@/components/confirm-dialog";
@@ -208,7 +209,14 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
     return r;
   }, undefined);
   const [color, setColor] = useState(rival?.color ?? "#1D4ED8");
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ url: string; removed: boolean | null } | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [keepBg, setKeepBg] = useState(false);
+  const showPreview = async (f: File | null, keep: boolean) => {
+    if (!f) return setPreview(null);
+    const p = await previewCrest(f, keep);
+    setPreview(p ?? { url: URL.createObjectURL(f), removed: null });
+  };
   const [name, setName] = useState(rival?.name ?? "");
   const [short, setShort] = useState(rival?.short_name ?? "");
   return (
@@ -216,8 +224,14 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
       <div className="flex items-center gap-4">
         <div className="shrink-0">
           {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="" className="h-[57px] w-12 object-contain" />
+            <div className="flex gap-1" title="Así quedará sobre fondo claro y oscuro">
+              {["bg-white ring-1 ring-black/10", "bg-negro"].map((bg) => (
+                <div key={bg} className={`grid h-14 w-14 place-items-center rounded-lg ${bg}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={preview.url} alt="" className="h-11 w-11 object-contain" />
+                </div>
+              ))}
+            </div>
           ) : (
             <Crest rival={{ name: name || "Rival", short_name: short || null, color, crest_url: rival?.crest_url ?? null }} size={48} />
           )}
@@ -225,7 +239,17 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
         <div className="min-w-0 flex-1">
           <label className="label" htmlFor={`crest-${rival?.id ?? "new"}`}>Escudo (PNG, JPG o WebP, máx. 1 MB)</label>
           <input id={`crest-${rival?.id ?? "new"}`} name="crest" type="file" accept="image/png,image/jpeg,image/webp" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-negro file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
-            onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); }} />
+            onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); void showPreview(f, keepBg); }} />
+          {file && (
+            <>
+              <p className="mt-1 text-xs text-gray-500">
+                {preview?.removed === true ? "Le quitamos el fondo y lo recortamos para que se vea como los demás." : preview?.removed === false && !keepBg ? "No tiene fondo que quitar: solo se recorta." : "Se recorta para que se vea como los demás."}
+              </p>
+              <label className="mt-1 flex items-center gap-2 text-xs">
+                <input type="checkbox" name="keep_background" checked={keepBg} onChange={(e) => { setKeepBg(e.target.checked); void showPreview(file, e.target.checked); }} /> Dejar el fondo como está
+              </label>
+            </>
+          )}
           {rival?.crest_url && <label className="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="remove_crest" /> Quitar el escudo</label>}
         </div>
       </div>

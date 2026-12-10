@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.59.0",
+    date: "2026-12-10",
+    title: "Escudos de los rivales, sin fondo",
+    changes: [
+      "Los escudos de los rivales ya no salen dentro de un cuadrado blanco o negro: se les quita el fondo, se recortan y se ven todos del mismo tamaño.",
+      "Al subir a mano el escudo de un rival, ves cómo quedará sobre fondo claro y oscuro antes de guardarlo. Si no te gusta sin fondo, marca «Dejar el fondo como está».",
+      { staff: "Sin SQL. lib/crest-clean.ts (quita el fondo unido al borde si el marco es de un color, recorta y deja un cuadrado) se usa en el servidor con sharp (lib/crest-image.ts, PNG de 256-512 px) y en el móvil para la vista previa. Los escudos guardados antes se repasan solos en la siguiente sincronización con la liga (archivos «-limpio» / «-tal-cual»). El de Piza 1904 solo existe en 20 px en futormes: para verlo bien hay que subir uno mejor a mano." },
+    ],
+  },
+  {
     version: "4.58.0",
     date: "2026-12-09",
     title: "Los amistosos, con su propia portada",

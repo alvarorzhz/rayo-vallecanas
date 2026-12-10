@@ -9,6 +9,7 @@ import { sendPush } from "@/lib/push";
 import { resultNotice } from "@/lib/result-watch";
 import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/matches";
 import { logDbError, must } from "@/lib/db-result";
+import { crestPath, prepareCrest } from "@/lib/crest-image";
 
 export type MatchState = { error?: string; ok?: string } | undefined;
 
@@ -210,10 +211,13 @@ async function uploadCrest(supabase: Awaited<ReturnType<typeof createClient>>, i
   if (!(file instanceof File) || file.size === 0) return;
   if (!CREST_MIME.includes(file.type)) throw new Error("El escudo tiene que ser una imagen PNG, JPG o WebP");
   if (file.size > 1024 * 1024) throw new Error("El escudo pesa demasiado (máximo 1 MB)");
+  // 4.59.0: se le quita el fondo (salvo que se pida dejarlo), se recorta y se deja cuadrado en PNG
+  const keepBackground = f.get("keep_background") === "on";
+  const clean = await prepareCrest(await file.arrayBuffer(), { keepBackground });
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `${id}/${Date.now()}.${ext}`;
+  const path = clean ? crestPath(id, keepBackground) : `${id}/${Date.now()}.${ext}`;
   const { data: old } = await supabase.storage.from("rival-crests").list(id);
-  const { error } = await supabase.storage.from("rival-crests").upload(path, file, { contentType: file.type, upsert: true });
+  const { error } = await supabase.storage.from("rival-crests").upload(path, clean ?? file, { contentType: clean ? "image/png" : file.type, upsert: true });
   if (error) throw error;
   if (old?.length) await supabase.storage.from("rival-crests").remove(old.map((o) => `${id}/${o.name}`));
   const crest_url = supabase.storage.from("rival-crests").getPublicUrl(path).data.publicUrl;
