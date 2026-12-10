@@ -98,8 +98,8 @@ export default function PrivacyPage() {
             <li><b>Uso de la app:</b> el interés legítimo del club en mejorar la app y quitar lo que no se usa (art. 6.1.f). Puedes oponerte
               diciéndoselo a un gestor.</li>
             <li><b>Registro de operaciones económicas:</b> el interés legítimo en poder justificar las cuentas y evitar errores o fraudes (art. 6.1.f).</li>
-            <li><b>Otras comunicaciones del club</b> (avisos de futuras campañas, eventos…): solo si lo aceptas expresamente (art. 6.1.a).
-              El justificante de compra no implica ese permiso.</li>
+            <li><b>No enviamos publicidad:</b> los datos de quien compra lotería o rifas solo se usan para su compra (el justificante
+              y el sorteo), nunca para mandarle otras comunicaciones del club.</li>
           </ul>
         </S>
 
@@ -140,8 +140,7 @@ export default function PrivacyPage() {
 
         <S title="7. Tus derechos">
           <p>Puedes pedir en cualquier momento <b>acceder</b> a tus datos, <b>corregirlos</b>, <b>borrarlos</b>, <b>oponerte</b> o
-            <b> limitar</b> su uso, o recibirlos en un formato que puedas llevarte (<b>portabilidad</b>), {contacto}.
-            Si das permiso para recibir comunicaciones, puedes retirarlo cuando quieras.</p>
+            <b> limitar</b> su uso, o recibirlos en un formato que puedas llevarte (<b>portabilidad</b>), {contacto}.</p>
           <p>Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos
             (<a className="font-semibold text-rojo" href="https://www.aepd.es" target="_blank" rel="noopener">www.aepd.es</a>).</p>
         </S>

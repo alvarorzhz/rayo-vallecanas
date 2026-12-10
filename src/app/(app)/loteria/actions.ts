@@ -389,7 +389,7 @@ export async function registerSale(campaignId: string, _: ActionState, f: FormDa
       p_seller_id: str(f, "seller_id") || null,
       p_preferred_channel: channel === "email" || channel === "whatsapp" ? channel : null,
       p_notes: str(f, "notes") || null,
-      p_marketing_consent: f.get("marketing_consent") === "on",
+      p_marketing_consent: false,
     });
     if (error) throw error;
     saleId = (data as { id: string }).id;
