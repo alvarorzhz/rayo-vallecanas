@@ -11,6 +11,13 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.60.1",
+    date: "2026-12-10",
+    title: "Pequeños retoques",
+    quiet: true,
+    changes: ["Pequeños retoques de diseño."],
+  },
+  {
     version: "4.60.0",
     date: "2026-12-10",
     title: "Convocatoria por WhatsApp, uno a uno",
