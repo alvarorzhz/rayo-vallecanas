@@ -32,7 +32,7 @@ function leagueFacts(standings: Standings): GoalFacts["league"] {
 /** Lo que hace falta para medir los objetivos: partidos y plantilla de la temporada. */
 async function goalFacts(supabase: DB, season: string): Promise<GoalFacts> {
   const [{ data: ms }, { data: squad }] = await Promise.all([
-    supabase.from("matches").select("goals_for, goals_against, match_date, kickoff").eq("season", season).eq("status", "played")
+    supabase.from("matches").select("goals_for, goals_against, match_date, kickoff").eq("season", season).eq("status", "played").neq("competition", "friendly")
       .order("match_date").order("kickoff", { nullsFirst: true }),
     supabase.from("squad_members_full").select("status, apps").eq("season", season),
   ]);

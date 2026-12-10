@@ -73,7 +73,7 @@ export async function fetchPorra(supabase: DB, m: Pick<Match, "id" | "status" | 
 
 /** Clasificación de la porra de una temporada (solo partidos ya jugados). */
 export async function fetchPorraSeason(supabase: DB, season: string) {
-  const { data: matches } = await supabase.from("matches").select("id, status, goals_for, goals_against, match_date").eq("season", season).eq("status", "played");
+  const { data: matches } = await supabase.from("matches").select("id, status, goals_for, goals_against, match_date").eq("season", season).eq("status", "played").neq("competition", "friendly");
   const ids = (matches ?? []).map((m) => m.id as string);
   const { data: preds } = ids.length
     ? await supabase.from("match_predictions").select("match_id, user_id, goals_for, goals_against").in("match_id", ids).returns<Prediction[]>()

@@ -96,7 +96,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       .eq("player_id", id).eq("match.season", season).in("match.status", ["played", "cancelled"]).not("match.callup_published_at", "is", null)
       .returns<(Pick<Callup, "id" | "match_id" | "reply" | "reply_note"> & { match: MatchRow })[]>(),
     // Logros: goles por partido en toda su trayectoria (para el doblete y el hat-trick)
-    supabase.from("match_goals").select("match_id").eq("scorer_id", id).limit(2000),
+    supabase.from("match_goals").select("match_id, match:matches!inner(competition)").eq("scorer_id", id).neq("match.competition", "friendly").limit(2000),
     // Ciclo de amarillas de la liga actual (solo en la temporada en curso)
     member && season === seasonOf() && s.can("matches") ? fetchDiscipline(supabase, [id]) : Promise.resolve(null),
     canUsers
@@ -124,20 +124,23 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   const age = ageOf(contact?.birth_date);
 
   const log = (appsRes.data ?? []).sort((a, b) => b.match.match_date.localeCompare(a.match.match_date));
+  const officialPJ = log.filter((a) => a.match.competition !== "friendly").length;
+  const friendlyPJ = log.length - officialPJ;
   const playedIds = new Set(log.map((a) => a.match_id));
   const myGoals = (goalsRes.data ?? []).filter((g) => playedIds.has(g.match_id));
   const gOf = (mid: string) => myGoals.filter((g) => g.match_id === mid && g.scorer_id === id).length;
   const aOf = (mid: string) => myGoals.filter((g) => g.match_id === mid && g.assist_id === id).length;
   const callupLog = (callupRes.data ?? []).sort((a, b) => b.match.match_date.localeCompare(a.match.match_date))
     .map((c) => ({ ...c, played: c.match.status === "played" && c.match.report_saved_at ? playedIds.has(c.match_id) : null }));
-  const cRec = callupRecord(callupLog.filter((c) => c.match.status === "played"));
+  // 4.59.4 · Los amistosos se ven en las listas, pero no cuentan en el balance, las rachas ni los logros
+  const cRec = callupRecord(callupLog.filter((c) => c.match.status === "played" && c.match.competition !== "friendly"));
   const perMatch = new Map<string, number>();
   for (const g of careerRes.data ?? []) perMatch.set(g.match_id, (perMatch.get(g.match_id) ?? 0) + 1);
   const ach = achievements({ seasons, goalsPerMatch: [...perMatch.values()], line });
   // 4.20.0 · Rachas de la temporada (partidos y convocatorias, del más reciente al más antiguo)
   const streakList = streaks(
-    log.map((a) => ({ goals: gOf(a.match_id), yellows: a.yellows, red: a.red, goalkeeper: a.goalkeeper, conceded: a.conceded ?? 0, gf: a.match.goals_for, ga: a.match.goals_against })),
-    callupLog.filter((c) => c.match.status === "played").map((c) => c.reply),
+    log.filter((a) => a.match.competition !== "friendly").map((a) => ({ goals: gOf(a.match_id), yellows: a.yellows, red: a.red, goalkeeper: a.goalkeeper, conceded: a.conceded ?? 0, gf: a.match.goals_for, ga: a.match.goals_against })),
+    callupLog.filter((c) => c.match.status === "played" && c.match.competition !== "friendly").map((c) => c.reply),
     line === "GK",
   );
   const cycle = disc?.byPlayer.get(id) ?? null;
@@ -276,7 +279,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <div className="space-y-6">
           {(log.length > 0 || callupLog.length > 0) && (
             <FoldCard title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Partidos y convocatorias {season}</>}
-              meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{log.length} PJ</span>}>
+              meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{officialPJ} PJ{friendlyPJ > 0 && ` + ${friendlyPJ} amist.`}</span>}>
               <div className="space-y-5">
               {log.length > 0 && (
               <div>
@@ -289,7 +292,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                       <Link href={`/partidos/${m.id}`} prefetch={false} className="flex items-center gap-2 rounded-xl bg-gris px-2 py-1.5 text-sm transition hover:ring-1 hover:ring-rojo/40">
                         <OutcomeDot m={m} size="sm" />
                         <span className="w-20 shrink-0 text-xs text-negro/65">{shortDay(m.match_date)}</span>
-                        <span className="min-w-0 flex-1 truncate font-semibold">{m.is_home ? "vs" : "en"} {m.rival.name}</span>
+                        <span className="min-w-0 flex-1 truncate font-semibold">{m.is_home ? "vs" : "en"} {m.rival.name}{m.competition === "friendly" && <span className="font-normal text-negro/65"> · amistoso</span>}</span>
                         <span className="flex shrink-0 items-center gap-1 text-xs font-bold">
                           {g > 0 && <span title={`${g} goles`}>⚽{g > 1 ? `×${g}` : ""}</span>}
                           {as > 0 && <span title={`${as} asistencias`} className="rounded bg-sky-100 px-1 text-sky-800">A{as > 1 ? `×${as}` : ""}</span>}
@@ -310,7 +313,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-negro/65">Sus convocatorias · {callupLog.length}</h3>
               <p className="mb-3 text-sm text-negro/65">
                 Convocado <b className="text-negro">{callupLog.length} {callupLog.length === 1 ? "vez" : "veces"}</b>
-                {cRec.called > 0 && <> · dijo «Voy» en <b className="text-negro">{cRec.yes}</b> de {cRec.called} partidos jugados</>}
+                {cRec.called > 0 && <> · dijo «Voy» en <b className="text-negro">{cRec.yes}</b> de {cRec.called} partidos oficiales jugados</>}
                 {cRec.withReport > 0 && <> · jugó <b className="text-negro">{cRec.played}</b> de {cRec.withReport} con acta</>}
                 {cRec.pending > 0 && <> · sin contestar {cRec.pending}</>}
               </p>
@@ -322,7 +325,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                       <Link href={`/partidos/${m.id}#convocatoria`} prefetch={false} className="flex items-center gap-2 rounded-xl bg-gris px-2 py-1.5 text-sm transition hover:ring-1 hover:ring-rojo/40">
                         <OutcomeDot m={m} size="sm" />
                         <span className="w-20 shrink-0 text-xs text-negro/65">{shortDay(m.match_date)}</span>
-                        <span className="min-w-0 flex-1 truncate font-semibold">{m.is_home ? "vs" : "en"} {m.rival.name}{m.status === "cancelled" && <span className="font-normal text-negro/65"> · suspendido</span>}</span>
+                        <span className="min-w-0 flex-1 truncate font-semibold">{m.is_home ? "vs" : "en"} {m.rival.name}{m.competition === "friendly" && <span className="font-normal text-negro/65"> · amistoso</span>}{m.status === "cancelled" && <span className="font-normal text-negro/65"> · suspendido</span>}</span>
                         <span className="flex shrink-0 items-center gap-1">
                           <span className={`badge ${REPLY_TONE[c.reply]}`}>{REPLY_LABEL[c.reply]}</span>
                           {c.played !== null && <span className={`badge ${c.played ? "bg-green-100 text-green-800" : "bg-black/10 text-negro/70"}`}>{c.played ? "Jugó" : "No jugó"}</span>}
