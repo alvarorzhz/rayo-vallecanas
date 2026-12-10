@@ -21,6 +21,15 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.59.4",
+    date: "2026-12-10",
+    title: "Los amistosos, aparte de la temporada",
+    changes: [
+      "Los goles, partidos, asistencias, tarjetas, MVP y notas de los amistosos ya no se suman a las cifras de la temporada: ni en el cromo, ni en Estadísticas, ni en los logros, rachas, objetivos, resumen o porra. Cada amistoso se sigue viendo entero en su ficha.",
+      { staff: "Con SQL (20261210000360_amistosos_fuera). squad_members_full y rating_season descartan competition = 'friendly'; copa y torneo sí cuentan. En la app: Estadísticas, resumen y Wrapped, objetivos, porra de la temporada, cápsula, hitos y rachas/logros/balance de convocatorias de la ficha. En la ficha los amistosos siguen en la lista, marcados." },
+    ],
+  },
+  {
     version: "4.59.3",
     date: "2026-12-10",
     title: "Partidos jugados del cromo, como en las actas",

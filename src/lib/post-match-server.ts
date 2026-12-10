@@ -36,7 +36,7 @@ export async function fetchJornada(supabase: DB, m: MatchRow): Promise<Jornada |
 export async function fetchHitos(supabase: DB, m: MatchRow, report: ReportView | null): Promise<Hito[]> {
   if (m.status !== "played" || m.goals_for == null || m.goals_against == null) return [];
   const { data: played } = await supabase.from("matches").select("id, season, match_date, kickoff, goals_for, goals_against")
-    .eq("status", "played").not("goals_for", "is", null).not("goals_against", "is", null)
+    .eq("status", "played").neq("competition", "friendly").not("goals_for", "is", null).not("goals_against", "is", null)
     .order("match_date", { ascending: true }).order("kickoff", { ascending: true, nullsFirst: true })
     .returns<{ id: string; season: string; match_date: string; kickoff: string | null; goals_for: number; goals_against: number }[]>();
   const history: HitoGame[] = (played ?? []).map((g) => ({ id: g.id, season: g.season, gf: g.goals_for, ga: g.goals_against }));
