@@ -65,3 +65,19 @@ test("reconoce los escudos ya limpiados por el nombre del archivo", () => {
   assert.equal(crestIsProcessed("https://x/rival-crests/a/1733.png"), false);
   assert.equal(crestIsProcessed(null), false);
 });
+
+test("quita también un fondo en degradado (captura de pantalla con el escudo en un círculo)", () => {
+  const w = 60, h = 60;
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const inCircle = (x - 30) ** 2 + (y - 30) ** 2 < 22 ** 2;
+      const v = 40 + Math.max(0, x + y - 80); // oscuro, aclarándose hacia una esquina (de 40 a 78)
+      data.set(inCircle ? [255, 255, 255, 255] : [v, v, v + 5, 255], (y * w + x) * 4);
+    }
+  const r = removeBackground({ data, width: w, height: h });
+  assert.equal(r.removedBackground, true);
+  assert.equal(alphaAt(r, 0, 0), 0);
+  assert.equal(alphaAt(r, 59, 59), 0); // la esquina más clara del degradado también se va
+  assert.equal(alphaAt(r, 30, 30), 255);
+});
