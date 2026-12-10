@@ -286,10 +286,6 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
             Después de registrar la venta verás el botón <b>Abrir en WhatsApp</b>: se abrirá WhatsApp con el mensaje ya escrito y solo tendrás que pulsar enviar.
           </p>
         )}
-        <label className="flex items-start gap-2 text-sm text-negro/70">
-          <input type="checkbox" name="marketing_consent" className="mt-1" />
-          El comprador acepta recibir otras comunicaciones del club (opcional; el justificante se envía igualmente).
-        </label>
       </section>
 
       {(sellers?.length ?? 0) > 0 && (
