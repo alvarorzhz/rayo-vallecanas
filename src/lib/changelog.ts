@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.59.3",
+    date: "2026-12-10",
+    title: "Partidos jugados del cromo, como en las actas",
+    changes: [
+      "Los partidos jugados, goles y tarjetas del cromo y de los logros salen de las actas del equipo. Si un jugador aparece en el acta de la web de la liga pero no jugó, ya no se le cuenta el partido.",
+      { staff: "Con SQL (20261210000355_squad_stats_actas_mandan). squad_members_full solo suma lo que la web de la liga tenga de más si quedan partidos de liga jugados sin acta en la app, y los PJ añadidos nunca son más que esos partidos. Arregla a Valle (#22), que salía con 1 PJ porque la liga lo pone en su acta del 29 nov. Prueba en tests/db/squad-stats.test.ts." },
+    ],
+  },
+  {
     version: "4.59.2",
     date: "2026-12-10",
     title: "Vender papeletas, sin casilla de comunicaciones",
