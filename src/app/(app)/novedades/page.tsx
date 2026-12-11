@@ -1,9 +1,10 @@
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Search, X } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CHANGELOG, visibleChanges } from "@/lib/changelog";
 import { getSession } from "@/lib/session";
 import { fecha } from "@/lib/format";
-import { groupOlderReleases, RECENT_RELEASES } from "@/lib/novedades";
+import { groupOlderReleases, highlightParts, RECENT_RELEASES, searchReleases, searchWords } from "@/lib/novedades";
 
 export const metadata = { title: "Novedades" };
 
@@ -14,17 +15,61 @@ const BULLET = "relative pl-4 before:absolute before:left-0 before:top-[0.55em] 
  * tarjetas la página medía unos 68 000 px en el móvil y cada tarjeta llevaba su animación al hacer scroll: Safari del
  * iPhone se quedaba sin memoria y avisaba de que la página «ha fallado repetidamente».
  */
-export default async function NovedadesPage() {
-  const s = await getSession();
+/** 4.62.0 · Un texto con las palabras buscadas resaltadas. */
+function Hl({ text, words }: { text: string; words: string[] }) {
+  return <>{highlightParts(text, words).map((p, i) => (p.hit ? <mark key={i} className="rounded-sm bg-dorado/40 px-0.5 text-inherit">{p.text}</mark> : p.text))}</>;
+}
+
+export default async function NovedadesPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const [s, sp] = await Promise.all([getSession(), searchParams]);
+  const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q ?? "").trim().slice(0, 60);
+  const words = searchWords(q);
   const staff = s.profile.role !== "player";
   // A los jugadores no se les cuentan las cosas de gestión; la versión actual sale siempre (con lo que haya para ellos)
   const log = CHANGELOG.map((r) => ({ ...r, list: visibleChanges(r, staff) })).filter((r, i) => i === 0 || r.list.length > 0);
-  const recent = log.slice(0, RECENT_RELEASES);
-  const months = groupOlderReleases(log.slice(RECENT_RELEASES));
+  const found = words.length ? searchReleases(log, words) : null;
+  const recent = found ? [] : log.slice(0, RECENT_RELEASES);
+  const months = found ? [] : groupOlderReleases(log.slice(RECENT_RELEASES));
   return (
     <>
       <PageHeader title="Novedades" subtitle="Historial de versiones de la app" />
-      <ol className="relative mx-auto max-w-2xl space-y-4 pl-6 before:absolute before:bottom-4 before:left-[7px] before:top-4 before:w-0.5 before:bg-black/10 sm:pl-8">
+      {/* 4.62.0 · Buscador: formulario normal (GET ?q=), se busca en el servidor sin mandar el registro entero al móvil */}
+      <form role="search" action="/novedades" className="relative mx-auto mb-5 max-w-2xl">
+        <Search size={18} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-negro/45" />
+        <input type="search" name="q" defaultValue={q} maxLength={60} enterKeyHint="search" autoComplete="off"
+          aria-label="Buscar en las novedades" placeholder="Buscar: convocatoria, rifa…" className="input pl-10 pr-24 [&::-webkit-search-cancel-button]:appearance-none" />
+        <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
+          {q && (
+            <Link href="/novedades" aria-label="Quitar la búsqueda" className="grid h-8 w-8 place-items-center rounded-full text-negro/55 hover:bg-black/5"><X size={16} /></Link>
+          )}
+          <button type="submit" className="rounded-lg bg-negro px-3 py-1.5 text-xs font-bold text-white">Buscar</button>
+        </div>
+      </form>
+
+      {found && (
+        <section className="mx-auto max-w-2xl" aria-live="polite">
+          <p className="mb-3 text-sm text-negro/70">
+            {found.length === 0 ? <>Ninguna versión habla de «{q}». Prueba con otra palabra.</> : <>{found.length} {found.length === 1 ? "versión habla" : "versiones hablan"} de «{q}»{found.length > 60 ? "; salen las 60 más recientes" : ""}.</>}
+          </p>
+          {/* Sin .card ni .reveal: pueden ser muchas y se animarían todas al hacer scroll (4.45.2) */}
+          <ul className="divide-y divide-black/5 rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+            {found.slice(0, 60).map((r) => (
+              <li key={r.version} className="px-4 py-3">
+                <div className="mb-1.5 flex items-baseline gap-2 text-sm">
+                  <span className="badge shrink-0 -skew-x-[10deg] bg-negro px-2 font-mono text-xs not-italic text-white">v{r.version}</span>
+                  <span className="min-w-0 flex-1 font-semibold"><Hl text={r.title} words={words} /></span>
+                  <span className="shrink-0 text-xs text-negro/65">{fecha(r.date)}</span>
+                </div>
+                <ul className="space-y-1.5 text-sm text-negro/80">
+                  {(r.list.length ? r.list : ["Arreglos y mejoras por dentro."]).map((c) => <li key={c} className={BULLET}><Hl text={c} words={words} /></li>)}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <ol hidden={!!found} className="relative mx-auto max-w-2xl space-y-4 pl-6 before:absolute before:bottom-4 before:left-[7px] before:top-4 before:w-0.5 before:bg-black/10 sm:pl-8">
         {recent.map((r, i) => (
           <li key={r.version} className="relative">
             {/* Punto de la línea del tiempo: rojo y latiendo en la versión actual */}

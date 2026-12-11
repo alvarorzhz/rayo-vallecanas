@@ -11,3 +11,24 @@ test("las versiones anteriores se agrupan por tandas de diez, la más nueva prim
   assert.equal(g[1].dates, "23 nov – 30 nov");
   assert.equal(g[0].dates, "30 nov");
 });
+
+test("4.62.0 · el buscador encuentra sin tildes ni mayúsculas y pide todas las palabras", async () => {
+  const { searchWords, searchReleases, highlightParts } = await import("../novedades.ts");
+  const log = [
+    { version: "4.35.0", title: "Cumpleaños con más fiesta", list: ["Dedicatorias en la tarjeta de Inicio."] },
+    { version: "3.8.0", title: "Historial de convocatorias", list: ["Quién fue convocado y qué contestó."] },
+    { version: "3.1.0", title: "Convocatorias", list: ["Voy, Duda o No voy."] },
+  ];
+  assert.deepEqual(searchWords("  Cumpleaños  CUMPLEAÑOS "), ["cumpleanos"]);
+  assert.deepEqual(searchWords(""), []);
+  assert.deepEqual(searchReleases(log, []), []);
+  assert.deepEqual(searchReleases(log, searchWords("cumpleanos")).map((r) => r.version), ["4.35.0"]);
+  assert.deepEqual(searchReleases(log, searchWords("CONVOCATORIA")).map((r) => r.version), ["3.8.0", "3.1.0"]);
+  assert.deepEqual(searchReleases(log, searchWords("convocatoria historial")).map((r) => r.version), ["3.8.0"]);
+  assert.deepEqual(searchReleases(log, searchWords("v3.1")).map((r) => r.version), ["3.1.0"]);
+  assert.deepEqual(searchReleases(log, searchWords("quién")).map((r) => r.version), ["3.8.0"]);
+  assert.deepEqual(highlightParts("Cumpleaños con más fiesta", searchWords("cumpleanos mas")), [
+    { text: "Cumpleaños", hit: true }, { text: " con ", hit: false }, { text: "más", hit: true }, { text: " fiesta", hit: false },
+  ]);
+  assert.deepEqual(highlightParts("Sin nada", []), [{ text: "Sin nada", hit: false }]);
+});
