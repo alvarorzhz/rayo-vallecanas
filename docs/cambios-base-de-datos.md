@@ -29,6 +29,7 @@ Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas ig
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261211000370_club_founder.sql` | 4.61.0 | El impulsor del club: `profiles.is_founder` (uno solo, índice `profiles_one_founder`); `guard_founder` (nadie, ni él, le cambia perfil, acceso o baja; solo él sus datos; la marca solo con la clave de servicio), `guard_founder_permissions` (sin permisos a medida) y `club_founder()` para la insignia | Columna + disparadores + función nueva | Pendiente |
 | `20261210000355_squad_stats_actas_mandan.sql` | 4.59.3 | Los partidos del cromo salen de las actas: `squad_members_full` solo suma lo que la web de la liga tenga de más si quedan partidos de liga jugados sin acta en la app, y nunca más partidos jugados que esos | Solo la vista | 2026-12-10 |
 | `20261210000360_amistosos_fuera.sql` | 4.59.4 | Los amistosos no cuentan en las cifras de la temporada: `squad_members_full` y `rating_season` descartan `competition = 'friendly'` (copa y torneo sí cuentan) | Vista y función | 2026-12-10 |
 | `20261209000340_season_closed.sql` | 4.57.0 | Dar la temporada por terminada: `app_settings.season_closed` | Columna | 2026-12-09 |

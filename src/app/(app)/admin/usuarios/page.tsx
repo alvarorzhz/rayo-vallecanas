@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { PageHeader } from "@/components/ui";
 import { bandOf } from "@/components/admin-office";
 import { InviteForm } from "@/components/admin-forms";
+import { FounderBadge } from "@/components/founder-badge";
 import { inviteUser } from "./actions";
 
 export const metadata = { title: "Usuarios" };
@@ -15,7 +16,7 @@ export default async function UsersPage() {
   const supabase = await createClient();
   const [{ data: users }, defs] = await Promise.all([
     // 4.45.0 · Sin los vendedores sin acceso de Sorteos (un bar patrocinador…): no son usuarios de la app
-    supabase.from("profiles").select("id, full_name, email, phone, role, custom_role_id, active, avatar_url, created_at, removed_at").or("email.is.null,email.not.like.*@externos.invalid"),
+    supabase.from("profiles").select("id, full_name, email, phone, role, custom_role_id, active, avatar_url, created_at, removed_at, is_founder").or("email.is.null,email.not.like.*@externos.invalid"),
     fetchProfileDefs(supabase),
   ]);
   const byKey = new Map(defs.map((d) => [d.key, d]));
@@ -55,7 +56,8 @@ export default async function UsersPage() {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-bold group-hover:text-rojo">{u.full_name}</div>
                     <div className="truncate text-xs text-negro/65">{u.email}</div>
-                    <div className="mt-1 flex items-center gap-2">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      {u.is_founder && <FounderBadge />}
                       <span className={`badge ${bandOf(def?.base ?? u.role)}`}>{def?.name ?? u.role}</span>
                       <span className="text-[11px] font-bold uppercase tracking-wider text-negro/40">Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")}</span>
                     </div>

@@ -19,6 +19,7 @@ import { Avatar } from "@/components/avatar";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { Jersey } from "@/components/squad/jersey";
 import { Armband, FutCard, PositionChip } from "@/components/squad/player-card";
+import { FounderBadge } from "@/components/founder-badge";
 import { CreateAccessForm, DeletePlayerForm, LinkUserForm, MyContactForm, RetireForm } from "@/components/squad/squad-forms";
 import { PlayerDocs } from "@/components/squad/player-docs";
 import { FeeBar } from "@/components/squad/fee-bar";
@@ -78,7 +79,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   type HeldLot = Pick<MaterialLot, "id" | "item_id" | "qty" | "condition" | "size" | "number" | "lent_on"> & { item: HeldItem | HeldItem[] | null };
   // 4.21.1 · Todo lo demás se pide a la vez (antes iba de una en una: ~9 viajes seguidos a la base de datos)
   type GoalRow = { match_id: string; scorer_id: string | null; assist_id: string | null };
-  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes, suspMap] = await Promise.all([
+  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes, suspMap, founderRes] = await Promise.all([
     canPrivate ? supabase.from("player_private").select("*").eq("player_id", id).maybeSingle<PlayerPrivate>() : Promise.resolve({ data: null }),
     showDocs
       ? supabase.from("player_documents").select("*").eq("player_id", id).order("created_at", { ascending: false }).returns<PlayerDocument[]>()
@@ -113,7 +114,10 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       : Promise.resolve({ data: [] as HeldLot[] }),
     // 4.38.1 · Sanciones del comité apuntadas a mano
     fetchSuspensions(supabase, [id]),
+    // 4.61.0 · ¿Es el impulsor del club? (su insignia, debajo del nombre)
+    player.user_id ? supabase.rpc("club_founder") : Promise.resolve({ data: null }),
   ]);
+  const isFounder = !!player.user_id && founderRes.data === player.user_id;
   const held = (materialRes.data ?? []).map((l) => ({ ...l, item: Array.isArray(l.item) ? l.item[0] ?? null : l.item }))
     .sort((a, b) => (a.item?.name ?? "").localeCompare(b.item?.name ?? "", "es"));
 
@@ -204,6 +208,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               {shirtName(player)}
             </h1>
             <p className="mt-2 text-white/70">{fullName(player)}</p>
+            {isFounder && <FounderBadge full className="mt-3" />}
             {/* Perfil del jugador */}
             <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-4 gap-y-3 text-left sm:grid-cols-3">
               {[

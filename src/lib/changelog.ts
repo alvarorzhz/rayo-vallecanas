@@ -20,6 +20,17 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.61.0",
+    date: "2026-12-11",
+    title: "El impulsor del club y el modo ensayo",
+    changes: [
+      "Alvaro lleva ahora la insignia «Impulsor del club · Programador principal» en su ficha de jugador y en su perfil: es quien ha hecho esta app ⚡",
+      { staff: "Al impulsor del club no se le puede quitar de superadministrador, ni el acceso, ni los permisos, ni la contraseña, ni darle de baja: ni otro superadministrador ni él mismo. Solo él cambia su nombre, teléfono y foto (en Mi perfil). En Gestión → Personas lleva la chapa «Impulsor»." },
+      { staff: "Gestión → Control → Ensayo (solo superadministradores): prueba un aviso que solo te llega a ti, el bombo de la rifa con un número inventado, la gala del MVP y la pantalla de ¡GOOOL! con cualquier jugador. No se guarda nada ni le llega a nadie más." },
+      { staff: "Con SQL: profiles.is_founder (uno solo, índice único) con los disparadores guard_founder y guard_founder_permissions, y club_founder() para la insignia. La marca solo se pone o se quita desde el SQL Editor." },
+    ],
+  },
+  {
     version: "4.60.1",
     date: "2026-12-10",
     title: "Pequeños retoques",

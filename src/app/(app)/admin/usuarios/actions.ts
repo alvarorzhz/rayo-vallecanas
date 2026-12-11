@@ -153,8 +153,10 @@ export async function resetPassword(uid: string): Promise<ActionState> {
   const supabase = await createClient();
   const { data: allowed } = await supabase.rpc("has_perm", { p_module: "users", p_action: "update" });
   if (!allowed) return { error: "No tienes permiso para cambiar contraseñas" };
-  const { data: target } = await supabase.from("profiles").select("full_name, email, phone, role").eq("id", uid).single();
+  const { data: target } = await supabase.from("profiles").select("full_name, email, phone, role, is_founder").eq("id", uid).single();
   if (!target) return { error: "Usuario no encontrado" };
+  // 4.61.0 · Nadie se queda con la cuenta del impulsor del club (la contraseña se cambia con la clave de servicio)
+  if (target.is_founder) return { error: "Al impulsor del club no se le puede crear una contraseña provisional" };
   const { data: me } = await supabase.rpc("is_superadmin");
   if (target.role === "superadmin" && !me) return { error: "Solo un superadministrador puede cambiar la contraseña de otro superadministrador" };
   // 4.46.1 · Un gestor no puede quedarse con la cuenta de otro gestor (ni cambiarse aquí la suya)
