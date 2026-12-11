@@ -84,7 +84,7 @@ export default async function OfficeDesk() {
     folders.push({ href: "/admin/mandos", title: "Control", icon: ShieldCheck, tab: "var(--color-negro)", value: active7, unit: active7 === 1 ? "persona esta semana" : "personas esta semana",
       detail: `${todayLog?.count ?? 0} ${todayLog?.count === 1 ? "cambio" : "cambios"} hoy · última copia ${b ? fecha(b.created_at) : "nunca"}`,
       alert: touched || undefined,
-      parts: ["Mandos", "Salud", "Uso", "Auditoría", "Copia"] });
+      parts: ["Mandos", "Ensayo", "Salud", "Uso", "Auditoría", "Copia"] });
     // 4.39.0 · Tareas automáticas que fallaron o llevan demasiado sin correr (si ya hay registro)
     const runs = (cronRuns?.data ?? []) as Pick<CronRun, "job" | "started_at" | "ok">[];
     if (runs.length) {

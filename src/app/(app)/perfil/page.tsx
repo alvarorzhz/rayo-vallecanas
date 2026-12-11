@@ -12,6 +12,7 @@ import { fetchMyFee } from "@/lib/squad-queries";
 import { MyFeeCard } from "@/components/squad/my-fee";
 import { ChangePassword } from "@/components/change-password";
 import { CalendarSubscribe } from "@/components/calendar-subscribe";
+import { FounderBadge } from "@/components/founder-badge";
 
 export const metadata = { title: "Mi perfil" };
 
@@ -19,9 +20,10 @@ export default async function ProfilePage() {
   const s = await getSession();
   const p = s.profile;
   const supabase = await createClient();
-  const [{ data: player }, myFee] = await Promise.all([
+  const [{ data: player }, myFee, { data: founder }] = await Promise.all([
     s.can("squad") ? supabase.from("players").select("id").eq("user_id", s.user.id).maybeSingle() : Promise.resolve({ data: null }),
     fetchMyFee(s.user.id).catch(() => null),
+    supabase.rpc("club_founder"),
   ]);
   return (
     <>
@@ -32,6 +34,7 @@ export default async function ProfilePage() {
             <AvatarUpload name={p.full_name} url={p.avatar_url} upload={uploadAvatar} remove={removeAvatar} dark />
             <div className="sport mt-4 text-3xl leading-none font-black">{p.full_name}</div>
             <div className="mt-2 inline-flex -skew-x-[10deg] rounded bg-dorado px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-negro">{p.role_label}</div>
+            {founder === s.user.id && <div><FounderBadge full className="mt-3" /></div>}
           </div>
         </Hero>
         {player && (
