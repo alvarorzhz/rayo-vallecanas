@@ -18,6 +18,17 @@ test("el registro de versiones está en orden y sin repetidos", () => {
   assert.equal(APP_VERSION, CHANGELOG[0].version);
 });
 
+test("sin huecos en los números de versión", () => {
+  // Cada versión es la anterior + 1 en el parche, o la siguiente menor/mayor empezando en 0. Si un número se
+  // reservó y salió con otro, va una entrada «Mantenimiento interno» con quiet: true (como la 3.9.0).
+  const asc = [...CHANGELOG].reverse().map((r) => r.version.split(".").map(Number));
+  for (let i = 1; i < asc.length; i++) {
+    const [pa, pb, pc] = asc[i - 1], [a, b, c] = asc[i];
+    const ok = (a === pa && b === pb && c === pc + 1) || (a === pa && b === pb + 1 && c === 0) || (a === pa + 1 && b === 0 && c === 0);
+    assert.ok(ok, `hueco entre ${asc[i - 1].join(".")} y ${asc[i].join(".")}: añade las versiones que faltan`);
+  }
+});
+
 test("quien está al día no ve ningún aviso", () => {
   assert.equal(releaseToAnnounce("3.0.0", [r("3.0.0"), r("2.0.0")]), null);
 });

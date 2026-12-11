@@ -220,6 +220,13 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.49.0",
+    date: "2026-12-03",
+    title: "Mantenimiento interno",
+    quiet: true,
+    changes: ["Mantenimiento interno, sin cambios a la vista.", { staff: "Número reservado para «Más vida en la app», que salió como 4.50.0 porque otro cambio cogió la 4.49.1 antes." }],
+  },
+  {
     version: "4.48.0",
     date: "2026-12-03",
     title: "Cada cosa en su sitio",
@@ -642,6 +649,13 @@ export const CHANGELOG: Release[] = [
     title: "Pequeños retoques",
     quiet: true,
     changes: ["Pequeños retoques de diseño."],
+  },
+  {
+    version: "4.33.0",
+    date: "2026-11-29",
+    title: "Mantenimiento interno",
+    quiet: true,
+    changes: ["Mantenimiento interno, sin cambios a la vista.", { staff: "Número reservado para «Cumpleaños con más fiesta», que salió como 4.35.0." }],
   },
   {
     version: "4.32.5",
@@ -1752,6 +1766,13 @@ export const CHANGELOG: Release[] = [
       "Si no hay conexión, la convocatoria ya está cerrada o el aviso es de hace días, te lo dice y al tocarlo se abre el partido para contestar.",
       "Para «Duda» o para dejar una nota, sigue siendo desde la app.",
     ],
+  },
+  {
+    version: "3.9.0",
+    date: "2026-11-08",
+    title: "Mantenimiento interno",
+    quiet: true,
+    changes: ["Mantenimiento interno, sin cambios a la vista.", { staff: "Número reservado mientras salían varias versiones a la vez, que no llegó a usarse." }],
   },
   {
     version: "3.8.0",
