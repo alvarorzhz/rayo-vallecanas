@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.62.0",
+    date: "2026-12-11",
+    title: "Buscador en Novedades",
+    changes: [
+      "En Novedades hay un buscador: escribe una palabra (convocatoria, rifa, cumpleaños…) y salen todas las versiones que hablan de ello, con la palabra resaltada. Da igual poner tildes o mayúsculas, y si escribes varias palabras salen las versiones que tienen todas.",
+      { staff: "Sin SQL. Se busca en el servidor (/novedades?q=), sin mandar el registro entero al móvil; como mucho 60 resultados y sin tarjetas animadas (4.45.2). Los jugadores solo encuentran lo que ya ven en Novedades." },
+    ],
+  },
+  {
     version: "4.60.1",
     date: "2026-12-10",
     title: "Pequeños retoques",
