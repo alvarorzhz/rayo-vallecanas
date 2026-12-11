@@ -7,6 +7,7 @@ import { bandOf } from "@/components/admin-office";
 import { RemoveMemberForm, ResetPasswordForm, UserEditForm } from "@/components/admin-forms";
 import { removeMember, resetPassword, setUserAccess, updateUser } from "../actions";
 import { Lock, LockOpen, UserX } from "lucide-react";
+import { FounderBadge } from "@/components/founder-badge";
 import { EDITABLE_MODULES, fetchProfileDefs, profileKey } from "@/lib/roles";
 
 export const metadata = { title: "Usuario" };
@@ -25,7 +26,9 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
   const removed = Boolean(profile.removed_at);
   // 4.46.1 · A un gestor solo lo cambia el superadministrador, y nadie salvo él se cambia a sí mismo el perfil o los permisos
   const lockedForMe = !isSuper && (profile.role === "admin" || profile.role === "superadmin" || uid === s.user.id);
-  const canEdit = !removed && s.can("users", "update") && !lockedForMe;
+  // 4.61.0 · Al impulsor del club no lo toca nadie (ni él mismo aquí: su nombre y foto, en Mi perfil)
+  const founder = Boolean(profile.is_founder);
+  const canEdit = !removed && s.can("users", "update") && !lockedForMe && !founder;
   // 4.30.7 · Dar de baja borrando sus datos: quien puede borrar usuarios (de serie, solo el superadmin)
   const canRemove = canEdit && s.can("users", "delete") && uid !== s.user.id;
   const def = defs.find((d) => d.key === profileKey(profile));
@@ -48,6 +51,7 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
               <span className={`badge ${band}`}>{def?.name ?? profile.role}</span>
               {profile.phone && <span>{profile.phone}</span>}
             </div>
+            {founder && <FounderBadge full className="mt-2.5" />}
           </div>
           <span key={String(profile.active)} className={`ink-stamp absolute bottom-3 right-4 text-sm sm:bottom-auto sm:top-1/2 sm:-mt-3.5 ${profile.active ? "text-green-700" : "text-rojo"}`}>
             {removed ? <><UserX size={14} /> De baja</> : profile.active ? <><LockOpen size={14} /> Acceso habilitado</> : <><Lock size={14} /> Sin acceso</>}
@@ -84,8 +88,10 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
             </button>
           </form>
         )}
-        {uid === s.user.id && <p className="text-xs text-negro/65">Es tu propio usuario: no puedes deshabilitarlo.</p>}
-        {!removed && uid !== s.user.id && lockedForMe && s.can("users", "update") && (
+        {founder ? (
+          <p className="text-xs text-negro/65">Es el impulsor del club: nadie puede quitarle de superadministrador, cambiar su acceso, sus permisos o su contraseña, ni darle de baja.{uid === s.user.id && " Tu nombre, teléfono y foto se cambian en Mi perfil."}</p>
+        ) : uid === s.user.id && <p className="text-xs text-negro/65">Es tu propio usuario: no puedes deshabilitarlo.</p>}
+        {!removed && !founder && uid !== s.user.id && lockedForMe && s.can("users", "update") && (
           <p className="text-xs text-negro/65">Solo un superadministrador puede cambiar el perfil, el acceso o la contraseña de {profile.role === "admin" ? "un gestor" : "un superadministrador"}.</p>
         )}
         {canEdit && uid !== s.user.id && profile.active && (
