@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.64.1",
+    date: "2026-12-12",
+    title: "El mantenimiento se ve desde la entrada",
+    changes: [
+      "Con la app en mantenimiento, la pantalla de entrar ya lo dice: «Estamos de obras», con el mensaje del club y la hora a la que vuelve, en vez del formulario de siempre.",
+      { staff: "Sin SQL. El formulario sigue debajo, plegado en «Acceso del administrador», para que el superadministrador pueda entrar y apagar el mantenimiento; si entra otro, va a /mantenimiento como hasta ahora. El login no se guarda en la copia del móvil (public/sw.js), así que el aviso sale y se quita al momento." },
+    ],
+  },
+  {
     version: "4.64.0",
     date: "2026-12-12",
     title: "El bombo lo canta Don Rayo",
