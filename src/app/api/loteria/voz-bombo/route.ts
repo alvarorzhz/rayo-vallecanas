@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ensureBomboVoice, readBomboVoice } from "@/lib/bombo-voice-server";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 180; // 4.64.3 · la voz de Don Rayo puede tardar hasta ~2,5 min
 
 /**
  * 4.64.0 · Dónde está la voz de Don Rayo para el bombo (y qué trozo es cada pieza). Si aún no existe, se
