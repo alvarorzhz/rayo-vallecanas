@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.64.4",
+    date: "2026-12-12",
+    title: "Escudo del rival, también mientras carga",
+    changes: [
+      "El escudo del rival ya no se queda en blanco si tarda en cargar (pasaba en la portada de la crónica de La Voz): mientras llega se ve su escudo con las siglas, y si no llega se vuelve a pedir.",
+      { staff: "Sin SQL. Crest: el genérico va debajo hasta que la imagen carga (onLoad); a los 5 s sin cargar se pide otra vez con ?r=1; si falla dos veces se queda el genérico. En iPhone una petición colgada no da error, por eso el arreglo de la 4.63.1 (solo onError) no bastaba." },
+    ],
+  },
+  {
     version: "4.64.3",
     date: "2026-12-12",
     title: "Don Rayo vuelve a tener voz",
