@@ -22,6 +22,15 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.63.2",
+    date: "2026-12-12",
+    title: "La barra de abajo ya no se sube",
+    changes: [
+      "La barra de abajo del móvil (Inicio, Partidos, Plantilla…) ya no se queda a media pantalla después de escribir con el teclado: se queda pegada al borde, también en la app instalada en el iPhone.",
+      { staff: "Sin SQL. Tras cerrar el teclado, iOS a veces sigue dando visualViewport.height con el teclado descontado (fallo de WebKit); la barra se lo creía y subía ~350 px. Ahora, sin estar escribiendo, solo sube como mucho 100 px (barra de Safari) y nunca en la app instalada; bajar cuando flota (4.12.1) sigue igual. Cuenta en src/lib/nav-anchor.ts con sus pruebas." },
+    ],
+  },
+  {
     version: "4.63.1",
     date: "2026-12-12",
     title: "Escudo del rival, nunca vacío",
