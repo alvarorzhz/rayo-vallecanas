@@ -1,3 +1,5 @@
+import { normalizeSearch } from "./search.ts";
+
 /** 4.45.2 · Cuántas versiones salen enteras en Novedades; el resto va plegado por tandas. */
 export const RECENT_RELEASES = 8;
 
@@ -29,14 +31,8 @@ export function groupOlderReleases<T extends { version: string; date: string }>(
   return out;
 }
 
-/** 4.62.0 · Texto sin tildes ni mayúsculas, para que «convocatoria» encuentre «Convocatoria» y «cumpleanos» encuentre «cumpleaños». */
-export const normalizeSearch = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-/** 4.62.0 · Las palabras que se buscan (sin tildes, sin repetir, como mucho 6 y 60 letras en total). */
-export function searchWords(q: string | null | undefined): string[] {
-  const words = normalizeSearch((q ?? "").slice(0, 60)).split(/\s+/).filter(Boolean);
-  return [...new Set(words)].slice(0, 6);
-}
+// 4.63.0 · normalizeSearch y searchWords pasan a src/lib/search.ts (los usan más buscadores)
+export { normalizeSearch, searchWords } from "./search.ts";
 
 /**
  * 4.62.0 · Buscador de Novedades: versiones donde salen todas las palabras (en el número, el título o lo que cambió),

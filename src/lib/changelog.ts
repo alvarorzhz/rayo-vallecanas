@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.63.0",
+    date: "2026-12-12",
+    title: "Buscadores sin tildes",
+    changes: [
+      "En la Plantilla da igual poner tildes o mayúsculas al buscar: «jose» encuentra a José. Si escribes un número sale ese dorsal justo (el 7, no el 17), y con varias palabras salen los que tienen todas.",
+      { staff: "Sorteos → Ventas: una sola caja busca a la vez por comprador, vendedor, número (o participación) y referencia, sin tildes ni mayúsculas. «jose 42» encuentra la venta de José con el número 42; «42» solo también encuentra la referencia que acaba en 0042." },
+      { staff: "Sorteos → Números: la búsqueda mira en todos los números, no solo en el bloque que estás viendo, sin tildes, y dice cuántos ha encontrado. Un número suelto es ese número justo; con 6 cifras o más busca también el teléfono." },
+      { staff: "Gestión → Usuarios tiene buscador: nombre, apodo, dorsal, correo, teléfono, perfil o nº de ficha (también «sin acceso»). Busca también entre los dados de baja." },
+      { staff: "Con SQL: extensión unaccent, search_text() y lottery_sales_search() (security invoker: cada uno solo encuentra las ventas que ya veía). Lo común de los buscadores pasa a src/lib/search.ts." },
+    ],
+  },
+  {
     version: "4.62.0",
     date: "2026-12-11",
     title: "Buscador en Novedades",

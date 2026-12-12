@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
+import { matchesWordsOrNumber, searchWords } from "@/lib/search";
+import { seasonOf } from "@/lib/finance";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchProfileDefs, profileKey } from "@/lib/roles";
@@ -11,13 +14,22 @@ import { inviteUser } from "./actions";
 
 export const metadata = { title: "Usuarios" };
 
-export default async function UsersPage() {
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const s = await requirePerm("users", "read");
   const supabase = await createClient();
-  const [{ data: users }, defs] = await Promise.all([
+  // 4.63.0 · Buscador: nombre, apodo, dorsal, correo, teléfono, perfil o nº de ficha, sin tildes ni mayúsculas
+  const q = ((await searchParams).q ?? "").trim().slice(0, 60);
+  const words = searchWords(q);
+  const [{ data: users }, defs, shirts] = await Promise.all([
     // 4.45.0 · Sin los vendedores sin acceso de Sorteos (un bar patrocinador…): no son usuarios de la app
     supabase.from("profiles").select("id, full_name, email, phone, role, custom_role_id, active, avatar_url, created_at, removed_at, is_founder").or("email.is.null,email.not.like.*@externos.invalid"),
     fetchProfileDefs(supabase),
+    // Apodo y dorsal de esta temporada de quien tiene ficha de jugador (solo al buscar: la lista normal no los usa)
+    words.length
+      ? supabase.from("squad_members_full").select("number, player:players!inner(user_id, nickname)").eq("season", seasonOf())
+        .then((r) => new Map(((r.data ?? []) as unknown as { number: number | null; player: { user_id: string | null; nickname: string | null } }[])
+          .filter((m) => m.player.user_id).map((m) => [m.player.user_id!, m])))
+      : Promise.resolve(new Map<string, { number: number | null; player: { nickname: string | null } }>()),
   ]);
   const byKey = new Map(defs.map((d) => [d.key, d]));
   // 4.20.2 · Nº de ficha por orden de alta: no cambia al dar de alta a otra persona
@@ -25,8 +37,13 @@ export default async function UsersPage() {
   const ordered = [...(users ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
   const fileNo = new Map(ordered.map((u, i) => [u.id, i + 1]));
   // 4.30.7 · Los dados de baja (datos borrados) van aparte, al final, con su nº de ficha de siempre
-  const current = ordered.filter((u) => !u.removed_at);
-  const gone = ordered.filter((u) => u.removed_at);
+  const found = (u: (typeof ordered)[number]) => {
+    const shirt = shirts.get(u.id);
+    const ficha = String(fileNo.get(u.id) ?? 0).padStart(3, "0");
+    return matchesWordsOrNumber(words, shirt?.number, [u.full_name, shirt?.player.nickname, u.email, `ficha ${ficha}`, byKey.get(profileKey(u))?.name, u.active ? "" : "sin acceso"], [u.phone]);
+  };
+  const current = ordered.filter((u) => !u.removed_at && found(u));
+  const gone = ordered.filter((u) => u.removed_at && found(u));
   const profiles = defs.filter((d) => d.key !== "superadmin" || s.profile.role === "superadmin")
     .map(({ key, name, base, perms }) => ({ key, name, base, perms }));
 
@@ -42,6 +59,16 @@ export default async function UsersPage() {
           <p className="mb-4 text-sm text-negro/65">Elige cómo le das acceso. Lo más sencillo es la contraseña provisional.</p>
           <InviteForm action={inviteUser} profiles={profiles} />
         </section>
+      )}
+      <form action="/admin/usuarios" role="search" className="relative mb-4 sm:max-w-sm">
+        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-negro/60" />
+        <input name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Buscar nombre, apodo, dorsal, teléfono…" aria-label="Buscar persona" className="input pl-9" />
+      </form>
+      {words.length > 0 && (
+        <p className="mb-3 text-sm text-negro/65" aria-live="polite">
+          {current.length + gone.length === 1 ? "1 persona" : `${current.length + gone.length} personas`} ·{" "}
+          <Link href="/admin/usuarios" className="font-semibold text-rojo">Quitar búsqueda</Link>
+        </p>
       )}
       {/* Fichero de carnets del club: uno por persona */}
       <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -70,7 +97,7 @@ export default async function UsersPage() {
         })}
       </ul>
       {gone.length > 0 && (
-        <details className="mt-8">
+        <details className="mt-8" open={words.length > 0}>
           <summary className="cursor-pointer text-sm font-bold text-negro/60">Dados de baja ({gone.length})</summary>
           <p className="mt-1 text-xs text-negro/65">Sus datos personales se borraron. Sus ventas y apuntes siguen a nombre de «Antiguo miembro».</p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
