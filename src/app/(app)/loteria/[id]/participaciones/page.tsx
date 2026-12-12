@@ -1,3 +1,4 @@
+import { matchesWordsOrNumber, searchWords } from "@/lib/search";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/session";
@@ -30,12 +31,13 @@ export default async function SharesPage({ params, searchParams }: { params: Pro
   const raffle = c.kind === "raffle";
   const view = v === "lista" || v === "cuadricula" ? v : raffle ? "lista" : "cuadricula";
   const title = raffle ? "Números" : "Participaciones";
-  let shares = await fetchNumbers(supabase, id, { from, to: from + BLOCK - 1 });
-  const term = (q ?? "").trim().toLowerCase();
-  if (term) {
-    shares = shares.filter((sh) =>
-      [String(sh.share_number), sh.buyer_name, sh.seller_name, sh.reference, sh.buyer_phone].some((x) => x?.toLowerCase().includes(term)),
-    );
+  // 4.63.0 · Al buscar se mira en todos los números, no solo en el bloque que se está viendo, y sin tildes ni
+  // mayúsculas («jose» encuentra a José). Un número suelto es ese número justo (con 6 cifras o más, también el teléfono).
+  const term = (q ?? "").trim().slice(0, 60);
+  const words = searchWords(term);
+  let shares = await fetchNumbers(supabase, id, words.length ? {} : { from, to: from + BLOCK - 1 });
+  if (words.length) {
+    shares = shares.filter((sh) => matchesWordsOrNumber(words, sh.share_number, [sh.buyer_name, sh.seller_name, sh.reference], [sh.buyer_phone]));
   }
   const link = (p: Record<string, string | number | undefined>) => {
     const sp = new URLSearchParams();
@@ -63,7 +65,7 @@ export default async function SharesPage({ params, searchParams }: { params: Pro
           <form className="flex gap-2">
             <input type="hidden" name="v" value={view} />
             <input type="hidden" name="b" value={block} />
-            <input name="q" defaultValue={term} className="input py-1.5" placeholder="Buscar número, comprador o vendedor" />
+            <input name="q" defaultValue={term} className="input py-1.5" type="search" enterKeyHint="search" placeholder="Buscar número, comprador o vendedor" aria-label="Buscar número, comprador o vendedor" />
           </form>
         </div>
         <div className="mb-3 flex flex-wrap gap-3 text-xs">
@@ -71,7 +73,13 @@ export default async function SharesPage({ params, searchParams }: { params: Pro
             <span key={k} className="flex items-center gap-1"><span className={`inline-block h-3 w-3 rounded ${TONE[k]}`} /> {l}</span>
           ))}
         </div>
-        {blocks > 1 && (
+        {words.length > 0 && (
+          <p className="mb-3 text-sm text-negro/65" aria-live="polite">
+            {shares.length === 1 ? "1 resultado" : `${shares.length} resultados`} en {raffle ? "todos los números" : "todas las participaciones"} ·{" "}
+            <Link href={link({ q: undefined })} className="font-semibold text-rojo">Quitar búsqueda</Link>
+          </p>
+        )}
+        {blocks > 1 && !words.length && (
           <div className="mb-3 flex flex-wrap gap-1">
             {Array.from({ length: blocks }, (_, i) => (
               <Link key={i} href={link({ b: i + 1 })} className={`badge px-2 py-1 ${block === i + 1 ? "tab-on bg-negro text-white" : "bg-gris"}`}>

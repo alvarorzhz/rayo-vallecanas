@@ -2,26 +2,57 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SaleRow } from "@/components/lottery/sales-table";
 
-/** Ventas con nombre del comprador y del vendedor (RLS limita lo que cada uno ve). */
+const SALE_COLUMNS = "id, reference, quantity, total_cents, paid_cents, payment_status, created_at, seller_id, buyer:buyers!inner(full_name)";
+
+/**
+ * Ventas con nombre del comprador y del vendedor (RLS limita lo que cada uno ve).
+ * 4.63.0 · Con `q` busca la base de datos (lottery_sales_search): referencia, comprador, vendedor y números de la venta
+ * a la vez, sin tildes ni mayúsculas. Antes era o la referencia (con cifras) o el comprador, y «Jose» no daba con «José».
+ */
 export async function fetchSales(
   supabase: SupabaseClient,
   opts: { campaignId?: string; sellerId?: string; status?: string; q?: string; limit?: number; offset?: number },
 ) {
-  let q = supabase
-    .from("lottery_sales")
-    .select("id, reference, quantity, total_cents, paid_cents, payment_status, created_at, seller_id, buyer:buyers!inner(full_name)", { count: "exact" })
-    .order("created_at", { ascending: false });
-  if (opts.campaignId) q = q.eq("campaign_id", opts.campaignId);
-  if (opts.sellerId) q = q.eq("seller_id", opts.sellerId);
-  if (opts.status) q = q.eq("payment_status", opts.status);
-  if (opts.q) {
-    const term = opts.q.replace(/[%,()]/g, " ").trim();
-    // Con cifras se busca por referencia; si no, por nombre del comprador
-    if (term) q = /\d/.test(term) ? q.ilike("reference", `%${term}%`) : q.ilike("buyer.full_name", `%${term}%`);
-  }
+  const limit = opts.limit ?? 50;
   const from = opts.offset ?? 0;
-  q = q.range(from, from + (opts.limit ?? 50) - 1);
-  const { data, count } = await q;
+  const term = (opts.q ?? "").trim().slice(0, 60);
+  let data: unknown[] | null;
+  let count: number | null;
+  if (term && opts.campaignId) {
+    const { data: hits, error } = await supabase.rpc("lottery_sales_search", {
+      p_campaign_id: opts.campaignId,
+      p_q: term,
+      p_status: opts.status || null,
+      p_seller_id: opts.sellerId || null,
+      p_limit: limit,
+      p_offset: from,
+    });
+    if (error) throw error;
+    const found = (hits ?? []) as { id: string; total: number }[];
+    count = found.length ? Number(found[0].total) : 0;
+    if (!found.length) {
+      // Pasada la última página no vuelve ninguna fila (ni el total): se cuenta aparte para que el paginador no se pierda
+      if (from > 0) {
+        const { data: all } = await supabase.rpc("lottery_sales_search", { p_campaign_id: opts.campaignId, p_q: term, p_status: opts.status || null, p_seller_id: opts.sellerId || null, p_limit: 1, p_offset: 0 });
+        count = Number((all as { total: number }[] | null)?.[0]?.total ?? 0);
+      }
+      data = [];
+    } else {
+      const order = new Map(found.map((h, i) => [h.id, i]));
+      const res = await supabase.from("lottery_sales").select(SALE_COLUMNS).in("id", found.map((h) => h.id));
+      data = ((res.data ?? []) as { id: string }[]).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+    }
+  } else {
+    let q = supabase
+      .from("lottery_sales")
+      .select(SALE_COLUMNS, { count: "exact" })
+      .order("created_at", { ascending: false });
+    if (opts.campaignId) q = q.eq("campaign_id", opts.campaignId);
+    if (opts.sellerId) q = q.eq("seller_id", opts.sellerId);
+    if (opts.status) q = q.eq("payment_status", opts.status);
+    q = q.range(from, from + limit - 1);
+    ({ data, count } = await q);
+  }
   const rows = (data ?? []) as unknown as (SaleRow & { seller_id: string })[];
 
   const ids = [...new Set(rows.map((r) => r.seller_id))];

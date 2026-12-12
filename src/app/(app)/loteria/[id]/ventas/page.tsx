@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { requirePerm } from "@/lib/session";
@@ -48,7 +49,7 @@ export default async function SalesPage({
         actions={<a href={`/api/loteria/${id}/export`} className="btn-ghost"><Download size={16} /> Exportar Excel</a>}
       />
       <form className="card mb-4 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
-        <input name="q" defaultValue={sp.q} className="input" placeholder="Buscar por comprador o referencia" />
+        <input name="q" type="search" enterKeyHint="search" defaultValue={sp.q} maxLength={60} className="input" placeholder={c.kind === "raffle" ? "Buscar comprador, vendedor, número o referencia" : "Buscar comprador, vendedor, participación o referencia"} aria-label="Buscar ventas" />
         <select name="estado" defaultValue={sp.estado ?? ""} className="input" aria-label="Estado del cobro">
           <option value="">Todos los pagos</option>
           <option value="pending">Pendiente</option>
@@ -62,6 +63,12 @@ export default async function SalesPage({
         </select>
         <button className="btn-dark">Filtrar</button>
       </form>
+      {sp.q?.trim() && (
+        <p className="mb-3 text-sm text-negro/65" aria-live="polite">
+          {count === 1 ? "1 venta" : `${count} ventas`} con «{sp.q.trim().slice(0, 60)}» ·{" "}
+          <Link href={`?${new URLSearchParams(Object.entries({ estado: sp.estado, vendedor: sp.vendedor }).filter(([, v]) => v) as [string, string][])}`} className="font-semibold text-rojo">Quitar búsqueda</Link>
+        </p>
+      )}
       <div className="card">
         {rows.length ? <SalesTable rows={rows} unit={c.kind === "raffle" ? "núm." : "part."} /> : <Empty art="flag" title="El linier no ve nada">No hay ventas con estos filtros.</Empty>}
         <Pager page={page} pageSize={PAGE} total={count} href={qs} />

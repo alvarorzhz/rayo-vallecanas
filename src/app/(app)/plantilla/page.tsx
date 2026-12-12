@@ -1,3 +1,4 @@
+import { matchesWordsOrNumber, searchWords } from "@/lib/search";
 import Link from "next/link";
 import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, Plus, Search, Shirt } from "lucide-react";
 import { requirePerm } from "@/lib/session";
@@ -36,7 +37,8 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
   const view = sp.vista === "campo" || sp.vista === "lista" ? sp.vista : "cromos";
   const line = lineFromSlug(sp.linea);
   const status = sp.estado === "todos" ? "all" : statusFromSlug(sp.estado);
-  const q = (sp.q ?? "").trim().toLowerCase();
+  // 4.63.0 · Sin tildes ni mayúsculas, y con varias palabras tienen que salir todas («jose 7»); un número es el dorsal justo
+  const words = searchWords(sp.q);
   const order = orderFromSlug(sp.orden);
 
   const canPrivate = s.can("squad_private", "read");
@@ -71,7 +73,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
     (r) =>
       (status === "all" ? true : status ? r.status === status : r.status !== "left") &&
       (!line || lineOf(r.position) === line) &&
-      (!q || `${fullName(r.player)} ${r.player.nickname ?? ""} ${r.number ?? ""}`.toLowerCase().includes(q)),
+      matchesWordsOrNumber(words, r.number, [fullName(r.player), r.player.nickname]),
   ), order);
 
   const link = (p: Partial<SP>) => {
