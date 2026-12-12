@@ -46,7 +46,7 @@ export async function ensureBirthdayGreeting(playerId: string, year: number): Pr
     logDbError(await admin.from("birthday_greetings").update({ text }).eq("player_id", playerId).eq("year", year), "felicitación (texto)");
   }
 
-  const v = await speakWithGemini(speechScript(text, "birthday"));
+  const v = await speakWithGemini(speechScript(text, "birthday"), { budgetMs: 100_000 });
   if (!v.pcm) return "error";
   const rate = rateOf(v.mime);
   const samples = new Int16Array(v.pcm.buffer, v.pcm.byteOffset, Math.floor(v.pcm.byteLength / 2));

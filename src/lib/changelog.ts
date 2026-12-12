@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.64.3",
+    date: "2026-12-12",
+    title: "Don Rayo vuelve a tener voz",
+    changes: [
+      "La rueda de prensa de Don Rayo en el post partido vuelve a grabar su voz: ya no se queda en «sin respuesta a tiempo» ni tira de la voz del móvil.",
+      "Grabarla puede tardar entre 15 segundos y un minuto: no cierres la pantalla mientras tanto.",
+      { staff: "Sin SQL. Google ha dejado gemini-3.1-flash-tts-preview como «legacy» y no contestaba en 40 s (dos fallos en producción a las 19:20); además el reintento con el modelo de reserva nunca llegaba a lanzarse porque se acababan los 50 s. Ahora la voz va primero con gemini-3.8-flash-tts (gratis) por la API de Interactions, con el texto al pie de la letra y la forma de hablar en speech_metadata.style (src/lib/tts-script.ts parte los guiones de siempre; antes 3.8 leía las notas en voz alta); luego 3.8 Flash-Lite TTS y por último 3.1. Hasta 150 s en total (60/45/40 s por modelo) y maxDuration 180 en la crónica y en la voz del bombo. Vale también para la previa, el cumpleaños y el bombo. Prueba sin guardar nada: /api/voz-prueba, solo desde la dirección protegida del despliegue (rayo-vallecanas-xxxx-alvaro-cc85.vercel.app); en la pública da 404." },
+    ],
+  },
+  {
     version: "4.64.2",
     date: "2026-12-12",
     title: "El MVP lo vota todo el equipo",

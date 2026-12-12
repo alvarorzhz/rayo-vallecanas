@@ -18,7 +18,7 @@ import { reactNews, removePress, savePressText, setNewsPublic, voicePress, write
 import { BoardMessage } from "@/components/board-message";
 
 // Escribir la rueda de prensa y ponerle voz llama a Gemini dos veces: hasta un minuto
-export const maxDuration = 60;
+export const maxDuration = 180; // 4.64.3 · la voz de Don Rayo puede tardar hasta ~2,5 min
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;

@@ -35,7 +35,7 @@ export function PressDesk({ id, text, voiced, write, save, voice, remove }: {
     const w = await write(id);
     if (w.error || !w.text) { setError(w.error ?? "No se pudo"); return; }
     setDraft(w.text);
-    setStep("Poniéndole voz (unos 15 segundos)…");
+    setStep("Poniéndole voz (suele tardar entre 15 segundos y un minuto; no cierres la pantalla)…");
     const v = await voice(id);
     if (v.error) setError(v.error);
   });
@@ -46,7 +46,7 @@ export function PressDesk({ id, text, voiced, write, save, voice, remove }: {
       const s = await save(id, draft);
       if (s.error) { setError(s.error); return; }
     }
-    setStep("Poniéndole voz (unos 15 segundos)…");
+    setStep("Poniéndole voz (suele tardar entre 15 segundos y un minuto; no cierres la pantalla)…");
     const v = await voice(id);
     if (v.error) setError(v.error);
   });

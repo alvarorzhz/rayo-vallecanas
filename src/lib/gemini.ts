@@ -1,4 +1,5 @@
 import "server-only";
+import { findAudio, splitSpeechScript } from "./tts-script.ts";
 
 /**
  * Redacción con la IA gratuita de Google (Gemini, plan gratis de AI Studio).
@@ -147,55 +148,94 @@ export async function askGemini(prompt: string, opts: { temperature?: number; ma
 
 // ------------------------------------------------------------------ Voz (4.27.0, Don Rayo)
 /**
- * Voces de Gemini (plan gratis, en pruebas). Probado el 19-11-2026 con una clave gratis real:
- *  · 3.1 Flash TTS hace caso a las notas de dirección del guion y da ~26 s de voz en ~10 s.
- *  · 3.8 Flash TTS lee en voz alta también las instrucciones: no sirve con este guion.
- * El plan gratis da pocas voces al día (unas 15): se crea una vez por rueda de prensa y se guarda.
+ * Voces de Gemini (plan gratis). Historia:
+ *  · 19-11-2026: 3.1 Flash TTS hacía caso a las notas de dirección del guion y daba ~26 s de voz en ~10 s.
+ *  · 12-12-2026 (4.64.3): Google marca 3.1 Flash TTS como «legacy» y deja de contestar en 40 s (dos fallos seguidos en
+ *    producción). Los nuevos son 3.8 Flash TTS y 3.8 Flash-Lite TTS (gratis), por la API de Interactions: el texto se
+ *    lee AL PIE DE LA LETRA y la forma de hablar va aparte, en `speech_metadata.style`. Por eso 3.8 «leía las
+ *    instrucciones» cuando se le mandaba el guion entero: ahora el guion se parte con `splitSpeechScript`.
+ * El plan gratis da pocas voces al día: se crea una vez por rueda de prensa y se guarda.
  */
-export const TTS_MODELS = () => ["gemini-3.1-flash-tts-preview", process.env.GEMINI_TTS_MODEL?.trim(), "gemini-2.5-flash-preview-tts"].filter((m): m is string => !!m);
-/** Voz grave y con poso (la del vídeo de ejemplo que eligió Alvaro). */
+export const TTS_MODELS = () => [
+  "gemini-3.8-flash-tts",
+  process.env.GEMINI_TTS_MODEL?.trim(),
+  "gemini-3.8-flash-lite-tts",
+  "gemini-3.1-flash-tts-preview",
+].filter((m): m is string => !!m);
+/** Voz grave y con poso (la del vídeo de ejemplo que eligió Alvaro). En la lista de 3.8 sigue como «Gravelly». */
 export const TTS_VOICE = "Algenib";
+/** Los modelos antiguos (3.1, 2.5) van por generateContent con el guion entero; los nuevos, por Interactions. */
+export const legacyTts = (model: string) => /-(2\.5|3\.[0-1])-/.test(model);
+/** Lo que se espera a cada modelo. El bueno tarda más en voces largas; si no llega, el lite y el antiguo. */
+const ttsTryMs = (model: string) => (legacyTts(model) ? 40_000 : /lite/.test(model) ? 45_000 : 60_000);
 
-export type SpeechResult = { pcm: Uint8Array; mime: string; error?: undefined } | { pcm?: undefined; error: string };
+export type SpeechResult = { pcm: Uint8Array; mime: string; model?: string; error?: undefined } | { pcm?: undefined; error: string };
 
-export async function speakWithGemini(script: string): Promise<SpeechResult> {
+type Fetched = { pcm: Uint8Array; mime: string } | { detail: string; status?: number };
+
+async function ttsRequest(model: string, script: string, key: string, ms: number): Promise<Fetched> {
+  const base = process.env.GEMINI_BASE_URL?.trim() || "https://generativelanguage.googleapis.com";
+  const legacy = legacyTts(model);
+  const s = splitSpeechScript(script);
+  const res = await fetch(legacy ? `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent` : `${base}/v1beta/interactions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify(legacy
+      ? {
+          contents: [{ role: "user", parts: [{ text: script }] }],
+          generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
+        }
+      : {
+          model,
+          store: false,
+          input: [{ type: "user_input", content: [{ type: "text", text: s.transcript, annotations: [{ type: "speech_metadata", style: s.style }] }] }],
+          response_format: { type: "audio", mime_type: "audio/l16", sample_rate: 24000 },
+          generation_config: { speech_config: [{ voice: TTS_VOICE }] },
+        }),
+    signal: AbortSignal.timeout(ms),
+    cache: "no-store",
+  });
+  if (!res.ok) return { detail: await why(res), status: res.status };
+  const data = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[] } | null;
+  if (legacy) {
+    const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
+    return part?.data ? { pcm: new Uint8Array(Buffer.from(part.data, "base64")), mime: part.mimeType ?? "audio/L16;rate=24000" } : { detail: "sin audio" };
+  }
+  const audio = findAudio(data);
+  if (!audio) return { detail: "sin audio" };
+  let pcm = new Uint8Array(Buffer.from(audio.data, "base64"));
+  // Por si devuelve WAV aunque se pida PCM: fuera la cabecera RIFF de 44 bytes
+  if (pcm.length > 44 && Buffer.from(pcm.subarray(0, 4)).toString("latin1") === "RIFF") pcm = pcm.subarray(44);
+  return { pcm, mime: "audio/L16;rate=24000" };
+}
+
+export async function speakWithGemini(script: string, opts: { budgetMs?: number; only?: string } = {}): Promise<SpeechResult> {
   const key = cleanKey(process.env.GEMINI_API_KEY);
   if (!key) return { error: "Falta la clave de Gemini en Vercel (GEMINI_API_KEY)." };
+  const budget = opts.budgetMs ?? 150_000;
   const start = Date.now();
   const trail: string[] = [];
   let quota = false;
-  for (const model of [...new Set(TTS_MODELS())]) {
-    const left = 50_000 - (Date.now() - start);
-    if (left < 10_000) break;
+  for (const model of opts.only ? [opts.only] : [...new Set(TTS_MODELS())]) {
+    const left = budget - (Date.now() - start);
+    if (left < 15_000) break;
+    const t0 = Date.now();
     try {
-      const res = await fetch(`${process.env.GEMINI_BASE_URL?.trim() || "https://generativelanguage.googleapis.com"}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: script }] }],
-          generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
-        }),
-        signal: AbortSignal.timeout(Math.min(left, 40_000)),
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        const detail = await why(res);
-        console.error(`[gemini-tts] ${model}: ${detail}`);
-        trail.push(`${model}: ${detail}`);
-        if (res.status === 429) quota = true;
-        if (res.status === 401 || /API key (not valid|expired)|API_KEY_INVALID/i.test(detail)) return { error: "Google no acepta la clave de Gemini. Revisa GEMINI_API_KEY en Vercel." };
-        continue;
+      const r = await ttsRequest(model, script, key, Math.min(left, ttsTryMs(model)));
+      if ("pcm" in r) {
+        console.log(`[gemini-tts] ${model}: ${r.pcm.byteLength} bytes en ${Math.round((Date.now() - t0) / 1000)} s`);
+        return { ...r, model };
       }
-      const data = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[] } | null;
-      const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-      if (part?.data) return { pcm: new Uint8Array(Buffer.from(part.data, "base64")), mime: part.mimeType ?? "audio/L16;rate=24000" };
-      trail.push(`${model}: sin audio`);
+      console.error(`[gemini-tts] ${model}: ${r.detail}`);
+      trail.push(`${model}: ${r.detail}`);
+      if (r.status === 429) quota = true;
+      if (r.status === 401 || /API key (not valid|expired)|API_KEY_INVALID/i.test(r.detail)) return { error: "Google no acepta la clave de Gemini. Revisa GEMINI_API_KEY en Vercel." };
     } catch (e) {
       const err = e as Error;
-      console.error(`[gemini-tts] ${model}: ${err.name} ${err.message}`);
+      console.error(`[gemini-tts] ${model}: ${err.name} ${err.message} (${Math.round((Date.now() - t0) / 1000)} s)`);
       trail.push(`${model}: ${err.name === "TimeoutError" ? "sin respuesta a tiempo" : "sin conexión"}`);
     }
   }
-  const head = quota ? "Se han gastado las voces gratis de hoy. Mañana se puede volver a crear; mientras, Don Rayo habla con la voz del móvil." : "No se ha podido crear la voz de Don Rayo. Mientras, habla con la voz del móvil.";
+  const head = quota && trail.every((t) => /\b429\b/.test(t)) ? "Se han gastado las voces gratis de hoy. Mañana se puede volver a crear; mientras, Don Rayo habla con la voz del móvil." : "No se ha podido crear la voz de Don Rayo. Mientras, habla con la voz del móvil.";
   return { error: trail.length ? `${head} (Detalle: ${trail.join(" · ")})` : head };
 }
