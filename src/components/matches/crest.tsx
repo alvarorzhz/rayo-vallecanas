@@ -1,14 +1,27 @@
+"use client";
+import { useState } from "react";
 import { rivalColor, rivalShort, type Rival } from "@/lib/matches";
 
-/** Escudo del rival (el suyo o uno genérico con sus siglas) o el nuestro. */
+/**
+ * Escudo del rival (el suyo o uno genérico con sus siglas) o el nuestro.
+ * 4.63.1 · Si la imagen no llega (p. ej. una pantalla guardada que apunta a un escudo ya sustituido), sale el
+ * genérico con sus siglas en vez de un hueco vacío.
+ */
 export function Crest({ rival, us = false, size = 48, className = "" }: { rival?: Pick<Rival, "name" | "short_name" | "color" | "crest_url"> | null; us?: boolean; size?: number; className?: string }) {
   if (us || !rival) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src="/escudo.png" alt="" width={size} height={Math.round(size * 1.19)} style={{ width: size, height: size * 1.19 }} className={`object-contain drop-shadow-lg ${className}`} />;
   }
-  if (rival.crest_url) {
+  return <RivalCrest rival={rival} size={size} className={className} />;
+}
+
+function RivalCrest({ rival, size, className }: { rival: Pick<Rival, "name" | "short_name" | "color" | "crest_url">; size: number; className: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (rival.crest_url && failed !== rival.crest_url) {
+    const src = rival.crest_url;
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={rival.crest_url} alt="" width={size} height={size} style={{ width: size, height: size * 1.19 }} className={`object-contain drop-shadow-lg ${className}`} />;
+    return <img src={src} alt="" width={size} height={size} style={{ width: size, height: size * 1.19 }} className={`object-contain drop-shadow-lg ${className}`}
+      ref={(el) => { if (el?.complete && el.naturalWidth === 0) setFailed(src); }} onError={() => setFailed(src)} />;
   }
   const c = rivalColor(rival);
   return (

@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.63.1",
+    date: "2026-12-12",
+    title: "Escudo del rival, nunca vacío",
+    changes: [
+      "Si al abrir la app el escudo del rival no llega a cargar, sale su escudo genérico con las siglas en vez de un hueco vacío.",
+      { staff: "Sin SQL. Crest pasa a componente de cliente: si la imagen falla (onError o ya rota al hidratar) pinta el genérico. Pasaba con la apertura rápida (4.56.0): la copia guardada de Inicio apuntaba al archivo del escudo antes de limpiarlo (4.59.0), que ya se había borrado." },
+    ],
+  },
+  {
     version: "4.63.0",
     date: "2026-12-12",
     title: "Buscadores sin tildes",
