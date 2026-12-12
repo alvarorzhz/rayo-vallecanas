@@ -7,6 +7,7 @@ import { BoardIcon, CoinsIcon, CrestIcon, KitIcon, MatchdayIcon, TicketIcon } fr
 import { signOut } from "@/app/login/actions";
 import { Avatar } from "@/components/avatar";
 import { CrestEgg } from "@/components/easter-eggs";
+import { anchorShift } from "@/lib/nav-anchor";
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; soon?: boolean; mobile?: boolean; also?: string[]; not?: string[] };
 
@@ -138,6 +139,7 @@ function isTyping(el: Element | null) {
  * con el teclado abierto, justo después de cerrarlo o mientras la barra de Safari se encoge.
  * Aquí se mide dónde termina de verdad lo visible (visualViewport) y se corrige el hueco.
  * Mientras se escribe con el teclado la barra se esconde, como en las apps nativas.
+ * 4.63.2 · La cuenta va en lib/nav-anchor.ts: ya no sube la barra a media pantalla si iOS se queda con la altura del teclado.
  */
 function useAnchorToScreenBottom(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -146,17 +148,20 @@ function useAnchorToScreenBottom(ref: React.RefObject<HTMLElement | null>) {
     if (!nav || !vv) return;
     let shift = 0;
     let raf = 0;
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
     const place = () => {
       raf = 0;
-      const keyboard = isTyping(document.activeElement) && window.innerHeight - vv.height > 120;
+      const { keyboard, shift: next } = anchorShift({
+        innerHeight: window.innerHeight,
+        vvHeight: vv.height,
+        vvOffsetTop: vv.offsetTop,
+        vvScale: vv.scale,
+        typing: isTyping(document.activeElement),
+        standalone,
+        naturalBottom: nav.getBoundingClientRect().bottom - shift,
+      });
       if (keyboard !== (nav.dataset.keyboard === "1")) nav.dataset.keyboard = keyboard ? "1" : "";
-      // Con zoom de pellizco o con el teclado no se toca: la barra va escondida o sigue a la página
-      let next = 0;
-      if (!keyboard && vv.scale < 1.01) {
-        const natural = nav.getBoundingClientRect().bottom - shift;
-        const gap = Math.round(vv.offsetTop + vv.height - natural);
-        if (Math.abs(gap) >= 1 && Math.abs(gap) < 400) next = gap;
-      }
       if (next !== shift) {
         shift = next;
         nav.style.translate = shift ? `0 ${shift}px` : "";
