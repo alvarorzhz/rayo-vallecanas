@@ -40,7 +40,7 @@ export function RatingsSection({ m, board, mvp, pool }: { m: MatchRow; board: Ra
           <h2 className="flex items-center gap-2"><span aria-hidden className="sport rounded-md bg-negro px-1.5 text-sm font-black italic text-dorado">7,5</span> Notas del partido</h2>
           <span className="badge bg-gris text-negro"><Clock size={12} /> {timeLeft(mvp.closes_at)}</span>
         </div>
-        <p className="text-sm text-negro/65">Pon nota del 1 al 10 a los que jugaron. Al cerrar la votación del MVP salen las medias de los 3 mejores.</p>
+        <p className="text-sm text-negro/65">Pon nota del 1 al 10 a los que jugaron, aunque tú no jugaras. Al cerrar la votación del MVP salen las medias de los 3 mejores.</p>
         <RatingPad players={players} initial={board.mine} action={rateMatchPlayer.bind(null, m.id)} />
         <div className="text-xs text-negro/65">{meta}</div>
       </section>
