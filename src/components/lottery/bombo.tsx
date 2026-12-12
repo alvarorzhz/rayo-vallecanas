@@ -3,14 +3,20 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import { Sparkles, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { Confetti } from "@/components/matches/matchday-fx";
-import { locutorOn, locutorSupported, narrate, setLocutor, stopLocutor, subscribeLocutor, unlockLocutor } from "@/components/matches/locutor";
-import { bomboCalls, padNumber } from "@/lib/lottery/winner";
+import { locutorOn, locutorSupported, setLocutor, subscribeLocutor, unlockLocutor } from "@/components/matches/locutor";
+import { bomboSpeaker, loadBomboVoice, prefetchBomboVoice, type BomboSpeaker } from "@/components/lottery/bombo-voice";
+import { padNumber } from "@/lib/lottery/winner";
+import { bomboCalls, bomboSequence } from "@/lib/lottery/bombo-voice";
 
-/** Momentos del bombo (ms desde que empieza). */
-const T_DROP = 2600;   // deja de girar y cae la bola
-const T_OPEN = 3700;   // la bola se abre y empiezan a salir las cifras
-const T_DIGIT = 1300;  // 4.51.0 · cada cifra gira y se queda fija, una detrás de otra
-const doneAt = (digits: number) => T_OPEN + digits * T_DIGIT + 250;
+/**
+ * Momentos del bombo (ms). 4.64.0 · Son lo MÍNIMO que dura cada paso: si la voz tarda más, el bombo la espera
+ * (antes iba con reloj fijo y la última cifra se cortaba con el anuncio del número).
+ */
+const T_DROP = 2600;   // gira y luego cae la bola
+const T_BALL = 1100;   // la bola cae y se abre
+const T_ORD = 500;     // «Tercera cifra…» mientras la cifra gira
+const T_DIGIT = 800;   // la cifra se queda fija
+const T_BREATH = 250;  // respiro entre cifra y cifra
 
 /** Marca de «acabo de sortear»: la pone el botón y la lee el recuadro del ganador al cargar. */
 export const bomboFlag = (campaignId: string) => `rv-bombo:${campaignId}`;
@@ -34,7 +40,8 @@ type Props = {
 
 /**
  * El bombo de la rifa: gira con las bolas dentro, se para, cae la bola y las cifras del número
- * salen una a una (4.51.0), con el locutor cantándolas si el sonido está puesto.
+ * salen una a una (4.51.0), con el locutor cantándolas si el sonido está puesto. 4.64.0 · Canta Don Rayo
+ * (voz grabada) y cada paso espera a que acabe la frase anterior.
  * Se salta tocando la pantalla.
  */
 function BomboShow({ number, total, buyer, seller, campaign, sold = !!buyer, onClose }: Props & { onClose: () => void }) {
@@ -47,22 +54,64 @@ function BomboShow({ number, total, buyer, seller, campaign, sold = !!buyer, onC
   const stage = useRef<HTMLDivElement>(null);
   const sound = useSyncExternalStore(subscribeLocutor, locutorOn, () => false);
 
+  const run = useRef(0);
+  const speaker = useRef<BomboSpeaker | null>(null);
+
   const clear = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; };
 
+  /** Fin: el número entero en grande y el locutor lo canta (cuando haya acabado lo anterior). */
+  const finish = useCallback((who: BomboSpeaker | null) => {
+    clear();
+    setLocked(digits.length);
+    setPhase("done");
+    const me = run.current;
+    void (async () => {
+      // Saltado antes de caer la bola: si el audio de Don Rayo ya está (o llega enseguida), canta él
+      const s = who ?? bomboSpeaker(await Promise.race([loadBomboVoice(), new Promise<null>((r) => setTimeout(() => r(null), 300))]));
+      if (run.current !== me) return;
+      speaker.current = s;
+      await s.say(bomboSequence(number, total, sold).end, bomboCalls(number, total, sold).end, { cheer: sold });
+    })();
+  }, [number, total, sold, digits.length]);
+
   useEffect(() => {
-    const calls = bomboCalls(number, total, sold);
+    const counter = run;
+    const me = ++counter.current;
+    const live = () => counter.current === me;
+    const wait = (ms: number) => new Promise<void>((r) => { timers.current.push(setTimeout(r, ms)); });
+    const ready = loadBomboVoice();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setLocked(digits.length); setPhase("done"); void narrate(calls.end, false); return;
+      void ready.then((v) => { if (live()) finish(bomboSpeaker(v)); });
+      return () => { counter.current++; clear(); speaker.current?.stop(); };
     }
-    const at = (ms: number, f: () => void) => timers.current.push(setTimeout(f, ms));
-    at(T_DROP, () => { setPhase("drop"); void narrate(calls.start, false); });
-    at(T_OPEN, () => {
+    const seq = bomboSequence(number, total, sold);
+    const calls = bomboCalls(number, total, sold);
+    void (async () => {
+      await wait(T_DROP);
+      if (!live()) return;
+      // Si el audio de Don Rayo ha llegado mientras giraba, canta él; si no, la voz del móvil
+      const v = await Promise.race([ready, wait(300).then(() => null)]);
+      if (!live()) return;
+      const s = bomboSpeaker(v);
+      speaker.current = s;
+      setPhase("drop");
+      await Promise.all([s.say(seq.start, calls.start), wait(T_BALL)]);
+      if (!live()) return;
       setPhase("open");
       timers.current.push(setInterval(() => setRoll(String(Math.floor(Math.random() * 10))), 70));
-    });
-    digits.forEach((_, i) => at(T_OPEN + (i + 1) * T_DIGIT, () => { setLocked(i + 1); if (calls.digits[i]) void narrate([calls.digits[i]], false); }));
-    at(doneAt(digits.length), () => { clear(); setLocked(digits.length); setPhase("done"); void narrate(calls.end, sold); });
-    return () => { clear(); stopLocutor(); };
+      for (let i = 0; i < seq.digits.length; i++) {
+        await Promise.all([s.say([seq.digits[i].ord], [calls.digits[i].ord]), wait(T_ORD)]);
+        if (!live()) return;
+        setLocked(i + 1);
+        await Promise.all([s.say([seq.digits[i].digit], [calls.digits[i].digit]), wait(T_DIGIT)]);
+        if (!live()) return;
+        await wait(T_BREATH);
+        if (!live()) return;
+      }
+      if (!seq.digits.length) await wait(T_ORD + T_DIGIT);
+      if (live()) finish(s);
+    })();
+    return () => { counter.current++; clear(); speaker.current?.stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [number, total, sold]);
 
@@ -75,11 +124,11 @@ function BomboShow({ number, total, buyer, seller, campaign, sold = !!buyer, onC
 
   const skip = useCallback(() => {
     if (phase === "done") return;
-    clear();
-    setLocked(digits.length);
-    setPhase("done");
-    void narrate(bomboCalls(number, total, sold).end, sold);
-  }, [phase, number, total, sold, digits.length]);
+    run.current++;
+    const s = speaker.current;
+    s?.stop();
+    finish(s);
+  }, [phase, finish]);
   const toggleSound = () => {
     unlockLocutor();
     setLocutor(!sound);
@@ -186,6 +235,8 @@ function BomboShow({ number, total, buyer, seller, campaign, sold = !!buyer, onC
  */
 export function BomboReplay({ campaignId, className = "btn-dark", label = "Ver el bombo", ...props }: Props & { campaignId: string; className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
+  // 4.64.0 · Pregunta ya por la voz de Don Rayo (y la descarga): así está lista cuando caiga la bola
+  useEffect(() => { void prefetchBomboVoice(); }, []);
   useEffect(() => {
     try {
       if (sessionStorage.getItem(bomboFlag(campaignId))) {

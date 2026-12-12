@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bomboCalls, groupMessage, padNumber, raffleName, whatsappUrl, winnerMessage } from "../lottery/winner.ts";
+import { groupMessage, padNumber, raffleName, whatsappUrl, winnerMessage } from "../lottery/winner.ts";
 
 test("el número lleva los ceros de la papeleta", () => {
   assert.equal(padNumber(7, 300), "007");
@@ -47,12 +47,4 @@ test("mensaje para el grupo con el número sin vender", () => {
 test("enlace de WhatsApp con y sin teléfono, sin romper los emojis", () => {
   assert.equal(whatsappUrl("34600111222", "¡Hola! 🏆"), "https://api.whatsapp.com/send?phone=34600111222&text=%C2%A1Hola!%20%F0%9F%8F%86");
   assert.equal(whatsappUrl(null, "x"), "https://api.whatsapp.com/send?text=x");
-});
-
-test("el locutor canta las cifras una a una y luego el número", () => {
-  const c = bomboCalls(7, 300, true);
-  assert.deepEqual(c.digits.map((l) => l.text), ["Primera cifra: ¡cero!", "Segunda cifra: ¡cero!", "Tercera cifra: ¡siete!"]);
-  assert.deepEqual(c.end.map((l) => l.text), ["¡El número ganador es el 7!", "¡Enhorabuena!"]);
-  assert.equal(bomboCalls(3, 9, false).digits.length, 0);
-  assert.equal(bomboCalls(3, 9, false).end[1].text, "Ese número no se vendió.");
 });

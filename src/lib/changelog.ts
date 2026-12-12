@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.64.0",
+    date: "2026-12-12",
+    title: "El bombo lo canta Don Rayo",
+    changes: [
+      "El bombo de la rifa lo canta ahora Don Rayo, con su voz de las ruedas de prensa: «¡Atención, que sale la bola!», «Primera cifra…», cada cifra justo cuando se queda fija y al final el número entero. Ya no suena a robot.",
+      "Cada frase espera a que acabe la anterior: la última cifra ya no se pisa con el anuncio del número ganador. Si se toca para saltar, se calla lo que estuviera diciendo y canta el número.",
+      "Si la voz de Don Rayo aún no está lista, canta la voz del móvil, pero eligiendo la más natural que tenga y sin forzar el tono.",
+      { staff: "Sin SQL. La voz se graba una sola vez para todas las rifas (2 voces de Gemini gratis) la primera vez que alguien abre el bombo, Sorteos → sortear o Ensayo, y se guarda en el almacén de Don Rayo (news-press/bombo/v1/voz.wav) con dónde empieza cada pieza. Para oírla antes del 6 de enero: Gestión → Control → Ensayo → «Ensayar el bombo» (la primera vez puede salir aún la voz del móvil; a los pocos segundos ya está)." },
+    ],
+  },
+  {
     version: "4.63.1",
     date: "2026-12-12",
     title: "Escudo del rival, nunca vacío",

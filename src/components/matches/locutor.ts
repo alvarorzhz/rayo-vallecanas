@@ -64,10 +64,35 @@ export function unlockLocutor() {
 // ── Voz ──
 function spanishVoice(): SpeechSynthesisVoice | null {
   const vs = synth()?.getVoices() ?? [];
-  const es = vs.filter((v) => v.lang?.toLowerCase().startsWith("es"));
+  const es = vs.filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith("es"));
+  // 4.64.0 · Las voces «naturales» y «mejoradas» antes que las de serie, y las robóticas (eSpeak, «compact») al final
   const score = (v: SpeechSynthesisVoice) =>
-    (v.lang.toLowerCase() === "es-es" ? 4 : 0) + (/google|natural|neural|premium|enhanced|mejorad/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
+    (v.lang.toLowerCase().replace("_", "-") === "es-es" ? 4 : 0) + (/natural|neural|premium|enhanced|mejorad|online/i.test(v.name) ? 3 : 0)
+    + (/google/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0) - (/espeak|compact|robot/i.test(v.name) ? 6 : 0);
   return es.sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+/**
+ * 4.64.0 · En Chrome la lista de voces llega un poco después de abrir la página: sin esperarla, la primera frase
+ * sale con la voz por defecto (la más robótica). Espera como mucho un segundo.
+ */
+export function voicesReady(): Promise<void> {
+  const s = synth();
+  if (!s || s.getVoices().length) return Promise.resolve();
+  return new Promise((resolve) => {
+    const t = setTimeout(resolve, 1000);
+    s.addEventListener("voiceschanged", () => { clearTimeout(t); resolve(); }, { once: true });
+  });
+}
+
+/** El sonido de la página (Web Audio), una vez que un toque lo ha desbloqueado; null si aún no se puede. */
+export function audioContext(): AudioContext | null {
+  return ctx && ctx.state === "running" ? ctx : null;
+}
+
+/** La grada celebrando, sin voz (para cuando habla otra voz, como la de Don Rayo en el bombo). */
+export function crowdCheer() {
+  if (locutorOn()) crowdRoar();
 }
 
 export function stopLocutor() {
