@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.64.2",
+    date: "2026-12-12",
+    title: "El MVP lo vota todo el equipo",
+    changes: [
+      "La votación del MVP y las notas lo dejan claro: vota todo el equipo, hayas jugado o no. Si fuiste a ver el partido desde la grada, tu voto y tus notas cuentan igual.",
+      "Se sigue votando y poniendo nota solo a los que jugaron, y nadie se puede votar a sí mismo.",
+      { staff: "Sin SQL. Ya era así por dentro desde 3.20.0 (mvp_vote y rating_set aceptan a cualquier usuario activo); solo cambia el texto. Nueva prueba en tests/db/mvp.test.ts: un jugador que no jugó y un gestor votan y puntúan, y no se puede votar ni puntuar a quien no jugó." },
+    ],
+  },
+  {
     version: "4.64.1",
     date: "2026-12-12",
     title: "El mantenimiento se ve desde la entrada",

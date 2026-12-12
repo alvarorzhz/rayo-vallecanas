@@ -208,4 +208,31 @@ describe("desempate del MVP", () => {
     await rejects(dani.db.rpc("mvp_vote", { p_match: m, p_candidate: C }), /cerrada/);
     await admin.from("matches").delete().eq("id", m);
   });
+  test("4.64.2 · vota y pone notas todo el equipo, aunque no jugara el partido (por si fue a verlo)", async () => {
+    const rival = ok(await admin.from("rivals").select("id").limit(1).single()) as { id: string };
+    const m = (ok(await admin.from("matches").insert({
+      match_date: "2031-03-23", kickoff: "11:00", rival_id: rival.id, competition: "friendly", status: "played", goals_for: 0, goals_against: 0,
+    }).select("id").single()) as { id: string }).id;
+    // Jugaron solo dos jugadores que no son de dani ni del gestor
+    const dani = await as("dani");
+    const gestor = await as("gestor");
+    const mine = [dani.id, gestor.id];
+    const all = ok(await admin.from("players").select("id, user_id").order("created_at")) as { id: string; user_id: string | null }[];
+    const played = all.filter((p) => !p.user_id || !mine.includes(p.user_id)).slice(0, 2).map((p) => p.id);
+    assert.equal(played.length, 2);
+    ok(await admin.from("mvp_polls").insert({ match_id: m, candidates: played, closes_at: new Date(Date.now() + 3600_000).toISOString() }));
+
+    ok(await dani.db.rpc("mvp_vote", { p_match: m, p_candidate: played[0] }));
+    ok(await gestor.db.rpc("mvp_vote", { p_match: m, p_candidate: played[0] }));
+    ok(await dani.db.rpc("rating_set", { p_match: m, p_player: played[1], p_score: 7.5 }));
+    ok(await gestor.db.rpc("rating_set", { p_match: m, p_player: played[1], p_score: 8 }));
+    const board = ok(await dani.db.rpc("mvp_board", { p_match: m })) as { voters: number; my_vote: string };
+    assert.equal(board.voters, 2);
+    assert.equal(board.my_vote, played[0]);
+    // A los que no jugaron no se les puede votar ni poner nota
+    const benched = all.find((p) => !played.includes(p.id))!;
+    await rejects(dani.db.rpc("mvp_vote", { p_match: m, p_candidate: benched.id }), /no se puede votar/);
+    await rejects(dani.db.rpc("rating_set", { p_match: m, p_player: benched.id, p_score: 6 }), /no jugó/);
+    await admin.from("matches").delete().eq("id", m);
+  });
 });

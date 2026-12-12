@@ -83,6 +83,7 @@ export function MvpSection({ m, board, pool, canEdit, canClose = false, gala = n
             <span className="badge bg-dorado text-negro"><Clock size={12} /> {stage === "open" ? timeLeft(board.closes_at) : "Contando votos"}</span>
           </div>
           <h2 className="sport text-2xl leading-tight font-black text-white">¿Quién ha sido el mejor?</h2>
+          {stage === "open" && <p className="text-sm text-white/80">Vota todo el equipo, hayas jugado o no: si fuiste a verlo, tu voto cuenta igual.</p>}
           {stage === "open"
             ? <MvpChoices choices={choices} mine={board.my_vote} action={voteMvp.bind(null, m.id)} mode="vote" dark />
             : <p className="text-sm text-white/80">La votación ya se ha cerrado. En un momento sale el ganador.</p>}
