@@ -1,11 +1,12 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { bomboFlag } from "@/components/lottery/bombo";
+import { prefetchBomboVoice } from "@/components/lottery/bombo-voice";
 import { unlockLocutor } from "@/components/matches/locutor";
 import { askConfirm, confirmClick } from "@/components/confirm-dialog";
 
@@ -148,6 +149,8 @@ export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update
 
 export function RaffleDrawForm({ action, total, campaignId, unpaid = [] }: { action: A; total: number; campaignId: string; unpaid?: number[] }) {
   const [state, formAction] = useActionState(action, undefined);
+  // 4.64.0 · Que la voz de Don Rayo para el bombo esté grabada antes de sortear (se graba una vez para todas las rifas)
+  useEffect(() => { void prefetchBomboVoice(); }, []);
   // 4.30.6 · Si hay números vendidos sin cobrar, hay que decir que sí entran antes de sortear.
   const [unpaidOk, setUnpaidOk] = useState(false);
   const blocked = unpaid.length > 0 && !unpaidOk;

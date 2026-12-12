@@ -2,7 +2,6 @@
  * 4.51.0 · Anunciar el ganador de la rifa: los mensajes de WhatsApp ya escritos y lo que canta
  * el locutor en el bombo. Puro (sin servidor ni navegador) para poder probarlo.
  */
-import type { Line } from "../commentator.ts";
 import { euros } from "../format.ts";
 
 /** Una rifa sorteada, tal y como la da raffle_draws() (para todo el equipo). */
@@ -74,23 +73,4 @@ export function whatsappUrl(phoneE164: string | null, text: string) {
   return `https://api.whatsapp.com/send?${phoneE164 ? `phone=${phoneE164}&` : ""}text=${encodeURIComponent(text)}`;
 }
 
-// ---------------------------------------------------------------- El locutor del bombo
-
-const CIFRAS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
-const ORDINAL = ["Primera", "Segunda", "Tercera", "Cuarta", "Quinta"];
-
-/** Lo que canta el locutor en cada momento del bombo: al caer la bola, en cada cifra y al final. */
-export function bomboCalls(number: number, total: number, sold: boolean): { start: Line[]; digits: Line[]; end: Line[] } {
-  const digits = padNumber(number, total).split("");
-  const say = (text: string): Line => ({ text, rate: 1.05, pitch: 1.05 });
-  const shout = (text: string): Line => ({ text, rate: 1.05, pitch: 1.3 });
-  return {
-    start: [say("¡Atención! Sale la bola…")],
-    // Con una sola cifra no hay «primera cifra»: se canta el número al final
-    digits: digits.length > 1 ? digits.map((d, i) => say(`${ORDINAL[i] ?? "Siguiente"} cifra: ¡${CIFRAS[Number(d)]}!`)) : [],
-    end: [
-      shout(`¡El número ganador es el ${number}!`),
-      ...(sold ? [shout("¡Enhorabuena!")] : [say("Ese número no se vendió.")]),
-    ],
-  };
-}
+// El locutor del bombo está en ./bombo-voice.ts (4.64.0).
