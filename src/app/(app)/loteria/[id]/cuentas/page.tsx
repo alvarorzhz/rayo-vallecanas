@@ -2,12 +2,12 @@ import { notFound } from "next/navigation";
 import { X } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { HandoverForm } from "@/components/lottery/client-forms";
 import { accountBar, accountsTotals, sellerAccount, type SellerAccountRow } from "@/lib/lottery/accounts";
 import { addHandover, voidHandover } from "../../actions";
-import { must } from "@/lib/db-result";
+import { must } from "@/lib/comun/db-result";
 
 export const metadata = { title: "Cuentas de vendedores" };
 

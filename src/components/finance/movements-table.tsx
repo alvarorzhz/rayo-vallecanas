@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Paperclip } from "lucide-react";
-import { euros, fecha } from "@/lib/format";
+import { euros, fecha } from "@/lib/comun/format";
 import type { MovementRow } from "@/lib/finance";
 
 export function Amount({ kind, cents, voided }: { kind: string; cents: number; voided?: boolean }) {

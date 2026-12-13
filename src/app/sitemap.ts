@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/comun/site";
 import { loadPublicList } from "@/lib/news-public";
 
 // 4.52.0 · Se rehace como mucho cada hora; al publicar una noticia se renueva al momento (revalidatePath)

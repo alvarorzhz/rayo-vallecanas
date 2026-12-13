@@ -3,7 +3,7 @@ import { AlertTriangle, CheckCircle2, FileText, FolderLock, ImageIcon } from "lu
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { fetchRoster } from "@/lib/squad-queries";
 import { DOC_KINDS, DOC_KIND_LABEL, DOC_REQUIRED, docExpiry, lineOf, seasonSlug, shirtName, fullName, type PlayerDocument } from "@/lib/squad";
 import { Empty, PageHeader } from "@/components/ui";

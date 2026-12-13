@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { runBackup } from "@/lib/backup";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 export type BackupNowState = { ok?: string; error?: string } | undefined;
 

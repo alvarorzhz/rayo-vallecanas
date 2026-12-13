@@ -3,7 +3,7 @@ import { Archive, CalendarClock, Download, FileJson, ShieldCheck } from "lucide-
 import { getSession } from "@/lib/session";
 import { PageHeader } from "@/components/ui";
 import { BACKUP_KEEP, listBackups } from "@/lib/backup";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { BackupNow } from "@/components/backup-now";
 import { backupNow } from "./actions";
 

@@ -7,8 +7,8 @@ import { PageHeader } from "@/components/ui";
 import { RunCronButton } from "@/components/admin/run-cron-button";
 import { CRON_JOBS, cronHealth, type CronHealth, type CronRun } from "@/lib/cron-jobs";
 import { ago } from "@/lib/polls";
-import { fecha } from "@/lib/format";
-import { madridDay } from "@/lib/dates";
+import { fecha } from "@/lib/comun/format";
+import { madridDay } from "@/lib/comun/dates";
 import { runCronNow } from "./actions";
 
 export const metadata = { title: "Salud de la app" };

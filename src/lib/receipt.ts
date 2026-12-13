@@ -1,5 +1,5 @@
-import { euros, fecha, fechaLarga, ranges } from "@/lib/format";
-import { CLUB } from "@/lib/club";
+import { euros, fecha, fechaLarga, ranges } from "@/lib/comun/format";
+import { CLUB } from "@/lib/comun/club";
 
 export type ReceiptData = {
   reference: string;

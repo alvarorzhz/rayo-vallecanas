@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, ranges } from "@/lib/format";
+import { euros, fecha, ranges } from "@/lib/comun/format";
 import { TicketHead, TicketNumber, TICKET_CARD } from "@/components/lottery/ticket";
 import { Empty, PageHeader } from "@/components/ui";
 import { SaleForm } from "@/components/lottery/sale-form";
 import { emailConfigured, whatsappConfigured } from "@/lib/notify";
 import { registerSale } from "../../actions";
 import type { Campaign } from "@/lib/types";
-import { must } from "@/lib/db-result";
+import { must } from "@/lib/comun/db-result";
 
 export const metadata = { title: "Nueva venta" };
 

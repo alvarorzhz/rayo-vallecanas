@@ -7,7 +7,7 @@ import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
 import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/matches";
 import { sponsorReminders } from "@/lib/sponsor-alerts";
 import { birthdayPushes } from "@/lib/birthday-push";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;

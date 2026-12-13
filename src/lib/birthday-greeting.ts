@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/gemini";
 import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
 import { fetchPlayerFacts } from "@/lib/news-queries";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 const BUCKET = "news-press";
 /** Si otro lo está creando, se espera este rato antes de volver a intentarlo. */

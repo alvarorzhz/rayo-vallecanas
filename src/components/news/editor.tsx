@@ -3,7 +3,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import Link from "next/link";
 import { Bold, Check, ClipboardCopy, Heading2, ImagePlus, MessageCircleQuestion, Plus, Quote, Send, Sparkles, Trash2, Undo2, Wand2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { shrinkImage } from "@/lib/shrink-image";
+import { shrinkImage } from "@/lib/comun/shrink-image";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { ArticleBody } from "@/components/news/article-body";

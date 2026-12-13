@@ -1,4 +1,4 @@
-import { matchesWordsOrNumber, searchWords } from "@/lib/search";
+import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import Link from "next/link";
 import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, Plus, Search, Shirt } from "lucide-react";
 import { requirePerm } from "@/lib/session";
@@ -21,7 +21,7 @@ import { CountUp } from "@/components/squad/count-up";
 import { LeagueNewcomers, type NewcomerItem } from "@/components/squad/league-newcomers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { storedNewcomers } from "@/lib/newcomers";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { ViewTabs } from "@/components/view-tabs";
 import { BoardMessage } from "@/components/board-message";
 

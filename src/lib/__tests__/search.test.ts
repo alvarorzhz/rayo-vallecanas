@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchesWords, matchesWordsOrNumber, searchWords } from "../search.ts";
+import { matchesWords, matchesWordsOrNumber, searchWords } from "../comun/search.ts";
 
 test("4.63.0 · matchesWords: sin tildes ni mayúsculas y con todas las palabras", () => {
   assert.equal(matchesWords(searchWords("jose"), "José Muñoz"), true);

@@ -3,7 +3,7 @@ import { getSession } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { sendPush } from "@/lib/push";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 export type NoticeState = { error?: string; ok?: string } | undefined;
 

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { appSecret } from "@/lib/app-secret";
+import { appSecret } from "@/lib/comun/app-secret";
 import { readCalendarToken } from "@/lib/calendar-token";
 import { tokenRevoked } from "@/lib/token-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { matchesCalendar } from "@/lib/ics";
 import { byKickoff, type MatchRow } from "@/lib/matches";
 import { addDays } from "@/lib/matchday";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { siteUrl } from "@/lib/receipt";
 
 export const dynamic = "force-dynamic";

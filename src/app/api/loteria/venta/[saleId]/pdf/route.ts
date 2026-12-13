@@ -6,7 +6,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { createClient } from "@/lib/supabase/server";
 import { loadReceipt } from "@/lib/lottery/receipt-data";
 import { headline, headlineLabel } from "@/lib/receipt";
-import { euros, fecha, fechaLarga, ranges } from "@/lib/format";
+import { euros, fecha, fechaLarga, ranges } from "@/lib/comun/format";
 
 export const runtime = "nodejs";
 

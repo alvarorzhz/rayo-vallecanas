@@ -7,8 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push";
 import { pollAudienceUsers, pollButtons } from "@/lib/poll-push";
 import { checkClose, cleanOptions, closesAt, timeLeft, type PollAudience } from "@/lib/polls";
-import { fecha } from "@/lib/format";
-import { logDbError } from "@/lib/db-result";
+import { fecha } from "@/lib/comun/format";
+import { logDbError } from "@/lib/comun/db-result";
 
 export type PollState = { error?: string; ok?: string } | undefined;
 

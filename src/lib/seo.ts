@@ -3,7 +3,7 @@
  * Solo datos que ya se ven en la página pública: apodos, nunca nombres y apellidos; nada de la app privada.
  */
 import { NEWS_NAME, teaser, type Article } from "@/lib/news";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/comun/site";
 
 export const NEWS_DESCRIPTION =
   "La Voz del Rayo, el periódico del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: crónicas de cada partido, previas, entrevistas a los jugadores y comunicados del club.";

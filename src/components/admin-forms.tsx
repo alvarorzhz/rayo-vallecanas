@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { MODULE_LABEL, phoneE164 } from "@/lib/format";
+import { MODULE_LABEL, phoneE164 } from "@/lib/comun/format";
 import { PLAYER_BLOCKED } from "@/lib/roles";
 import { confirmSubmit } from "@/components/confirm-dialog";
 

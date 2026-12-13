@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AlertTriangle, ShieldCheck, XCircle } from "lucide-react";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { currentProblem, type StoredSummary } from "@/lib/league-status";
 
 const sourceLabel = { sync: "Sincronización", health: "Revisión semanal" } as const;

@@ -4,7 +4,7 @@ import { Minus, Plus, Mail, MessageCircle, Ban, Check, Lock } from "lucide-react
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { euros, parseRanges, ranges } from "@/lib/format";
+import { euros, parseRanges, ranges } from "@/lib/comun/format";
 
 function Step({ n, title, help, done }: { n: number; title: string; help: React.ReactNode; done?: boolean }) {
   return (

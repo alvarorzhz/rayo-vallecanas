@@ -1,6 +1,6 @@
 import "server-only";
 import { AS_IS_TAG, CLEAN_TAG, cleanCrest, crestIsProcessed } from "@/lib/crest-clean";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Sharp = (typeof import("sharp"))["default"];

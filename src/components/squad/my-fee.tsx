@@ -1,9 +1,9 @@
 import { CalendarClock, Wallet } from "lucide-react";
-import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { FEE_STATUS_LABEL, FEE_STATUS_TONE, feeOf, feeStatus } from "@/lib/squad";
 import type { fetchMyFee } from "@/lib/squad-queries";
 import { Ball } from "@/components/squad/ball";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { PaidStamp } from "@/components/fx/paid-stamp";
 
 type MyFee = NonNullable<Awaited<ReturnType<typeof fetchMyFee>>>;

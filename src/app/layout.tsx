@@ -17,7 +17,7 @@ import { RegisterSW } from "@/components/register-sw";
 import { Splash } from "@/components/splash";
 import { ConfirmHost } from "@/components/confirm-dialog";
 import { EARLY_ERROR_SCRIPT, STUCK_SCRIPT } from "@/lib/error-log";
-import { SITE_URL, googleVerification } from "@/lib/site";
+import { SITE_URL, googleVerification } from "@/lib/comun/site";
 
 export const metadata: Metadata = {
   // 4.52.0 · Base de las direcciones únicas e imágenes. Por defecto nada se indexa: solo La Voz pública lo abre

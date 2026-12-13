@@ -12,11 +12,11 @@ import {
   NoRetry, findOurTeam, inBatches, leagueFinished, mergeLeagueStats, previewOf, suspiciousRead, withRetry,
   type LeaguePreview, type LeagueStats,
 } from "@/lib/league-plan";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { resultNotice } from "@/lib/result-watch";
 import { alertLeagueProblem, recordLeagueFailure, type LeagueStatus } from "@/lib/league-alerts";
 import { matchPlayer, mergeNewcomers, newcomersText, storedNewcomers, type Newcomer } from "@/lib/newcomers";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 // Los lectores de páginas viven en league-parse.ts (sin dependencias, con pruebas propias)
 export { competitionFromUrl } from "@/lib/league-parse";

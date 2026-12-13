@@ -3,7 +3,7 @@ import { ChevronDown, Search, X } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CHANGELOG, visibleChanges } from "@/lib/changelog";
 import { getSession } from "@/lib/session";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { groupOlderReleases, highlightParts, RECENT_RELEASES, searchReleases, searchWords } from "@/lib/novedades";
 
 export const metadata = { title: "Novedades" };

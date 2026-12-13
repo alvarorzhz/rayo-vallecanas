@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { driftedKeys, planUndo } from "@/lib/audit-undo";
 import { ACTION_LABEL, TABLE_LABEL, labelOf, type AuditRow } from "@/lib/audit";
-import { fecha } from "@/lib/format";
-import { logDbError } from "@/lib/db-result";
+import { fecha } from "@/lib/comun/format";
+import { logDbError } from "@/lib/comun/db-result";
 
 export type CloseState = { error?: string; ok?: string } | undefined;
 

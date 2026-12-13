@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cleanMessage, cleanPath } from "@/lib/error-log";
 import { deviceKind } from "@/lib/usage";
 import { APP_VERSION } from "@/lib/changelog";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 /** 4.30.4 · El vigía de arranque avisa de que la app lleva 15 s sin arrancar (Gestión → Uso → Fallos). */
 export async function POST(request: NextRequest) {

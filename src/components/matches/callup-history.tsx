@@ -7,7 +7,7 @@ import {
   ATTENDANCE_LABEL, ATTENDANCE_TONE, REPLY_LABEL, REPLY_TONE, callupVsReport, tally,
   type CallupRow, type Reply,
 } from "@/lib/callups";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import type { MatchRow } from "@/lib/matches";
 import type { ReportView } from "@/lib/reports";
 import { lineOf, shirtName } from "@/lib/squad";

@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Plus, ShoppingBag, ShoppingCart } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, NUMBERING_MODE_LABEL } from "@/lib/format";
+import { euros, fecha, NUMBERING_MODE_LABEL } from "@/lib/comun/format";
 import { CampaignBadge, Empty, PageHeader, Progress } from "@/components/ui";
 import type { Campaign, Summary } from "@/lib/types";
-import { must } from "@/lib/db-result";
+import { must } from "@/lib/comun/db-result";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Sorteos" };

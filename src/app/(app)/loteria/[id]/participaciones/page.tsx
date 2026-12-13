@@ -1,4 +1,4 @@
-import { matchesWordsOrNumber, searchWords } from "@/lib/search";
+import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/session";

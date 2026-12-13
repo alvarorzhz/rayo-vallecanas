@@ -1,6 +1,6 @@
 "use server";
 import { getSession } from "@/lib/session";
-import { appSecret } from "@/lib/app-secret";
+import { appSecret } from "@/lib/comun/app-secret";
 import { signCalendarToken } from "@/lib/calendar-token";
 import { siteUrl } from "@/lib/receipt";
 

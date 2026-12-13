@@ -2,7 +2,7 @@
  * 4.51.0 · Anunciar el ganador de la rifa: los mensajes de WhatsApp ya escritos y lo que canta
  * el locutor en el bombo. Puro (sin servidor ni navegador) para poder probarlo.
  */
-import { euros } from "../format.ts";
+import { euros } from "../comun/format.ts";
 
 /** Una rifa sorteada, tal y como la da raffle_draws() (para todo el equipo). */
 export type RaffleDraw = {

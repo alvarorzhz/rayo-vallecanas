@@ -4,7 +4,7 @@ import { AlertTriangle, PackagePlus, Pencil, ShoppingCart, UserRound, Users, War
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { fullName } from "@/lib/squad";
 import {
   CATEGORY_LABEL, CONDITION_LABEL, CONDITION_TONE, missingNumbers, purchaseHref, repeatedNumbers, shortfall, sizeSummary, sortLots, tally,

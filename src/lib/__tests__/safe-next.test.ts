@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { safeNext } from "../safe-next.ts";
+import { safeNext } from "../comun/safe-next.ts";
 
 test("después de entrar solo se va a páginas de la propia app", () => {
   assert.equal(safeNext("/partidos"), "/partidos");

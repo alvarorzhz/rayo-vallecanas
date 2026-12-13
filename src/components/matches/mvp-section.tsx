@@ -6,7 +6,7 @@ import { closeMvpNow, openMvp, pickMvp, reopenMvp, replayMvpGala, setMvpClose, v
 import { lineOf, shirtName } from "@/lib/squad";
 import { closeShortcuts, madridInput, mvpClosesAt, mvpStage, ranking, votesLabel, type MvpBoard } from "@/lib/mvp";
 import { timeLeft } from "@/lib/polls";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import type { MatchRow } from "@/lib/matches";
 import type { ReportPlayer } from "@/lib/reports";
 import type { RosterEntry } from "@/lib/squad";

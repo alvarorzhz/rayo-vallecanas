@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, MessageCircle, ShoppingBag, ShoppingCart, Trophy } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga, phoneE164 } from "@/lib/format";
+import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga, phoneE164 } from "@/lib/comun/format";
 import { whatsappUrl, winnerMessage } from "@/lib/lottery/winner";
 import { PageHeader, PaymentBadge } from "@/components/ui";
 import { TicketCut, TICKET_CARD } from "@/components/lottery/ticket";

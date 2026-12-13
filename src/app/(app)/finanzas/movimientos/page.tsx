@@ -2,13 +2,13 @@ import Link from "next/link";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros } from "@/lib/format";
+import { euros } from "@/lib/comun/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { Pager } from "@/components/pager";
 import { MovementsTable } from "@/components/finance/movements-table";
 import { MOVEMENT_SELECT, seasonOf, type Category, type MovementRow } from "@/lib/finance";
 import { applyFilters, filtersQuery, parseFilters, periodLabel, type FinanceFilterParams } from "@/lib/finance-filters";
-import { must } from "@/lib/db-result";
+import { must } from "@/lib/comun/db-result";
 
 export const metadata = { title: "Movimientos" };
 const PAGE = 50;

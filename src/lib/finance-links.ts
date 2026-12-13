@@ -2,7 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { fetchRoster } from "@/lib/squad-queries";
 import { fullName } from "@/lib/squad";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { seasonOf, type MovementLinks } from "@/lib/finance";
 
 type DB = Awaited<ReturnType<typeof createClient>>;

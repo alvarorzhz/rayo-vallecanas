@@ -1,5 +1,5 @@
 "use client";
-import { whistle } from "@/lib/haptics";
+import { whistle } from "@/lib/comun/haptics";
 import { useState, useTransition } from "react";
 import { badgeChanged } from "@/components/app-badge";
 import { Minus, Plus } from "lucide-react";

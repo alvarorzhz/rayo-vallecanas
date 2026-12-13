@@ -4,7 +4,7 @@ import { Camera, ClipboardList, Cross, FolderLock, Mail, Pencil, Phone, Plane, S
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { fetchFees } from "@/lib/squad-queries";
 import {
   ARMBAND_LABEL, FEE_STATUS_LABEL, FEE_STATUS_TONE, FOOT_LABEL, LINE_LABEL, STATUS_LABEL, STATUS_TONE,
@@ -40,7 +40,7 @@ import { CategoryIcon, KitShirt } from "@/components/material/icons";
 import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material";
 import { addSuspension, createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, removeSuspension, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
 import { registerFeePayment, saveFeeOverride } from "../cuotas/actions";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Ficha del jugador" };

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Archive, ArchiveRestore, Download, Pencil, ShoppingCart, Users, Grid3x3, List, Trophy, ShieldAlert, Wallet, Globe, ExternalLink, Fingerprint, HandCoins, MoreHorizontal, RotateCcw, Play, MessageCircle, MessagesSquare } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, NUMBERING_MODE_LABEL, phoneE164 } from "@/lib/format";
+import { euros, fecha, NUMBERING_MODE_LABEL, phoneE164 } from "@/lib/comun/format";
 import { CampaignBadge, Empty, PageHeader, Progress, Stat } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { SalesTable } from "@/components/lottery/sales-table";
@@ -19,7 +19,7 @@ import { CopyButton } from "@/components/lottery/public-raffle";
 import { BomboReplay } from "@/components/lottery/bombo";
 import { publicRaffleUrl } from "@/lib/lottery/public";
 import type { Campaign, Summary } from "@/lib/types";
-import { must } from "@/lib/db-result";
+import { must } from "@/lib/comun/db-result";
 
 type Rank = { seller_id: string; full_name: string; sales_count: number; shares: number; sold_cents: number; paid_cents: number; pending_cents: number };
 

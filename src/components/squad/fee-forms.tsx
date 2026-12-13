@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import type { FeeOverride, FeePlan } from "@/lib/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 

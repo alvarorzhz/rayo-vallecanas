@@ -13,7 +13,7 @@ import { fetchDatoDonRayo } from "@/lib/match-queries";
 import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
 import { shirtName } from "@/lib/squad";
 import { REACTIONS, type Reaction } from "@/lib/news";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 export type NewsState = { error?: string; ok?: string } | undefined;
 

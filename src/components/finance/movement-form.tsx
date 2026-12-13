@@ -2,10 +2,10 @@
 import { useActionState, useRef, useState } from "react";
 import { Paperclip, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { shrinkImage as shrink } from "@/lib/shrink-image";
+import { shrinkImage as shrink } from "@/lib/comun/shrink-image";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { KIND_SLUG, isFeeCategory, isSponsorCategory, type Category, type FinanceKind, type Movement, type MovementLinks } from "@/lib/finance";
 import type { ActionState } from "@/app/(app)/finanzas/actions";
 

@@ -8,7 +8,7 @@ import { getSession } from "@/lib/session";
 import { sendPush } from "@/lib/push";
 import { resultNotice } from "@/lib/result-watch";
 import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/matches";
-import { logDbError, must } from "@/lib/db-result";
+import { logDbError, must } from "@/lib/comun/db-result";
 import { crestPath, prepareCrest } from "@/lib/crest-image";
 
 export type MatchState = { error?: string; ok?: string } | undefined;

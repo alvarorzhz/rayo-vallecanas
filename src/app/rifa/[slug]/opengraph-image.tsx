@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { euros } from "@/lib/format";
+import { euros } from "@/lib/comun/format";
 import { loadPublicRaffle } from "./data";
 import { reservedMap } from "@/lib/lottery/public";
 

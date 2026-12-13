@@ -4,7 +4,7 @@ import { AlertTriangle, AtSign, CalendarRange, Check, Globe, Gift, Mail, Phone, 
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf, today as todayMadrid } from "@/lib/finance";
-import { PAYMENT_METHOD_LABEL, euros, fecha } from "@/lib/format";
+import { PAYMENT_METHOD_LABEL, euros, fecha } from "@/lib/comun/format";
 import {
   KIND_LABEL, SHOWN_LABEL, SHOWN_TONE, TIER_LABEL, fetchAgreements, hasInKind, hasMoney, instagramUrl, money, seasonChoices, shownStatus,
   type Agreement, type Sponsor,

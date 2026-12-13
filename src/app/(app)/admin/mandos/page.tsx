@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchProfileDefs } from "@/lib/roles";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
 import { BannerForm, MaintenanceForm, ModulesForm, SessionsAndVersion, ViewAsForm } from "@/components/admin/mandos-forms";
 import { isoToMadridLocal } from "@/lib/app-settings";

@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp";
 import { closesAt } from "@/lib/polls";
 import { sendPush } from "@/lib/push";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { shirtName, type Player } from "@/lib/squad";
 import { validScore } from "@/lib/ratings";
 

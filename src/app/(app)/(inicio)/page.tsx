@@ -14,7 +14,7 @@ import { MyStatusLine, TeToca, type TeTocaItem } from "@/components/home/te-toca
 import { AppBadge } from "@/components/app-badge";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha } from "@/lib/format";
+import { euros, fecha } from "@/lib/comun/format";
 import { Progress } from "@/components/ui";
 import type { Campaign, Summary } from "@/lib/types";
 import { seasonOf } from "@/lib/finance";
@@ -43,7 +43,7 @@ import { checkSeasonGoals } from "@/lib/season-goals-server";
 import { capsuleTick, fetchCapsuleHome } from "@/lib/capsule-server";
 import { untilLabel } from "@/lib/capsule";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/absurdo-cumple";
 import { birthdayMatchLine } from "@/lib/birthday-texts";
 import { ensureBirthdayGreeting } from "@/lib/birthday-greeting";

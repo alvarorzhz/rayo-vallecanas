@@ -4,7 +4,7 @@ import { join } from "node:path";
 import satori from "satori";
 import { ImageResponse } from "next/og";
 import type { Outcome } from "@/lib/matches";
-import { lighten } from "@/lib/svg-lighten";
+import { lighten } from "@/lib/comun/svg-lighten";
 
 /**
  * Imagen del resultado para compartir (v3.22.0): póster de partido con la franja del Rayo,

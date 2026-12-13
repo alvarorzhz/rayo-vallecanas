@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { matchesWordsOrNumber, searchWords } from "@/lib/search";
+import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import { seasonOf } from "@/lib/finance";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";

@@ -3,7 +3,7 @@ import { Wallet } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { euros, fecha } from "@/lib/format";
+import { euros, fecha } from "@/lib/comun/format";
 import { fetchFees, fetchRoster, fetchSeasons } from "@/lib/squad-queries";
 import {
   FEE_STATUS_LABEL, FEE_STATUS_TONE, feeOf, feeStatus, fullName, lineOf, seasonFromSlug, seasonSlug, shirtName, type FeeStatus,
@@ -15,7 +15,7 @@ import { CountUp } from "@/components/squad/count-up";
 import { FeeOverrideForm, FeePaymentForm, FeePlanForm } from "@/components/squad/fee-forms";
 import { registerFeePayment, remindFees, saveFeeOverride, saveFeePlan } from "./actions";
 import { FeeReminder } from "@/components/squad/fee-reminder";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata = { title: "Cuotas de la plantilla" };

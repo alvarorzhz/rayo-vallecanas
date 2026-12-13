@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { appSecret } from "@/lib/app-secret";
+import { appSecret } from "@/lib/comun/app-secret";
 import { readToken, signToken } from "@/lib/signed-token";
 import { tokenRevoked } from "@/lib/token-guard";
 import type { PerUser } from "@/lib/push";

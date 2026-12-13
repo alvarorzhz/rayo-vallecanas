@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, Eye, Lock, Pencil, Plus, Wrench } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_LABEL } from "@/lib/format";
+import { ROLE_LABEL } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
 import { bandOf } from "@/components/admin-office";
 import { MENU_BY_MODULE, MODULE_GUIDE, ROLE_INFO } from "@/lib/role-guide";

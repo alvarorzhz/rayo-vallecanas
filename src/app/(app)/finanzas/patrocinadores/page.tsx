@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Gift, Handshake, Plus
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf, today as todayMadrid } from "@/lib/finance";
-import { euros, fecha } from "@/lib/format";
+import { euros, fecha } from "@/lib/comun/format";
 import {
   SHOWN_LABEL, SHOWN_TONE, TIER_LABEL, daysTo, fetchAgreements, fetchDisplay, hasInKind, money, shownStatus, type Agreement, type Sponsor,
 } from "@/lib/sponsors";

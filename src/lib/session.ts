@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_LABEL } from "@/lib/format";
+import { ROLE_LABEL } from "@/lib/comun/format";
 import { getAppSettings, viewAsKey } from "@/lib/app-settings-server";
 import { normalizeSettings, type AppModule, type AppSettings } from "@/lib/app-settings";
 import { allows, fetchProfileDefs } from "@/lib/roles";

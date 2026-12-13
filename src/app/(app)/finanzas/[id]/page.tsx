@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Paperclip, Pencil, Shirt, Ticket } from "lucide-react";
 import { requirePerm } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
 import { Amount } from "@/components/finance/movements-table";
 import { VoidMovementForm } from "@/components/finance/client-forms";

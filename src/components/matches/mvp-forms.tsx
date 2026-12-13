@@ -4,10 +4,10 @@ import { badgeChanged } from "@/components/app-badge";
 import { Clapperboard, Clock, Lock, LockOpen, Sparkles, Star, Vote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { FormMessage } from "@/components/form-message";
-import { whistle } from "@/lib/haptics";
+import { whistle } from "@/lib/comun/haptics";
 import { madridInput } from "@/lib/mvp";
 import { Notify, UntilForm, type Until } from "@/components/until-form";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { askConfirm } from "@/components/confirm-dialog";
 import { BallotDrop } from "@/components/fx/ballot-drop";
 

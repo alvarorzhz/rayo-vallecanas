@@ -2,7 +2,7 @@
 import { useActionState, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Bell, BellRing, Megaphone, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
-import { whistle } from "@/lib/haptics";
+import { whistle } from "@/lib/comun/haptics";
 import { Jersey } from "@/components/squad/jersey";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
 import { LINES, STATUS_LABEL, lineOf, shirtName, type RosterEntry } from "@/lib/squad";

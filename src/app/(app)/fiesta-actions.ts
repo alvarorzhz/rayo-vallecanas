@@ -1,7 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/session";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { seasonOf } from "@/lib/finance";
 import { shirtName, type Player } from "@/lib/squad";
 import { CON_DATOS, estaciones, madridParts, type Fiesta, type Texto } from "@/lib/fiestas";

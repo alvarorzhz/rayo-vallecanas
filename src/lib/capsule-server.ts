@@ -6,12 +6,12 @@ import { shirtName, type Player } from "@/lib/squad";
 import { porraNames } from "@/lib/porra-queries";
 import { getCompetitionStandings, getStandings } from "@/lib/league-table";
 import { sendPush } from "@/lib/push";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import {
   capsuleStage, closest, computeReality, judge, numberText, seerTable, QUESTIONS,
   type Capsule, type CapsuleMessage, type CapsulePrediction, type Reality, type SeerRow, type Stage, type QuestionKey, type Verdict,
 } from "@/lib/capsule";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 

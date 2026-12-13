@@ -1,7 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/session";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { addDays } from "@/lib/matchday";
 import type { NightCtx } from "@/lib/madrugada";
 import type { Reply } from "@/lib/callups";

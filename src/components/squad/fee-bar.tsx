@@ -1,4 +1,4 @@
-import { euros } from "@/lib/format";
+import { euros } from "@/lib/comun/format";
 import { Ball } from "@/components/squad/ball";
 import { PaidStamp } from "@/components/fx/paid-stamp";
 

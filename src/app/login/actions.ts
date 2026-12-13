@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { safeNext } from "@/lib/safe-next";
+import { safeNext } from "@/lib/comun/safe-next";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";

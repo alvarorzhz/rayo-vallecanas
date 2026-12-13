@@ -2,7 +2,7 @@ import "server-only";
 import { cronDenied } from "@/lib/cron";
 import { cronDetail, cronOk } from "@/lib/cron-jobs";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 /** Cabecera con la que el panel de salud marca que la tarea la lanzó a mano el superadministrador (lleva su id). */
 export const MANUAL_HEADER = "x-rv-manual";

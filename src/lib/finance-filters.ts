@@ -1,5 +1,5 @@
 import { kindFromSlug, seasonOf, seasonRange, type FinanceKind } from "@/lib/finance";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 
 /** Filtros de movimientos, compartidos por la lista, los informes y las exportaciones (vienen de la URL). */
 export type FinanceFilterParams = { t?: string; desde?: string; hasta?: string; tipo?: string; cat?: string; q?: string; anulados?: string };

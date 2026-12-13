@@ -37,7 +37,7 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 - Seguridad en la base de datos: cada tabla con RLS que pregunta a `has_perm()`. Lo delicado (vender números, cobrar, sortear, votar, acta, bajas) va en una función SQL de una sola transacción.
 - Guardas que no hay que saltarse: un gestor solo lo cambia el superadministrador; nadie se cambia a sí mismo perfil, acceso o permisos; el impulsor (`profiles.is_founder`) no se puede degradar, deshabilitar ni dar de baja, y su marca solo se toca desde el SQL Editor.
 - Los jugadores **nunca** acceden a Finanzas, datos privados de la plantilla ni patrocinadores (`PLAYER_BLOCKED` en `src/lib/roles.ts`, también bloqueado en SQL).
-- Supabase no lanza excepciones: usa `must(res, "qué")` de `src/lib/db-result.ts` para lo importante y `logDbError(res, "dónde")` para lo accesorio. `db-result.test.ts` falla si se escribe en la base de datos sin mirar el resultado.
+- Supabase no lanza excepciones: usa `must(res, "qué")` de `src/lib/comun/db-result.ts` para lo importante y `logDbError(res, "dónde")` para lo accesorio. `db-result.test.ts` falla si se escribe en la base de datos sin mirar el resultado.
 
 ## Código
 

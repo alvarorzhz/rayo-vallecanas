@@ -2,7 +2,7 @@
 import { useActionState, useState } from "react";
 import { Check, Copy, Search, ShieldCheck, ShieldX } from "lucide-react";
 import type { RaffleCheck } from "@/lib/lottery/public";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { SubmitButton } from "@/components/submit-button";
 
 /** Copia un texto al portapapeles (enlace público o huella). */

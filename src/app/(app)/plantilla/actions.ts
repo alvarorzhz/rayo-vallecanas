@@ -11,8 +11,8 @@ import { getSession } from "@/lib/session";
 import { seasonOf } from "@/lib/finance";
 import { mergeLeagueStats } from "@/lib/league-plan";
 import { splitName, storedNewcomers } from "@/lib/newcomers";
-import { madridDay } from "@/lib/dates";
-import { logDbError, must } from "@/lib/db-result";
+import { madridDay } from "@/lib/comun/dates";
+import { logDbError, must } from "@/lib/comun/db-result";
 
 export type ActionState = { error?: string; ok?: string; password?: string; name?: string; phone?: string | null; email?: string } | undefined;
 

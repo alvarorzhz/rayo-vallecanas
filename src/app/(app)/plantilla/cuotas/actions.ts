@@ -5,10 +5,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/session";
 import { sendPush } from "@/lib/push";
 import { fetchFees, fetchRoster } from "@/lib/squad-queries";
-import { parseEuros, phoneE164 } from "@/lib/format";
+import { parseEuros, phoneE164 } from "@/lib/comun/format";
 import { feeOf, fullName, shirtName } from "@/lib/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const SEASON = /^\d{4}\/\d{2}$/;

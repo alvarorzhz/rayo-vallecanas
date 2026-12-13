@@ -1,9 +1,9 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { appSecret } from "@/lib/app-secret";
+import { appSecret } from "@/lib/comun/app-secret";
 import { readToken, signToken } from "@/lib/signed-token";
 import { tokenRevoked } from "@/lib/token-guard";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/comun/site";
 import { callupLinkExpiry } from "@/lib/callup-wa";
 
 /**

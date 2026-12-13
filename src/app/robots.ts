@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/comun/site";
 
 /**
  * 4.52.0 · Google solo lee las noticias públicas (y lo que necesita para pintarlas). La app entera queda cerrada.

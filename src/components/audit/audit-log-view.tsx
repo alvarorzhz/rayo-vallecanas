@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { ACTION_LABEL, ACTION_TONE, ADMIN_ACTIONS, ADMIN_TABLES, SECURITY_TABLES, TABLE_LABEL, changedFields, collectIds, madridDayRange, pgList, recordSummary, snapshotFields, tableGroupsFor, type AuditRow } from "@/lib/audit";
 import { namesFor } from "@/lib/audit-names";
 import { Empty, PageHeader } from "@/components/ui";

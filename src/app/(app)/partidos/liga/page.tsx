@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requirePerm } from "@/lib/session";
 import { seasonSlug } from "@/lib/squad";
 import { createClient } from "@/lib/supabase/server";
-import { fecha } from "@/lib/format";
+import { fecha } from "@/lib/comun/format";
 import { CalendarCheck, Flag, History, Info, Shield, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { LEAGUE_DATA } from "@/lib/league-plan";
