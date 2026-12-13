@@ -118,7 +118,25 @@ src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de W
 src/app/mantenimiento, reparar/   Pantalla de obras y reparación de la app en el móvil
 src/app/api/           Exportaciones, imágenes, copia, respuestas desde avisos y tareas automáticas
 src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__), consultas (*-queries.ts),
-                       liga (league-*.ts), avisos (push*.ts), sesión y permisos
+                       una carpeta por dominio (desde 4.65.1):
+  comun/               Utilidades que usan varios dominios (fechas, formatos, errores de BD, buscador…)
+  supabase/            Clientes de la base de datos (sesión, servicio, público, navegador)
+  partidos/            Partidos, directo y acta, post partido, calendario, tiempo, sanciones, porra
+  convocatorias/       Convocatoria y sus avisos por push y WhatsApp
+  mvp/                 Votación del MVP y notas del partido
+  liga/                futormes: lectura, sincronización, clasificación, «¿Subimos?», escudos
+  plantilla/           Jugadores, logros, rachas, cuadro de honor, cumpleaños
+  temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón
+  fiestas/             Días señalados, sorpresas, estadística absurda, fiesta de cumpleaños
+  noticias/            La Voz del Rayo, Don Rayo, Gemini y voz, SEO
+  loteria/             Rifa y lotería: ventas, justificante, bombo, ganador
+  finanzas/            Movimientos, filtros, cuotas, patrocinadores
+  push/                Avisos al móvil y tokens de sus botones
+  votaciones/          Votaciones y su aviso
+  imagenes/            Imágenes para compartir (pósters) y su caché
+  material/            Inventario de material
+  auditoria/           Auditoría, accesos, uso y registro de fallos
+  sistema/             Mandos, sesión y perfiles, tutorial, versiones, tareas automáticas, copias, cabecera
 src/components/        Componentes de pantalla compartidos
 tests/db/              Pruebas contra el Supabase local
 e2e/                   Prueba de humo de la app entera (Playwright)
