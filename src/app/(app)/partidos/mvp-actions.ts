@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatch } from "@/lib/match-queries";
+import { fetchMatch } from "@/lib/partidos/match-queries";
 import { activeUsers, announceMvpOpen, finishMvp, scoreLine } from "@/lib/mvp-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp";

@@ -8,7 +8,7 @@ import { replyCallup } from "@/app/(app)/partidos/callup-actions";
 import { votePoll, votePollChoice } from "@/app/(app)/votaciones/actions";
 import { savePorra } from "@/app/(app)/partidos/porra-actions";
 import { REPLIES, type CallupRow } from "@/lib/callups";
-import { hhmm, rivalShort, shortDay, type MatchRow } from "@/lib/matches";
+import { hhmm, rivalShort, shortDay, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf } from "@/lib/squad";
 import { timeLeft, type Poll } from "@/lib/polls";
 

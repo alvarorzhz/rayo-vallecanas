@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchdayPhase } from "../matchday.ts";
+import { matchdayPhase } from "../partidos/matchday.ts";
 
 const played = (match_date: string, kickoff: string | null) => ({ match_date, kickoff, status: "played" as const });
 // 2026-11-14 es sábado; en noviembre Madrid va a UTC+1

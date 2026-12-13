@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanStoredCrests, crestPath, prepareCrest } from "@/lib/crest-image";
 import { sendPush } from "@/lib/push/push";
-import { CLUB_NAME, hhmm, longDay } from "@/lib/matches";
+import { CLUB_NAME, hhmm, longDay } from "@/lib/partidos/matches";
 import { seasonOf } from "@/lib/finance";
 import {
   inspectCalendar, inspectPlayer, inspectSheet, inspectTable, inspectTeam, parseCompetitionMenu, parseCompetitionName, parseSheet, prettyTeam,

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Outcome } from "@/lib/matches";
+import type { Outcome } from "@/lib/partidos/matches";
 import type { Line } from "@/lib/squad";
 import {
   Backdrop, CrestImg, Kicker, NEGRO, ORO, ORO_CLARO, PosterFooter, PosterHeader, ROJO, SIZES, drawTree,

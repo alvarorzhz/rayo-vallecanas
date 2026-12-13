@@ -1,4 +1,4 @@
-import { madridDay } from "./comun/dates.ts";
+import { madridDay } from "../comun/dates.ts";
 /** Fase 4 · Partidos: tipos, etiquetas y utilidades (sin dependencias del servidor). */
 
 export type MatchStatus = "scheduled" | "played" | "postponed" | "cancelled";

@@ -1,9 +1,9 @@
 import "server-only";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatchday, fetchMatchdayFocus, fetchMyPlayerId } from "@/lib/match-queries";
-import { fetchPorra } from "@/lib/porra-queries";
-import { porraOpen } from "@/lib/porra";
+import { fetchMatchday, fetchMatchdayFocus, fetchMyPlayerId } from "@/lib/partidos/match-queries";
+import { fetchPorra } from "@/lib/partidos/porra-queries";
+import { porraOpen } from "@/lib/partidos/porra";
 import { fetchMyPendingInterviews } from "@/lib/news-queries";
 import type { Poll } from "@/lib/polls";
 import type { MvpBoard } from "@/lib/mvp";

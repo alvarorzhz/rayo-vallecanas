@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { VolumeX } from "lucide-react";
 import { createPortal } from "react-dom";
-import { CLUB_NAME } from "@/lib/matches";
-import type { LiveScorer } from "@/lib/live-queries";
+import { CLUB_NAME } from "@/lib/partidos/matches";
+import type { LiveScorer } from "@/lib/partidos/live-queries";
 import { Jersey } from "@/components/squad/jersey";
-import type { Line } from "@/lib/commentator";
+import type { Line } from "@/lib/partidos/commentator";
 import { locutorOn, narrate, setLocutor } from "@/components/matches/locutor";
 
 /**

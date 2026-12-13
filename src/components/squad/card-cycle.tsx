@@ -1,4 +1,4 @@
-import { CYCLE, type Discipline } from "@/lib/discipline";
+import { CYCLE, type Discipline } from "@/lib/partidos/discipline";
 
 /** Ciclo de amarillas de la liga en la ficha: cinco tarjetas que se van encendiendo. */
 export function CardCycle({ d, isMe }: { d: Discipline; isMe: boolean }) {

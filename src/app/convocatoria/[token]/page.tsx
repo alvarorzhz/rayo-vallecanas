@@ -7,7 +7,7 @@ import { getPublicStatus } from "@/lib/sistema/app-settings-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyCallupLink } from "@/lib/callup-wa-server";
 import { callupVs, callupWhen } from "@/lib/callup-wa";
-import { hhmm } from "@/lib/matches";
+import { hhmm } from "@/lib/partidos/matches";
 import type { Reply } from "@/lib/callups";
 import { replyFromLink } from "./actions";
 

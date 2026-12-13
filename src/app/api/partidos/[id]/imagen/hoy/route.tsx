@@ -1,8 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatch } from "@/lib/match-queries";
-import { byKickoff, hhmm, longDay, outcomeOf, todayMadrid, type MatchRow, type Outcome } from "@/lib/matches";
-import { addDays } from "@/lib/matchday";
-import { fetchMatchWeather, skyOf } from "@/lib/weather";
+import { fetchMatch } from "@/lib/partidos/match-queries";
+import { byKickoff, hhmm, longDay, outcomeOf, todayMadrid, type MatchRow, type Outcome } from "@/lib/partidos/matches";
+import { addDays } from "@/lib/partidos/matchday";
+import { fetchMatchWeather, skyOf } from "@/lib/partidos/weather";
 import { gapLabel } from "@/lib/standings";
 import { loadAssets, type Format } from "@/lib/result-image";
 import { imageResponse } from "@/lib/image-cache";

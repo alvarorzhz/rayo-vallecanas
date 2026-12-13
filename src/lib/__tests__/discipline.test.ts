@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { discipline, type CardRow } from "../discipline.ts";
+import { discipline, type CardRow } from "../partidos/discipline.ts";
 
 const r = (id: string, yellows = 0, red = false): CardRow => ({ match_id: id, yellows, red });
 

@@ -20,7 +20,7 @@ import { buildTour, TOUR_VERSION } from "@/lib/sistema/tour";
 import { createClient } from "@/lib/supabase/server";
 import { getHeaderData } from "@/lib/sistema/header-cache";
 import { TodayStrip } from "@/components/matches/matchday-fx";
-import { CLUB_SHORT, hhmm, rivalShort } from "@/lib/matches";
+import { CLUB_SHORT, hhmm, rivalShort } from "@/lib/partidos/matches";
 import { fetchNewSignings } from "@/lib/squad-queries";
 import { SigningsOnEnter } from "@/components/squad/signings-on-enter";
 import { AppStrips } from "@/components/app-strips";

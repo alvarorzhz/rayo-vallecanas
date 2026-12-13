@@ -8,11 +8,11 @@ import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { fetchSheet } from "@/lib/league-sync";
-import { CLUB_NAME, type MatchRow } from "@/lib/matches";
+import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
 import { shirtName, type Player } from "@/lib/squad";
 import { activeUsers, announceMvpOpen } from "@/lib/mvp-server";
 import { mvpClosesAt, untilLabel } from "@/lib/mvp";
-import { emptyApp, type DraftApp, type ReportDraft } from "@/lib/reports";
+import { emptyApp, type DraftApp, type ReportDraft } from "@/lib/partidos/reports";
 
 export type ReportState = { error?: string; ok?: string } | undefined;
 export type PrefillResult = { error?: string; ok?: string; draft?: ReportDraft };

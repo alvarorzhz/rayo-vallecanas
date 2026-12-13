@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ChevronRight, Minus, Trophy } from "lucide-react";
-import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type Rival } from "@/lib/matches";
+import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type Rival } from "@/lib/partidos/matches";
 import type { LeagueTable, StandingRow } from "@/lib/league-table";
 import { gapLabel, type MatchRanks, type Rank } from "@/lib/standings";
 import { Crest } from "./crest";

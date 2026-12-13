@@ -8,8 +8,8 @@ import {
   type CallupRow, type Reply,
 } from "@/lib/callups";
 import { fecha } from "@/lib/comun/format";
-import type { MatchRow } from "@/lib/matches";
-import type { ReportView } from "@/lib/reports";
+import type { MatchRow } from "@/lib/partidos/matches";
+import type { ReportView } from "@/lib/partidos/reports";
 import { lineOf, shirtName } from "@/lib/squad";
 
 const ORDER: Reply[] = ["yes", "maybe", "no", "pending"];

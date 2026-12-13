@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { clockLabel, clockText, KIND_ICON, liveClock, liveOverAt } from "@/lib/live";
-import type { LiveView } from "@/lib/live-queries";
+import { clockLabel, clockText, KIND_ICON, liveClock, liveOverAt } from "@/lib/partidos/live";
+import type { LiveView } from "@/lib/partidos/live-queries";
 import { GoalBurst, OUR_SHORT, type Burst } from "@/components/matches/goal-burst";
-import { goalCall } from "@/lib/commentator";
+import { goalCall } from "@/lib/partidos/commentator";
 import { LocutorToggle } from "@/components/matches/locutor-toggle";
 
 /**

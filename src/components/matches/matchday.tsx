@@ -5,16 +5,16 @@ import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Flame, MapPin
 import {
   CLUB_SHORT, COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, relativeDay, rivalShort, shortDay, sides, streak,
   type MatchRow,
-} from "@/lib/matches";
-import { OVER_TITLE, PHASE_TITLE, matchOverAt, type MatchdayPhase } from "@/lib/matchday";
+} from "@/lib/partidos/matches";
+import { OVER_TITLE, PHASE_TITLE, matchOverAt, type MatchdayPhase } from "@/lib/partidos/matchday";
 import { tally, type CallupRow } from "@/lib/callups";
 import { lineOf, shirtName, type Player } from "@/lib/squad";
-import type { ReportView } from "@/lib/reports";
+import type { ReportView } from "@/lib/partidos/reports";
 import type { MvpBoard } from "@/lib/mvp";
 import { MvpGala } from "@/components/matches/mvp-gala";
 import type { GalaInfo } from "@/components/matches/mvp-section";
 import { timeLeft } from "@/lib/polls";
-import { skyOf, weatherTip, type MatchWeather } from "@/lib/weather";
+import { skyOf, weatherTip, type MatchWeather } from "@/lib/partidos/weather";
 import { Crest } from "@/components/matches/crest";
 import { FormStrip, MatchLine } from "@/components/matches/match-bits";
 import { MeetLine, callupOpen } from "@/components/matches/callup-section";
@@ -23,11 +23,11 @@ import { ShareImageButton } from "@/components/matches/share-image";
 import { Confetti, MatchdayCountdown } from "@/components/matches/matchday-fx";
 import { Jersey } from "@/components/squad/jersey";
 import { InForm, PreviaTable, Stake } from "@/components/matches/previa";
-import type { HotPlayer } from "@/lib/match-queries";
+import type { HotPlayer } from "@/lib/partidos/match-queries";
 import type { MatchRanks } from "@/lib/standings";
 import { Ball } from "@/components/squad/ball";
 import { LiveFeed, LiveScoreBox, LiveWaiter } from "@/components/matches/live-score";
-import type { LiveView } from "@/lib/live-queries";
+import type { LiveView } from "@/lib/partidos/live-queries";
 import { FlipScore } from "@/components/fx/flip-score";
 import { CleanSheet } from "@/components/fx/clean-sheet";
 import { DonRayo } from "@/components/news/don-rayo";

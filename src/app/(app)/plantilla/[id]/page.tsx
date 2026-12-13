@@ -12,8 +12,8 @@ import {
   type Membership, type Player, type PlayerDocument, type PlayerPrivate,
 } from "@/lib/squad";
 import { OutcomeDot } from "@/components/matches/match-bits";
-import { shortDay, type MatchRow } from "@/lib/matches";
-import type { Appearance } from "@/lib/reports";
+import { shortDay, type MatchRow } from "@/lib/partidos/matches";
+import type { Appearance } from "@/lib/partidos/reports";
 import { REPLY_LABEL, REPLY_TONE, callupRecord, type Callup } from "@/lib/callups";
 import { Avatar } from "@/components/avatar";
 import { AvatarUpload } from "@/components/avatar-upload";
@@ -30,11 +30,11 @@ import { Achievements } from "@/components/squad/achievements";
 import { achievements } from "@/lib/achievements";
 import { streaks } from "@/lib/streaks";
 import { Streaks } from "@/components/squad/streaks";
-import { fetchDiscipline } from "@/lib/discipline-queries";
+import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { CardCycle } from "@/components/squad/card-cycle";
 import { FoldCard } from "@/components/squad/fold-card";
-import { fetchSuspensions } from "@/lib/suspension-queries";
-import { partidos } from "@/lib/suspensions";
+import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
+import { partidos } from "@/lib/partidos/suspensions";
 import { RemoveSuspensionForm, SuspensionForm } from "@/components/squad/suspension-forms";
 import { CategoryIcon, KitShirt } from "@/components/material/icons";
 import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material";

@@ -16,7 +16,7 @@ import { ConfirmAction } from "@/components/matches/season-end-forms";
 import { getAppSettings } from "@/lib/sistema/app-settings-server";
 import { seasonOf } from "@/lib/finance";
 import { nextSeason } from "@/lib/off-season";
-import { todayMadrid } from "@/lib/matches";
+import { todayMadrid } from "@/lib/partidos/matches";
 
 export const maxDuration = 60;
 export const metadata = { title: "Liga" };

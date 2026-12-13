@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
-import { CLUB_NAME, type MatchRow } from "@/lib/matches";
+import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
 import { madridHour, mvpRemindDue, mvpRemindTag } from "@/lib/mvp";
 
 /** Sin next/server, para poder probarlo contra la base de datos con node:test (tests/db/mvp-remind.test.ts). */

@@ -2,7 +2,7 @@
  * 4.46.0 · El número del icono de la app: cuántas cosas de «Te toca» esperan tu respuesta.
  * Aquí solo la elección de partidos (sin servidor, para poder probarla); es la misma regla que usa Inicio.
  */
-import type { MatchdayPhase } from "../matchday.ts";
+import type { MatchdayPhase } from "../partidos/matchday.ts";
 
 type M = { id: string; callup_published_at: string | null; status: string };
 const callupOpen = (m: M) => !!m.callup_published_at && (m.status === "scheduled" || m.status === "postponed");

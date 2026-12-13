@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { MapPin, Pencil, Radio, Settings2, StickyNote, Swords } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchCallups, fetchMatch, fetchMyPlayerId, fetchReport, fetchReportPool } from "@/lib/match-queries";
+import { fetchCallups, fetchMatch, fetchMyPlayerId, fetchReport, fetchReportPool } from "@/lib/partidos/match-queries";
 import { fetchMvpBoard, fetchRatingBoard } from "@/lib/mvp-server";
 import { galaFresh } from "@/lib/mvp";
 import { fetchRosterEntry } from "@/lib/squad-queries";
 import {
   COMPETITION_LABEL, MATCH_STATUS_LABEL, hhmm, longDay, mapsLink, record, todayMadrid,
   type MatchRow,
-} from "@/lib/matches";
+} from "@/lib/partidos/matches";
 import { seasonSlug } from "@/lib/squad";
 import { PageHeader } from "@/components/ui";
 import { FoldCard } from "@/components/squad/fold-card";

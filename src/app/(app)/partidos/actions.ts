@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { resultNotice } from "@/lib/result-watch";
-import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/matches";
+import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/partidos/matches";
 import { logDbError, must } from "@/lib/comun/db-result";
 import { crestPath, prepareCrest } from "@/lib/crest-image";
 

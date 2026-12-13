@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Crest } from "@/components/matches/crest";
 import { KIND_LABEL, readingMinutes, teaser, plainText } from "@/lib/news";
-import { CLUB_SHORT, rivalShort } from "@/lib/matches";
+import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
 import { shirtName } from "@/lib/squad";
 import type { ArticleCard } from "@/lib/news-queries";
 

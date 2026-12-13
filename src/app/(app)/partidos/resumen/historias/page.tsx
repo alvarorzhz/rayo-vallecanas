@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMyPlayerId } from "@/lib/match-queries";
+import { fetchMyPlayerId } from "@/lib/partidos/match-queries";
 import { loadWrapped } from "@/lib/wrapped-server";
 import { WrappedStories } from "@/components/matches/wrapped-stories";
 import { fetchCapsule } from "@/lib/capsule-server";

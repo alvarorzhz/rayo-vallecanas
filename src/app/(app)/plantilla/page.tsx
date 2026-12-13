@@ -5,14 +5,14 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fetchRoster, fetchSeasons } from "@/lib/squad-queries";
-import { fetchSuspensions } from "@/lib/suspension-queries";
+import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import {
   FOOT_LABEL, LINES, LINE_TONE, SQUAD_ORDERS, STATUSES, STATUS_LABEL, STATUS_TONE, POSITION_LABEL,
   fullName, groupByLine, preparingTime, lineFromSlug, lineOf, nextSeason, orderFromSlug, orderRoster, prevSeason, seasonFromSlug, seasonSlug, shirtName, statusFromSlug,
 } from "@/lib/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
-import { todayMadrid } from "@/lib/matches";
+import { todayMadrid } from "@/lib/partidos/matches";
 import { Armband, PlayerCard, PositionChip, SuspendedCard } from "@/components/squad/player-card";
 import { Pitch } from "@/components/squad/pitch";
 import { Jersey } from "@/components/squad/jersey";

@@ -1,8 +1,8 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { shirtName, type Player } from "@/lib/squad";
-import type { Match } from "@/lib/matches";
-import { byTime, eventText, liveScore, type LiveEvent, type LiveKind } from "@/lib/live";
+import type { Match } from "@/lib/partidos/matches";
+import { byTime, eventText, liveScore, type LiveEvent, type LiveKind } from "@/lib/partidos/live";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 

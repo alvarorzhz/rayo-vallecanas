@@ -1,5 +1,5 @@
 import { Zap } from "lucide-react";
-import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type MatchRow } from "@/lib/matches";
+import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf, shirtName, type Player } from "@/lib/squad";
 import { ordinal, perGame, type MatchRanks, type Rank } from "@/lib/standings";
 import type { Outcome } from "@/lib/league-parse";

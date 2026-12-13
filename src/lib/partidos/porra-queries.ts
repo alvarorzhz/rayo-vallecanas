@@ -3,10 +3,10 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { shirtName } from "@/lib/squad";
-import { porraOpen, porraPoints, porraTable, type Prediction } from "@/lib/porra";
-import type { Match } from "@/lib/matches";
-import { todayMadrid } from "@/lib/matches";
-import { nostradamusSet, oracleFor, type Oracle, type PlayedMatch } from "@/lib/nostradamus";
+import { porraOpen, porraPoints, porraTable, type Prediction } from "@/lib/partidos/porra";
+import type { Match } from "@/lib/partidos/matches";
+import { todayMadrid } from "@/lib/partidos/matches";
+import { nostradamusSet, oracleFor, type Oracle, type PlayedMatch } from "@/lib/partidos/nostradamus";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 export type PorraName = { name: string; avatar: string | null };

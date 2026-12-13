@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { porraClosesAt, porraOpen, porraPoints, porraTable } from "../porra.ts";
+import { porraClosesAt, porraOpen, porraPoints, porraTable } from "../partidos/porra.ts";
 
 const played = (gf: number, ga: number) => ({ status: "played", goals_for: gf, goals_against: ga });
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byKickoff, form, hhmm, kickoffDate, longDay, mapsLink, matchShareText, monthLabel, outcomeOf, record, relativeDay, rivalColor, rivalShort, shortDay, sides, streak, type Match, type MatchRow } from "../matches.ts";
+import { byKickoff, form, hhmm, kickoffDate, longDay, mapsLink, matchShareText, monthLabel, outcomeOf, record, relativeDay, rivalColor, rivalShort, shortDay, sides, streak, type Match, type MatchRow } from "../partidos/matches.ts";
 
 const rival = { name: "Racing Puente", short_name: null, color: null };
 let n = 0;

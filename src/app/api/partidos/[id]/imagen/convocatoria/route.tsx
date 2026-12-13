@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchCallups, fetchMatch } from "@/lib/match-queries";
-import { hhmm } from "@/lib/matches";
+import { fetchCallups, fetchMatch } from "@/lib/partidos/match-queries";
+import { hhmm } from "@/lib/partidos/matches";
 import { lineOf, shirtName } from "@/lib/squad";
 import { loadAssets, type Format } from "@/lib/result-image";
 import { imageResponse } from "@/lib/image-cache";

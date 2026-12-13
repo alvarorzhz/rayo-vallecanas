@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatch, fetchReport } from "@/lib/match-queries";
-import { CLUB_NAME, COMPETITION_LABEL, byKickoff, hhmm, longDay, outcomeOf, rivalColor, rivalShort, shortDay, type MatchRow, type Outcome } from "@/lib/matches";
+import { fetchMatch, fetchReport } from "@/lib/partidos/match-queries";
+import { CLUB_NAME, COMPETITION_LABEL, byKickoff, hhmm, longDay, outcomeOf, rivalColor, rivalShort, shortDay, type MatchRow, type Outcome } from "@/lib/partidos/matches";
 import { shirtName } from "@/lib/squad";
 import { mainSponsorLogos, rivalCrest, within, embed } from "@/lib/poster-sources";
 import { fetchMvpBoard } from "@/lib/mvp-server";

@@ -1,6 +1,6 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { SERVES, suspensionsByPlayer, type ServedMatch, type Suspension } from "@/lib/suspensions";
+import { SERVES, suspensionsByPlayer, type ServedMatch, type Suspension } from "@/lib/partidos/suspensions";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { prepareImage, type Pic } from "@/lib/result-image";
 import { fetchDisplay, type Showcase } from "@/lib/sponsors";
 import type { createClient } from "@/lib/supabase/server";
-import { CLUB_NAME, COMPETITION_LABEL, longDay, rivalColor, rivalShort, type MatchRow } from "@/lib/matches";
+import { CLUB_NAME, COMPETITION_LABEL, longDay, rivalColor, rivalShort, type MatchRow } from "@/lib/partidos/matches";
 import { getStandings } from "@/lib/league-table";
 import { matchRanks, type MatchRanks, type Rank } from "@/lib/standings";
 import type { Team } from "@/lib/match-posters";

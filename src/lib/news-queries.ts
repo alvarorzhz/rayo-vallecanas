@@ -2,12 +2,12 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { seasonOf } from "@/lib/finance";
-import { COMPETITION_LABEL, form, hhmm, longDay, outcomeOf, relativeDay, shortDay, type MatchRow } from "@/lib/matches";
-import { fetchCallups, fetchMatch, fetchMatchday, fetchReport } from "@/lib/match-queries";
+import { COMPETITION_LABEL, form, hhmm, longDay, outcomeOf, relativeDay, shortDay, type MatchRow } from "@/lib/partidos/matches";
+import { fetchCallups, fetchMatch, fetchMatchday, fetchReport } from "@/lib/partidos/match-queries";
 import { getStandings } from "@/lib/league-table";
 import { rivalRow } from "@/lib/standings";
 import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/squad";
-import type { ReportView } from "@/lib/reports";
+import type { ReportView } from "@/lib/partidos/reports";
 import { birthdays, type BirthdayRow } from "@/lib/birthdays";
 import type { Article, InterviewQA, InterviewStatus, MatchFacts, NewsKind, PlayerFacts } from "@/lib/news";
 

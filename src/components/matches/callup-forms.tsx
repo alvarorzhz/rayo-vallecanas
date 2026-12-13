@@ -7,9 +7,9 @@ import { Jersey } from "@/components/squad/jersey";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
 import { LINES, STATUS_LABEL, lineOf, shirtName, type RosterEntry } from "@/lib/squad";
 import { FORMATIONS, DEFAULT_FORMATION, REPLIES, REPLY_LABEL, slotsOf, type Reply } from "@/lib/callups";
-import { hhmm, type MatchRow } from "@/lib/matches";
+import { hhmm, type MatchRow } from "@/lib/partidos/matches";
 import type { CallupState } from "@/app/(app)/partidos/callup-actions";
-import { CYCLE, type Discipline } from "@/lib/discipline";
+import { CYCLE, type Discipline } from "@/lib/partidos/discipline";
 import { VoyShot } from "@/components/fx/voy-shot";
 import { askConfirm } from "@/components/confirm-dialog";
 

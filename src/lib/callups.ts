@@ -1,4 +1,4 @@
-import { CLUB_NAME, hhmm, longDay, type MatchRow } from "./matches.ts";
+import { CLUB_NAME, hhmm, longDay, type MatchRow } from "./partidos/matches.ts";
 import { lineOf, shirtName, type Line, type Player, type SquadStatus } from "./squad.ts";
 
 export type Reply = "pending" | "yes" | "no" | "maybe";

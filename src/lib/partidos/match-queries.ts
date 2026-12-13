@@ -1,14 +1,14 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { byKickoff, todayMadrid, type Match, type MatchRow, type Rival } from "@/lib/matches";
+import { byKickoff, todayMadrid, type Match, type MatchRow, type Rival } from "@/lib/partidos/matches";
 import { sortCallups, type Callup, type CallupRow } from "@/lib/callups";
 import { shirtName, sortRoster, type Player, type SquadStatus } from "@/lib/squad";
 import { datoAbsurdo, datoDonRayo, type Dato, type HistMatch, type Upcoming } from "@/lib/absurdo";
-import type { Appearance, MatchGoal, ReportPlayer, ReportView } from "@/lib/reports";
+import type { Appearance, MatchGoal, ReportPlayer, ReportView } from "@/lib/partidos/reports";
 import { getStandings } from "@/lib/league-table";
 import { matchRanks, stakes } from "@/lib/standings";
-import { POST_DAYS, addDays, matchdayPhase, type MatchdayPhase } from "@/lib/matchday";
+import { POST_DAYS, addDays, matchdayPhase, type MatchdayPhase } from "@/lib/partidos/matchday";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 

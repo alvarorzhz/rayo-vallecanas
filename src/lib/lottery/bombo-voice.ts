@@ -7,7 +7,7 @@
  * Puro (sin servidor ni navegador) para poder probarlo: el guion para Gemini, el corte del audio por
  * los silencios y el orden en que suenan las piezas.
  */
-import type { Line } from "../commentator.ts";
+import type { Line } from "../partidos/commentator.ts";
 
 export const CIFRAS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
 const ORDINAL = ["Primera", "Segunda", "Tercera", "Cuarta", "Quinta"];

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import satori from "satori";
 import { ImageResponse } from "next/og";
-import type { Outcome } from "@/lib/matches";
+import type { Outcome } from "@/lib/partidos/matches";
 import { lighten } from "@/lib/comun/svg-lighten";
 
 /**

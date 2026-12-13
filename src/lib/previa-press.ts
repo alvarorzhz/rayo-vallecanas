@@ -3,10 +3,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/gemini";
 import { buildPreviaPressPrompt, parsePress, pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/president";
 import { fetchMatchSheet } from "@/lib/news-queries";
-import { fetchDatoDonRayo } from "@/lib/match-queries";
+import { fetchDatoDonRayo } from "@/lib/partidos/match-queries";
 import { getStandings } from "@/lib/league-table";
 import { rivalRow, stakes } from "@/lib/standings";
-import { todayMadrid } from "@/lib/matches";
+import { todayMadrid } from "@/lib/partidos/matches";
 
 /**
  * 4.37.0 · Don Rayo calienta el partido: la víspera y el día del partido, una rueda de prensa con voz en la

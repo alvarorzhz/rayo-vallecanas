@@ -1,9 +1,9 @@
 import "server-only";
 import { revalidateTag, unstable_cache, updateTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchTodayMatch } from "@/lib/match-queries";
+import { fetchTodayMatch } from "@/lib/partidos/match-queries";
 import { fetchLatestNewsAt } from "@/lib/news-queries";
-import { todayMadrid } from "@/lib/matches";
+import { todayMadrid } from "@/lib/partidos/matches";
 
 /**
  * 4.56.0 · Lo que la parte de arriba de TODAS las pantallas necesita (partido de hoy, cuándo salió la última pieza

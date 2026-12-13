@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import type { Oracle } from "@/lib/nostradamus";
-import { NOSTRA_EXACT } from "@/lib/nostradamus";
+import type { Oracle } from "@/lib/partidos/nostradamus";
+import { NOSTRA_EXACT } from "@/lib/partidos/nostradamus";
 
 /*
  * 4.30.2 · Sorpresa de la porra (no sale en Novedades). Si has clavado el resultado, al entrar en Inicio

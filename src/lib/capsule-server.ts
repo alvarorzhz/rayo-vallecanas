@@ -3,7 +3,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { seasonOf } from "@/lib/finance";
 import { shirtName, type Player } from "@/lib/squad";
-import { porraNames } from "@/lib/porra-queries";
+import { porraNames } from "@/lib/partidos/porra-queries";
 import { getCompetitionStandings, getStandings } from "@/lib/league-table";
 import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";

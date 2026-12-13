@@ -7,9 +7,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { resultNotice } from "@/lib/result-watch";
-import { CLUB_NAME, type MatchRow } from "@/lib/matches";
-import { liveClock, liveScore, type LiveKind } from "@/lib/live";
-import { fetchLiveEvents } from "@/lib/live-queries";
+import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
+import { liveClock, liveScore, type LiveKind } from "@/lib/partidos/live";
+import { fetchLiveEvents } from "@/lib/partidos/live-queries";
 
 export type LiveState = { error?: string; ok?: string } | undefined;
 

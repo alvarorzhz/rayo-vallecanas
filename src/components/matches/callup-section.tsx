@@ -6,7 +6,7 @@ import { RemindButton, ReplyBox, ReplyForSelect } from "@/components/matches/cal
 import { callupWhatsapp, remindPending, replyCallup, setReplyFor } from "@/app/(app)/partidos/callup-actions";
 import { CallupWhatsapp } from "@/components/matches/callup-whatsapp";
 import { REPLY_LABEL, REPLY_TONE, tally, type CallupRow, type Reply } from "@/lib/callups";
-import { hhmm, shortDay, type MatchRow } from "@/lib/matches";
+import { hhmm, shortDay, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf, shirtName } from "@/lib/squad";
 import { PorraInline } from "@/components/matches/porra";
 

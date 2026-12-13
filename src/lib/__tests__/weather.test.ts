@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickWeather, roundHour, skyOf, weatherLabel, weatherTip, type OpenMeteo } from "../weather.ts";
+import { pickWeather, roundHour, skyOf, weatherLabel, weatherTip, type OpenMeteo } from "../partidos/weather.ts";
 
 const data: OpenMeteo = {
   hourly: {

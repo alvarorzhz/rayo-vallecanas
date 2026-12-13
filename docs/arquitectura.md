@@ -77,7 +77,7 @@ Desde 4.60.0 el gestor puede mandar la convocatoria por WhatsApp, uno a uno (bot
 
 ### Calendario de partidos (4.32.4)
 
-En **Perfil → Partidos en tu calendario** cada persona saca un enlace personal `/api/calendario/<token>.ics` para suscribirse desde Google, Apple u Outlook. El móvil lo lee sin sesión, así que el token va firmado (HMAC con la clave `calendar_feed_secret` de `app_secrets`) y no caduca, pero deja de valer si a esa persona le cierran las sesiones, cambia la contraseña, la desactivan o pierde el permiso de ver partidos (mismo historial de accesos que los botones de los avisos). Sale lo jugado en los últimos 400 días y todo lo que queda. Código: `src/lib/calendar-token.ts`, `src/lib/ics.ts`, `src/app/api/calendario/`.
+En **Perfil → Partidos en tu calendario** cada persona saca un enlace personal `/api/calendario/<token>.ics` para suscribirse desde Google, Apple u Outlook. El móvil lo lee sin sesión, así que el token va firmado (HMAC con la clave `calendar_feed_secret` de `app_secrets`) y no caduca, pero deja de valer si a esa persona le cierran las sesiones, cambia la contraseña, la desactivan o pierde el permiso de ver partidos (mismo historial de accesos que los botones de los avisos). Sale lo jugado en los últimos 400 días y todo lo que queda. Código: `src/lib/partidos/calendar-token.ts`, `src/lib/partidos/ics.ts`, `src/app/api/calendario/`.
 
 ## Tareas automáticas (`vercel.json`)
 

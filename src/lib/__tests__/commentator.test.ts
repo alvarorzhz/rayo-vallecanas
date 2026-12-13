@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { goalCall, speakable } from "../commentator.ts";
+import { goalCall, speakable } from "../partidos/commentator.ts";
 
 const first = () => 0;
 const texts = (c: Parameters<typeof goalCall>[0]) => goalCall(c, first).map((l) => l.text);

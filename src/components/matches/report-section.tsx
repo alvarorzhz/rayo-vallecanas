@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ClipboardCheck, Pencil, Star } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { lineOf, shirtName } from "@/lib/squad";
-import type { MatchRow } from "@/lib/matches";
-import type { ReportView } from "@/lib/reports";
+import type { MatchRow } from "@/lib/partidos/matches";
+import type { ReportView } from "@/lib/partidos/reports";
 
 /** Acta en la página del partido. */
 export function ReportSection({ m, report, canEdit, hideMvp = false }: { m: MatchRow; report: ReportView; canEdit: boolean; hideMvp?: boolean }) {

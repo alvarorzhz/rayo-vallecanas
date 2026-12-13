@@ -4,8 +4,8 @@ import { Bell, DownloadCloud, Star, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { Jersey } from "@/components/squad/jersey";
 import { LINES, lineOf, shirtName } from "@/lib/squad";
-import { CLUB_NAME, type MatchRow } from "@/lib/matches";
-import { emptyApp, type DraftApp, type ReportDraft, type ReportPlayer } from "@/lib/reports";
+import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
+import { emptyApp, type DraftApp, type ReportDraft, type ReportPlayer } from "@/lib/partidos/reports";
 import type { PrefillResult, ReportState } from "@/app/(app)/partidos/report-actions";
 import { askConfirm } from "@/components/confirm-dialog";
 

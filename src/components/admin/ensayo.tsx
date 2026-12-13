@@ -7,7 +7,7 @@ import { BomboReplay } from "@/components/lottery/bombo";
 import { MvpGala } from "@/components/matches/mvp-gala";
 import { GoalBurst, OUR_SHORT, type Burst } from "@/components/matches/goal-burst";
 import { unlockLocutor } from "@/components/matches/locutor";
-import { goalCall } from "@/lib/commentator";
+import { goalCall } from "@/lib/partidos/commentator";
 import { shirtName, type RosterEntry } from "@/lib/squad";
 import { rehearsePush, type EnsayoState } from "@/app/(app)/admin/ensayo/actions";
 

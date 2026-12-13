@@ -1,12 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchCallups, fetchMatch } from "@/lib/match-queries";
+import { fetchCallups, fetchMatch } from "@/lib/partidos/match-queries";
 import { fetchRoster } from "@/lib/squad-queries";
-import { fetchDiscipline } from "@/lib/discipline-queries";
-import { fetchSuspensions } from "@/lib/suspension-queries";
-import { SERVES } from "@/lib/suspensions";
-import { hhmm, longDay } from "@/lib/matches";
+import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
+import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
+import { SERVES } from "@/lib/partidos/suspensions";
+import { hhmm, longDay } from "@/lib/partidos/matches";
 import { PageHeader } from "@/components/ui";
 import { CallupEditor, DeleteCallupButton } from "@/components/matches/callup-forms";
 import { deleteCallup, saveCallup } from "../../callup-actions";
