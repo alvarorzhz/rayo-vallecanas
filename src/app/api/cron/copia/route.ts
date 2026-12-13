@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { AUDIT_RETENTION_MONTHS } from "@/lib/audit";
+import { AUDIT_RETENTION_MONTHS } from "@/lib/auditoria/audit";
 import { cronDenied } from "@/lib/sistema/cron";
 import { cronRoute } from "@/lib/sistema/cron-log";
 import { runBackup } from "@/lib/sistema/backup";

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchProfileDefs } from "@/lib/sistema/roles";
 import { madridDay } from "@/lib/comun/dates";
-import { madridDayRange } from "@/lib/audit";
+import { madridDayRange } from "@/lib/auditoria/audit";
 import { CRON_JOBS, cronHealth, type CronRun } from "@/lib/sistema/cron-jobs";
 import { fecha } from "@/lib/comun/format";
 import { activeBanner } from "@/lib/sistema/app-settings";

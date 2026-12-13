@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { cleanMessage, cleanPath } from "@/lib/error-log";
-import { deviceKind } from "@/lib/usage";
+import { cleanMessage, cleanPath } from "@/lib/auditoria/error-log";
+import { deviceKind } from "@/lib/auditoria/usage";
 import { APP_VERSION } from "@/lib/sistema/changelog";
 import { logDbError } from "@/lib/comun/db-result";
 

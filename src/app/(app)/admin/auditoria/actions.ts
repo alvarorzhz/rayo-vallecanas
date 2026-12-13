@@ -3,8 +3,8 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { driftedKeys, planUndo } from "@/lib/audit-undo";
-import { ACTION_LABEL, TABLE_LABEL, labelOf, type AuditRow } from "@/lib/audit";
+import { driftedKeys, planUndo } from "@/lib/auditoria/audit-undo";
+import { ACTION_LABEL, TABLE_LABEL, labelOf, type AuditRow } from "@/lib/auditoria/audit";
 import { fecha } from "@/lib/comun/format";
 import { logDbError } from "@/lib/comun/db-result";
 
@@ -45,7 +45,7 @@ async function findRow(admin: Admin, table: string, recordId: string): Promise<{
 
 /**
  * Deshace un cambio de la auditoría (solo superadministrador): vuelve a poner lo de antes, recupera
- * lo borrado o borra lo creado, con las reglas de lib/audit-undo.ts. Queda apuntado como «Cambio deshecho».
+ * lo borrado o borra lo creado, con las reglas de lib/auditoria/audit-undo.ts. Queda apuntado como «Cambio deshecho».
  */
 export async function undoAudit(auditId: number): Promise<UndoState> {
   const s = await getSession();

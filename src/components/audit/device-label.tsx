@@ -1,5 +1,5 @@
 import { Monitor, Smartphone, Tablet, HelpCircle } from "lucide-react";
-import { parseDevice } from "@/lib/device";
+import { parseDevice } from "@/lib/auditoria/device";
 
 /** «📱 iPhone · Safari» con su icono. */
 export function DeviceLabel({ ua, className = "" }: { ua: string | null | undefined; className?: string }) {

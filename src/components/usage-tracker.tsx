@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { trackUsageAction } from "@/app/account-actions";
 import { isStandalone } from "@/lib/push/push-client";
-import { deviceKind, usageArea } from "@/lib/usage";
+import { deviceKind, usageArea } from "@/lib/auditoria/usage";
 
 const last = new Map<string, number>();
 let sentDevice = false;

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect } from "react";
 import { logAppErrorAction } from "@/app/account-actions";
-import { cleanMessage, cleanPath, isNoise, kindOf, type ErrorKind } from "@/lib/error-log";
-import { deviceKind } from "@/lib/usage";
+import { cleanMessage, cleanPath, isNoise, kindOf, type ErrorKind } from "@/lib/auditoria/error-log";
+import { deviceKind } from "@/lib/auditoria/usage";
 
 type Buffered = { message: string; source: string };
 declare global {

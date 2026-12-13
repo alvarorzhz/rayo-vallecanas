@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { AuditKind } from "@/lib/audit";
+import type { AuditKind } from "@/lib/auditoria/audit";
 
 /** 4.32.0 · Tres auditorías: funcional, administrativa y de seguridad. */
 const TABS: { kind: AuditKind; href: string; label: string }[] = [

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AREA_BY_KEY, areaStats, dailyPeople, deviceKind, personStats, usageArea, USAGE_AREAS } from "../usage.ts";
+import { AREA_BY_KEY, areaStats, dailyPeople, deviceKind, personStats, usageArea, USAGE_AREAS } from "../auditoria/usage.ts";
 
 test("cada dirección cuenta a su pantalla", () => {
   const cases: Record<string, string | null> = {

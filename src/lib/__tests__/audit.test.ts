@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PRIVATE, changedFields, collectIds, formatValue, madridDayRange, recordSummary, snapshotFields } from "../audit.ts";
-import { parseDevice } from "../device.ts";
+import { PRIVATE, changedFields, collectIds, formatValue, madridDayRange, recordSummary, snapshotFields } from "../auditoria/audit.ts";
+import { parseDevice } from "../auditoria/device.ts";
 
 const U = "11111111-2222-3333-4444-555555555555";
 
@@ -59,7 +59,7 @@ test("dispositivo legible a partir del navegador", () => {
 });
 
 test("4.32.0 · cada registro cae en su auditoría: funcional, administrativa o seguridad", async () => {
-  const { auditKind, tableGroupsFor } = await import("../audit.ts");
+  const { auditKind, tableGroupsFor } = await import("../auditoria/audit.ts");
   assert.equal(auditKind({ table_name: "matches", action: "UPDATE" }), "funcional");
   assert.equal(auditKind({ table_name: "squad_fee_plans", action: "INSERT" }), "funcional");
   assert.equal(auditKind({ table_name: "sponsors", action: "DELETE" }), "funcional");

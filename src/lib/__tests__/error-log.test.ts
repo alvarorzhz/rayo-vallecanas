@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanMessage, cleanPath, isNoise, kindOf } from "../error-log.ts";
+import { cleanMessage, cleanPath, isNoise, kindOf } from "../auditoria/error-log.ts";
 
 test("el 418 de React cuenta como repintado; lo demás como fallo de JavaScript", () => {
   assert.equal(kindOf("Minified React error #418; visit https://react.dev/errors/418?args[]=text"), "repintado");
@@ -34,7 +34,7 @@ test("las fichas de distintos jugadores cuentan como la misma pantalla", () => {
 });
 
 test("el mismo fallo de varias personas se junta, y los de pantalla de error van primero", async () => {
-  const { groupErrors } = await import("../error-log.ts");
+  const { groupErrors } = await import("../auditoria/error-log.ts");
   const base = { path: "/", digest: null, device: "movil", day: "2026-11-16" };
   const g = groupErrors([
     { ...base, user_id: "a", sig: "r", kind: "repintado", message: "418", version: "4.19.0", hits: 3, last_at: "2026-11-16T10:00:00Z" },

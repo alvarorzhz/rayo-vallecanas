@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
 import { siteUrl } from "@/lib/receipt";
-import { logAccess, sessionIdFromToken } from "@/lib/access-log";
+import { logAccess, sessionIdFromToken } from "@/lib/auditoria/access-log";
 
 /** email: el que se escribió, para que no se borre del formulario al fallar (React lo vacía tras cada envío). */
 export type FormState = { error?: string; ok?: string; email?: string } | undefined;
