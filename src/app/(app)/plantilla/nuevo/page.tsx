@@ -1,8 +1,8 @@
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { fetchRoster } from "@/lib/squad-queries";
-import { seasonFromSlug, seasonSlug, shirtName } from "@/lib/squad";
+import { fetchRoster } from "@/lib/plantilla/squad-queries";
+import { seasonFromSlug, seasonSlug, shirtName } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";
 import { PlayerForm } from "@/components/squad/player-form";
 import { createPlayer } from "../actions";

@@ -5,7 +5,7 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fecha } from "@/lib/comun/format";
-import { fullName } from "@/lib/squad";
+import { fullName } from "@/lib/plantilla/squad";
 import {
   CATEGORY_LABEL, CONDITION_LABEL, CONDITION_TONE, missingNumbers, purchaseHref, repeatedNumbers, shortfall, sizeSummary, sortLots, tally,
   type MaterialItem, type MaterialLot,

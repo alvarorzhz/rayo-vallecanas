@@ -4,7 +4,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
 import { type MatchRow } from "@/lib/partidos/matches";
-import { shirtName, type Player } from "@/lib/squad";
+import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { votesLabel, type MvpBoard } from "@/lib/mvp/mvp";
 import type { RatingBoard } from "@/lib/mvp/ratings";
 

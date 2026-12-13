@@ -9,7 +9,7 @@ import { votePoll, votePollChoice } from "@/app/(app)/votaciones/actions";
 import { savePorra } from "@/app/(app)/partidos/porra-actions";
 import { REPLIES, type CallupRow } from "@/lib/convocatorias/callups";
 import { hhmm, rivalShort, shortDay, type MatchRow } from "@/lib/partidos/matches";
-import { lineOf } from "@/lib/squad";
+import { lineOf } from "@/lib/plantilla/squad";
 import { timeLeft, type Poll } from "@/lib/polls";
 
 /**

@@ -2,7 +2,7 @@
 import { useActionState, useState, useTransition } from "react";
 import { FormMessage } from "@/components/form-message";
 import { Ball } from "@/components/squad/ball";
-import { LINE_TONE, POSITIONS, POSITION_LABEL, STATUSES, STAT_KEYS, STAT_LABEL, lineOf, type Membership, type Player, type PlayerPrivate } from "@/lib/squad";
+import { LINE_TONE, POSITIONS, POSITION_LABEL, STATUSES, STAT_KEYS, STAT_LABEL, lineOf, type Membership, type Player, type PlayerPrivate } from "@/lib/plantilla/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 
 /** Situación de cada posición en el campo (en %, atacando hacia arriba). */

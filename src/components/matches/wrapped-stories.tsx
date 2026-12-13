@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ImageDown, Pause, RotateCcw, X } from "lucide-react";
 import type { Slide } from "@/lib/wrapped";
-import { lineOf, type RosterEntry } from "@/lib/squad";
+import { lineOf, type RosterEntry } from "@/lib/plantilla/squad";
 import { Jersey } from "@/components/squad/jersey";
 import { FutCard } from "@/components/squad/player-card";
 import { Ball } from "@/components/squad/ball";

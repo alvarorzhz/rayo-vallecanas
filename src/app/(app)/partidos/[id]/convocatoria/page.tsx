@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchCallups, fetchMatch } from "@/lib/partidos/match-queries";
-import { fetchRoster } from "@/lib/squad-queries";
+import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import { SERVES } from "@/lib/partidos/suspensions";

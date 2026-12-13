@@ -2,7 +2,7 @@
  * 4.20.0 · Objetivos de temporada: qué se puede elegir y cómo va cada uno.
  * Cálculo puro (sin base de datos) para poder probarlo.
  */
-import { runOf } from "./streaks.ts";
+import { runOf } from "./plantilla/streaks.ts";
 
 export type GoalKind = "position" | "goals_for" | "wins" | "win_streak" | "unbeaten_streak" | "clean_sheets" | "all_play";
 export type SeasonGoal = { id: string; season: string; kind: GoalKind; target: number; sort: number; achieved_at: string | null; /** 4.28.0 · liga del objetivo de puesto */ league_competition?: string | null };

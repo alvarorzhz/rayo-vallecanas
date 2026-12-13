@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Crest } from "@/components/matches/crest";
 import { KIND_LABEL, readingMinutes, teaser, plainText } from "@/lib/news";
 import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
-import { shirtName } from "@/lib/squad";
+import { shirtName } from "@/lib/plantilla/squad";
 import type { ArticleCard } from "@/lib/news-queries";
 
 const when = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });

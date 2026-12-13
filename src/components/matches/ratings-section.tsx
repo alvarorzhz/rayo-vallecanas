@@ -2,7 +2,7 @@ import { Clock, EyeOff, Lock, Star, Users } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { RatingPad, ScorePill, type RatePlayer } from "@/components/matches/rating-forms";
 import { rateMatchPlayer } from "@/app/(app)/partidos/mvp-actions";
-import { lineOf, shirtName, type Line } from "@/lib/squad";
+import { lineOf, shirtName, type Line } from "@/lib/plantilla/squad";
 import { MIN_RATERS, TOP_VISIBLE, fmtScore, ratingRanking, ratingsLabel, type RatingBoard } from "@/lib/mvp/ratings";
 import { timeLeft } from "@/lib/polls";
 import type { MvpBoard } from "@/lib/mvp/mvp";

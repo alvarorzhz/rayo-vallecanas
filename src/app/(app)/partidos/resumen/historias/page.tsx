@@ -5,7 +5,7 @@ import { fetchMyPlayerId } from "@/lib/partidos/match-queries";
 import { loadWrapped } from "@/lib/wrapped-server";
 import { WrappedStories } from "@/components/matches/wrapped-stories";
 import { fetchCapsule } from "@/lib/capsule-server";
-import { seasonSlug } from "@/lib/squad";
+import { seasonSlug } from "@/lib/plantilla/squad";
 
 export const metadata = { title: "Rayo Wrapped" };
 

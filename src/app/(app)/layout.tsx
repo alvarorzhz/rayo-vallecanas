@@ -21,7 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getHeaderData } from "@/lib/sistema/header-cache";
 import { TodayStrip } from "@/components/matches/matchday-fx";
 import { CLUB_SHORT, hhmm, rivalShort } from "@/lib/partidos/matches";
-import { fetchNewSignings } from "@/lib/squad-queries";
+import { fetchNewSignings } from "@/lib/plantilla/squad-queries";
 import { SigningsOnEnter } from "@/components/squad/signings-on-enter";
 import { AppStrips } from "@/components/app-strips";
 import { ForceUpdate } from "@/components/force-update";

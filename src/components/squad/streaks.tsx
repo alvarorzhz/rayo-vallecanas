@@ -1,4 +1,4 @@
-import type { Streak } from "@/lib/streaks";
+import type { Streak } from "@/lib/plantilla/streaks";
 import { StreakBolt } from "@/components/fx/streak-bolt";
 
 /** 4.20.0 · Rachas del jugador (debajo de Logros): las que están en marcha, en rojo; las cortadas, con su récord. */

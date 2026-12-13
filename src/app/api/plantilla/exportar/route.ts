@@ -6,11 +6,11 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fecha } from "@/lib/comun/format";
-import { fetchRoster } from "@/lib/squad-queries";
+import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import {
   ARMBAND_LABEL, FOOT_LABEL, LINES, POSITION_LABEL, STATUS_LABEL, ageOf, fullName, lineOf, seasonFromSlug, shirtName, sumStats,
   type PlayerPrivate,
-} from "@/lib/squad";
+} from "@/lib/plantilla/squad";
 import { logDbError } from "@/lib/comun/db-result";
 
 export const runtime = "nodejs";

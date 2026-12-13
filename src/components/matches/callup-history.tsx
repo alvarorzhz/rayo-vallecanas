@@ -10,7 +10,7 @@ import {
 import { fecha } from "@/lib/comun/format";
 import type { MatchRow } from "@/lib/partidos/matches";
 import type { ReportView } from "@/lib/partidos/reports";
-import { lineOf, shirtName } from "@/lib/squad";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
 
 const ORDER: Reply[] = ["yes", "maybe", "no", "pending"];
 const EMOJI: Record<Reply, string> = { yes: "✅", maybe: "🤔", no: "❌", pending: "⏳" };

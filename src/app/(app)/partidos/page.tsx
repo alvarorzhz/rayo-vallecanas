@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fetchMatchSeasons, fetchMatches } from "@/lib/partidos/match-queries";
 import { monthLabel, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
-import { seasonFromSlug, seasonSlug } from "@/lib/squad";
+import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { MatchLine, Scoreboard } from "@/components/matches/match-bits";

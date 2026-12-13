@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Jersey } from "@/components/squad/jersey";
 import { Ball } from "@/components/squad/ball";
-import { LINES, lineOf, shirtName, type Line, type RosterEntry } from "@/lib/squad";
+import { LINES, lineOf, shirtName, type Line, type RosterEntry } from "@/lib/plantilla/squad";
 
 /**
  * La plantilla sobre el campo: cada jugador en su línea (portería abajo, delanteros arriba).

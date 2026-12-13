@@ -5,7 +5,7 @@ import { fetchCallups, fetchMatch, fetchReportPool } from "@/lib/partidos/match-
 import { fetchLiveEvents, fetchLiveView } from "@/lib/partidos/live-queries";
 import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { CLUB_NAME, todayMadrid } from "@/lib/partidos/matches";
-import { lineOf, shirtName } from "@/lib/squad";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";
 import { LiveConsole, type LivePlayer } from "@/components/matches/live-console";
 

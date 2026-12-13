@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchPorra } from "@/lib/partidos/porra-queries";
 import { porraOpen } from "@/lib/partidos/porra";
 import { rivalShort, type MatchRow } from "@/lib/partidos/matches";
-import { seasonSlug } from "@/lib/squad";
+import { seasonSlug } from "@/lib/plantilla/squad";
 import { savePorra } from "@/app/(app)/partidos/porra-actions";
 import { PorraBox } from "@/components/matches/porra-box";
 import { FoldCard } from "@/components/squad/fold-card";

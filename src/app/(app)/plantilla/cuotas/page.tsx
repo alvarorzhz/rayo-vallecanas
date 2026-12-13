@@ -4,10 +4,10 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { euros, fecha } from "@/lib/comun/format";
-import { fetchFees, fetchRoster, fetchSeasons } from "@/lib/squad-queries";
+import { fetchFees, fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
 import {
   FEE_STATUS_LABEL, FEE_STATUS_TONE, feeOf, feeStatus, fullName, lineOf, seasonFromSlug, seasonSlug, shirtName, type FeeStatus,
-} from "@/lib/squad";
+} from "@/lib/plantilla/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { Jersey } from "@/components/squad/jersey";
 import { Ball } from "@/components/squad/ball";

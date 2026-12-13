@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { saveSeenAction } from "@/app/account-actions";
-import type { RosterEntry } from "@/lib/squad";
+import type { RosterEntry } from "@/lib/plantilla/squad";
 
 /**
  * 4.46.2 · Lo que va en todas las pantallas es solo esta comprobación (¿hay fichajes sin presentar?).

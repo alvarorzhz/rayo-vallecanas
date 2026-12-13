@@ -9,7 +9,7 @@ import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp/mvp";
 import { closesAt } from "@/lib/polls";
 import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
-import { shirtName, type Player } from "@/lib/squad";
+import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { validScore } from "@/lib/mvp/ratings";
 
 export type MvpState = { error?: string; ok?: string } | undefined;

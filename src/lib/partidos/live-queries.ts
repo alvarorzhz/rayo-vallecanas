@@ -1,6 +1,6 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { shirtName, type Player } from "@/lib/squad";
+import { shirtName, type Player } from "@/lib/plantilla/squad";
 import type { Match } from "@/lib/partidos/matches";
 import { byTime, eventText, liveScore, type LiveEvent, type LiveKind } from "@/lib/partidos/live";
 

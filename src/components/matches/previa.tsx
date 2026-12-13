@@ -1,6 +1,6 @@
 import { Zap } from "lucide-react";
 import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type MatchRow } from "@/lib/partidos/matches";
-import { lineOf, shirtName, type Player } from "@/lib/squad";
+import { lineOf, shirtName, type Player } from "@/lib/plantilla/squad";
 import { ordinal, perGame, type MatchRanks, type Rank } from "@/lib/liga/standings";
 import type { Outcome } from "@/lib/liga/league-parse";
 import { prettyTeam } from "@/lib/liga/league-parse";

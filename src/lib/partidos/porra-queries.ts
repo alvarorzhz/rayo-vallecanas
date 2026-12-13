@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { shirtName } from "@/lib/squad";
+import { shirtName } from "@/lib/plantilla/squad";
 import { porraOpen, porraPoints, porraTable, type Prediction } from "@/lib/partidos/porra";
 import type { Match } from "@/lib/partidos/matches";
 import { todayMadrid } from "@/lib/partidos/matches";

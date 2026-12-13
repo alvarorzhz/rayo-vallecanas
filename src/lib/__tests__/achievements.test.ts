@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { achievements, type AchievementInput } from "../achievements.ts";
+import { achievements, type AchievementInput } from "../plantilla/achievements.ts";
 
 const season = (o: Partial<AchievementInput["seasons"][number]> = {}): AchievementInput["seasons"][number] => ({
   season: "2026/27", apps: 0, goals: 0, assists: 0, mvps: 0, clean_sheets: 0, yellows: 0, reds: 0, armband: null, ...o,

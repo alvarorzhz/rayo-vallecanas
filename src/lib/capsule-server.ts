@@ -2,7 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { seasonOf } from "@/lib/finance";
-import { shirtName, type Player } from "@/lib/squad";
+import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { porraNames } from "@/lib/partidos/porra-queries";
 import { getCompetitionStandings, getStandings } from "@/lib/liga/league-table";
 import { sendPush } from "@/lib/push/push";

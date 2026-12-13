@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runOf, streaks, type StreakGame } from "../streaks.ts";
+import { runOf, streaks, type StreakGame } from "../plantilla/streaks.ts";
 
 test("racha en marcha y la mejor", () => {
   assert.deepEqual(runOf([true, true, false, true, true, true, false]), { current: 2, best: 3 });

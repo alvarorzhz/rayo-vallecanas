@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fetchMatchSeasons } from "@/lib/partidos/match-queries";
 import { fetchPorraSeason } from "@/lib/partidos/porra-queries";
-import { seasonFromSlug, seasonSlug } from "@/lib/squad";
-import { plural } from "@/lib/stats-board";
+import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";
+import { plural } from "@/lib/plantilla/stats-board";
 import { Empty, PageHeader } from "@/components/ui";
 
 export const metadata = { title: "La porra" };

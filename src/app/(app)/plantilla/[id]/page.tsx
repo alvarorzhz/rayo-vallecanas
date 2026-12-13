@@ -5,12 +5,12 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
-import { fetchFees } from "@/lib/squad-queries";
+import { fetchFees } from "@/lib/plantilla/squad-queries";
 import {
   ARMBAND_LABEL, FEE_STATUS_LABEL, FEE_STATUS_TONE, FOOT_LABEL, LINE_LABEL, STATUS_LABEL, STATUS_TONE,
   ageOf, feeOf, feeStatus, fullName, lineOf, ratio, seasonFromSlug, seasonSlug, shirtName, sumStats,
   type Membership, type Player, type PlayerDocument, type PlayerPrivate,
-} from "@/lib/squad";
+} from "@/lib/plantilla/squad";
 import { OutcomeDot } from "@/components/matches/match-bits";
 import { shortDay, type MatchRow } from "@/lib/partidos/matches";
 import type { Appearance } from "@/lib/partidos/reports";
@@ -27,8 +27,8 @@ import { FeeOverrideForm, FeePaymentForm } from "@/components/squad/fee-forms";
 import { CountUp } from "@/components/squad/count-up";
 import { SigningReplay } from "@/components/squad/signing-reveal";
 import { Achievements } from "@/components/squad/achievements";
-import { achievements } from "@/lib/achievements";
-import { streaks } from "@/lib/streaks";
+import { achievements } from "@/lib/plantilla/achievements";
+import { streaks } from "@/lib/plantilla/streaks";
 import { Streaks } from "@/components/squad/streaks";
 import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { CardCycle } from "@/components/squad/card-cycle";

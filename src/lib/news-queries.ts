@@ -6,9 +6,9 @@ import { COMPETITION_LABEL, form, hhmm, longDay, outcomeOf, relativeDay, shortDa
 import { fetchCallups, fetchMatch, fetchMatchday, fetchReport } from "@/lib/partidos/match-queries";
 import { getStandings } from "@/lib/liga/league-table";
 import { rivalRow } from "@/lib/liga/standings";
-import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/squad";
+import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/plantilla/squad";
 import type { ReportView } from "@/lib/partidos/reports";
-import { birthdays, type BirthdayRow } from "@/lib/birthdays";
+import { birthdays, type BirthdayRow } from "@/lib/plantilla/birthdays";
 import type { Article, InterviewQA, InterviewStatus, MatchFacts, NewsKind, PlayerFacts } from "@/lib/news";
 
 type DB = Awaited<ReturnType<typeof createClient>>;

@@ -7,7 +7,7 @@ import { callupWhatsapp, remindPending, replyCallup, setReplyFor } from "@/app/(
 import { CallupWhatsapp } from "@/components/matches/callup-whatsapp";
 import { REPLY_LABEL, REPLY_TONE, tally, type CallupRow, type Reply } from "@/lib/convocatorias/callups";
 import { hhmm, shortDay, type MatchRow } from "@/lib/partidos/matches";
-import { lineOf, shirtName } from "@/lib/squad";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { PorraInline } from "@/components/matches/porra";
 
 const GROUPS: { key: Reply; title: string }[] = [

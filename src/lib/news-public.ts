@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { COMPETITION_LABEL, hhmm, longDay, type Competition, type MatchRow } from "@/lib/partidos/matches";
-import { POSITION_LABEL } from "@/lib/squad";
+import { POSITION_LABEL } from "@/lib/plantilla/squad";
 import { isNewsSlug, type NewsKind } from "@/lib/news";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sponsorCards, type ArticleCard, type MatchSheet } from "@/lib/news-queries";

@@ -1,4 +1,4 @@
-import type { Player } from "@/lib/squad";
+import type { Player } from "@/lib/plantilla/squad";
 
 /** Acta del partido: quién jugó y qué hizo. */
 export type Appearance = {

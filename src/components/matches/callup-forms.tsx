@@ -5,7 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { whistle } from "@/lib/comun/haptics";
 import { Jersey } from "@/components/squad/jersey";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
-import { LINES, STATUS_LABEL, lineOf, shirtName, type RosterEntry } from "@/lib/squad";
+import { LINES, STATUS_LABEL, lineOf, shirtName, type RosterEntry } from "@/lib/plantilla/squad";
 import { FORMATIONS, DEFAULT_FORMATION, REPLIES, REPLY_LABEL, slotsOf, type Reply } from "@/lib/convocatorias/callups";
 import { hhmm, type MatchRow } from "@/lib/partidos/matches";
 import type { CallupState } from "@/app/(app)/partidos/callup-actions";

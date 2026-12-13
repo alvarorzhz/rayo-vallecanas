@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ageOf, docExpiry, feeOf, feeStatus, fileSize, fullName, lineOf, nextSeason, preparingTime, prevSeason, ratio, seasonFromSlug, seasonSlug, shirtName, sortRoster, orderRoster, orderFromSlug, groupByLine, type Player } from "../squad.ts";
+import { ageOf, docExpiry, feeOf, feeStatus, fileSize, fullName, lineOf, nextSeason, preparingTime, prevSeason, ratio, seasonFromSlug, seasonSlug, shirtName, sortRoster, orderRoster, orderFromSlug, groupByLine, type Player } from "../plantilla/squad.ts";
 
 const player = (first_name: string, last_name: string, nickname: string | null = null) => ({ first_name, last_name, nickname }) as Player;
 

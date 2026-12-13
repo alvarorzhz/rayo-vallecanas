@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ClipboardCheck, Pencil, Star } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
-import { lineOf, shirtName } from "@/lib/squad";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import type { MatchRow } from "@/lib/partidos/matches";
 import type { ReportView } from "@/lib/partidos/reports";
 

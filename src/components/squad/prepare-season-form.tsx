@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { Jersey } from "@/components/squad/jersey";
-import { LINE_TONE, lineOf } from "@/lib/squad";
+import { LINE_TONE, lineOf } from "@/lib/plantilla/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 
 export type Candidate = { id: string; name: string; sub: string; number: number | null; position: string; photo: string | null; checked: boolean; group: "squad" | "left" | "former" };

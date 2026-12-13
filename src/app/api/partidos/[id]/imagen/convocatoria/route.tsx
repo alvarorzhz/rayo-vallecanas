@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchCallups, fetchMatch } from "@/lib/partidos/match-queries";
 import { hhmm } from "@/lib/partidos/matches";
-import { lineOf, shirtName } from "@/lib/squad";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { loadAssets, type Format } from "@/lib/result-image";
 import { imageResponse } from "@/lib/image-cache";
 import { PHOTO_BOX, drawCallupPoster } from "@/lib/match-posters";

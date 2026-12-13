@@ -5,7 +5,7 @@ import { ArrowRight, Sparkles, X } from "lucide-react";
 import { FutCard } from "@/components/squad/player-card";
 import { Jersey } from "@/components/squad/jersey";
 import { Confetti } from "@/components/matches/matchday-fx";
-import { FOOT_LABEL, POSITION_LABEL, lineOf, shirtName, fullName, type RosterEntry } from "@/lib/squad";
+import { FOOT_LABEL, POSITION_LABEL, lineOf, shirtName, fullName, type RosterEntry } from "@/lib/plantilla/squad";
 
 type Clue = { key: string; label: string; big: React.ReactNode; small?: string };
 

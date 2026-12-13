@@ -1,4 +1,4 @@
-import { madridDay } from "./comun/dates.ts";
+import { madridDay } from "../comun/dates.ts";
 export type SquadStatus = "active" | "injured" | "away" | "left";
 export type Foot = "right" | "left" | "both";
 export type Line = "GK" | "DEF" | "MID" | "FWD";

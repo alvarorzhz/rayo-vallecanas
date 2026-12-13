@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Crown, Trophy } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { fullName, lineOf, prevSeason, seasonSlug, shirtName, sumStats, type Membership, type Player } from "@/lib/squad";
+import { fullName, lineOf, prevSeason, seasonSlug, shirtName, sumStats, type Membership, type Player } from "@/lib/plantilla/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { Jersey } from "@/components/squad/jersey";
 import { CountUp } from "@/components/squad/count-up";

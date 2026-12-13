@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requirePerm } from "@/lib/sistema/session";
-import { seasonSlug } from "@/lib/squad";
+import { seasonSlug } from "@/lib/plantilla/squad";
 import { createClient } from "@/lib/supabase/server";
 import { fecha } from "@/lib/comun/format";
 import { CalendarCheck, Flag, History, Info, Shield, Trophy } from "lucide-react";

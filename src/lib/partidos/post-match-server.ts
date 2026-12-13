@@ -2,7 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import type { MatchRow } from "@/lib/partidos/matches";
 import type { ReportView } from "@/lib/partidos/reports";
-import { shirtName } from "@/lib/squad";
+import { shirtName } from "@/lib/plantilla/squad";
 import { getForecastQuick, getStandings } from "@/lib/liga/league-table";
 import { hitos, jornada, type Hito, type HitoGame, type HitoPlayer, type Jornada } from "@/lib/partidos/post-match";
 

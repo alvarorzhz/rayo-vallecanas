@@ -11,7 +11,7 @@ import { fetchInterview, fetchInterviewById, fetchMatchSheet, fetchPlayerFacts, 
 import { askGemini, speakWithGemini } from "@/lib/gemini";
 import { fetchDatoDonRayo } from "@/lib/partidos/match-queries";
 import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
-import { shirtName } from "@/lib/squad";
+import { shirtName } from "@/lib/plantilla/squad";
 import { REACTIONS, type Reaction } from "@/lib/news";
 import { logDbError } from "@/lib/comun/db-result";
 

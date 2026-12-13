@@ -1,5 +1,5 @@
 import { Medal } from "lucide-react";
-import { LEVEL_NAME, type Badge, type NextBadge } from "@/lib/achievements";
+import { LEVEL_NAME, type Badge, type NextBadge } from "@/lib/plantilla/achievements";
 
 /** Color de la medalla según el nivel. */
 const MEDAL = [

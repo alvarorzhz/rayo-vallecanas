@@ -8,7 +8,7 @@ import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
 import { isDay, madridEndOfDay, parseAnswer, MAX_BODY, QUESTIONS } from "@/lib/capsule";
-import { seasonSlug } from "@/lib/squad";
+import { seasonSlug } from "@/lib/plantilla/squad";
 
 export type CapsuleFormState = { ok?: string; error?: string } | undefined;
 

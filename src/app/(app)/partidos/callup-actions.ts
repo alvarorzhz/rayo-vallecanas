@@ -10,7 +10,7 @@ import { isFormation, slotsOf, type Reply } from "@/lib/convocatorias/callups";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { callupLinkSigner } from "@/lib/convocatorias/callup-wa-server";
 import { callupWaText, waSendUrl } from "@/lib/convocatorias/callup-wa";
-import { shirtName } from "@/lib/squad";
+import { shirtName } from "@/lib/plantilla/squad";
 
 export type CallupState = { error?: string; ok?: string } | undefined;
 

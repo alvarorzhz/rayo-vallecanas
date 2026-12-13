@@ -7,12 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchCallups, fetchMatch, fetchMyPlayerId, fetchReport, fetchReportPool } from "@/lib/partidos/match-queries";
 import { fetchMvpBoard, fetchRatingBoard } from "@/lib/mvp/mvp-server";
 import { galaFresh } from "@/lib/mvp/mvp";
-import { fetchRosterEntry } from "@/lib/squad-queries";
+import { fetchRosterEntry } from "@/lib/plantilla/squad-queries";
 import {
   COMPETITION_LABEL, MATCH_STATUS_LABEL, hhmm, longDay, mapsLink, record, todayMadrid,
   type MatchRow,
 } from "@/lib/partidos/matches";
-import { seasonSlug } from "@/lib/squad";
+import { seasonSlug } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";
 import { FoldCard } from "@/components/squad/fold-card";
 import { OpenFoldOnHash } from "@/components/squad/fold-hash";

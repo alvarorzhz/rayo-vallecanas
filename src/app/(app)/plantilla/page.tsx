@@ -4,12 +4,12 @@ import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History,
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
-import { fetchRoster, fetchSeasons } from "@/lib/squad-queries";
+import { fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import {
   FOOT_LABEL, LINES, LINE_TONE, SQUAD_ORDERS, STATUSES, STATUS_LABEL, STATUS_TONE, POSITION_LABEL,
   fullName, groupByLine, preparingTime, lineFromSlug, lineOf, nextSeason, orderFromSlug, orderRoster, prevSeason, seasonFromSlug, seasonSlug, shirtName, statusFromSlug,
-} from "@/lib/squad";
+} from "@/lib/plantilla/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { todayMadrid } from "@/lib/partidos/matches";
