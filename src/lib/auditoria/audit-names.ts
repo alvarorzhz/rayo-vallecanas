@@ -1,12 +1,13 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { madridFormat } from "@/lib/comun/dates";
 
 /** Busca el nombre de cada id (personas, jugadores, rivales, campañas…) para enseñarlo en la auditoría. */
 export async function namesFor(supabase: SupabaseClient, ids: string[]): Promise<Map<string, string>> {
   const names = new Map<string, string>();
   if (!ids.length) return names;
   const list = ids.slice(0, 400);
-  const fmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
+  const fmt = madridFormat({ day: "numeric", month: "short" });
   const [people, players, rivals, cats, campaigns, sponsors, buyers, roles, matches, material] = await Promise.all([
     supabase.from("member_directory").select("id, full_name").in("id", list),
     supabase.from("players").select("id, first_name, last_name, nickname").in("id", list),

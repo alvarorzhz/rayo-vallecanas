@@ -6,6 +6,7 @@
  * 4.34.0 · Reyes, El Gordo, Inocentes, San Valentín, Halloween, los cambios de estación y las fechas
  * de Salamanca: Lunes de Aguas, Nochevieja Universitaria y Ferias. Puro, con pruebas.
  */
+import { madridDay } from "../comun/dates.ts";
 export type Fiesta =
   | "navidad" | "nochevieja" | "anonuevo" | "reyes" | "gordo" | "inocentes" | "sanvalentin" | "halloween"
   | "primavera" | "verano" | "otono" | "invierno" | "aguas" | "nocheuni" | "ferias";
@@ -22,9 +23,8 @@ export const CON_DATOS: Fiesta[] = ["reyes", "gordo", "sanvalentin", "halloween"
 
 /** Mes (1-12), día y año en Madrid. */
 export function madridParts(d: Date) {
-  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(d);
-  const n = (t: string) => Number(p.find((x) => x.type === t)?.value);
-  return { year: n("year"), month: n("month"), day: n("day") };
+  const [year, month, day] = madridDay(d).split("-").map(Number);
+  return { year, month, day };
 }
 
 const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;

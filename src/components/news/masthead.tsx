@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { NEWS_NAME } from "@/lib/noticias/news";
+import { madridFormat } from "@/lib/comun/dates";
 
-const dayFmt = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
-const shortFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
+const dayFmt = madridFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const shortFmt = madridFormat({ day: "numeric", month: "short" });
 
 /** Texto del sello de la edición: «Recién salido» si hay pieza de las últimas 48 h; si no, la fecha de la última. */
 export function editionStamp(lastPublished: string | null | undefined, now = Date.now()): string | null {

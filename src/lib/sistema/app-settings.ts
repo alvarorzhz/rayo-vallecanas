@@ -2,7 +2,7 @@
  * 4.31.0 · Mandos de la app: modo mantenimiento, mensaje fijo, módulos apagados y «forzar actualización».
  * Sin dependencias de servidor, para poder probarlo.
  */
-import { madridNow } from "../comun/dates.ts";
+import { madridFormat, madridNow } from "../comun/dates.ts";
 
 export type AppModule = "lottery" | "news" | "porra" | "capsule" | "polls";
 export type BannerTone = "info" | "urgent";
@@ -84,10 +84,10 @@ export function backAtLabel(iso: string | null | undefined, now = new Date()): s
   const d = new Date(iso);
   if (Number.isNaN(d.getTime()) || d.getTime() <= now.getTime()) return null;
   const day = (x: Date) => isoToMadridLocal(x.toISOString()).slice(0, 10);
-  const time = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "numeric", minute: "2-digit" }).format(d);
+  const time = madridFormat({ hour: "numeric", minute: "2-digit" }).format(d);
   if (day(d) === day(now)) return `hoy a las ${time}`;
   if (day(d) === day(new Date(now.getTime() + 86_400_000))) return `mañana a las ${time}`;
-  const wd = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric" }).format(d);
+  const wd = madridFormat({ weekday: "long", day: "numeric" }).format(d);
   return `el ${wd} a las ${time}`;
 }
 

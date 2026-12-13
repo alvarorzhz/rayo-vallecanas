@@ -12,6 +12,7 @@ import type { Interview, MatchOption, PlayerOption, SponsorCard } from "@/lib/no
 import type { AiDraft, NewsState } from "@/app/(app)/la-voz/actions";
 import { asideKeyFor, copyDate, copyIsUseless, describeCopy, draftKeyFor, hasContent, parseCopy, type DraftCopy, type Snap } from "@/lib/noticias/news-draft";
 import { askConfirm, confirmClick } from "@/components/confirm-dialog";
+import { madridFormat } from "@/lib/comun/dates";
 
 /**
  * Lo más que se espera a la IA desde el móvil. El servidor se rinde a los 50 s y contesta con el motivo; esto es solo
@@ -588,7 +589,7 @@ export function ForgetLocalDraft({ a }: { a: Pick<Article, "id" | "kind" | "titl
 }
 
 function fmtDay(iso: string) {
-  return new Date(iso).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
+  return madridFormat({ weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }
 
 /** Las preguntas para el jugador: se escriben (o las propone la IA), se le mandan y aquí se ven sus respuestas. */

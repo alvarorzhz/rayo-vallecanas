@@ -9,6 +9,7 @@ import { removeMember, resetPassword, setUserAccess, updateUser } from "../actio
 import { Lock, LockOpen, UserX } from "lucide-react";
 import { FounderBadge } from "@/components/founder-badge";
 import { EDITABLE_MODULES, fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
+import { madridFormat } from "@/lib/comun/dates";
 
 export const metadata = { title: "Usuario" };
 
@@ -62,7 +63,7 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
         <section className="card mb-6 ring-2 ring-rojo/40">
           <h2 className="flex items-center gap-2"><UserX size={18} className="text-rojo" /> Dado de baja</h2>
           <p className="mt-1 text-sm text-negro/60">
-            El {new Date(profile.removed_at).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" })} se le dio de baja
+            El {madridFormat({ day: "numeric", month: "long", year: "numeric" }).format(new Date(profile.removed_at))} se le dio de baja
             y se borraron sus datos personales y su cuenta de acceso. Sus ventas, cobros y apuntes siguen ahí a nombre de «Antiguo miembro».
             Si vuelve, dale de alta de nuevo.
           </p>

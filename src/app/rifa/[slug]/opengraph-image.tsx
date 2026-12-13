@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { euros } from "@/lib/comun/format";
 import { loadPublicRaffle } from "./data";
 import { reservedMap } from "@/lib/loteria/public";
+import { madridFormat } from "@/lib/comun/dates";
 
 // 4.44.2 · La tarjeta que sale al compartir el enlace de la rifa por WhatsApp o en redes
 export const runtime = "nodejs";
@@ -15,7 +16,7 @@ export const alt = "Rifa del Rayo Vallecañas";
 const ROJO = "#D20D17";
 const DORADO = "#D5AF32";
 /** «6 de enero de 2027» (sin el día de la semana, para que quepa) */
-const drawDay = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+const drawDay = (d: string) => madridFormat({ day: "numeric", month: "long", year: "numeric" }).format(new Date(`${d.slice(0, 10)}T12:00:00Z`));
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const r = await loadPublicRaffle((await params).slug);

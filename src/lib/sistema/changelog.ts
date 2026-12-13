@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.65.3",
+    date: "2026-12-13",
+    title: "Mantenimiento interno",
+    quiet: true,
+    changes: [
+      "Mantenimiento interno, sin cambios a la vista.",
+      { staff: "Sin SQL. Toda la app calcula y escribe la hora con la de Madrid desde un solo sitio (src/lib/comun/dates.ts: madridDay, madridNow, madridToUtc y madridFormat para los textos). Pasan por ahí la hora del MVP, el cierre de la porra, la cápsula, las fiestas, la hora del partido y todos los textos de fechas (La Voz, auditoría, usuarios, mandos, despacho, copias). Comparado con lo anterior: mismos resultados. Tres detalles que ahora cuentan con Madrid y no con el servidor (UTC): la edad el día del cumpleaños entre las 0:00 y la 1:00-2:00, el año que propone una campaña nueva y el nombre de las copias de seguridad (fecha y hora de Madrid). La hora del partido ya no se descuadra si se juega entre la 1:00 y las 2:59 de un domingo de cambio de hora." },
+    ],
+  },
+  {
     version: "4.65.2",
     date: "2026-12-13",
     title: "Mantenimiento interno",

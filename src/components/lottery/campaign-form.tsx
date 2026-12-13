@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import type { Campaign } from "@/lib/loteria/types";
+import { madridDay } from "@/lib/comun/dates";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
@@ -17,7 +18,7 @@ export function CampaignForm({
   hasSales?: boolean;
 }) {
   const [state, formAction] = useActionState(action, undefined);
-  const year = new Date().getFullYear();
+  const year = Number(madridDay().slice(0, 4));
   const [kind, setKind] = useState<"lottery" | "raffle">(campaign?.kind ?? "lottery");
   const raffle = kind === "raffle";
   const unit = raffle ? "número" : "participación";

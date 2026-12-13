@@ -2,6 +2,7 @@
  * La cápsula del tiempo de la temporada (4.26.0). Sin dependencias, para poder probarlo:
  * preguntas, fechas, la realidad de la temporada y los puntos de cada predicción.
  */
+import { madridNow } from "../comun/dates.ts";
 
 export type QuestionKey = "top_scorer" | "top_assists" | "top_mvp" | "top_apps" | "top_cards" | "position" | "goals_for" | "wins";
 export type Question = {
@@ -178,7 +179,7 @@ export function parseAnswer(q: Question, raw: string): number | null {
 /** Último minuto de ese día en Madrid, como fecha ISO con su desfase («2026-10-15T23:59:00+02:00»). */
 export function madridEndOfDay(day: string): string {
   const noon = new Date(`${day}T12:00:00Z`);
-  const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(noon));
+  const h = Number(madridNow(noon).slice(11, 13));
   const off = h - 12;
   return `${day}T23:59:00${off >= 0 ? "+" : "-"}${String(Math.abs(off)).padStart(2, "0")}:00`;
 }

@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { madridFormat, madridNow } from "@/lib/comun/dates";
 import { BACKUP_TABLES as TABLES } from "@/lib/sistema/backup-tables";
 import { readTables } from "@/lib/sistema/backup";
 
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
 
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "").replace(/^(\d{8})(\d{4})$/, "$1-$2");
+  const stamp = madridNow().replace(/[-:]/g, "").replace(" ", "-"); // hora de Madrid
   const name = `rayo-vallecanas-copia-${stamp}`;
 
   if (format === "json") {
@@ -44,7 +45,7 @@ export async function GET(req: Request) {
   wb.creator = "Rayo Vallecañas";
   const summary = wb.addWorksheet("Resumen");
   summary.columns = [{ header: "Tabla", key: "t", width: 32 }, { header: "Registros", key: "n", width: 12 }];
-  summary.addRow({ t: `Copia del ${new Date().toLocaleString("es-ES", { timeZone: "Europe/Madrid" })}`, n: "" });
+  summary.addRow({ t: `Copia del ${madridFormat({ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(new Date())}`, n: "" });
   for (const [table, label] of TABLES) summary.addRow({ t: label, n: data[table].length });
   summary.getRow(1).font = { bold: true };
 

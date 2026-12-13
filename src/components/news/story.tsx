@@ -4,8 +4,9 @@ import { KIND_LABEL, readingMinutes, teaser, plainText } from "@/lib/noticias/ne
 import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
 import { shirtName } from "@/lib/plantilla/squad";
 import type { ArticleCard } from "@/lib/noticias/news-queries";
+import { madridFormat } from "@/lib/comun/dates";
 
-const when = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
+const when = madridFormat({ day: "numeric", month: "short" });
 export const newsDate = (s: string | null) => (s ? when.format(new Date(s)).replace(".", "") : "");
 
 /** Antetítulo: el que se escribió o, si no, el tipo de pieza. */
