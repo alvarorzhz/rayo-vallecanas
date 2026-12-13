@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/sistema/cron";
 import { cronRoute } from "@/lib/sistema/cron-log";
-import { capsuleTick } from "@/lib/capsule-server";
+import { capsuleTick } from "@/lib/temporada/capsule-server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

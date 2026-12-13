@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextSeason, offSeason } from "../off-season.ts";
+import { nextSeason, offSeason } from "../temporada/off-season.ts";
 
 test("la temporada siguiente", () => {
   assert.equal(nextSeason("2026/27"), "2027/28");

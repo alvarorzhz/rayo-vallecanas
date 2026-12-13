@@ -3,8 +3,8 @@ import { loadAssets, type Format } from "@/lib/result-image";
 import { mainSponsorLogos } from "@/lib/poster-sources";
 import { imageResponse } from "@/lib/image-cache";
 import { drawSummaryPoster, drawWrappedCard, summaryPosterData } from "@/lib/summary-poster";
-import { loadWrapped } from "@/lib/wrapped-server";
-import { SLIDE_KEYS, type SlideKey } from "@/lib/wrapped";
+import { loadWrapped } from "@/lib/temporada/wrapped-server";
+import { SLIDE_KEYS, type SlideKey } from "@/lib/temporada/wrapped";
 
 export const runtime = "nodejs";
 

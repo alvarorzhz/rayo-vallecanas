@@ -3,7 +3,7 @@ import { loadAssets, type Format } from "@/lib/result-image";
 import { mainSponsorLogos } from "@/lib/poster-sources";
 import { drawSummaryPoster, summaryPosterData } from "@/lib/summary-poster";
 import { imageResponse } from "@/lib/image-cache";
-import { loadWrapped } from "@/lib/wrapped-server";
+import { loadWrapped } from "@/lib/temporada/wrapped-server";
 
 export const runtime = "nodejs";
 

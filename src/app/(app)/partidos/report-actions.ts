@@ -2,7 +2,7 @@
 import { teamKey } from "@/lib/liga/league-plan";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { checkSeasonGoals } from "@/lib/season-goals-server";
+import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/sistema/session";

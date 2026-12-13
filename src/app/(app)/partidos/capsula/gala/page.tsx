@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";
-import { fetchCapsule, fetchCapsuleSeasons, fetchGala } from "@/lib/capsule-server";
+import { fetchCapsule, fetchCapsuleSeasons, fetchGala } from "@/lib/temporada/capsule-server";
 import { CapsuleGala } from "@/components/capsule/capsule-gala";
 
 export const metadata = { title: "Gala de la cápsula" };

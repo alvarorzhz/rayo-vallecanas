@@ -19,7 +19,7 @@ import { ForecastLine, MatchOdds } from "@/components/matches/league-forecast";
 import { StandingsTable, type TableRival } from "@/components/matches/league-table";
 import { LeagueOutlook } from "@/components/matches/league-outlook";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { competitionShort } from "@/lib/season-summary-queries";
+import { competitionShort } from "@/lib/temporada/season-summary-queries";
 import { cookies } from "next/headers";
 import { tablaInocente } from "@/lib/fiestas-datos";
 import { InocentesSwap } from "@/components/fiesta-eggs";

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { goalProgress, goalTitle, type GoalFacts } from "../season-goals.ts";
+import { goalProgress, goalTitle, type GoalFacts } from "../temporada/season-goals.ts";
 
 const facts = (pairs: [number, number][], extra: Partial<GoalFacts> = {}): GoalFacts => ({
   matches: pairs.map(([gf, ga]) => ({ gf, ga })), squad: 14, squadPlayed: 13, league: null, ...extra,

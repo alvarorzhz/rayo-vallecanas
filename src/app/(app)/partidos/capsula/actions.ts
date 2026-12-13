@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
-import { isDay, madridEndOfDay, parseAnswer, MAX_BODY, QUESTIONS } from "@/lib/capsule";
+import { isDay, madridEndOfDay, parseAnswer, MAX_BODY, QUESTIONS } from "@/lib/temporada/capsule";
 import { seasonSlug } from "@/lib/plantilla/squad";
 
 export type CapsuleFormState = { ok?: string; error?: string } | undefined;

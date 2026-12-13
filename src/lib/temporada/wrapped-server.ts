@@ -4,9 +4,9 @@ import { seasonOf } from "@/lib/finance";
 import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { seasonRatingPool, type SeasonRating } from "@/lib/mvp/ratings";
-import { teamSummary } from "@/lib/season-summary";
-import { fetchSummaryData, resolveScope, scopeSlug } from "@/lib/season-summary-queries";
-import { wrappedSlides, type SeasonRatingOf } from "@/lib/wrapped";
+import { teamSummary } from "@/lib/temporada/season-summary";
+import { fetchSummaryData, resolveScope, scopeSlug } from "@/lib/temporada/season-summary-queries";
+import { wrappedSlides, type SeasonRatingOf } from "@/lib/temporada/wrapped";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 

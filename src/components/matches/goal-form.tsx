@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { GOAL_KINDS, type GoalKind } from "@/lib/season-goals";
+import { GOAL_KINDS, type GoalKind } from "@/lib/temporada/season-goals";
 import type { GoalState } from "@/app/(app)/partidos/goal-actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";

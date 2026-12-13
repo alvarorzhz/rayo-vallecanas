@@ -15,7 +15,7 @@ import { Jersey } from "@/components/squad/jersey";
 import { Ball } from "@/components/squad/ball";
 import { CountUp } from "@/components/squad/count-up";
 import { FormStrip } from "@/components/matches/match-bits";
-import { fetchGoalsBoard } from "@/lib/season-goals-server";
+import { fetchGoalsBoard } from "@/lib/temporada/season-goals-server";
 import { SeasonGoals } from "@/components/matches/season-goals";
 import { ViewTabs } from "@/components/view-tabs";
 import { SectionShortcuts } from "@/components/section-shortcuts";

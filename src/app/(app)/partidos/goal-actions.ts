@@ -2,8 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/sistema/session";
-import { GOAL_KINDS, type GoalKind } from "@/lib/season-goals";
-import { checkSeasonGoals } from "@/lib/season-goals-server";
+import { GOAL_KINDS, type GoalKind } from "@/lib/temporada/season-goals";
+import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
 import { seasonOf } from "@/lib/finance";
 
 export type GoalState = { error?: string; ok?: string } | undefined;

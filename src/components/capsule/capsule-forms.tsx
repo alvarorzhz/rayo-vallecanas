@@ -3,7 +3,7 @@ import { useActionState, useState, useTransition } from "react";
 import { Lock, Pencil, Send, Trash2 } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage } from "@/components/form-message";
-import { MAX_BODY, MAX_MESSAGES, QUESTIONS, type CapsuleMessage, type CapsulePrediction } from "@/lib/capsule";
+import { MAX_BODY, MAX_MESSAGES, QUESTIONS, type CapsuleMessage, type CapsulePrediction } from "@/lib/temporada/capsule";
 import { deleteCapsule, deleteMessage, saveCapsule, saveMessage, savePredictions, type CapsuleFormState } from "@/app/(app)/partidos/capsula/actions";
 import { askConfirm } from "@/components/confirm-dialog";
 

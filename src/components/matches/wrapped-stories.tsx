@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ImageDown, Pause, RotateCcw, X } from "lucide-react";
-import type { Slide } from "@/lib/wrapped";
+import type { Slide } from "@/lib/temporada/wrapped";
 import { lineOf, type RosterEntry } from "@/lib/plantilla/squad";
 import { Jersey } from "@/components/squad/jersey";
 import { FutCard } from "@/components/squad/player-card";

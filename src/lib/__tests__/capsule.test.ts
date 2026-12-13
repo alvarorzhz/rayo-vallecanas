@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   capsuleStage, closest, computeReality, defaultDates, judge, madridEndOfDay, parseAnswer, seerTable, untilLabel, QUESTION,
   type CapsulePrediction,
-} from "../capsule.ts";
+} from "../temporada/capsule.ts";
 
 const now = new Date("2026-11-19T12:00:00Z");
 

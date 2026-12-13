@@ -1,7 +1,7 @@
 import "server-only";
 import { Backdrop, BallIcon, Bolt, Kicker, MvpCard, NEGRO, ORO, PosterFooter, PosterHeader, ROJO, SIZES, drawTree, type Format, type Pic } from "@/lib/result-image";
-import type { Slide } from "@/lib/wrapped";
-import type { Wrapped } from "@/lib/wrapped-server";
+import type { Slide } from "@/lib/temporada/wrapped";
+import type { Wrapped } from "@/lib/temporada/wrapped-server";
 import { embed } from "@/lib/poster-sources";
 
 /** Imagen del resumen de temporada de un jugador (v4.9.0), con el estilo póster de las demás. */

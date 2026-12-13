@@ -2,9 +2,9 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCompetitionStandings } from "@/lib/liga/league-table";
-import { competitionShort } from "@/lib/season-summary-queries";
+import { competitionShort } from "@/lib/temporada/season-summary-queries";
 import { goalState } from "@/lib/liga/league-outlook";
-import { goalProgress, goalTitle, type GoalFacts, type GoalProgress, type SeasonGoal } from "@/lib/season-goals";
+import { goalProgress, goalTitle, type GoalFacts, type GoalProgress, type SeasonGoal } from "@/lib/temporada/season-goals";
 import { seasonOf } from "@/lib/finance";
 import { sendPush } from "@/lib/push/push";
 

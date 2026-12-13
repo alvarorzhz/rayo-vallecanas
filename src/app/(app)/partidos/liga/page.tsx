@@ -15,7 +15,7 @@ import { setLeagueFinished, setSeasonClosed } from "../season-actions";
 import { ConfirmAction } from "@/components/matches/season-end-forms";
 import { getAppSettings } from "@/lib/sistema/app-settings-server";
 import { seasonOf } from "@/lib/finance";
-import { nextSeason } from "@/lib/off-season";
+import { nextSeason } from "@/lib/temporada/off-season";
 import { todayMadrid } from "@/lib/partidos/matches";
 
 export const maxDuration = 60;

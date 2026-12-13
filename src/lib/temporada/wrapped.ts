@@ -5,7 +5,7 @@
  * son los mismos en la pantalla y en la imagen para compartir.
  */
 import { playerSummary, teamSummary, type BestMatch, type PlayerSummary, type SumApp, type SumCallup, type SumGoal, type SumMatch } from "./season-summary.ts";
-import { TOP_VISIBLE, fmtScore, scoreWord } from "./mvp/ratings.ts";
+import { TOP_VISIBLE, fmtScore, scoreWord } from "../mvp/ratings.ts";
 
 export type SlideKey = "intro" | "partidos" | "goles" | "porteria" | "socio" | "mejor" | "mvp" | "talisman" | "titulo";
 export const SLIDE_KEYS: SlideKey[] = ["intro", "partidos", "goles", "porteria", "socio", "mejor", "mvp", "talisman", "titulo"];

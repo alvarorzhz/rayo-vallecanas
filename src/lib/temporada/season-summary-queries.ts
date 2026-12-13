@@ -2,7 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";
 import { porraTable, type Prediction } from "@/lib/partidos/porra";
-import type { SumApp, SumCallup, SumGoal, SumMatch } from "@/lib/season-summary";
+import type { SumApp, SumCallup, SumGoal, SumMatch } from "@/lib/temporada/season-summary";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 

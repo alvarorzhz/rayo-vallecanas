@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { playerSummary, teamSummary, type SumMatch } from "../season-summary.ts";
+import { playerSummary, teamSummary, type SumMatch } from "../temporada/season-summary.ts";
 
 const M = (id: string, gf: number, ga: number, mvp: string | null = null): SumMatch =>
   ({ id, match_date: `2026-10-${id.padStart(2, "0")}`, status: "played", goals_for: gf, goals_against: ga, mvp_player_id: mvp, rival: `Rival ${id}`, is_home: true });
