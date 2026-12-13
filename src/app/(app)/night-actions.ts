@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/sistema/session";
 import { madridDay } from "@/lib/comun/dates";
 import { addDays } from "@/lib/partidos/matchday";
-import type { NightCtx } from "@/lib/madrugada";
+import type { NightCtx } from "@/lib/fiestas/madrugada";
 import type { Reply } from "@/lib/convocatorias/callups";
 
 type Row = {

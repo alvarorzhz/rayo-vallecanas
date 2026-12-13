@@ -21,7 +21,7 @@ import { LeagueOutlook } from "@/components/matches/league-outlook";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { competitionShort } from "@/lib/temporada/season-summary-queries";
 import { cookies } from "next/headers";
-import { tablaInocente } from "@/lib/fiestas-datos";
+import { tablaInocente } from "@/lib/fiestas/fiestas-datos";
 import { InocentesSwap } from "@/components/fiesta-eggs";
 import { ViewTabs } from "@/components/view-tabs";
 import { BoardMessage } from "@/components/board-message";

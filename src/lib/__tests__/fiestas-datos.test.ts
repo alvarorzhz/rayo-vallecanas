@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cartaReyes, golesFantasma, gordo, parejaDelAno, parteMeteo, tablaInocente, type GoalRow, type PlayedRow } from "../fiestas-datos.ts";
+import { cartaReyes, golesFantasma, gordo, parejaDelAno, parteMeteo, tablaInocente, type GoalRow, type PlayedRow } from "../fiestas/fiestas-datos.ts";
 import type { StandingRow } from "../liga/league-parse.ts";
 
 const names = new Map([["pitu", "Pitu"], ["dani", "Dani"], ["leo", "Leo"]]);

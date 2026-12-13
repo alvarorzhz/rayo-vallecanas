@@ -1,4 +1,4 @@
-import type { Dato } from "@/lib/absurdo";
+import type { Dato } from "@/lib/fiestas/absurdo";
 import { DatoAbsurdo } from "@/components/matches/dato-absurdo";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Star, Swords, Trophy } from "lucide-react";

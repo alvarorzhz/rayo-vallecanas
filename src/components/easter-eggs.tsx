@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { NightLoader, Nightcap, useMadrugada } from "@/components/night-clock";
-import { CON_DATOS, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas";
+import { CON_DATOS, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas/fiestas";
 import { fiestaSaludo } from "@/app/(app)/fiesta-actions";
 import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFiesta } from "@/components/fiesta-eggs";
 
@@ -10,7 +10,7 @@ import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFi
  * Sorpresas escondidas. No salen en Novedades a propósito.
  * - 7 toques seguidos al escudo de la cabecera (uno por jugador de fútbol 7): cruza un rayo,
  *   suena la grada y la app entra un rato en «modo noche de final» (negro y dorado).
- * - En los días señalados (lib/fiestas.ts) el escudo se viste y sale un saludo al entrar; algunos, con datos
+ * - En los días señalados (lib/fiestas/fiestas.ts) el escudo se viste y sale un saludo al entrar; algunos, con datos
  *   del club (fiesta-actions.ts). Bromas de Inocentes y la rana de Salamanca en fiesta-eggs.tsx.
  * - De madrugada (1:00-5:59) el escudo se pone gorro de dormir y el árbitro te saca amarilla (night-egg.tsx).
  */

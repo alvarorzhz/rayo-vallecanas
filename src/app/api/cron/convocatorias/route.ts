@@ -6,7 +6,7 @@ import { sendPush } from "@/lib/push/push";
 import { replyButtons, usersOfPlayers } from "@/lib/convocatorias/callup-push";
 import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
 import { sponsorReminders } from "@/lib/sponsor-alerts";
-import { birthdayPushes } from "@/lib/birthday-push";
+import { birthdayPushes } from "@/lib/fiestas/birthday-push";
 import { logDbError } from "@/lib/comun/db-result";
 
 export const dynamic = "force-dynamic";

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { duracion, esMadrugada, FRASES_GENERICAS, horaForzada, parte, relojMadrid, suenoHasta, type NightCtx } from "../madrugada.ts";
+import { duracion, esMadrugada, FRASES_GENERICAS, horaForzada, parte, relojMadrid, suenoHasta, type NightCtx } from "../fiestas/madrugada.ts";
 
 const at = (h: number, m = 0, day = "2026-11-29") => ({ h, m, day });
 

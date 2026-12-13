@@ -4,7 +4,7 @@ import { seasonOf } from "@/lib/finance";
 import { byKickoff, todayMadrid, type Match, type MatchRow, type Rival } from "@/lib/partidos/matches";
 import { sortCallups, type Callup, type CallupRow } from "@/lib/convocatorias/callups";
 import { shirtName, sortRoster, type Player, type SquadStatus } from "@/lib/plantilla/squad";
-import { datoAbsurdo, datoDonRayo, type Dato, type HistMatch, type Upcoming } from "@/lib/absurdo";
+import { datoAbsurdo, datoDonRayo, type Dato, type HistMatch, type Upcoming } from "@/lib/fiestas/absurdo";
 import type { Appearance, MatchGoal, ReportPlayer, ReportView } from "@/lib/partidos/reports";
 import { getStandings } from "@/lib/liga/league-table";
 import { matchRanks, stakes } from "@/lib/liga/standings";

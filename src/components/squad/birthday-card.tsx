@@ -7,9 +7,9 @@ import { Jersey } from "@/components/squad/jersey";
 import { BirthdayCake } from "@/components/squad/birthday-cake";
 import { DatoAbsurdo } from "@/components/matches/dato-absurdo";
 import { DonRayo } from "@/components/news/don-rayo";
-import type { Dato } from "@/lib/absurdo";
+import type { Dato } from "@/lib/fiestas/absurdo";
 import type { PressCues } from "@/lib/president";
-import { WISH_MAX } from "@/lib/birthday-texts";
+import { WISH_MAX } from "@/lib/fiestas/birthday-texts";
 
 export type BirthdayToday = {
   playerId: string;

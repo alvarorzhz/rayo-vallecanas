@@ -4,7 +4,7 @@ import { sendPush } from "@/lib/push/push";
 import { seasonOf } from "@/lib/finance";
 import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { birthdays } from "@/lib/plantilla/birthdays";
-import { eveMessage } from "@/lib/birthday-texts";
+import { eveMessage } from "@/lib/fiestas/birthday-texts";
 
 /** Cumpleaños de la plantilla de esta temporada (sin bajas): hoy y los próximos días. */
 export async function squadBirthdays(today: string, days = 1) {
