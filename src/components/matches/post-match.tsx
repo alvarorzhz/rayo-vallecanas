@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { MatchRow } from "@/lib/partidos/matches";
 import type { ReportView } from "@/lib/partidos/reports";
 import { fetchHitos, fetchJornada } from "@/lib/partidos/post-match-server";
-import { deltaLabel, pct } from "@/lib/league-forecast";
+import { deltaLabel, pct } from "@/lib/liga/league-forecast";
 import type { Hito, Jornada } from "@/lib/partidos/post-match";
 
 /**

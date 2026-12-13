@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cartaReyes, golesFantasma, gordo, parejaDelAno, parteMeteo, tablaInocente, type GoalRow, type PlayedRow } from "../fiestas-datos.ts";
-import type { StandingRow } from "../league-parse.ts";
+import type { StandingRow } from "../liga/league-parse.ts";
 
 const names = new Map([["pitu", "Pitu"], ["dani", "Dani"], ["leo", "Leo"]]);
 const g = (scorer: string | null, assist: string | null = null, own = false): GoalRow => ({ match_id: "m", scorer_id: scorer, assist_id: assist, own_goal: own });

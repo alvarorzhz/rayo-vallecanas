@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crossed, hitos, jornada, type HitoGame, type HitoPlayer } from "../partidos/post-match.ts";
-import type { LeagueRow, StandingRow } from "../league-parse.ts";
+import type { LeagueRow, StandingRow } from "../liga/league-parse.ts";
 
 const UP = { label: "Ascenso 3ª Div.", color: "#0a0" };
 const row = (pos: number, teamId: string, points: number, gd = 0, gf = 10): StandingRow => ({

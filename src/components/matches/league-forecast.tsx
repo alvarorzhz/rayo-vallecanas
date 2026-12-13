@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { deltaLabel, pct, type Fixture, type Forecast } from "@/lib/league-forecast";
+import { deltaLabel, pct, type Fixture, type Forecast } from "@/lib/liga/league-forecast";
 
 const ord = (n: number) => `${n}º`;
 

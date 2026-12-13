@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { deltaLabel, leagueForecast, matchOdds, oddsFor, pct, poisson, rng } from "../league-forecast.ts";
-import { parseCalendar, parseTable } from "../league-parse.ts";
-import type { LeagueRow, StandingRow } from "../league-parse.ts";
+import { deltaLabel, leagueForecast, matchOdds, oddsFor, pct, poisson, rng } from "../liga/league-forecast.ts";
+import { parseCalendar, parseTable } from "../liga/league-parse.ts";
+import type { LeagueRow, StandingRow } from "../liga/league-parse.ts";
 
 const page = (name: string) => readFileSync(new URL(`./fixtures/futormes/${name}.html`, import.meta.url), "utf8");
 const rows = parseTable(page("table")).map((r) => ({ ...r, form: [] })) as StandingRow[];

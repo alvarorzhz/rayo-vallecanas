@@ -1,9 +1,9 @@
 import { Zap } from "lucide-react";
 import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf, shirtName, type Player } from "@/lib/squad";
-import { ordinal, perGame, type MatchRanks, type Rank } from "@/lib/standings";
-import type { Outcome } from "@/lib/league-parse";
-import { prettyTeam } from "@/lib/league-parse";
+import { ordinal, perGame, type MatchRanks, type Rank } from "@/lib/liga/standings";
+import type { Outcome } from "@/lib/liga/league-parse";
+import { prettyTeam } from "@/lib/liga/league-parse";
 import { Crest } from "@/components/matches/crest";
 import { Jersey } from "@/components/squad/jersey";
 

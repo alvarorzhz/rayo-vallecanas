@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanCrest, crestIsProcessed, frameColor, removeBackground } from "../crest-clean.ts";
+import { cleanCrest, crestIsProcessed, frameColor, removeBackground } from "../liga/crest-clean.ts";
 
 /** Imagen w×h de un color con un «escudo» (cuadrado de otro color) en medio. */
 function img(w: number, h: number, bg: number[], fg: number[], box: { x: number; y: number; w: number; h: number }) {

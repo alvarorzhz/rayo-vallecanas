@@ -4,7 +4,7 @@ import { CLUB_NAME, COMPETITION_LABEL, byKickoff, hhmm, longDay, outcomeOf, riva
 import { shirtName } from "@/lib/squad";
 import { mainSponsorLogos, rivalCrest, within, embed } from "@/lib/poster-sources";
 import { fetchMvpBoard } from "@/lib/mvp/mvp-server";
-import { getLeagueTable } from "@/lib/league-table";
+import { getLeagueTable } from "@/lib/liga/league-table";
 import { imageResponse } from "@/lib/image-cache";
 import { drawPoster, loadAssets, type Format, type PosterData } from "@/lib/result-image";
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alertText, currentProblem, problemSignature } from "../league-status.ts";
+import { alertText, currentProblem, problemSignature } from "../liga/league-status.ts";
 
 test("la firma no cambia si solo cambian los números", () => {
   assert.equal(

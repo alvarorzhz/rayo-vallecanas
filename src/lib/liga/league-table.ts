@@ -1,14 +1,14 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import type { createClient } from "@/lib/supabase/server";
-import { openSession } from "@/lib/league-sync";
-import { parseCalendar, parseCompetitionName, parseTable } from "@/lib/league-parse";
-import { teamGames } from "@/lib/standings";
-import { remainingByTeam } from "@/lib/league-outlook";
-import type { LeagueRow, StandingRow } from "@/lib/league-parse";
-import { leagueForecast, type Forecast } from "@/lib/league-forecast";
+import { openSession } from "@/lib/liga/league-sync";
+import { parseCalendar, parseCompetitionName, parseTable } from "@/lib/liga/league-parse";
+import { teamGames } from "@/lib/liga/standings";
+import { remainingByTeam } from "@/lib/liga/league-outlook";
+import type { LeagueRow, StandingRow } from "@/lib/liga/league-parse";
+import { leagueForecast, type Forecast } from "@/lib/liga/league-forecast";
 
-export type { StandingRow } from "@/lib/league-parse";
+export type { StandingRow } from "@/lib/liga/league-parse";
 
 /**
  * Clasificación de la liga (futormes · table.aspx). Solo se lee: no se guarda en

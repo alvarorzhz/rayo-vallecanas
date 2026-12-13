@@ -24,7 +24,7 @@ import { Confetti, MatchdayCountdown } from "@/components/matches/matchday-fx";
 import { Jersey } from "@/components/squad/jersey";
 import { InForm, PreviaTable, Stake } from "@/components/matches/previa";
 import type { HotPlayer } from "@/lib/partidos/match-queries";
-import type { MatchRanks } from "@/lib/standings";
+import type { MatchRanks } from "@/lib/liga/standings";
 import { Ball } from "@/components/squad/ball";
 import { LiveFeed, LiveScoreBox, LiveWaiter } from "@/components/matches/live-score";
 import type { LiveView } from "@/lib/partidos/live-queries";

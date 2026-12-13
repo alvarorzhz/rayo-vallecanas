@@ -3,7 +3,7 @@ import { fetchMatch } from "@/lib/partidos/match-queries";
 import { byKickoff, hhmm, longDay, outcomeOf, todayMadrid, type MatchRow, type Outcome } from "@/lib/partidos/matches";
 import { addDays } from "@/lib/partidos/matchday";
 import { fetchMatchWeather, skyOf } from "@/lib/partidos/weather";
-import { gapLabel } from "@/lib/standings";
+import { gapLabel } from "@/lib/liga/standings";
 import { loadAssets, type Format } from "@/lib/result-image";
 import { imageResponse } from "@/lib/image-cache";
 import { drawMatchdayPoster, type Sky } from "@/lib/match-posters";

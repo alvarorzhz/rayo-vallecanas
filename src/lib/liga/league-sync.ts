@@ -1,26 +1,26 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { cleanStoredCrests, crestPath, prepareCrest } from "@/lib/crest-image";
+import { cleanStoredCrests, crestPath, prepareCrest } from "@/lib/liga/crest-image";
 import { sendPush } from "@/lib/push/push";
 import { CLUB_NAME, hhmm, longDay } from "@/lib/partidos/matches";
 import { seasonOf } from "@/lib/finance";
 import {
   inspectCalendar, inspectPlayer, inspectSheet, inspectTable, inspectTeam, parseCompetitionMenu, parseCompetitionName, parseSheet, prettyTeam,
   type LeaguePlayer, type LeagueRow, type SheetRow,
-} from "@/lib/league-parse";
+} from "@/lib/liga/league-parse";
 import {
   NoRetry, findOurTeam, inBatches, leagueFinished, mergeLeagueStats, previewOf, suspiciousRead, withRetry,
   type LeaguePreview, type LeagueStats,
-} from "@/lib/league-plan";
+} from "@/lib/liga/league-plan";
 import { madridDay } from "@/lib/comun/dates";
-import { resultNotice } from "@/lib/result-watch";
-import { alertLeagueProblem, recordLeagueFailure, type LeagueStatus } from "@/lib/league-alerts";
-import { matchPlayer, mergeNewcomers, newcomersText, storedNewcomers, type Newcomer } from "@/lib/newcomers";
+import { resultNotice } from "@/lib/liga/result-watch";
+import { alertLeagueProblem, recordLeagueFailure, type LeagueStatus } from "@/lib/liga/league-alerts";
+import { matchPlayer, mergeNewcomers, newcomersText, storedNewcomers, type Newcomer } from "@/lib/liga/newcomers";
 import { logDbError } from "@/lib/comun/db-result";
 
 // Los lectores de páginas viven en league-parse.ts (sin dependencias, con pruebas propias)
-export { competitionFromUrl } from "@/lib/league-parse";
-export type { SheetRow } from "@/lib/league-parse";
+export { competitionFromUrl } from "@/lib/liga/league-parse";
+export type { SheetRow } from "@/lib/liga/league-parse";
 
 const finance_season = (date: string) => seasonOf(new Date(`${date}T12:00:00Z`));
 

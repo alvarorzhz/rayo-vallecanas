@@ -4,7 +4,7 @@
  * Puro, con pruebas.
  */
 import type { Texto } from "./fiestas.ts";
-import type { StandingRow } from "./league-parse.ts";
+import type { StandingRow } from "./liga/league-parse.ts";
 
 export type GoalRow = { match_id: string; scorer_id: string | null; assist_id: string | null; own_goal: boolean };
 export type PlayedRow = { id: string; date: string; gf: number; ga: number; rival: string };

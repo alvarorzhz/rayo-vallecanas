@@ -6,9 +6,9 @@
  *   distancia al ascenso, resultados del resto del grupo y cuánto cambia la probabilidad de subir).
  * - hitos(): los récords y cifras redondas que se han alcanzado en el partido (jugadores y equipo).
  */
-import type { LeagueRow, StandingRow } from "../league-parse";
-import { zones } from "../league-outlook.ts";
-import { prettyTeam } from "../league-parse.ts";
+import type { LeagueRow, StandingRow } from "../liga/league-parse";
+import { zones } from "../liga/league-outlook.ts";
+import { prettyTeam } from "../liga/league-parse.ts";
 
 // ---------------------------------------------------------------- La jornada
 

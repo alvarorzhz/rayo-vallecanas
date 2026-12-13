@@ -6,8 +6,8 @@ import { sortCallups, type Callup, type CallupRow } from "@/lib/convocatorias/ca
 import { shirtName, sortRoster, type Player, type SquadStatus } from "@/lib/squad";
 import { datoAbsurdo, datoDonRayo, type Dato, type HistMatch, type Upcoming } from "@/lib/absurdo";
 import type { Appearance, MatchGoal, ReportPlayer, ReportView } from "@/lib/partidos/reports";
-import { getStandings } from "@/lib/league-table";
-import { matchRanks, stakes } from "@/lib/standings";
+import { getStandings } from "@/lib/liga/league-table";
+import { matchRanks, stakes } from "@/lib/liga/standings";
 import { POST_DAYS, addDays, matchdayPhase, type MatchdayPhase } from "@/lib/partidos/matchday";
 
 type DB = Awaited<ReturnType<typeof createClient>>;

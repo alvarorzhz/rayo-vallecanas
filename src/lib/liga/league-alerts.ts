@@ -1,10 +1,10 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
-import { alertText, nextLeagueText, problemSignature, type LeagueAlertSource, type LeagueStatus, type NextLeague } from "@/lib/league-status";
+import { alertText, nextLeagueText, problemSignature, type LeagueAlertSource, type LeagueStatus, type NextLeague } from "@/lib/liga/league-status";
 import { logDbError } from "@/lib/comun/db-result";
 
-export type { LeagueStatus } from "@/lib/league-status";
+export type { LeagueStatus } from "@/lib/liga/league-status";
 
 /**
  * Avisos cuando la sincronización con la liga falla o se queda a medias.

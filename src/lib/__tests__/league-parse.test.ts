@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import {
   competitionFromUrl, decode, inspectCalendar, inspectPlayer, inspectSheet, inspectTable, inspectTeam,
   parseCalendar, parseCompetitionName, parsePlayer, parseSheet, parseTable, prettyTeam, titleCase, zoneLabel,
-} from "../league-parse.ts";
+} from "../liga/league-parse.ts";
 
 const page = (name: string) => readFileSync(new URL(`./fixtures/futormes/${name}.html`, import.meta.url), "utf8");
 const RAYO = "176726";

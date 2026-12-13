@@ -20,7 +20,7 @@ import { Ball } from "@/components/squad/ball";
 import { CountUp } from "@/components/squad/count-up";
 import { LeagueNewcomers, type NewcomerItem } from "@/components/squad/league-newcomers";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { storedNewcomers } from "@/lib/newcomers";
+import { storedNewcomers } from "@/lib/liga/newcomers";
 import { madridDay } from "@/lib/comun/dates";
 import { ViewTabs } from "@/components/view-tabs";
 import { BoardMessage } from "@/components/board-message";

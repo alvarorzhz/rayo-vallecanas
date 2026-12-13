@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/sistema/cron";
 import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { syncLeague } from "@/lib/league-sync";
+import { syncLeague } from "@/lib/liga/league-sync";
 import { refreshHeader } from "@/lib/sistema/header-cache";
-import { awaitingResult, madridNow, type WatchMatch } from "@/lib/result-watch";
+import { awaitingResult, madridNow, type WatchMatch } from "@/lib/liga/result-watch";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

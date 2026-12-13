@@ -9,8 +9,8 @@ import { DOC_KINDS, DOC_MAX_BYTES, DOC_MIME, POSITIONS, STAT_KEYS, STAT_LABEL, s
 import type { AvatarState } from "@/app/(app)/perfil/actions";
 import { getSession } from "@/lib/sistema/session";
 import { seasonOf } from "@/lib/finance";
-import { mergeLeagueStats } from "@/lib/league-plan";
-import { splitName, storedNewcomers } from "@/lib/newcomers";
+import { mergeLeagueStats } from "@/lib/liga/league-plan";
+import { splitName, storedNewcomers } from "@/lib/liga/newcomers";
 import { madridDay } from "@/lib/comun/dates";
 import { logDbError, must } from "@/lib/comun/db-result";
 

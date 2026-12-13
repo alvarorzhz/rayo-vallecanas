@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
-import { resultNotice } from "@/lib/result-watch";
+import { resultNotice } from "@/lib/liga/result-watch";
 import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
 import { liveClock, liveScore, type LiveKind } from "@/lib/partidos/live";
 import { fetchLiveEvents } from "@/lib/partidos/live-queries";
