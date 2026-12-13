@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.65.1",
+    date: "2026-12-13",
+    title: "Mantenimiento interno",
+    quiet: true,
+    changes: [
+      "Mantenimiento interno, sin cambios a la vista.",
+      { staff: "Sin SQL y sin novedades para nadie: la app funciona exactamente igual. Por dentro, los 145 ficheros de src/lib (antes sueltos) pasan a una carpeta por dominio: comun, supabase, partidos, convocatorias, mvp, liga, plantilla, temporada, fiestas, noticias, loteria (antes lottery), finanzas, push, votaciones, imagenes, material, auditoria y sistema. Solo cambian de sitio (git mv, mismos nombres y exportaciones) y sus rutas de importación; lista en docs/arquitectura.md." },
+    ],
+  },
+  {
     version: "4.65.0",
     date: "2026-12-13",
     title: "Recordatorio para votar al MVP",
