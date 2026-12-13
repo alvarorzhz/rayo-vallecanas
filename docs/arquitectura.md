@@ -1,6 +1,6 @@
 # Arquitectura
 
-> Actualizado en la versión 4.31.6. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
+> Actualizado en la versión 4.64.4. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
 
 ## De un vistazo
 
@@ -108,10 +108,12 @@ supabase/seed.sql      Datos de ejemplo para el Supabase local (nunca llegan a p
 src/proxy.ts           Sesión y rutas públicas
 src/app/(app)/         Pantallas con sesión: (inicio), partidos, plantilla, loteria, mis-ventas, finanzas,
                        la-voz, votaciones, perfil, novedades, admin (Gestión: usuarios, perfiles, avisos,
-                       material, auditoria, uso, copia, mandos)
+                       material, auditoria, uso, copia, mandos,
+                       salud, ensayo)
 src/app/login, auth/   Entrar, salir, invitaciones y recuperar contraseña
 src/app/rifa/          Página pública de las rifas
 src/app/noticias/      Noticias públicas de La Voz del Rayo
+src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de WhatsApp
 src/app/mantenimiento, reparar/   Pantalla de obras y reparación de la app en el móvil
 src/app/api/           Exportaciones, imágenes, copia, respuestas desde avisos y tareas automáticas
 src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__), consultas (*-queries.ts),
