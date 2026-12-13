@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.65.2",
+    date: "2026-12-13",
+    title: "Mantenimiento interno",
+    quiet: true,
+    changes: [
+      "Mantenimiento interno, sin cambios a la vista.",
+      { staff: "Sin SQL y sin novedades para nadie: la app funciona igual. Por dentro: seasonOf y seasonRange pasan a src/lib/comun/season.ts y today a comun/dates.ts (se rompe el ciclo finanzas ↔ plantilla); las etiquetas de sorteos van a loteria/labels.ts y las de perfiles y módulos a sistema/roles.ts; la hora de Madrid se calcula en un solo sitio (madridToUtc y madridNow en comun/dates.ts, que reutilizan relojMadrid, madridInput, madridStamp e isoToMadridLocal), comprobado con los mismos resultados en más de 42.000 instantes, cambios de hora incluidos." },
+    ],
+  },
+  {
     version: "4.65.1",
     date: "2026-12-13",
     title: "Mantenimiento interno",
