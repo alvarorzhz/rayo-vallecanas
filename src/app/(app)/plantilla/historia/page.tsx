@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Crown, Trophy } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fullName, lineOf, prevSeason, seasonSlug, shirtName, sumStats, type Membership, type Player } from "@/lib/squad";

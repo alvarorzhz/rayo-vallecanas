@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { fetchFees, fetchRoster } from "@/lib/squad-queries";
 import { parseEuros, phoneE164 } from "@/lib/comun/format";

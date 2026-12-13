@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchProfileDefs } from "@/lib/roles";
+import { fetchProfileDefs } from "@/lib/sistema/roles";
 import { fecha } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
 import { BannerForm, MaintenanceForm, ModulesForm, SessionsAndVersion, ViewAsForm } from "@/components/admin/mandos-forms";
-import { isoToMadridLocal } from "@/lib/app-settings";
+import { isoToMadridLocal } from "@/lib/sistema/app-settings";
 
 export const metadata = { title: "Mandos de la app" };
 

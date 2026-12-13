@@ -1,6 +1,6 @@
 import "server-only";
-import { cronDenied } from "@/lib/cron";
-import { cronDetail, cronOk } from "@/lib/cron-jobs";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronDetail, cronOk } from "@/lib/sistema/cron-jobs";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logDbError } from "@/lib/comun/db-result";
 

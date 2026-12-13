@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkCron, cronDenied } from "../cron.ts";
+import { checkCron, cronDenied } from "../sistema/cron.ts";
 
 const req = (auth?: string) =>
   new Request("https://rayo.test/api/cron/copia", auth === undefined ? {} : { headers: { authorization: auth } });

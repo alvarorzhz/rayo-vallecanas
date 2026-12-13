@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ACTS, EDITABLE_MODULES, blocked, isUuid, type Base } from "@/lib/roles";
+import { ACTS, EDITABLE_MODULES, blocked, isUuid, type Base } from "@/lib/sistema/roles";
 
 export type ProfileState = { error?: string; ok?: string } | undefined;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();

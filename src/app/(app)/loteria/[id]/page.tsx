@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Archive, ArchiveRestore, Download, Pencil, ShoppingCart, Users, Grid3x3, List, Trophy, ShieldAlert, Wallet, Globe, ExternalLink, Fingerprint, HandCoins, MoreHorizontal, RotateCcw, Play, MessageCircle, MessagesSquare } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, NUMBERING_MODE_LABEL, phoneE164 } from "@/lib/comun/format";
 import { CampaignBadge, Empty, PageHeader, Progress, Stat } from "@/components/ui";

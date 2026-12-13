@@ -55,13 +55,13 @@ flowchart LR
 |---|---|---|
 | **Next.js 16 (App Router)** | Pinta las pantallas en el servidor y ejecuta las acciones de los formularios (Server Actions). Casi no hay lógica en el navegador. | `src/app/`, `src/components/` |
 | **Proxy** | En cada petición renueva la sesión de Supabase y manda al login a quien no la tiene, salvo en las rutas públicas (`/rifa`, `/noticias`, `/privacidad`, `/reparar`, `/mantenimiento`, `/api/cron`, respuestas desde avisos…). | `src/proxy.ts` |
-| **Supabase Auth** | Entrar con email y contraseña. El registro abierto está apagado: solo entra quien da de alta un gestor. | `src/lib/session.ts`, `src/app/login`, `src/app/auth` |
+| **Supabase Auth** | Entrar con email y contraseña. El registro abierto está apagado: solo entra quien da de alta un gestor. | `src/lib/sistema/session.ts`, `src/app/login`, `src/app/auth` |
 | **Postgres + RLS** | Toda la seguridad está también en la base de datos: cada tabla tiene políticas que preguntan a `has_perm()`. Aunque alguien manipule la app, solo lee y cambia lo que su perfil permite. | `supabase/migrations/` |
 | **Funciones SQL (RPC)** | Lo delicado (vender números, cobrar, sortear, votar, dar de baja…) se hace dentro de una función SQL, en una sola transacción. | ver [base-de-datos.md](base-de-datos.md#funciones-sql-críticas) |
 | **Storage** | Cajones de archivos. Públicos (se ven con el enlace): `avatars`, `player-photos`, `rival-crests`, `sponsor-logos`, `news-photos`, `news-press` (voz de Don Rayo). Privados (solo con permiso): `finance-docs`, `player-docs`, `sponsor-docs` y `backups` (lo crea la primera copia). | migraciones (`insert into storage.buckets`) |
 | **Web Push** | Avisos al móvil. Las claves VAPID se generan solas la primera vez y se guardan en `app_secrets`. | `src/lib/push/push.ts`, `public/sw.js` |
-| **Vercel Cron** | Tareas programadas (abajo). Cada una comprueba la cabecera `Authorization: Bearer CRON_SECRET`; si falta `CRON_SECRET` en el servidor, todas se rechazan (503) en lugar de quedar abiertas (4.32.1). | `vercel.json`, `src/app/api/cron/`, `src/lib/cron.ts` |
-| **Copias** | Copia completa cada lunes (tablas + archivos) en Vercel Blob o, si no hay, en el cajón `backups`; se guardan 8. | `src/lib/backup.ts`, ver [recuperacion.md](recuperacion.md) |
+| **Vercel Cron** | Tareas programadas (abajo). Cada una comprueba la cabecera `Authorization: Bearer CRON_SECRET`; si falta `CRON_SECRET` en el servidor, todas se rechazan (503) en lugar de quedar abiertas (4.32.1). | `vercel.json`, `src/app/api/cron/`, `src/lib/sistema/cron.ts` |
+| **Copias** | Copia completa cada lunes (tablas + archivos) en Vercel Blob o, si no hay, en el cajón `backups`; se guardan 8. | `src/lib/sistema/backup.ts`, ver [recuperacion.md](recuperacion.md) |
 
 ### Tres formas de hablar con la base de datos
 

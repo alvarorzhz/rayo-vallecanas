@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 
 export type AvatarState = { error?: string; ok?: string } | undefined;
 

@@ -2,11 +2,11 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { VIEW_AS_COOKIE } from "@/lib/app-settings-server";
-import { madridLocalToIso, MODULE_KEYS, type AppSettings } from "@/lib/app-settings";
-import { fetchProfileDefs } from "@/lib/roles";
+import { VIEW_AS_COOKIE } from "@/lib/sistema/app-settings-server";
+import { madridLocalToIso, MODULE_KEYS, type AppSettings } from "@/lib/sistema/app-settings";
+import { fetchProfileDefs } from "@/lib/sistema/roles";
 
 export type MandoState = { ok?: string; error?: string } | undefined;
 

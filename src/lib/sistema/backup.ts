@@ -2,8 +2,8 @@ import "server-only";
 import { gzipSync } from "node:zlib";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { BACKUP_SEALED, BACKUP_TABLES } from "@/lib/backup-tables";
-import { APP_VERSION } from "@/lib/changelog";
+import { BACKUP_SEALED, BACKUP_TABLES } from "@/lib/sistema/backup-tables";
+import { APP_VERSION } from "@/lib/sistema/changelog";
 
 /**
  * Copia de seguridad automática (4.8.0).

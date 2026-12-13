@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Wallet } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { euros, fecha } from "@/lib/comun/format";

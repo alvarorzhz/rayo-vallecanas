@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { euros, parseEuros } from "@/lib/comun/format";
 import { splitInstallments } from "@/lib/sponsors";
 import { madridDay } from "@/lib/comun/dates";

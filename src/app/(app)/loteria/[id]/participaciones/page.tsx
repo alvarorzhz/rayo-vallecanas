@@ -1,7 +1,7 @@
 import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { ShareStatusForm } from "@/components/lottery/client-forms";

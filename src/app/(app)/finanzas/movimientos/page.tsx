@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FileSpreadsheet, FileText } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros } from "@/lib/comun/format";
 import { Empty, PageHeader } from "@/components/ui";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getPublicStatus } from "@/lib/app-settings-server";
-import { APP_VERSION } from "@/lib/changelog";
+import { getPublicStatus } from "@/lib/sistema/app-settings-server";
+import { APP_VERSION } from "@/lib/sistema/changelog";
 
 export const dynamic = "force-dynamic";
 

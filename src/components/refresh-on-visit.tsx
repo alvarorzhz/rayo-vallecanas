@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { needsVisitRefresh, STALE_MS } from "@/lib/app-settings";
+import { needsVisitRefresh, STALE_MS } from "@/lib/sistema/app-settings";
 
 const seen = new Map<string, number>();
 let lastRefresh = Date.now();

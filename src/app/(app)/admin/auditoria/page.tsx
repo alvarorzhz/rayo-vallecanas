@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { AuditLogView, type AuditSP } from "@/components/audit/audit-log-view";
 
 export const metadata = { title: "Auditoría · Funcional" };

@@ -1,8 +1,8 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { BACKUP_TABLES as TABLES } from "@/lib/backup-tables";
-import { readTables } from "@/lib/backup";
+import { BACKUP_TABLES as TABLES } from "@/lib/sistema/backup-tables";
+import { readTables } from "@/lib/sistema/backup";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

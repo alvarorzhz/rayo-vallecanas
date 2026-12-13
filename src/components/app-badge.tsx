@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { badgeNumber } from "@/lib/pending";
+import { badgeNumber } from "@/lib/sistema/pending";
 
 /**
  * 4.46.0 · El número del icono de la app, como en WhatsApp: cuántas cosas de «Te toca» te esperan.

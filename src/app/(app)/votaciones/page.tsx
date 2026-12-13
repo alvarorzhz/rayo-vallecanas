@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, PageHeader } from "@/components/ui";
 import { PollCard } from "@/components/polls/poll-card";

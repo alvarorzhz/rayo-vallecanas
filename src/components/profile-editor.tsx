@@ -3,8 +3,8 @@ import { useActionState, useState, useTransition } from "react";
 import { Lock, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { MODULE_GUIDE, type Act } from "@/lib/role-guide";
-import { ACTS, EDITABLE_MODULES, blocked, type Base, type PermSet, type ProfileDef } from "@/lib/roles";
+import { MODULE_GUIDE, type Act } from "@/lib/sistema/role-guide";
+import { ACTS, EDITABLE_MODULES, blocked, type Base, type PermSet, type ProfileDef } from "@/lib/sistema/roles";
 import type { ProfileState } from "@/app/(app)/admin/perfiles/actions";
 import { askConfirm } from "@/components/confirm-dialog";
 

@@ -7,7 +7,7 @@ import { BoardIcon, CoinsIcon, CrestIcon, KitIcon, MatchdayIcon, TicketIcon } fr
 import { signOut } from "@/app/login/actions";
 import { Avatar } from "@/components/avatar";
 import { CrestEgg } from "@/components/easter-eggs";
-import { anchorShift } from "@/lib/nav-anchor";
+import { anchorShift } from "@/lib/sistema/nav-anchor";
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; soon?: boolean; mobile?: boolean; also?: string[]; not?: string[] };
 
@@ -139,7 +139,7 @@ function isTyping(el: Element | null) {
  * con el teclado abierto, justo después de cerrarlo o mientras la barra de Safari se encoge.
  * Aquí se mide dónde termina de verdad lo visible (visualViewport) y se corrige el hueco.
  * Mientras se escribe con el teclado la barra se esconde, como en las apps nativas.
- * 4.63.2 · La cuenta va en lib/nav-anchor.ts: ya no sube la barra a media pantalla si iOS se queda con la altura del teclado.
+ * 4.63.2 · La cuenta va en lib/sistema/nav-anchor.ts: ya no sube la barra a media pantalla si iOS se queda con la altura del teclado.
  */
 function useAnchorToScreenBottom(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {

@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMatch } from "@/lib/match-queries";
 import { activeUsers, announceMvpOpen, finishMvp, scoreLine } from "@/lib/mvp-server";

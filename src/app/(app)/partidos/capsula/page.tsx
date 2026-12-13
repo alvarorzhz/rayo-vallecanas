@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Lock, PartyPopper, Settings } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fecha, fechaLarga } from "@/lib/comun/format";

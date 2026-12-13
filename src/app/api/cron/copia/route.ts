@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { AUDIT_RETENTION_MONTHS } from "@/lib/audit";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
-import { runBackup } from "@/lib/backup";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
+import { runBackup } from "@/lib/sistema/backup";
 import { sendPush } from "@/lib/push/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 

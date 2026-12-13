@@ -1,10 +1,10 @@
 "use server";
 import { revalidatePath, updateTag } from "next/cache";
-import { refreshHeader } from "@/lib/header-cache";
+import { refreshHeader } from "@/lib/sistema/header-cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { resultNotice } from "@/lib/result-watch";
 import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/matches";

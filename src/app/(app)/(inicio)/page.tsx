@@ -12,7 +12,7 @@ import { fetchMyOracle, fetchPorra, preloadPorra } from "@/lib/porra-queries";
 import { porraOpen } from "@/lib/porra";
 import { MyStatusLine, TeToca, type TeTocaItem } from "@/components/home/te-toca";
 import { AppBadge } from "@/components/app-badge";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha } from "@/lib/comun/format";
 import { Progress } from "@/components/ui";
@@ -50,7 +50,7 @@ import { ensureBirthdayGreeting } from "@/lib/birthday-greeting";
 import { readCues, splitSentences } from "@/lib/president";
 import { RaffleWinnerCard } from "@/components/lottery/winner-card";
 import type { RaffleDraw } from "@/lib/lottery/winner";
-import { getAppSettings } from "@/lib/app-settings-server";
+import { getAppSettings } from "@/lib/sistema/app-settings-server";
 import { offSeason } from "@/lib/off-season";
 import { SeasonLoading } from "@/components/home/season-loading";
 
@@ -287,7 +287,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <MyStatusLine m={statusFor} reply={callupFor && callupFor.m.id === statusFor.id ? callupFor.mine.reply : null}
       porra={porraFor?.id === statusFor.id ? porraBoard?.mine ?? null : null} />
   ) : null;
-  // 4.46.0 · El mismo número, en el icono de la app (src/lib/pending-server.ts lo cuenta igual para el resto de pantallas)
+  // 4.46.0 · El mismo número, en el icono de la app (src/lib/sistema/pending-server.ts lo cuenta igual para el resto de pantallas)
   const teToca = <><AppBadge count={toca.length} /><TeToca items={toca} openPolls={polls.length} />{statusLine}</>;
 
   // La Voz del Rayo: si hay una noticia destacada (2 días), Inicio se abre como la portada del periódico

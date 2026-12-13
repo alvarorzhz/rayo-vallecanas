@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { MovementForm } from "@/components/finance/movement-form";

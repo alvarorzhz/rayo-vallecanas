@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { APP_VERSION } from "@/lib/changelog";
+import { APP_VERSION } from "@/lib/sistema/changelog";
 
 /**
  * 4.38.3 · Imágenes para compartir sin redibujarlas cada vez.

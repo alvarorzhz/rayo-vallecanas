@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, ranges } from "@/lib/comun/format";
 import { TicketHead, TicketNumber, TICKET_CARD } from "@/components/lottery/ticket";

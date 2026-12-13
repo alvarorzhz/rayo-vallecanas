@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MessageCircle, ShoppingBag, ShoppingCart, Trophy } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga, phoneE164 } from "@/lib/comun/format";
 import { whatsappUrl, winnerMessage } from "@/lib/lottery/winner";

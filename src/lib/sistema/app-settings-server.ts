@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
-import { normalizeSettings, type AppSettings } from "@/lib/app-settings";
+import { normalizeSettings, type AppSettings } from "@/lib/sistema/app-settings";
 
 /** Los mandos de la app (una fila). Cacheado por petición; si falla, la app sigue como siempre. */
 export const getAppSettings = cache(async (): Promise<AppSettings> => {

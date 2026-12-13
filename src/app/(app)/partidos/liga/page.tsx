@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { seasonSlug } from "@/lib/squad";
 import { createClient } from "@/lib/supabase/server";
 import { fecha } from "@/lib/comun/format";
@@ -13,7 +13,7 @@ import type { StoredSummary } from "@/lib/league-status";
 import { findLeagues, runLeagueSync, saveLeague } from "../actions";
 import { setLeagueFinished, setSeasonClosed } from "../season-actions";
 import { ConfirmAction } from "@/components/matches/season-end-forms";
-import { getAppSettings } from "@/lib/app-settings-server";
+import { getAppSettings } from "@/lib/sistema/app-settings-server";
 import { seasonOf } from "@/lib/finance";
 import { nextSeason } from "@/lib/off-season";
 import { todayMadrid } from "@/lib/matches";

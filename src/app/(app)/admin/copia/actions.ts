@@ -1,8 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { runBackup } from "@/lib/backup";
+import { runBackup } from "@/lib/sistema/backup";
 import { logDbError } from "@/lib/comun/db-result";
 
 export type BackupNowState = { ok?: string; error?: string } | undefined;

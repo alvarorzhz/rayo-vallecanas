@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { sendPush, vapidKeys } from "@/lib/push/push";
 import { logDbError } from "@/lib/comun/db-result";
 

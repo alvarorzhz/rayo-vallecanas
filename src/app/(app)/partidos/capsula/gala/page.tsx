@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonFromSlug, seasonSlug } from "@/lib/squad";
 import { fetchCapsule, fetchCapsuleSeasons, fetchGala } from "@/lib/capsule-server";

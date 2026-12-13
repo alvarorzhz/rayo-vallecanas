@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Award, Flame, Footprints, Hand, Shirt, Star, Target, Trophy } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fetchMatchSeasons } from "@/lib/match-queries";

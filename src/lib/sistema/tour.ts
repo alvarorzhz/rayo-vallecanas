@@ -1,4 +1,4 @@
-import type { Session } from "@/lib/session";
+import type { Session } from "@/lib/sistema/session";
 
 /**
  * Tutorial de bienvenida: recorrido por las páginas de la app adaptado a lo que puede ver cada perfil.

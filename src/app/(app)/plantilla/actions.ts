@@ -1,13 +1,13 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { refreshHeader } from "@/lib/header-cache";
+import { refreshHeader } from "@/lib/sistema/header-cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { tempPassword } from "@/lib/password";
+import { tempPassword } from "@/lib/sistema/password";
 import { DOC_KINDS, DOC_MAX_BYTES, DOC_MIME, POSITIONS, STAT_KEYS, STAT_LABEL, seasonSlug } from "@/lib/squad";
 import type { AvatarState } from "@/app/(app)/perfil/actions";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { seasonOf } from "@/lib/finance";
 import { mergeLeagueStats } from "@/lib/league-plan";
 import { splitName, storedNewcomers } from "@/lib/newcomers";

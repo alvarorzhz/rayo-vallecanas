@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Gift, Handshake, Plus } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf, today as todayMadrid } from "@/lib/finance";
 import { euros, fecha } from "@/lib/comun/format";

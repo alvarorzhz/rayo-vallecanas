@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BarChart3, Handshake, Minus, Plus, Scale, Settings2, List, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
-import { getSession, requirePerm } from "@/lib/session";
+import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha } from "@/lib/comun/format";
 import { Empty, Hero, PageHeader } from "@/components/ui";

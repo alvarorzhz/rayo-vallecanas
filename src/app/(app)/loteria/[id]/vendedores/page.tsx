@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { X } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABEL } from "@/lib/comun/format";
 import { Empty, PageHeader } from "@/components/ui";

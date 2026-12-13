@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
 import { todayMadrid } from "@/lib/matches";
 import { squadBirthdays } from "@/lib/birthday-push";
 import { ensureBirthdayGreeting } from "@/lib/birthday-greeting";

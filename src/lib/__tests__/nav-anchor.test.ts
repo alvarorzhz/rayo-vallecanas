@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { anchorShift } from "../nav-anchor.ts";
+import { anchorShift } from "../sistema/nav-anchor.ts";
 
 // iPhone grande: 932 px de alto, teclado ~350 px
 const base = { innerHeight: 932, vvHeight: 932, vvOffsetTop: 0, vvScale: 1, typing: false, standalone: true, naturalBottom: 932 };

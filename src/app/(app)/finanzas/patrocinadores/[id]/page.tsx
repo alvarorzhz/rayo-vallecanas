@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, AtSign, CalendarRange, Check, Globe, Gift, Mail, Phone, Plus, Sparkles } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf, today as todayMadrid } from "@/lib/finance";
 import { PAYMENT_METHOD_LABEL, euros, fecha } from "@/lib/comun/format";

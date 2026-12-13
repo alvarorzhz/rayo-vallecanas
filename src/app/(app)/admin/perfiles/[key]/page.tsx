@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { ProfileEditor } from "@/components/profile-editor";
-import { fetchProfileDefs, profileKey } from "@/lib/roles";
+import { fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
 import { deleteProfile, saveProfile } from "../actions";
 
 export const metadata = { title: "Editar perfil" };

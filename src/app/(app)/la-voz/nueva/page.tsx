@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { kindOf, NEWS_NAME } from "@/lib/news";
 import { fetchMatchOptions, fetchPlayerOptions, fetchSponsorOptions } from "@/lib/news-queries";

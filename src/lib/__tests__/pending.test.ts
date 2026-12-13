@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { badgeNumber, pendingTargets } from "../pending.ts";
+import { badgeNumber, pendingTargets } from "../sistema/pending.ts";
 
 const match = (id: string, published = true, status = "scheduled") => ({ id, callup_published_at: published ? "2026-12-01T10:00:00Z" : null, status });
 

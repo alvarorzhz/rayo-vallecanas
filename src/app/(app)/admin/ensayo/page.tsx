@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { FlaskConical } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchRoster } from "@/lib/squad-queries";
 import { seasonOf } from "@/lib/finance";

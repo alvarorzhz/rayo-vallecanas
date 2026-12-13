@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Construction, Eye, Megaphone, TriangleAlert } from "lucide-react";
-import { activeBanner, type AppSettings } from "@/lib/app-settings";
+import { activeBanner, type AppSettings } from "@/lib/sistema/app-settings";
 import { stopViewAs } from "@/app/(app)/admin/mandos/actions";
 
 /**

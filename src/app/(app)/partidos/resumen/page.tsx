@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Award, CalendarCheck, Play, Target, Trophy } from "lucide-react";
-import { getSession, requirePerm } from "@/lib/session";
+import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fetchMatchSeasons } from "@/lib/match-queries";

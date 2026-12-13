@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
-import { laterVersion, pickRelease, type Release } from "@/lib/changelog-core";
+import { laterVersion, pickRelease, type Release } from "@/lib/sistema/changelog-core";
 import { freshSeenNovedadesAction, saveSeenAction } from "@/app/account-actions";
 
 const KEY = "rv-version-vista";

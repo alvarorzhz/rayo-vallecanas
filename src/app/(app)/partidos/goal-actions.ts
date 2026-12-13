@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { GOAL_KINDS, type GoalKind } from "@/lib/season-goals";
 import { checkSeasonGoals } from "@/lib/season-goals-server";
 import { seasonOf } from "@/lib/finance";

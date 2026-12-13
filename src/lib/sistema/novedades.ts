@@ -1,4 +1,4 @@
-import { normalizeSearch } from "./comun/search.ts";
+import { normalizeSearch } from "../comun/search.ts";
 
 /** 4.45.2 · Cuántas versiones salen enteras en Novedades; el resto va plegado por tandas. */
 export const RECENT_RELEASES = 8;
@@ -32,7 +32,7 @@ export function groupOlderReleases<T extends { version: string; date: string }>(
 }
 
 // 4.63.0 · normalizeSearch y searchWords pasan a src/lib/comun/search.ts (los usan más buscadores)
-export { normalizeSearch, searchWords } from "./comun/search.ts";
+export { normalizeSearch, searchWords } from "../comun/search.ts";
 
 /**
  * 4.62.0 · Buscador de Novedades: versiones donde salen todas las palabras (en el número, el título o lo que cambió),

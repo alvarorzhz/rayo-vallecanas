@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession, requirePerm } from "@/lib/session";
+import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMyPlayerId } from "@/lib/match-queries";
 import { loadWrapped } from "@/lib/wrapped-server";

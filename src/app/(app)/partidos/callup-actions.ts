@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 import { CLUB_NAME, hhmm, longDay, type MatchRow } from "@/lib/matches";
 import { isFormation, slotsOf, type Reply } from "@/lib/callups";

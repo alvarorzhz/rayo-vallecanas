@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
 import { capsuleTick } from "@/lib/capsule-server";
 
 export const dynamic = "force-dynamic";

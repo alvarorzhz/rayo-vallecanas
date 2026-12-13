@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchCallups, fetchMatch } from "@/lib/match-queries";
 import { fetchRoster } from "@/lib/squad-queries";

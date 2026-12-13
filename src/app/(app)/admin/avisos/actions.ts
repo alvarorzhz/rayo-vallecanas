@@ -1,5 +1,5 @@
 "use server";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { sendPush } from "@/lib/push/push";

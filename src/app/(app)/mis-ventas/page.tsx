@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, ShoppingCart } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchSales } from "@/lib/lottery/queries";
 import { euros } from "@/lib/comun/format";

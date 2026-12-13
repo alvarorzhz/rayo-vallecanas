@@ -1,5 +1,5 @@
 import "server-only";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMatchday, fetchMatchdayFocus, fetchMyPlayerId } from "@/lib/match-queries";
 import { fetchPorra } from "@/lib/porra-queries";
@@ -7,7 +7,7 @@ import { porraOpen } from "@/lib/porra";
 import { fetchMyPendingInterviews } from "@/lib/news-queries";
 import type { Poll } from "@/lib/polls";
 import type { MvpBoard } from "@/lib/mvp";
-import { pendingTargets } from "@/lib/pending";
+import { pendingTargets } from "@/lib/sistema/pending";
 
 /**
  * 4.46.0 · Cuántas cosas de «Te toca» te esperan (convocatoria sin contestar, MVP sin votar, votaciones, porra

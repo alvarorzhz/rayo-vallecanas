@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, ShoppingBag, ShoppingCart } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros, fecha, NUMBERING_MODE_LABEL } from "@/lib/comun/format";
 import { CampaignBadge, Empty, PageHeader, Progress } from "@/components/ui";

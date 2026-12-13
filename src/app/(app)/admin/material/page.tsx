@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AlertTriangle, PackageOpen, Plus, ShoppingCart, Warehouse } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   CATEGORIES, CATEGORY_LABEL, purchaseHref, shortfall, sizeSummary, tally, type MaterialCategory, type MaterialItem, type MaterialLot,

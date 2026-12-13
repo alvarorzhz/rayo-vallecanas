@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PenLine, Sparkles } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { KINDS, NEWS_NAME, kindOf } from "@/lib/news";
 import { countPublished, fetchDrafts, fetchNewsStrip, fetchPendingChronicle, fetchPublished } from "@/lib/news-queries";

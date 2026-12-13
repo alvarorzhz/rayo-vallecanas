@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
 import { remindMvpVoters } from "@/lib/mvp-remind";
 
 export const dynamic = "force-dynamic";

@@ -1,5 +1,5 @@
 "use server";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
 
 export type EnsayoState = { ok?: string; error?: string } | undefined;

@@ -1,4 +1,4 @@
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchRivals } from "@/lib/match-queries";
 import { record, type Match } from "@/lib/matches";

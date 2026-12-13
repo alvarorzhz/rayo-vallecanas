@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BACKUP_SKIPPED, BACKUP_TABLES } from "../backup-tables.ts";
+import { BACKUP_SKIPPED, BACKUP_TABLES } from "../sistema/backup-tables.ts";
 
 test("la copia de seguridad lleva todas las tablas de las migraciones", () => {
   const dir = join(import.meta.dirname, "../../../supabase/migrations");
@@ -12,7 +12,7 @@ test("la copia de seguridad lleva todas las tablas de las migraciones", () => {
   }
   const covered = new Set([...BACKUP_TABLES.map(([t]) => t), ...BACKUP_SKIPPED]);
   const missing = [...tables].filter((t) => !covered.has(t));
-  assert.deepEqual(missing, [], `Faltan en src/lib/backup-tables.ts: ${missing.join(", ")}`);
+  assert.deepEqual(missing, [], `Faltan en src/lib/sistema/backup-tables.ts: ${missing.join(", ")}`);
   assert.ok(tables.size > 40);
 });
 

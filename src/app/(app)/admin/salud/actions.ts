@@ -1,9 +1,9 @@
 "use server";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/session";
-import { cronJob } from "@/lib/cron-jobs";
-import { MANUAL_HEADER } from "@/lib/cron-log";
+import { getSession } from "@/lib/sistema/session";
+import { cronJob } from "@/lib/sistema/cron-jobs";
+import { MANUAL_HEADER } from "@/lib/sistema/cron-log";
 
 export type RunState = { ok?: string; error?: string } | undefined;
 

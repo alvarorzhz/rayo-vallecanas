@@ -3,9 +3,9 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABEL } from "@/lib/comun/format";
-import { getAppSettings, viewAsKey } from "@/lib/app-settings-server";
-import { normalizeSettings, type AppModule, type AppSettings } from "@/lib/app-settings";
-import { allows, fetchProfileDefs } from "@/lib/roles";
+import { getAppSettings, viewAsKey } from "@/lib/sistema/app-settings-server";
+import { normalizeSettings, type AppModule, type AppSettings } from "@/lib/sistema/app-settings";
+import { allows, fetchProfileDefs } from "@/lib/sistema/roles";
 
 export type Module = "lottery_admin" | "lottery_sell" | "users" | "audit" | "finances" | "squad" | "squad_private" | "matches" | "sponsors" | "material" | "news";
 const MODULES: Module[] = ["lottery_admin", "lottery_sell", "users", "audit", "finances", "squad", "squad_private", "matches", "sponsors", "material", "news"];

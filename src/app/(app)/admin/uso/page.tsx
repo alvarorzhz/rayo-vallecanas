@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { BellRing, Bug, Smartphone, Monitor, Tablet } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { madridDay } from "@/lib/comun/dates";
