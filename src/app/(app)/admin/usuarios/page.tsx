@@ -11,6 +11,7 @@ import { bandOf } from "@/components/admin-office";
 import { InviteForm } from "@/components/admin-forms";
 import { FounderBadge } from "@/components/founder-badge";
 import { inviteUser } from "./actions";
+import { madridFormat } from "@/lib/comun/dates";
 
 export const metadata = { title: "Usuarios" };
 
@@ -108,7 +109,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold">{u.full_name}</div>
                     <div className="text-[11px] font-bold uppercase tracking-wider text-negro/40">
-                      Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")} · baja el {new Date(u.removed_at!).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Madrid" })}
+                      Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")} · baja el {madridFormat({ day: "numeric", month: "short", year: "numeric" }).format(new Date(u.removed_at!))}
                     </div>
                   </div>
                 </Link>

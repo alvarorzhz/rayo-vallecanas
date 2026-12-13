@@ -1,11 +1,11 @@
 /** Piezas del «despacho del club» (Gestión): placa de la puerta, calendario de mesa y colores de cada perfil. */
+import { madridFormat } from "@/lib/comun/dates";
 
-const TZ = "Europe/Madrid";
 
 /** Placa de latón de la puerta con el escudo y, al lado, el calendario de mesa con la fecha de hoy. */
 export function OfficePlaque() {
   const now = new Date();
-  const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("es-ES", { timeZone: TZ, ...o }).format(now);
+  const part = (o: Intl.DateTimeFormatOptions) => madridFormat(o).format(now);
   const month = part({ month: "short" }).replace(".", "");
   const day = part({ day: "numeric" });
   const weekday = part({ weekday: "long" });

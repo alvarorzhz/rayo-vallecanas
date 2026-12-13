@@ -4,13 +4,14 @@ import { Check, UserPlus, X } from "lucide-react";
 import { addLeagueNewcomers, ignoreLeagueNewcomer, type ActionState } from "@/app/(app)/plantilla/actions";
 import { POSITION_LABEL } from "@/lib/plantilla/squad";
 import { BoardMessage } from "@/components/board-message";
+import { madridFormat } from "@/lib/comun/dates";
 
 export type NewcomerItem = {
   extId: string; name: string; number: number | null; line: string; returning: boolean;
   apps: number; goals: number; seenAt: string;
 };
 
-const since = (iso: string) => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" }).format(new Date(iso)).replace(".", "");
+const since = (iso: string) => madridFormat({ day: "numeric", month: "short" }).format(new Date(iso)).replace(".", "");
 
 /**
  * Plantilla → «Nuevos en la liga» (v4.17.0): jugadores que están en la plantilla del Rayo en

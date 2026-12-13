@@ -9,6 +9,7 @@
  * Las copias de hace más de STALE_DAYS días se tiran: una crónica olvidada no debe salir al escribir otra cosa.
  */
 import { KIND_LABEL, type NewsKind } from "./news.ts";
+import { madridFormat } from "../comun/dates.ts";
 
 export type Snap = {
   kind: NewsKind; matchId: string; playerId: string; sponsorId: string; kicker: string; title: string; summary: string;
@@ -60,5 +61,5 @@ export function describeCopy(s: Snap, playerName?: string | null): string {
 
 /** Fecha completa con el mes: antes ponía solo «lunes 3, 20:15» y una copia de hace semanas parecía de hoy. */
 export function copyDate(at: number): string {
-  return new Date(at).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
+  return madridFormat({ weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(at));
 }

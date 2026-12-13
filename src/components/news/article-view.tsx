@@ -6,8 +6,9 @@ import { MatchSheetBox } from "@/components/news/match-sheet";
 import { Masthead } from "@/components/news/masthead";
 import { ReadBar } from "@/components/news/read-bar";
 import { StoryArt, StoryThumb } from "@/components/news/story";
+import { madridFormat } from "@/lib/comun/dates";
 
-const longDate = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
+const longDate = madridFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export type PlayerLine = { name: string; number: number | null; position: string; apps: number; goals: number };
 

@@ -2,7 +2,7 @@
  * Auditoría: nombres legibles de tablas y campos, y el «antes → ahora» de cada cambio.
  * Sin dependencias de servidor, para poder probarlo.
  */
-import { madridToUtc } from "../comun/dates.ts";
+import { madridFormat, madridToUtc } from "../comun/dates.ts";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** «2026-11-08» → límites del día en hora de Madrid (ISO UTC), para los filtros «desde / hasta». */
@@ -316,7 +316,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const STAMP = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/;
 
-const madrid = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", ...opts });
+const madrid = (opts: Intl.DateTimeFormatOptions) => madridFormat(opts);
 const dayFmt = madrid({ dateStyle: "medium" });
 const stampFmt = madrid({ dateStyle: "medium", timeStyle: "short" });
 const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });

@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { madridNow } from "@/lib/comun/dates";
+import { madridFormat, madridNow } from "@/lib/comun/dates";
 import { BACKUP_TABLES as TABLES } from "@/lib/sistema/backup-tables";
 import { readTables } from "@/lib/sistema/backup";
 
@@ -45,7 +45,7 @@ export async function GET(req: Request) {
   wb.creator = "Rayo Vallecañas";
   const summary = wb.addWorksheet("Resumen");
   summary.columns = [{ header: "Tabla", key: "t", width: 32 }, { header: "Registros", key: "n", width: 12 }];
-  summary.addRow({ t: `Copia del ${new Date().toLocaleString("es-ES", { timeZone: "Europe/Madrid" })}`, n: "" });
+  summary.addRow({ t: `Copia del ${madridFormat({ year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).format(new Date())}`, n: "" });
   for (const [table, label] of TABLES) summary.addRow({ t: label, n: data[table].length });
   summary.getRow(1).font = { bold: true };
 

@@ -1,3 +1,4 @@
+import { madridFormat } from "./dates.ts";
 const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
 
 export const euros = (cents: number | null | undefined) => eur.format((cents ?? 0) / 100);
@@ -14,17 +15,16 @@ export function parseEuros(value: FormDataEntryValue | null): number {
 /** "lunes, 22 de diciembre de 2026" (para fechas sin hora, como la del sorteo). */
 export const fechaLarga = (d: string | null | undefined) =>
   d
-    ? new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" }).format(
+    ? madridFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(
         new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00Z` : d),
       )
     : "";
 
 export const fecha = (d: string | Date | null | undefined, withTime = false) =>
   d
-    ? new Intl.DateTimeFormat("es-ES", {
+    ? madridFormat({
         dateStyle: "medium",
         ...(withTime ? { timeStyle: "short" } : {}),
-        timeZone: "Europe/Madrid",
       }).format(new Date(d))
     : "—";
 
