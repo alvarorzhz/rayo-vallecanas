@@ -37,7 +37,7 @@ import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import { partidos } from "@/lib/partidos/suspensions";
 import { RemoveSuspensionForm, SuspensionForm } from "@/components/squad/suspension-forms";
 import { CategoryIcon, KitShirt } from "@/components/material/icons";
-import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material";
+import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material/material";
 import { addSuspension, createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, removeSuspension, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
 import { registerFeePayment, saveFeeOverride } from "../cuotas/actions";
 import { madridDay } from "@/lib/comun/dates";

@@ -11,7 +11,7 @@ import { CRON_JOBS, cronHealth, type CronRun } from "@/lib/sistema/cron-jobs";
 import { fecha } from "@/lib/comun/format";
 import { activeBanner } from "@/lib/sistema/app-settings";
 import { OfficePlaque } from "@/components/admin-office";
-import { shortfall, tally, type MaterialLot } from "@/lib/material";
+import { shortfall, tally, type MaterialLot } from "@/lib/material/material";
 
 export const metadata = { title: "Gestión" };
 

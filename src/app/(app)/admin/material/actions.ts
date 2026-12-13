@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finanzas/finance";
-import { CATEGORIES, CONDITIONS, missingNumbers, normalizeSize, type Condition, type MaterialCategory, type MaterialLot } from "@/lib/material";
+import { CATEGORIES, CONDITIONS, missingNumbers, normalizeSize, type Condition, type MaterialCategory, type MaterialLot } from "@/lib/material/material";
 import { madridDay } from "@/lib/comun/dates";
 
 export type MaterialState = { error?: string; ok?: string } | undefined;

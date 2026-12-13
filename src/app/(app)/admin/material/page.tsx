@@ -4,7 +4,7 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   CATEGORIES, CATEGORY_LABEL, purchaseHref, shortfall, sizeSummary, tally, type MaterialCategory, type MaterialItem, type MaterialLot,
-} from "@/lib/material";
+} from "@/lib/material/material";
 import { PageHeader } from "@/components/ui";
 import { CategoryIcon } from "@/components/material/icons";
 import { StockBar, StockLegend } from "@/components/material/stock";

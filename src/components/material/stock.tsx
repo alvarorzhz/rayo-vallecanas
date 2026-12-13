@@ -1,4 +1,4 @@
-import { CONDITIONS, CONDITION_BAR, CONDITION_LABEL, type Tally } from "@/lib/material";
+import { CONDITIONS, CONDITION_BAR, CONDITION_LABEL, type Tally } from "@/lib/material/material";
 
 /** Barra de estado de un artículo: verde las nuevas, dorado las usadas, rojo las rotas. */
 export function StockBar({ t, className = "h-2" }: { t: Tally; className?: string }) {

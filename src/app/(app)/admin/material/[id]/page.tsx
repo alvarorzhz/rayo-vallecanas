@@ -9,7 +9,7 @@ import { fullName } from "@/lib/plantilla/squad";
 import {
   CATEGORY_LABEL, CONDITION_LABEL, CONDITION_TONE, missingNumbers, purchaseHref, repeatedNumbers, shortfall, sizeSummary, sortLots, tally,
   type MaterialItem, type MaterialLot,
-} from "@/lib/material";
+} from "@/lib/material/material";
 import { PageHeader } from "@/components/ui";
 import { FoldCard } from "@/components/squad/fold-card";
 import { CategoryIcon, KitShirt } from "@/components/material/icons";
