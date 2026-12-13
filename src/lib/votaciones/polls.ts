@@ -1,4 +1,5 @@
 /** Votaciones (sí/no y, desde 4.43.0, de varias opciones): tipos y cálculos (sin dependencias de servidor, para poder probarlos). */
+import { madridToUtc } from "../comun/dates.ts";
 
 export type PollAudience = "all" | "player" | "admin";
 
@@ -64,17 +65,6 @@ export function closesAt(input: { hours?: number | null; until?: string | null }
   const h = Number(input.hours);
   if (!Number.isFinite(h) || h <= 0) return null;
   return new Date(now.getTime() + h * 3600_000);
-}
-
-/** Fecha y hora de Madrid → instante UTC (tiene en cuenta el horario de verano). */
-export function madridToUtc(y: number, mo: number, d: number, h: number, mi: number): Date {
-  const guess = Date.UTC(y, mo - 1, d, h, mi);
-  const offset = (t: number) => {
-    const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-      .formatToParts(new Date(t)).reduce<Record<string, number>>((a, x) => (x.type === "literal" ? a : { ...a, [x.type]: Number(x.value) }), {});
-    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t;
-  };
-  return new Date(guess - offset(guess - offset(guess)));
 }
 
 /** Límites al lanzarla: al menos 15 minutos y como mucho 30 días. */

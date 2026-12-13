@@ -4,7 +4,8 @@ import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncLeague } from "@/lib/liga/league-sync";
 import { refreshHeader } from "@/lib/sistema/header-cache";
-import { awaitingResult, madridNow, type WatchMatch } from "@/lib/liga/result-watch";
+import { awaitingResult, type WatchMatch } from "@/lib/liga/result-watch";
+import { madridNow } from "@/lib/comun/dates";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

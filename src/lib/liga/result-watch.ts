@@ -6,6 +6,7 @@
  * liga: en cuanto aparece el resultado se guarda y sale el aviso «Ya están los datos del partido».
  * Sin dependencias, para poder probarlo con `npm test`.
  */
+import { madridNow } from "../comun/dates.ts";
 
 /** Minutos desde el pitido a partir de los que se empieza a mirar (partido de F7 + margen). */
 const WAIT_AFTER_KICKOFF = 90;
@@ -20,15 +21,6 @@ export type WatchMatch = {
   competition: string;
   ext_id: string | null;
 };
-
-/** Fecha y hora de Madrid como "2026-11-08 18:30". */
-export function madridNow(at: Date = new Date()) {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-      .formatToParts(at).map((x) => [x.type, x.value]),
-  );
-  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
-}
 
 const addMinutes = (date: string, hm: string, min: number) => {
   const [h, m] = hm.split(":").map(Number);

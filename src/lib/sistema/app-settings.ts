@@ -2,6 +2,7 @@
  * 4.31.0 · Mandos de la app: modo mantenimiento, mensaje fijo, módulos apagados y «forzar actualización».
  * Sin dependencias de servidor, para poder probarlo.
  */
+import { madridNow } from "../comun/dates.ts";
 
 export type AppModule = "lottery" | "news" | "porra" | "capsule" | "polls";
 export type BannerTone = "info" | "urgent";
@@ -74,11 +75,7 @@ export function isoToMadridLocal(iso: string | null | undefined): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-      .formatToParts(d).map((x) => [x.type, x.value]),
-  );
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  return madridNow(d).replace(" ", "T");
 }
 
 /** «hoy a las 18:30», «mañana a las 10:00» o «el jueves 27 a las 9:00» (hora de Madrid). */

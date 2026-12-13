@@ -3,6 +3,7 @@
  * un gestor apunta cuántos partidos y la app descuenta los partidos oficiales (liga y copa)
  * jugados después de apuntarla. Cálculo puro, para poder probarlo.
  */
+import { madridNow } from "../comun/dates.ts";
 
 export type Suspension = { id: string; player_id: string; matches: number; reason: string | null; created_at: string };
 
@@ -14,10 +15,8 @@ export type SuspensionState = Suspension & { served: number; left: number };
 /** Los partidos amistosos y los torneos no cuentan para cumplir una sanción del comité. */
 export const SERVES = new Set(["league", "cup"]);
 
-const madrid = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
 /** «AAAA-MM-DD HH:MM» en hora de Madrid. */
-export const madridStamp = (iso: string) => madrid.format(new Date(iso)).replace(",", "");
+export const madridStamp = (iso: string) => madridNow(new Date(iso));
 
 /**
  * Cuenta los partidos oficiales jugados después de apuntarla. Un partido sin hora del mismo día

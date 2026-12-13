@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { awaitingResult, madridNow, resultNotice, type WatchMatch } from "../liga/result-watch.ts";
+import { awaitingResult, resultNotice, type WatchMatch } from "../liga/result-watch.ts";
+import { madridNow } from "../comun/dates.ts";
 
 const m = (o: Partial<WatchMatch>): WatchMatch => ({
   id: "a", match_date: "2026-11-08", kickoff: "18:00:00", status: "scheduled", competition: "league", ext_id: "futormes:1", ...o,
