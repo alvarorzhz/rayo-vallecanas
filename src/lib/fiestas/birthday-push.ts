@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { birthdays } from "@/lib/plantilla/birthdays";
 import { eveMessage } from "@/lib/fiestas/birthday-texts";

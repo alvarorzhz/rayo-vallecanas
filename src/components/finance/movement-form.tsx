@@ -6,7 +6,7 @@ import { shrinkImage as shrink } from "@/lib/comun/shrink-image";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
-import { KIND_SLUG, isFeeCategory, isSponsorCategory, type Category, type FinanceKind, type Movement, type MovementLinks } from "@/lib/finance";
+import { KIND_SLUG, isFeeCategory, isSponsorCategory, type Category, type FinanceKind, type Movement, type MovementLinks } from "@/lib/finanzas/finance";
 import type { ActionState } from "@/app/(app)/finanzas/actions";
 
 const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");

@@ -8,7 +8,7 @@ import { tempPassword } from "@/lib/sistema/password";
 import { DOC_KINDS, DOC_MAX_BYTES, DOC_MIME, POSITIONS, STAT_KEYS, STAT_LABEL, seasonSlug } from "@/lib/plantilla/squad";
 import type { AvatarState } from "@/app/(app)/perfil/actions";
 import { getSession } from "@/lib/sistema/session";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { mergeLeagueStats } from "@/lib/liga/league-plan";
 import { splitName, storedNewcomers } from "@/lib/liga/newcomers";
 import { madridDay } from "@/lib/comun/dates";

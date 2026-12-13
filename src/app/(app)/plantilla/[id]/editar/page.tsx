@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import { fullName, seasonFromSlug, seasonSlug, shirtName, type Membership, type Player, type PlayerPrivate } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";

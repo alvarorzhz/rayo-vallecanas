@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { euros } from "@/lib/comun/format";
 import { PageHeader, Stat } from "@/components/ui";
 import { BalanceLine, MonthlyBars, type MonthPoint } from "@/components/finance/charts";
-import { seasonOf, seasonRange, today, type FinanceSummary } from "@/lib/finance";
+import { seasonOf, seasonRange, today, type FinanceSummary } from "@/lib/finanzas/finance";
 import { must } from "@/lib/comun/db-result";
 
 export const metadata = { title: "Informes de Finanzas" };

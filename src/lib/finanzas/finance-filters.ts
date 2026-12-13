@@ -1,4 +1,4 @@
-import { kindFromSlug, seasonOf, seasonRange, type FinanceKind } from "@/lib/finance";
+import { kindFromSlug, seasonOf, seasonRange, type FinanceKind } from "@/lib/finanzas/finance";
 import { fecha } from "@/lib/comun/format";
 
 /** Filtros de movimientos, compartidos por la lista, los informes y las exportaciones (vienen de la URL). */

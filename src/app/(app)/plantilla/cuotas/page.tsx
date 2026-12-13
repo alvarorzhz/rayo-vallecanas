@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wallet } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { euros, fecha } from "@/lib/comun/format";
 import { fetchFees, fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
 import {

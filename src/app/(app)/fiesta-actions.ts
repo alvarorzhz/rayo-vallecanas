@@ -2,7 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/sistema/session";
 import { madridDay } from "@/lib/comun/dates";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { CON_DATOS, estaciones, madridParts, type Fiesta, type Texto } from "@/lib/fiestas/fiestas";
 import { cartaReyes, golesFantasma, gordo, parejaDelAno, parteMeteo, type Estacion, type GoalRow, type PlayedRow } from "@/lib/fiestas/fiestas-datos";

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/sistema/session";
 import { euros, parseEuros } from "@/lib/comun/format";
-import { splitInstallments } from "@/lib/sponsors";
+import { splitInstallments } from "@/lib/finanzas/sponsors";
 import { madridDay } from "@/lib/comun/dates";
 import { must } from "@/lib/comun/db-result";
 

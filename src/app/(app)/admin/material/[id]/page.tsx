@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, PackagePlus, Pencil, ShoppingCart, UserRound, Users, Warehouse, X } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { fecha } from "@/lib/comun/format";
 import { fullName } from "@/lib/plantilla/squad";
 import {

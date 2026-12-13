@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
 import { euros } from "@/lib/comun/format";
-import { daysTo } from "@/lib/sponsors";
+import { daysTo } from "@/lib/finanzas/sponsors";
 import { logDbError } from "@/lib/comun/db-result";
 
 const WEEK = 7 * 24 * 3600 * 1000;

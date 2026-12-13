@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Target } from "lucide-react";
 import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { fetchMatchSeasons } from "@/lib/partidos/match-queries";
 import { fetchPorraSeason } from "@/lib/partidos/porra-queries";
 import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";

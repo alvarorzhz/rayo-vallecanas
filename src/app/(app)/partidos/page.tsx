@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BarChart3, CalendarDays, Lock, Plus, Trophy } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { fetchMatchSeasons, fetchMatches } from "@/lib/partidos/match-queries";
 import { monthLabel, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
 import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";

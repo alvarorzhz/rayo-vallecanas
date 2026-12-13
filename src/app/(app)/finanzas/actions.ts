@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { parseEuros } from "@/lib/comun/format";
-import { kindFromSlug } from "@/lib/finance";
+import { kindFromSlug } from "@/lib/finanzas/finance";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 

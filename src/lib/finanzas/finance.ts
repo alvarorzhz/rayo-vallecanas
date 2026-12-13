@@ -1,4 +1,4 @@
-import { madridDay } from "./comun/dates.ts";
+import { madridDay } from "../comun/dates.ts";
 export type FinanceKind = "income" | "expense";
 
 export type Category = { id: string; kind: FinanceKind; name: string; sort: number; active: boolean };

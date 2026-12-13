@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/comun/shrink-image";
 import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
-import { KIND_LABEL, STATUS_LABEL, TIER_LABEL, type Agreement, type AgreementKind, type Sponsor } from "@/lib/sponsors";
+import { KIND_LABEL, STATUS_LABEL, TIER_LABEL, type Agreement, type AgreementKind, type Sponsor } from "@/lib/finanzas/sponsors";
 import type { SponsorState } from "@/app/(app)/finanzas/patrocinadores/actions";
 import { SponsorLogo } from "./logo";
 import { askConfirm } from "@/components/confirm-dialog";

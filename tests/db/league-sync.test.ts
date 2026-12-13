@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { admin, as, ok } from "./helpers.ts";
 import { inspectCalendar, inspectTeam, type LeagueRow } from "../../src/lib/liga/league-parse.ts";
-import { seasonOf } from "../../src/lib/finance.ts";
+import { seasonOf } from "../../src/lib/finanzas/finance.ts";
 import type { Newcomer } from "../../src/lib/liga/newcomers.ts";
 
 const COMPETITION = "15868";

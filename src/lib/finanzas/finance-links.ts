@@ -3,7 +3,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import { fullName } from "@/lib/plantilla/squad";
 import { fecha } from "@/lib/comun/format";
-import { seasonOf, type MovementLinks } from "@/lib/finance";
+import { seasonOf, type MovementLinks } from "@/lib/finanzas/finance";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 const eur = (c: number) => `${(c / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;

@@ -3,7 +3,7 @@ import { FlaskConical } from "lucide-react";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchRoster } from "@/lib/plantilla/squad-queries";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { PageHeader } from "@/components/ui";
 import { BomboRehearsal, MatchRehearsal, PushRehearsal } from "@/components/admin/ensayo";
 

@@ -1,6 +1,6 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
+import { seasonOf } from "@/lib/finanzas/finance";
 import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { seasonRatingPool, type SeasonRating } from "@/lib/mvp/ratings";

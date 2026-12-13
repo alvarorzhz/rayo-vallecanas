@@ -2,11 +2,11 @@ import Link from "next/link";
 import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Gift, Handshake, Plus } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf, today as todayMadrid } from "@/lib/finance";
+import { seasonOf, today as todayMadrid } from "@/lib/finanzas/finance";
 import { euros, fecha } from "@/lib/comun/format";
 import {
   SHOWN_LABEL, SHOWN_TONE, TIER_LABEL, daysTo, fetchAgreements, fetchDisplay, hasInKind, money, shownStatus, type Agreement, type Sponsor,
-} from "@/lib/sponsors";
+} from "@/lib/finanzas/sponsors";
 import { Empty, PageHeader } from "@/components/ui";
 import { SponsorLogo } from "@/components/sponsors/logo";
 import { DisplayForm } from "@/components/sponsors/forms";
