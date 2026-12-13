@@ -1,5 +1,23 @@
 import type { Act } from "@/lib/sistema/role-guide";
-import { ROLE_LABEL } from "../comun/format.ts";
+
+/** 4.65.2 · Nombres de los perfiles base y de los módulos (salieron de comun/format.ts). */
+export const ROLE_LABEL: Record<string, string> = {
+  superadmin: "Superadministrador",
+  admin: "Gestor",
+  player: "Jugador",
+};
+export const MODULE_LABEL: Record<string, string> = {
+  lottery_admin: "Sorteos · gestión",
+  lottery_sell: "Sorteos · vender",
+  users: "Usuarios y permisos",
+  audit: "Auditoría",
+  finances: "Finanzas",
+  squad: "Plantilla",
+  squad_private: "Plantilla · datos personales",
+  matches: "Partidos",
+  sponsors: "Patrocinadores",
+  news: "La Voz del Rayo",
+};
 
 /** Perfiles: los tres de siempre (superadministrador, gestor y jugador) y los creados a medida. */
 export type Base = "superadmin" | "admin" | "player";

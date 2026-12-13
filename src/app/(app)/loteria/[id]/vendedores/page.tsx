@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { X } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_LABEL } from "@/lib/comun/format";
+import { ROLE_LABEL } from "@/lib/sistema/roles";
 import { Empty, PageHeader } from "@/components/ui";
 import { BookletForm, BookletRow } from "@/components/lottery/client-forms";
 import { ConfirmRemove } from "@/components/confirm-remove";

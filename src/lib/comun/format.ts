@@ -73,44 +73,10 @@ export function phoneE164(phone: string | null | undefined): string | null {
   return p.length >= 10 ? p : null;
 }
 
-export const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  pending: "Pendiente",
-  partial: "Parcial",
-  paid: "Pagado",
-  cancelled: "Anulada",
-};
 export const PAYMENT_METHOD_LABEL: Record<string, string> = {
   cash: "Efectivo",
   bizum: "Bizum",
   transfer: "Transferencia",
   card: "Tarjeta",
   other: "Otro",
-};
-export const CAMPAIGN_STATUS_LABEL: Record<string, string> = {
-  draft: "Borrador",
-  active: "Activa",
-  closed: "Cerrada",
-  drawn: "Sorteada",
-};
-export const NUMBERING_MODE_LABEL: Record<string, string> = {
-  auto: "Automática",
-  booklet: "Talonarios",
-  manual: "Elección manual",
-};
-export const ROLE_LABEL: Record<string, string> = {
-  superadmin: "Superadministrador",
-  admin: "Gestor",
-  player: "Jugador",
-};
-export const MODULE_LABEL: Record<string, string> = {
-  lottery_admin: "Sorteos · gestión",
-  lottery_sell: "Sorteos · vender",
-  users: "Usuarios y permisos",
-  audit: "Auditoría",
-  finances: "Finanzas",
-  squad: "Plantilla",
-  squad_private: "Plantilla · datos personales",
-  matches: "Partidos",
-  sponsors: "Patrocinadores",
-  news: "La Voz del Rayo",
 };
