@@ -1,6 +1,6 @@
 "use client";
 import type { Line } from "@/lib/partidos/commentator";
-import type { BomboVoice, ClipKey } from "@/lib/lottery/bombo-voice";
+import type { BomboVoice, ClipKey } from "@/lib/loteria/bombo-voice";
 import { audioContext, crowdCheer, locutorOn, narrate, stopLocutor, voicesReady } from "@/components/matches/locutor";
 
 /**

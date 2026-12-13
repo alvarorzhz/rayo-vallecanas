@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import type { Campaign } from "@/lib/types";
+import type { Campaign } from "@/lib/loteria/types";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";

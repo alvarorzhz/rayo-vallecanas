@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { BadgeCheck, CalendarDays, Dices, FileDown, HandHeart, Lock, LockOpen, Radio, ShieldCheck, Ticket, Trophy } from "lucide-react";
 import { euros, fecha, fechaLarga } from "@/lib/comun/format";
 import { madridDay } from "@/lib/comun/dates";
-import { DRAW_MODE_LABEL, lastClose, reservedMap, type RafflePublicEvent } from "@/lib/lottery/public";
+import { DRAW_MODE_LABEL, lastClose, reservedMap, type RafflePublicEvent } from "@/lib/loteria/public";
 import { CheckNumberForm, CopyButton, VerifyFingerprint } from "@/components/lottery/public-raffle";
 import { checkRaffleNumber } from "../actions";
 import { loadPublicRaffle } from "./data";

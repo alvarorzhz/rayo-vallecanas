@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchSales } from "@/lib/lottery/queries";
+import { fetchSales } from "@/lib/loteria/queries";
 import { Empty, PageHeader } from "@/components/ui";
 import { SalesTable } from "@/components/lottery/sales-table";
 import { Pager } from "@/components/pager";

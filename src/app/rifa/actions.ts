@@ -1,6 +1,6 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
-import type { RaffleCheck } from "@/lib/lottery/public";
+import type { RaffleCheck } from "@/lib/loteria/public";
 
 export type CheckState = { result?: RaffleCheck; error?: string; number?: string; reference?: string } | undefined;
 

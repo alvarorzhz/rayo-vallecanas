@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findAudio, splitSpeechScript } from "../noticias/tts-script.ts";
 import { speechScript } from "../noticias/president.ts";
-import { bomboScript } from "../lottery/bombo-voice.ts";
+import { bomboScript } from "../loteria/bombo-voice.ts";
 
 test("4.64.3 · el guion de Don Rayo se parte en lo que dice y cómo lo dice (3.8 no lee las notas)", () => {
   const s = splitSpeechScript(speechScript("¡Buenas noches, señores de la prensa! Dani, el MVP, ha estado enorme."));

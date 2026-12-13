@@ -5,9 +5,9 @@ import { euros, fecha, ranges } from "@/lib/comun/format";
 import { TicketHead, TicketNumber, TICKET_CARD } from "@/components/lottery/ticket";
 import { Empty, PageHeader } from "@/components/ui";
 import { SaleForm } from "@/components/lottery/sale-form";
-import { emailConfigured, whatsappConfigured } from "@/lib/notify";
+import { emailConfigured, whatsappConfigured } from "@/lib/loteria/notify";
 import { registerSale } from "../../actions";
-import type { Campaign } from "@/lib/types";
+import type { Campaign } from "@/lib/loteria/types";
 import { must } from "@/lib/comun/db-result";
 
 export const metadata = { title: "Nueva venta" };

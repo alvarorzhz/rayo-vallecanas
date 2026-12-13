@@ -1,4 +1,4 @@
-import { siteUrl } from "@/lib/receipt";
+import { siteUrl } from "@/lib/loteria/receipt";
 
 /** Datos que la página pública de la rifa recibe de la base de datos (sin datos personales). */
 export type RafflePublicEvent = {

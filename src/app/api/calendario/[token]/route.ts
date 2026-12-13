@@ -7,7 +7,7 @@ import { matchesCalendar } from "@/lib/partidos/ics";
 import { byKickoff, type MatchRow } from "@/lib/partidos/matches";
 import { addDays } from "@/lib/partidos/matchday";
 import { madridDay } from "@/lib/comun/dates";
-import { siteUrl } from "@/lib/receipt";
+import { siteUrl } from "@/lib/loteria/receipt";
 
 export const dynamic = "force-dynamic";
 

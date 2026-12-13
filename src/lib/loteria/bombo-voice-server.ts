@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { rateOf, wavFile } from "@/lib/noticias/president";
-import { bomboScript, readBomboCues, splitTake, TAKES, type BomboVoice, type Cue } from "@/lib/lottery/bombo-voice";
+import { bomboScript, readBomboCues, splitTake, TAKES, type BomboVoice, type Cue } from "@/lib/loteria/bombo-voice";
 
 /**
  * 4.64.0 · La voz del bombo se graba una sola vez para todas las rifas (dos llamadas a Gemini, gratis) y se

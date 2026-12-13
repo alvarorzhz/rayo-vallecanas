@@ -3,7 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { euros, fecha, fechaLarga, ranges } from "@/lib/comun/format";
-import { DRAW_MODE_LABEL, lastClose, publicRaffleUrl } from "@/lib/lottery/public";
+import { DRAW_MODE_LABEL, lastClose, publicRaffleUrl } from "@/lib/loteria/public";
 import { loadPublicRaffle } from "@/app/rifa/[slug]/data";
 
 export const runtime = "nodejs";

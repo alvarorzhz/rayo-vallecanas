@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { ensureBomboVoice, readBomboVoice } from "@/lib/bombo-voice-server";
+import { ensureBomboVoice, readBomboVoice } from "@/lib/loteria/bombo-voice-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 180; // 4.64.3 · la voz de Don Rayo puede tardar hasta ~2,5 min

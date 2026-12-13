@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { ShareStatusForm } from "@/components/lottery/client-forms";
 import { setShareStatus } from "../../actions";
-import { fetchNumbers } from "@/lib/lottery/queries";
+import { fetchNumbers } from "@/lib/loteria/queries";
 
 export const metadata = { title: "Números" };
 const STATUS_LABEL: Record<string, string> = { available: "Libre", reserved: "Reservado", sold: "Vendido", voided: "Anulado" };

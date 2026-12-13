@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { fetchNumbers } from "@/lib/lottery/queries";
+import { fetchNumbers } from "@/lib/loteria/queries";
 import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, ranges } from "@/lib/comun/format";
 import { madridDay } from "@/lib/comun/dates";
 import { logDbError, must } from "@/lib/comun/db-result";

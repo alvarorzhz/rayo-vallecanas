@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ReceiptData } from "@/lib/receipt";
-import { publicRaffleUrl } from "@/lib/lottery/public";
+import type { ReceiptData } from "@/lib/loteria/receipt";
+import { publicRaffleUrl } from "@/lib/loteria/public";
 
 /** Carga los datos del justificante con el cliente del usuario (RLS decide si puede verla). */
 export async function loadReceipt(supabase: SupabaseClient, saleId: string) {

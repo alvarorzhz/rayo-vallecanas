@@ -3,9 +3,9 @@ import { loadAssets, type Format } from "@/lib/result-image";
 import { imageResponse } from "@/lib/image-cache";
 import { mainSponsorLogos, posterDay } from "@/lib/poster-sources";
 import { drawRafflePoster } from "@/lib/raffle-poster";
-import { padNumber, type RaffleDraw } from "@/lib/lottery/winner";
+import { padNumber, type RaffleDraw } from "@/lib/loteria/winner";
 import { euros } from "@/lib/comun/format";
-import { siteUrl } from "@/lib/receipt";
+import { siteUrl } from "@/lib/loteria/receipt";
 import { madridDay } from "@/lib/comun/dates";
 
 export const runtime = "nodejs";

@@ -1,6 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
-import { headline, receiptHtml, receiptText, type ReceiptData } from "@/lib/receipt";
+import { headline, receiptHtml, receiptText, type ReceiptData } from "@/lib/loteria/receipt";
 
 export type SendResult = { ok: true; providerId: string | null } | { ok: false; error: string };
 
