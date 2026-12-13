@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchProfileDefs, profileKey } from "@/lib/sistema/roles";

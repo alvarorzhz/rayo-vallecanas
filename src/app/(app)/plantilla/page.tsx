@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, Plus, Search, Shirt } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import {

@@ -1,6 +1,5 @@
 /** Votación del MVP de cada partido: tipos y cálculos (sin dependencias de servidor, para poder probarlos). */
-import { madridToUtc } from "../votaciones/polls.ts";
-import { madridDay } from "../comun/dates.ts";
+import { madridDay, madridNow, madridToUtc } from "../comun/dates.ts";
 
 export type MvpBoard = {
   match_id: string;
@@ -93,10 +92,9 @@ export function checkMvpClose(at: Date | null, now = new Date()): string | null 
   return null;
 }
 
-const inputFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 /** Instante → valor de un <input type="datetime-local"> en hora de Madrid («2026-11-29T23:59»). */
 export function madridInput(at: Date | string): string {
-  return inputFmt.format(new Date(at)).replace(" ", "T").slice(0, 16);
+  return madridNow(new Date(at)).replace(" ", "T");
 }
 
 /** Atajos para elegir la hora de cierre (hora de Madrid, para el campo de fecha). */

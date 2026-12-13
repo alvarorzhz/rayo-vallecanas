@@ -1,16 +1,15 @@
 /** 4.46.2 · Hora de Madrid y «¿es de madrugada?» (ver madrugada.ts). */
+import { madridNow } from "../comun/dates.ts";
+
 export const NOCHE_DESDE = 1;
 export const NOCHE_HASTA = 6; // sin incluir: hasta las 5:59
 
 export type Reloj = { h: number; m: number; day: string };
 
-const clockFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const dayFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" });
-
 /** Hora, minuto y día de Madrid de un instante. */
 export function relojMadrid(at: Date): Reloj {
-  const [h, m] = clockFmt.format(at).split(":").map(Number);
-  return { h, m, day: dayFmt.format(at) };
+  const s = madridNow(at); // "2026-11-08 18:30"
+  return { h: Number(s.slice(11, 13)), m: Number(s.slice(14, 16)), day: s.slice(0, 10) };
 }
 
 export const esMadrugada = (r: Pick<Reloj, "h">) => r.h >= NOCHE_DESDE && r.h < NOCHE_HASTA;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PAYMENT_STATUS_LABEL, CAMPAIGN_STATUS_LABEL } from "@/lib/comun/format";
+import { PAYMENT_STATUS_LABEL, CAMPAIGN_STATUS_LABEL } from "@/lib/loteria/labels";
 import { EmptyArt, type EmptyArtKind } from "@/components/empty-art";
 
 export function PageHeader({

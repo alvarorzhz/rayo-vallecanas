@@ -14,7 +14,7 @@ import { findLeagues, runLeagueSync, saveLeague } from "../actions";
 import { setLeagueFinished, setSeasonClosed } from "../season-actions";
 import { ConfirmAction } from "@/components/matches/season-end-forms";
 import { getAppSettings } from "@/lib/sistema/app-settings-server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { nextSeason } from "@/lib/temporada/off-season";
 import { todayMadrid } from "@/lib/partidos/matches";
 

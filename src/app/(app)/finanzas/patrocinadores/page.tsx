@@ -2,7 +2,8 @@ import Link from "next/link";
 import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Gift, Handshake, Plus } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf, today as todayMadrid } from "@/lib/finanzas/finance";
+import { today as todayMadrid } from "@/lib/comun/dates";
+import { seasonOf } from "@/lib/comun/season";
 import { euros, fecha } from "@/lib/comun/format";
 import {
   SHOWN_LABEL, SHOWN_TONE, TIER_LABEL, daysTo, fetchAgreements, fetchDisplay, hasInKind, money, shownStatus, type Agreement, type Sponsor,

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/sistema/session";
 import { GOAL_KINDS, type GoalKind } from "@/lib/temporada/season-goals";
 import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 
 export type GoalState = { error?: string; ok?: string } | undefined;
 

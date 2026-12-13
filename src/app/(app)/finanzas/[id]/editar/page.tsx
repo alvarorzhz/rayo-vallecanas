@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { MovementForm } from "@/components/finance/movement-form";
 import { fetchMovementLinks } from "@/lib/finanzas/finance-links";
-import { KIND_LABEL, today, type Category, type Movement } from "@/lib/finanzas/finance";
+import { KIND_LABEL, type Category, type Movement } from "@/lib/finanzas/finance";
+import { today } from "@/lib/comun/dates";
 import { updateMovement } from "../../actions";
 
 export const metadata = { title: "Editar movimiento" };

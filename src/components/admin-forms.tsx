@@ -3,8 +3,8 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { MODULE_LABEL, phoneE164 } from "@/lib/comun/format";
-import { PLAYER_BLOCKED } from "@/lib/sistema/roles";
+import { phoneE164 } from "@/lib/comun/format";
+import { MODULE_LABEL, PLAYER_BLOCKED } from "@/lib/sistema/roles";
 import { confirmSubmit } from "@/components/confirm-dialog";
 
 /** Perfil que se puede elegir para una persona (los de siempre y los creados a medida). */

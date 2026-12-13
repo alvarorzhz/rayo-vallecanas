@@ -6,7 +6,8 @@ import { euros } from "@/lib/comun/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { Pager } from "@/components/pager";
 import { MovementsTable } from "@/components/finance/movements-table";
-import { MOVEMENT_SELECT, seasonOf, type Category, type MovementRow } from "@/lib/finanzas/finance";
+import { MOVEMENT_SELECT, type Category, type MovementRow } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { applyFilters, filtersQuery, parseFilters, periodLabel, type FinanceFilterParams } from "@/lib/finanzas/finance-filters";
 import { must } from "@/lib/comun/db-result";
 

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanStoredCrests, crestPath, prepareCrest } from "@/lib/liga/crest-image";
 import { sendPush } from "@/lib/push/push";
 import { CLUB_NAME, hhmm, longDay } from "@/lib/partidos/matches";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import {
   inspectCalendar, inspectPlayer, inspectSheet, inspectTable, inspectTeam, parseCompetitionMenu, parseCompetitionName, parseSheet, prettyTeam,
   type LeaguePlayer, type LeagueRow, type SheetRow,

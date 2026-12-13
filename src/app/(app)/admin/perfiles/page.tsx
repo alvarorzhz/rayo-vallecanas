@@ -2,11 +2,10 @@ import Link from "next/link";
 import { Check, Eye, Lock, Pencil, Plus, Wrench } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { ROLE_LABEL } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
 import { bandOf } from "@/components/admin-office";
 import { MENU_BY_MODULE, MODULE_GUIDE, ROLE_INFO } from "@/lib/sistema/role-guide";
-import { ACTS, allows, fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
+import { ROLE_LABEL, ACTS, allows, fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Perfiles y permisos" };

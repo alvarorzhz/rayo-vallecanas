@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, AtSign, CalendarRange, Check, Globe, Gift, Mail, Phone, Plus, Sparkles } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf, today as todayMadrid } from "@/lib/finanzas/finance";
+import { today as todayMadrid } from "@/lib/comun/dates";
+import { seasonOf } from "@/lib/comun/season";
 import { PAYMENT_METHOD_LABEL, euros, fecha } from "@/lib/comun/format";
 import {
   KIND_LABEL, SHOWN_LABEL, SHOWN_TONE, TIER_LABEL, fetchAgreements, hasInKind, hasMoney, instagramUrl, money, seasonChoices, shownStatus,

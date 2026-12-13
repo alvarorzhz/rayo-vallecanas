@@ -4,7 +4,7 @@ import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { fecha } from "@/lib/comun/format";
 import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import {

@@ -1,6 +1,6 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { byKickoff, todayMadrid, type Match, type MatchRow, type Rival } from "@/lib/partidos/matches";
 import { sortCallups, type Callup, type CallupRow } from "@/lib/convocatorias/callups";
 import { shirtName, sortRoster, type Player, type SquadStatus } from "@/lib/plantilla/squad";

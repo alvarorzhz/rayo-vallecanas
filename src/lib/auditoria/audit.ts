@@ -2,7 +2,7 @@
  * Auditoría: nombres legibles de tablas y campos, y el «antes → ahora» de cada cambio.
  * Sin dependencias de servidor, para poder probarlo.
  */
-import { madridToUtc } from "../votaciones/polls.ts";
+import { madridToUtc } from "../comun/dates.ts";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** «2026-11-08» → límites del día en hora de Madrid (ISO UTC), para los filtros «desde / hasta». */
