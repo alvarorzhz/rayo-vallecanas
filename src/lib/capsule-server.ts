@@ -5,7 +5,7 @@ import { seasonOf } from "@/lib/finance";
 import { shirtName, type Player } from "@/lib/squad";
 import { porraNames } from "@/lib/porra-queries";
 import { getCompetitionStandings, getStandings } from "@/lib/league-table";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
 import {
   capsuleStage, closest, computeReality, judge, numberText, seerTable, QUESTIONS,

@@ -1,9 +1,9 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appSecret } from "@/lib/comun/app-secret";
-import { readToken, signToken } from "@/lib/signed-token";
-import { tokenRevoked } from "@/lib/token-guard";
-import type { PerUser } from "@/lib/push";
+import { readToken, signToken } from "@/lib/push/signed-token";
+import { tokenRevoked } from "@/lib/push/token-guard";
+import type { PerUser } from "@/lib/push/push";
 
 /** Usuarios activos vinculados a esas fichas de jugador (para los avisos de la convocatoria). */
 export async function usersOfPlayers(playerIds: string[]): Promise<string[]> {

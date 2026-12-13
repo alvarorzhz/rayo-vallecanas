@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { seasonOf } from "@/lib/finance";
 import { shirtName, type Player } from "@/lib/squad";
 import { birthdays } from "@/lib/birthdays";

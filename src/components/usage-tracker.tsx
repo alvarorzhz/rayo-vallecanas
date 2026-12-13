@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { trackUsageAction } from "@/app/account-actions";
-import { isStandalone } from "@/lib/push-client";
+import { isStandalone } from "@/lib/push/push-client";
 import { deviceKind, usageArea } from "@/lib/usage";
 
 const last = new Map<string, number>();

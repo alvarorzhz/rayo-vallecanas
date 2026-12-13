@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { pollAudienceUsers, pollButtons } from "@/lib/poll-push";
 import { checkClose, cleanOptions, closesAt, timeLeft, type PollAudience } from "@/lib/polls";
 import { fecha } from "@/lib/comun/format";

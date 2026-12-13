@@ -3,7 +3,7 @@ import { AUDIT_RETENTION_MONTHS } from "@/lib/audit";
 import { cronDenied } from "@/lib/cron";
 import { cronRoute } from "@/lib/cron-log";
 import { runBackup } from "@/lib/backup";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";

@@ -6,7 +6,7 @@ import { competitionShort } from "@/lib/season-summary-queries";
 import { goalState } from "@/lib/league-outlook";
 import { goalProgress, goalTitle, type GoalFacts, type GoalProgress, type SeasonGoal } from "@/lib/season-goals";
 import { seasonOf } from "@/lib/finance";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 
 type DB = Awaited<ReturnType<typeof createClient>> | ReturnType<typeof createAdminClient>;
 export type GoalCard = SeasonGoal & GoalProgress & { title: string };

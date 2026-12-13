@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { alertText, nextLeagueText, problemSignature, type LeagueAlertSource, type LeagueStatus, type NextLeague } from "@/lib/league-status";
 import { logDbError } from "@/lib/comun/db-result";
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { euros } from "@/lib/comun/format";
 import { daysTo } from "@/lib/sponsors";
 import { logDbError } from "@/lib/comun/db-result";

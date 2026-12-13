@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { appSecret } from "@/lib/comun/app-secret";
 import { readCalendarToken } from "@/lib/calendar-token";
-import { tokenRevoked } from "@/lib/token-guard";
+import { tokenRevoked } from "@/lib/push/token-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { matchesCalendar } from "@/lib/ics";
 import { byKickoff, type MatchRow } from "@/lib/matches";

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { resultNotice } from "@/lib/result-watch";
 import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/matches";
 import { logDbError, must } from "@/lib/comun/db-result";

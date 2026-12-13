@@ -4,7 +4,7 @@ import { safeNext } from "@/lib/comun/safe-next";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { siteUrl } from "@/lib/receipt";
 import { logAccess, sessionIdFromToken } from "@/lib/access-log";
 

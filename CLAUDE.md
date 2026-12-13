@@ -45,7 +45,7 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 - `src/lib/`: lógica de cada módulo, pura y con pruebas en `src/lib/__tests__/` (los libs con pruebas se importan entre sí con rutas relativas `./x.ts`); consultas en `*-queries.ts` y `*-server.ts`.
 - Permisos en el servidor: `getSession()`, `requirePerm(módulo, acción)` y `requireOn(apartado)` de `src/lib/session.ts`. La sesión, permisos y mandos llegan en una sola petición (`session_bundle()`).
 - Clave de servicio (`src/lib/supabase/admin.ts`) solo en el servidor y para lo justo (altas, avisos, tareas automáticas, copias, enlaces firmados). Lo normal es la sesión de la persona (`src/lib/supabase/server.ts`), bajo RLS.
-- Enlaces sin sesión (botones de avisos, convocatoria por WhatsApp, calendario `.ics`): firmados con `src/lib/signed-token.ts` / `token-guard.ts`; caducan y se anulan al cerrar las sesiones de esa persona.
+- Enlaces sin sesión (botones de avisos, convocatoria por WhatsApp, calendario `.ics`): firmados con `src/lib/push/signed-token.ts` / `token-guard.ts`; caducan y se anulan al cerrar las sesiones de esa persona.
 - Tareas automáticas: `vercel.json` (horas en UTC) → `src/app/api/cron/*`, protegidas con `CRON_SECRET` (`src/lib/cron.ts`, fallan cerradas con 503). Si añades una, regístrala también en el panel Salud (`src/lib/cron-jobs.ts`) y en `docs/arquitectura.md`.
 - Variable de entorno nueva → `docs/variables-de-entorno.md` y `.env.example` (lo exige `docs.test.ts`).
 - Ahorro (plan gratis de Vercel): no precargar pantallas enteras, nada de sondeos rápidos, animaciones con CSS/GPU y quietas con «reducir movimiento». No usar `experimental.viewTransition` (pasa React al canal experimental).

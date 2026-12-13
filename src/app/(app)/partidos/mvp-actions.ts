@@ -7,7 +7,7 @@ import { activeUsers, announceMvpOpen, finishMvp, scoreLine } from "@/lib/mvp-se
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp";
 import { closesAt } from "@/lib/polls";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
 import { shirtName, type Player } from "@/lib/squad";
 import { validScore } from "@/lib/ratings";

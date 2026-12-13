@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { CLUB_NAME, type MatchRow } from "@/lib/matches";
 import { madridHour, mvpRemindDue, mvpRemindTag } from "@/lib/mvp";
 

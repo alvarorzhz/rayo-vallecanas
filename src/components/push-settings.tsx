@@ -2,7 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
-import { currentSubscription, disablePush, enablePush, isIOS, isStandalone, pushSupported } from "@/lib/push-client";
+import { currentSubscription, disablePush, enablePush, isIOS, isStandalone, pushSupported } from "@/lib/push/push-client";
 import { sendTestPush, setNotifySales } from "@/app/(app)/perfil/push-actions";
 
 export function PushSettings({ isManager, notifySales }: { isManager: boolean; notifySales: boolean }) {

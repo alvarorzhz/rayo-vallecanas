@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanStoredCrests, crestPath, prepareCrest } from "@/lib/crest-image";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { CLUB_NAME, hhmm, longDay } from "@/lib/matches";
 import { seasonOf } from "@/lib/finance";
 import {

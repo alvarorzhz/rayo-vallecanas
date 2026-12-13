@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ago, checkClose, choiceLabel, cleanOptions, closesAt, madridToUtc, optionOutcome, optionResults, results, shareText, timeLeft, type Poll } from "../polls.ts";
-import { areaOf } from "../notifications.ts";
+import { areaOf } from "../push/notifications.ts";
 
 test("la hora de Madrid se pasa bien a UTC, en invierno y en verano", () => {
   assert.equal(madridToUtc(2026, 11, 20, 21, 30).toISOString(), "2026-11-20T20:30:00.000Z");

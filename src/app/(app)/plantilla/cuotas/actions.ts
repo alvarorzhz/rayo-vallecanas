@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { fetchFees, fetchRoster } from "@/lib/squad-queries";
 import { parseEuros, phoneE164 } from "@/lib/comun/format";
 import { feeOf, fullName, shirtName } from "@/lib/squad";

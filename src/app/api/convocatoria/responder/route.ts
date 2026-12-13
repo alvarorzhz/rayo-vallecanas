@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyReplyToken } from "@/lib/callup-push";
-import { usedSince } from "@/lib/token-guard";
+import { usedSince } from "@/lib/push/token-guard";
 
 export const dynamic = "force-dynamic";
 

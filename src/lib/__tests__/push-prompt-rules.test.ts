@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { promptDecision } from "../push-prompt-rules.ts";
+import { promptDecision } from "../push/push-prompt-rules.ts";
 
 const base = { supported: true, permission: "default" as NotificationPermission, ios: false, standalone: false, lastAt: 0, times: 0, now: Date.UTC(2026, 10, 12) };
 const day = 864e5;

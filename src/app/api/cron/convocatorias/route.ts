@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/cron";
 import { cronRoute } from "@/lib/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
 import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/matches";
 import { sponsorReminders } from "@/lib/sponsor-alerts";

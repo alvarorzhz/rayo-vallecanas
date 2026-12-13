@@ -6,7 +6,7 @@ import { checkSeasonGoals } from "@/lib/season-goals-server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { fetchSheet } from "@/lib/league-sync";
 import { CLUB_NAME, type MatchRow } from "@/lib/matches";
 import { shirtName, type Player } from "@/lib/squad";

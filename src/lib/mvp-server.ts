@@ -2,7 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { type MatchRow } from "@/lib/matches";
 import { shirtName, type Player } from "@/lib/squad";
 import { votesLabel, type MvpBoard } from "@/lib/mvp";

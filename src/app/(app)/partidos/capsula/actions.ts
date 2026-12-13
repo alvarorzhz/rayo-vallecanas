@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
+import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
 import { isDay, madridEndOfDay, parseAnswer, MAX_BODY, QUESTIONS } from "@/lib/capsule";
 import { seasonSlug } from "@/lib/squad";
