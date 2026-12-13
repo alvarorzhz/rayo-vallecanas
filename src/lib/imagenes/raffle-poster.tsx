@@ -1,5 +1,5 @@
 import "server-only";
-import { Backdrop, Kicker, NEGRO, ORO, ORO_CLARO, PosterFooter, PosterHeader, ROJO, SIZES, drawTree, type Format, type Pic } from "@/lib/result-image";
+import { Backdrop, Kicker, NEGRO, ORO, ORO_CLARO, PosterFooter, PosterHeader, ROJO, SIZES, drawTree, type Format, type Pic } from "@/lib/imagenes/result-image";
 
 /**
  * 4.51.0 · Imagen del número ganador de la rifa, con el mismo estilo póster que la del resultado.

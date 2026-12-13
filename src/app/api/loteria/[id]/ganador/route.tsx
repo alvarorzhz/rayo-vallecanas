@@ -1,8 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
-import { loadAssets, type Format } from "@/lib/result-image";
-import { imageResponse } from "@/lib/image-cache";
-import { mainSponsorLogos, posterDay } from "@/lib/poster-sources";
-import { drawRafflePoster } from "@/lib/raffle-poster";
+import { loadAssets, type Format } from "@/lib/imagenes/result-image";
+import { imageResponse } from "@/lib/imagenes/image-cache";
+import { mainSponsorLogos, posterDay } from "@/lib/imagenes/poster-sources";
+import { drawRafflePoster } from "@/lib/imagenes/raffle-poster";
 import { padNumber, type RaffleDraw } from "@/lib/loteria/winner";
 import { euros } from "@/lib/comun/format";
 import { siteUrl } from "@/lib/loteria/receipt";

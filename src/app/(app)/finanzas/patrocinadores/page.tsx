@@ -11,7 +11,7 @@ import { Empty, PageHeader } from "@/components/ui";
 import { SponsorLogo } from "@/components/sponsors/logo";
 import { DisplayForm } from "@/components/sponsors/forms";
 import { moveMainSponsor, saveDisplay } from "./actions";
-import { MAX_POSTER_SPONSORS } from "@/lib/poster-sources";
+import { MAX_POSTER_SPONSORS } from "@/lib/imagenes/poster-sources";
 import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata = { title: "Patrocinadores" };

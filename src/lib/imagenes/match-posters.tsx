@@ -4,7 +4,7 @@ import type { Line } from "@/lib/plantilla/squad";
 import {
   Backdrop, CrestImg, Kicker, NEGRO, ORO, ORO_CLARO, PosterFooter, PosterHeader, ROJO, SIZES, drawTree,
   type Format, type Pic,
-} from "@/lib/result-image";
+} from "@/lib/imagenes/result-image";
 
 /**
  * Imágenes para compartir antes del partido (v4.4.0), con el mismo estilo póster que la del
