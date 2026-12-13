@@ -91,6 +91,7 @@ Las horas de Vercel Cron van en **UTC** (en invierno, una hora menos que en Madr
 | `/api/cron/fichajes` | todos los días 09:00 | Avisa si hay jugadores nuevos del Rayo en futormes |
 | `/api/cron/resultado?vuelta=1…5` | 13:00, 16:00, 19:00, 21:30 y 07:00 | El día del partido, busca el resultado en futormes y avisa «Ya están los datos del partido» |
 | `/api/cron/mvp` | todos los días 23:15 | Cierra la votación del MVP y las notas |
+| `/api/cron/mvp-recordatorio?turno=verano·invierno` | 21:00 y 22:00 | Si la votación del MVP cierra mañana, a las 23:xx de Madrid avisa a quien aún no ha votado (solo actúa la que cae en las 23 de Madrid; una vez por votación) |
 | `/api/cron/capsula` | todos los días 23:40 | Avisa cuando se abre la cápsula del tiempo y recuerda escribir antes de que se cierre |
 | `/api/cron/copia` | lunes 03:00 | Copia de seguridad completa |
 

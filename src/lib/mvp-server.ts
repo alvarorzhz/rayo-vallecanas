@@ -3,7 +3,7 @@ import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push";
-import { CLUB_NAME, type MatchRow } from "@/lib/matches";
+import { type MatchRow } from "@/lib/matches";
 import { shirtName, type Player } from "@/lib/squad";
 import { votesLabel, type MvpBoard } from "@/lib/mvp";
 import type { RatingBoard } from "@/lib/ratings";
@@ -12,15 +12,8 @@ type DB = Awaited<ReturnType<typeof createClient>> | ReturnType<typeof createAdm
 
 type FinishResult = { just_closed: boolean; winner_id?: string | null; votes?: number; tie?: boolean };
 
-export const scoreLine = (m: Pick<MatchRow, "is_home" | "goals_for" | "goals_against"> & { rival: { name: string } }) =>
-  m.is_home ? `${CLUB_NAME} ${m.goals_for}-${m.goals_against} ${m.rival.name}` : `${m.rival.name} ${m.goals_against}-${m.goals_for} ${CLUB_NAME}`;
-
-/** Personas activas de la app (todas pueden votar). */
-export async function activeUsers(except?: string) {
-  const admin = createAdminClient();
-  const { data } = await admin.from("profiles").select("id").eq("active", true);
-  return (data ?? []).map((p) => p.id as string).filter((id) => id !== except);
-}
+export { scoreLine, activeUsers } from "@/lib/mvp-remind";
+import { scoreLine, activeUsers } from "@/lib/mvp-remind";
 
 /**
  * Tablero de la votación de un partido. Si ya pasó la hora de cierre y nadie ha hecho
@@ -88,3 +81,4 @@ export async function announceMvpOpen(m: MatchRow, until: string, opts: { except
     tag: `mvp-${m.id}`,
   });
 }
+

@@ -88,3 +88,35 @@ test("4.38.8 · la gala sale otra vez al repetirla, pero no a quien ya vio una d
   assert.equal(galaSeen(["m1"], "m1"), true);
   assert.equal(galaKey("m1"), "m1");
 });
+
+test("4.65.0 · recordatorio del MVP: a las 23:xx de Madrid, si la votación cierra mañana", async () => {
+  const { mvpRemindDue, madridHour } = await import("../mvp.ts");
+  // Acta a las 19:04 de Madrid (invierno) → cierra mañana 23:59
+  const created = "2026-11-29T18:04:00Z";
+  const poll = { created_at: created, closes_at: mvpClosesAt(new Date(created)).toISOString(), closed_at: null };
+  // 23:00 y 23:59 de Madrid (22:00 y 22:59 UTC en invierno): sí
+  assert.equal(madridHour(new Date("2026-11-29T22:00:00Z")), 23);
+  assert.equal(mvpRemindDue(poll, new Date("2026-11-29T22:00:00Z")), true);
+  assert.equal(mvpRemindDue(poll, new Date("2026-11-29T22:59:00Z")), true);
+  // 22:xx de Madrid (la tarea de las 21:00 UTC en invierno): no
+  assert.equal(mvpRemindDue(poll, new Date("2026-11-29T21:30:00Z")), false);
+  // Al día siguiente a las 23:xx ya cierra hoy (en una hora): no
+  assert.equal(mvpRemindDue(poll, new Date("2026-11-30T22:10:00Z")), false);
+  // Ya cerrada (se cerró antes a mano): no
+  assert.equal(mvpRemindDue({ ...poll, closed_at: "2026-11-29T20:00:00Z" }, new Date("2026-11-29T22:30:00Z")), false);
+});
+
+test("4.65.0 · recordatorio del MVP en verano (UTC+2) y sin repetir el aviso de apertura", async () => {
+  const { mvpRemindDue } = await import("../mvp.ts");
+  const created = "2027-05-02T17:30:00Z"; // 19:30 en Madrid → cierra el 3 a las 23:59
+  const poll = { created_at: created, closes_at: mvpClosesAt(new Date(created)).toISOString(), closed_at: null };
+  assert.equal(mvpRemindDue(poll, new Date("2027-05-02T21:20:00Z")), true); // 23:20 Madrid
+  assert.equal(mvpRemindDue(poll, new Date("2027-05-02T22:20:00Z")), false); // 0:20 Madrid, ya es el día 3
+  // Acta a las 22:40: acaban de avisar de que se abre, no se recuerda a los 20 minutos
+  const late = "2027-05-02T20:40:00Z";
+  const fresh = { created_at: late, closes_at: mvpClosesAt(new Date(late)).toISOString(), closed_at: null };
+  assert.equal(mvpRemindDue(fresh, new Date("2027-05-02T21:05:00Z")), false);
+  // Votación que cierra hoy mismo (acta por la mañana): no
+  const morning = "2027-05-02T09:00:00Z";
+  assert.equal(mvpRemindDue({ created_at: morning, closes_at: mvpClosesAt(new Date(morning)).toISOString(), closed_at: null }, new Date("2027-05-02T21:20:00Z")), false);
+});

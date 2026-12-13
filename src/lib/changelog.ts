@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.65.0",
+    date: "2026-12-13",
+    title: "Recordatorio para votar al MVP",
+    changes: [
+      "Si la votación del MVP cierra al día siguiente (el acta salió por la tarde-noche), esa noche entre las 23:00 y las 23:59 te llega un aviso si aún no has votado: «⭐ Aún no has votado al MVP».",
+      "Solo les llega a los que faltan por votar, una vez por votación. Si la votación se acaba de abrir (menos de 3 horas), no se repite el aviso.",
+      { staff: "Sin SQL. Nueva tarea /api/cron/mvp-recordatorio (src/lib/mvp-remind.ts), en vercel.json dos veces (21:00 y 22:00 UTC) para cubrir verano e invierno; solo actúa la que cae en las 23 de Madrid (mvpRemindDue en src/lib/mvp.ts). En el plan gratis Vercel la lanza en algún minuto de esa hora, no a las 23:59 exactas. No se repite: busca su etiqueta (mvp-recordatorio-<partido>-<día de cierre>) en el registro de avisos. Sale en Gestión → Salud. Pruebas en src/lib/__tests__/mvp.test.ts y tests/db/mvp-remind.test.ts." },
+    ],
+  },
+  {
     version: "4.64.4",
     date: "2026-12-12",
     title: "Escudo del rival, también mientras carga",

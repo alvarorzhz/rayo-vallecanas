@@ -19,6 +19,7 @@ export type CronJob = {
 export const CRON_JOBS: CronJob[] = [
   { key: "resultado", label: "Resultado del partido", what: "Mira la web de la liga el día del partido y avisa cuando sale el resultado", when: "Cada día a las 8:00, 14:00, 17:00, 20:00 y 22:30", path: "/api/cron/resultado?vuelta=manual", maxGapHours: 12 },
   { key: "mvp", label: "Cierre del MVP", what: "Hace el recuento de las votaciones del MVP que ya han cerrado y avisa del ganador", when: "Cada día a las 0:15", path: "/api/cron/mvp", maxGapHours: 26 },
+  { key: "mvp-recordatorio", label: "Recordatorio del MVP", what: "Si la votación del MVP cierra mañana, avisa a quien aún no ha votado", when: "Cada noche entre las 23:00 y las 23:59", path: "/api/cron/mvp-recordatorio?turno=manual", maxGapHours: 26 },
   { key: "convocatorias", label: "Convocatorias y plazos", what: "Recuerda la convocatoria, los plazos de patrocinio y los cumpleaños de mañana", when: "Cada día a las 9:00", path: "/api/cron/convocatorias", maxGapHours: 26 },
   { key: "cumple", label: "Cumpleaños", what: "Felicita a los que cumplen años (con Don Rayo)", when: "Cada día a las 8:30", path: "/api/cron/cumple", maxGapHours: 26 },
   { key: "fichajes", label: "Fichajes de la liga", what: "Avisa si aparecen jugadores nuevos del equipo en la web de la liga", when: "Cada día a las 10:00", path: "/api/cron/fichajes", maxGapHours: 26 },
@@ -57,6 +58,7 @@ const DETAIL_LABEL: Record<string, string> = {
   waiting: "partidos por mirar", results: "resultados", sync: "sincronización", announced: "anunciados", error: "error",
   issues: "problemas", finished: "liga terminada", purge: "limpieza", tables: "tablas", rows: "filas", files: "archivos",
   size: "tamaño", name: "archivo", where: "dónde", opened: "abiertas", delivered: "entregadas",
+  madrid_hour: "hora en Madrid", due: "votaciones por recordar", reminded: "recordadas",
 };
 const DETAIL_VALUE: Record<string, string> = {
   "true": "sí", "false": "no", "nada-que-mirar": "nada que mirar", "sin-liga": "sin liga configurada", sincronizado: "sincronizado", ok: "bien",

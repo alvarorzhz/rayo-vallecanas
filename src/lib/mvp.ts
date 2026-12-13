@@ -126,3 +126,35 @@ export function galaSeen(seen: string[], matchId: string, stamp?: string | null)
   return seen.includes(matchId) && new Date(stamp).getTime() < new Date(GALA_STAMP_SINCE).getTime();
 }
 export const galaKey = (matchId: string, stamp?: string | null) => (stamp ? `${matchId}@${stamp}` : matchId);
+
+/** 4.65.0 · Hora de Madrid a la que sale el recordatorio de votar (la noche antes del cierre). */
+export const MVP_REMIND_HOUR = 23;
+/** 4.65.0 · Si la votación se abrió hace menos de esto, no se recuerda (acaba de llegar el aviso de «Vota al MVP»). */
+export const MVP_REMIND_MIN_AGE_HOURS = 3;
+
+const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" });
+/** Hora (0-23) en Madrid. */
+export const madridHour = (at: Date) => Number(hourFmt.format(at));
+
+/**
+ * 4.65.0 · ¿Toca recordar esta votación ahora? Sí si son las 23:xx en Madrid, sigue abierta y cierra
+ * mañana (en Madrid), y no se acaba de abrir. Vercel (plan gratis) lanza la tarea en algún momento de
+ * esa hora, por eso se mira la hora y no el minuto.
+ */
+export function mvpRemindDue(
+  p: { closes_at: string; created_at: string; closed_at?: string | null },
+  now = new Date(),
+): boolean {
+  if (p.closed_at) return false;
+  if (madridHour(now) !== MVP_REMIND_HOUR) return false;
+  const closes = new Date(p.closes_at);
+  if (closes.getTime() <= now.getTime()) return false;
+  if (madridDay(closes) !== madridDay(new Date(now.getTime() + 2 * 3600_000))) return false;
+  return now.getTime() - new Date(p.created_at).getTime() >= MVP_REMIND_MIN_AGE_HOURS * 3600_000;
+}
+
+/**
+ * 4.65.0 · Etiqueta del recordatorio (en el móvil y en el registro de avisos, para no mandarlo dos veces).
+ * Lleva el día de cierre: si se reabre la votación para otro día, se puede volver a recordar.
+ */
+export const mvpRemindTag = (matchId: string, closesAt: string) => `mvp-recordatorio-${matchId}-${madridDay(new Date(closesAt))}`;
