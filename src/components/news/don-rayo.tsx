@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
-import { ENV_FPS, PRESIDENT, splitSentences, type PressCues } from "@/lib/president";
+import { ENV_FPS, PRESIDENT, splitSentences, type PressCues } from "@/lib/noticias/president";
 
 /**
  * 4.27.0 · La rueda de prensa de Don Rayo dentro de la crónica: su cara dibujada mueve la boca con su voz

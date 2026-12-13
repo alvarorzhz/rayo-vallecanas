@@ -1,8 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/gemini";
-import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
-import { fetchPlayerFacts } from "@/lib/news-queries";
+import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
+import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript, wavFile } from "@/lib/noticias/president";
+import { fetchPlayerFacts } from "@/lib/noticias/news-queries";
 import { logDbError } from "@/lib/comun/db-result";
 
 const BUCKET = "news-press";

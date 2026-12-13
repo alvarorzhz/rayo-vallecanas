@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Mic, RefreshCw, Sparkles, Trash2 } from "lucide-react";
-import { PRESIDENT, PRESS_MAX } from "@/lib/president";
+import { PRESIDENT, PRESS_MAX } from "@/lib/noticias/president";
 import type { PressState } from "@/app/(app)/la-voz/actions";
 
 type Act = (id: string) => Promise<PressState>;

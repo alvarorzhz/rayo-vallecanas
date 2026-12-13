@@ -1,6 +1,6 @@
 import { ExternalLink, Shirt } from "lucide-react";
-import { KIND_LABEL, NEWS_NAME, plainText, readingMinutes, type NewsKind } from "@/lib/news";
-import type { ArticleCard, MatchSheet } from "@/lib/news-queries";
+import { KIND_LABEL, NEWS_NAME, plainText, readingMinutes, type NewsKind } from "@/lib/noticias/news";
+import type { ArticleCard, MatchSheet } from "@/lib/noticias/news-queries";
 import { ArticleBody } from "@/components/news/article-body";
 import { MatchSheetBox } from "@/components/news/match-sheet";
 import { Masthead } from "@/components/news/masthead";

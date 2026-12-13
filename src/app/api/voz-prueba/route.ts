@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { speakWithGemini, TTS_MODELS } from "@/lib/gemini";
-import { pressCues, rateOf, speechScript } from "@/lib/president";
+import { speakWithGemini, TTS_MODELS } from "@/lib/noticias/gemini";
+import { pressCues, rateOf, speechScript } from "@/lib/noticias/president";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 180;

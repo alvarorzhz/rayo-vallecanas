@@ -2,7 +2,7 @@
  * 4.52.0 · Lo que se le cuenta a Google de la parte pública: quién es el club y de qué va cada noticia (schema.org).
  * Solo datos que ya se ven en la página pública: apodos, nunca nombres y apellidos; nada de la app privada.
  */
-import { NEWS_NAME, teaser, type Article } from "@/lib/news";
+import { NEWS_NAME, teaser, type Article } from "@/lib/noticias/news";
 import { SITE_URL } from "@/lib/comun/site";
 
 export const NEWS_DESCRIPTION =

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { NewsStrip } from "@/lib/news-queries";
+import type { NewsStrip } from "@/lib/noticias/news-queries";
 
 const OUTCOME = { W: { label: "Victoria", tone: "text-green-700" }, D: { label: "Empate", tone: "text-[#8a6d12]" }, L: { label: "Derrota", tone: "text-rojo" } } as const;
 

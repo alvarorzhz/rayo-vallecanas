@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPressPrompt, buildPreviaPressPrompt, envelope, parsePress, pressCues, rateOf, readCues, sentenceCues, speakableText, speechScript, splitSentences, wavFile, PRESS_MAX } from "../president.ts";
-import type { MatchFacts } from "../news.ts";
+import { buildPressPrompt, buildPreviaPressPrompt, envelope, parsePress, pressCues, rateOf, readCues, sentenceCues, speakableText, speechScript, splitSentences, wavFile, PRESS_MAX } from "../noticias/president.ts";
+import type { MatchFacts } from "../noticias/news.ts";
 
 const facts: MatchFacts = {
   rival: "Alfareros", home: true, date: "domingo, 22 de noviembre", competition: "Liga", round: "Jornada 8", venue: null, kickoff: "18:30",

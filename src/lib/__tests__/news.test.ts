@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isNewsSlug, newsSlug, bodyImages, buildPrompt, imageLine, inline, isFeaturedNow, plainText, parseAiReply, parseBody, readDraft, readingMinutes, scoreLine, teaser, type MatchFacts } from "../news.ts";
+import { isNewsSlug, newsSlug, bodyImages, buildPrompt, imageLine, inline, isFeaturedNow, plainText, parseAiReply, parseBody, readDraft, readingMinutes, scoreLine, teaser, type MatchFacts } from "../noticias/news.ts";
 
 const facts: MatchFacts = {
   rival: "CD Tejares", home: false, date: "domingo, 15 de noviembre", competition: "Liga", round: "Jornada 6", venue: "La Aldehuela A1", kickoff: "11:00",
@@ -96,7 +96,7 @@ test("el enlace público sale del titular, sin tildes ni símbolos", () => {
 });
 
 test("recuento de reacciones: cuántas, quién y la mía", async () => {
-  const { tallyReactions } = await import("../news.ts");
+  const { tallyReactions } = await import("../noticias/news.ts");
   const t = tallyReactions([
     { emoji: "⚡", user_id: "a", name: "Dani" },
     { emoji: "⚡", user_id: "b", name: "Javi" },

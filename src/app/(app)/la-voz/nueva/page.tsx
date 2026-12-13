@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { kindOf, NEWS_NAME } from "@/lib/news";
-import { fetchMatchOptions, fetchPlayerOptions, fetchSponsorOptions } from "@/lib/news-queries";
+import { kindOf, NEWS_NAME } from "@/lib/noticias/news";
+import { fetchMatchOptions, fetchPlayerOptions, fetchSponsorOptions } from "@/lib/noticias/news-queries";
 import { PageHeader } from "@/components/ui";
 import { NewsEditor } from "@/components/news/editor";
-import { geminiConfigured } from "@/lib/gemini";
+import { geminiConfigured } from "@/lib/noticias/gemini";
 import { draftWithAi, promptFor, saveArticle, suggestQuestions } from "../actions";
 
 // La IA puede tardar: hasta 2 minutos para «Redactar borrador»

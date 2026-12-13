@@ -49,7 +49,7 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 - Tareas automáticas: `vercel.json` (horas en UTC) → `src/app/api/cron/*`, protegidas con `CRON_SECRET` (`src/lib/sistema/cron.ts`, fallan cerradas con 503). Si añades una, regístrala también en el panel Salud (`src/lib/sistema/cron-jobs.ts`) y en `docs/arquitectura.md`.
 - Variable de entorno nueva → `docs/variables-de-entorno.md` y `.env.example` (lo exige `docs.test.ts`).
 - Ahorro (plan gratis de Vercel): no precargar pantallas enteras, nada de sondeos rápidos, animaciones con CSS/GPU y quietas con «reducir movimiento». No usar `experimental.viewTransition` (pasa React al canal experimental).
-- IA: Gemini (`src/lib/gemini.ts`) recibe solo **apodos**, nunca nombres. La clave lleva signos: no la «limpies».
+- IA: Gemini (`src/lib/noticias/gemini.ts`) recibe solo **apodos**, nunca nombres. La clave lleva signos: no la «limpies».
 - Si cambias una pieza de la arquitectura (servicio nuevo, tarea automática, otra forma de entrar), actualiza `docs/arquitectura.md` en el mismo PR.
 
 ## Pruebas

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NEWS_NAME } from "@/lib/news";
+import { NEWS_NAME } from "@/lib/noticias/news";
 
 const dayFmt = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 const shortFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });

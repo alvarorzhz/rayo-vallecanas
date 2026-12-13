@@ -3,7 +3,7 @@ import { badgeChanged } from "@/components/app-badge";
 import { useState, useTransition } from "react";
 import { Mic, Save, Send } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
-import { MAX_ANSWER, NEWS_NAME, type InterviewQA, type InterviewStatus } from "@/lib/news";
+import { MAX_ANSWER, NEWS_NAME, type InterviewQA, type InterviewStatus } from "@/lib/noticias/news";
 import type { InterviewState } from "@/app/(app)/la-voz/actions";
 import { askConfirm } from "@/components/confirm-dialog";
 

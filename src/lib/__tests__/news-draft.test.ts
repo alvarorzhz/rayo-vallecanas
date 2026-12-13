@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { asideKeyFor, copyDate, copyIsUseless, describeCopy, draftKeyFor, hasContent, isStale, parseCopy, type Snap } from "../news-draft.ts";
+import { asideKeyFor, copyDate, copyIsUseless, describeCopy, draftKeyFor, hasContent, isStale, parseCopy, type Snap } from "../noticias/news-draft.ts";
 
 const blank: Snap = { kind: "cronica", matchId: "", playerId: "", sponsorId: "", kicker: "", title: "", summary: "", body: "", byline: "", notes: "", cover: "", caption: "", questions: [] };
 const DAY = 86_400_000;

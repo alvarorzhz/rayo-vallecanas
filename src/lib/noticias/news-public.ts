@@ -3,9 +3,9 @@ import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { COMPETITION_LABEL, hhmm, longDay, type Competition, type MatchRow } from "@/lib/partidos/matches";
 import { POSITION_LABEL } from "@/lib/plantilla/squad";
-import { isNewsSlug, type NewsKind } from "@/lib/news";
+import { isNewsSlug, type NewsKind } from "@/lib/noticias/news";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sponsorCards, type ArticleCard, type MatchSheet } from "@/lib/news-queries";
+import { sponsorCards, type ArticleCard, type MatchSheet } from "@/lib/noticias/news-queries";
 
 /** Las promociones públicas llevan su patrocinador (nombre, logo y web). */
 async function withPublicSponsors(cards: ArticleCard[]): Promise<ArticleCard[]> {

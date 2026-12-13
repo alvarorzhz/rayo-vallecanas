@@ -1,8 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/gemini";
-import { buildPreviaPressPrompt, parsePress, pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/president";
-import { fetchMatchSheet } from "@/lib/news-queries";
+import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
+import { buildPreviaPressPrompt, parsePress, pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/noticias/president";
+import { fetchMatchSheet } from "@/lib/noticias/news-queries";
 import { fetchDatoDonRayo } from "@/lib/partidos/match-queries";
 import { getStandings } from "@/lib/liga/league-table";
 import { rivalRow, stakes } from "@/lib/liga/standings";

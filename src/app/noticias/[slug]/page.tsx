@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { NEWS_NAME, teaser } from "@/lib/news";
-import { loadPublicArticle, loadPublicList } from "@/lib/news-public";
+import { NEWS_NAME, teaser } from "@/lib/noticias/news";
+import { loadPublicArticle, loadPublicList } from "@/lib/noticias/news-public";
 import { ArticleView } from "@/components/news/article-view";
 import { ShareButton } from "@/components/news/share-button";
 import { JsonLd } from "@/components/seo/json-ld";
-import { articleLd } from "@/lib/seo";
+import { articleLd } from "@/lib/noticias/seo";
 
 // 4.38.3 · Página pública: se guarda hecha 5 min (cada visita no gasta servidor). Al vender, sortear o
 // publicar se renueva al momento (revalidatePath en las acciones).

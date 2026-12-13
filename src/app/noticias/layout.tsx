@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { NEWS_NAME } from "@/lib/news";
+import { NEWS_NAME } from "@/lib/noticias/news";
 import { getPublicStatus } from "@/lib/sistema/app-settings-server";
 
 /** Noticias públicas de La Voz del Rayo: se leen sin registrarse. */

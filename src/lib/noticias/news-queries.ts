@@ -9,7 +9,7 @@ import { rivalRow } from "@/lib/liga/standings";
 import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/plantilla/squad";
 import type { ReportView } from "@/lib/partidos/reports";
 import { birthdays, type BirthdayRow } from "@/lib/plantilla/birthdays";
-import type { Article, InterviewQA, InterviewStatus, MatchFacts, NewsKind, PlayerFacts } from "@/lib/news";
+import type { Article, InterviewQA, InterviewStatus, MatchFacts, NewsKind, PlayerFacts } from "@/lib/noticias/news";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 

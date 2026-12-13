@@ -2,7 +2,7 @@ import "server-only";
 import { revalidateTag, unstable_cache, updateTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchTodayMatch } from "@/lib/partidos/match-queries";
-import { fetchLatestNewsAt } from "@/lib/news-queries";
+import { fetchLatestNewsAt } from "@/lib/noticias/news-queries";
 import { todayMadrid } from "@/lib/partidos/matches";
 
 /**

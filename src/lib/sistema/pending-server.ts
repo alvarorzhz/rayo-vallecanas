@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchMatchday, fetchMatchdayFocus, fetchMyPlayerId } from "@/lib/partidos/match-queries";
 import { fetchPorra } from "@/lib/partidos/porra-queries";
 import { porraOpen } from "@/lib/partidos/porra";
-import { fetchMyPendingInterviews } from "@/lib/news-queries";
+import { fetchMyPendingInterviews } from "@/lib/noticias/news-queries";
 import type { Poll } from "@/lib/polls";
 import type { MvpBoard } from "@/lib/mvp/mvp";
 import { pendingTargets } from "@/lib/sistema/pending";

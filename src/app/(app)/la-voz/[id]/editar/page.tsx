@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { NEWS_NAME } from "@/lib/news";
-import { fetchArticle, fetchInterview, fetchMatchOptions, fetchPlayerOptions, fetchSponsorOptions } from "@/lib/news-queries";
+import { NEWS_NAME } from "@/lib/noticias/news";
+import { fetchArticle, fetchInterview, fetchMatchOptions, fetchPlayerOptions, fetchSponsorOptions } from "@/lib/noticias/news-queries";
 import { PageHeader } from "@/components/ui";
 import { NewsEditor } from "@/components/news/editor";
-import { geminiConfigured } from "@/lib/gemini";
+import { geminiConfigured } from "@/lib/noticias/gemini";
 import { deleteArticle, draftWithAi, promptFor, saveArticle, suggestQuestions, unpublishArticle } from "../../actions";
 import { BoardMessage } from "@/components/board-message";
 

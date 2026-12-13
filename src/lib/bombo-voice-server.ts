@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { geminiConfigured, speakWithGemini } from "@/lib/gemini";
-import { rateOf, wavFile } from "@/lib/president";
+import { geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
+import { rateOf, wavFile } from "@/lib/noticias/president";
 import { bomboScript, readBomboCues, splitTake, TAKES, type BomboVoice, type Cue } from "@/lib/lottery/bombo-voice";
 
 /**

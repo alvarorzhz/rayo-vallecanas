@@ -31,7 +31,7 @@ import type { LiveView } from "@/lib/partidos/live-queries";
 import { FlipScore } from "@/components/fx/flip-score";
 import { CleanSheet } from "@/components/fx/clean-sheet";
 import { DonRayo } from "@/components/news/don-rayo";
-import type { PressCues } from "@/lib/president";
+import type { PressCues } from "@/lib/noticias/president";
 import { FRIENDLY_CARD, FriendlyBackdrop, FriendlyStamp, isFriendly } from "@/components/matches/friendly";
 
 const darkBtn = "btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20";

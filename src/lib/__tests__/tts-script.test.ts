@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findAudio, splitSpeechScript } from "../tts-script.ts";
-import { speechScript } from "../president.ts";
+import { findAudio, splitSpeechScript } from "../noticias/tts-script.ts";
+import { speechScript } from "../noticias/president.ts";
 import { bomboScript } from "../lottery/bombo-voice.ts";
 
 test("4.64.3 · el guion de Don Rayo se parte en lo que dice y cómo lo dice (3.8 no lee las notas)", () => {
