@@ -5,7 +5,7 @@ import { fetchMatchday, fetchMatchdayFocus, fetchMyPlayerId } from "@/lib/partid
 import { fetchPorra } from "@/lib/partidos/porra-queries";
 import { porraOpen } from "@/lib/partidos/porra";
 import { fetchMyPendingInterviews } from "@/lib/noticias/news-queries";
-import type { Poll } from "@/lib/polls";
+import type { Poll } from "@/lib/votaciones/polls";
 import type { MvpBoard } from "@/lib/mvp/mvp";
 import { pendingTargets } from "@/lib/sistema/pending";
 

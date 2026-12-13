@@ -60,7 +60,7 @@ test("4.38.8 · nueva hora de cierre: al menos 15 minutos y como mucho 7 días",
 
 test("4.38.8 · el campo de fecha va en hora de Madrid y los atajos se pueden elegir", async () => {
   const { closeShortcuts, madridInput } = await import("../mvp/mvp.ts");
-  const { closesAt } = await import("../polls.ts");
+  const { closesAt } = await import("../votaciones/polls.ts");
   assert.equal(madridInput("2026-11-29T22:59:59Z"), "2026-11-29T23:59");
   assert.equal(madridInput("2027-05-02T21:59:00Z"), "2027-05-02T23:59");
   // Ida y vuelta: lo que se escribe en el campo es la misma hora

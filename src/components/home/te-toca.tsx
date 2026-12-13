@@ -10,7 +10,7 @@ import { savePorra } from "@/app/(app)/partidos/porra-actions";
 import { REPLIES, type CallupRow } from "@/lib/convocatorias/callups";
 import { hhmm, rivalShort, shortDay, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf } from "@/lib/plantilla/squad";
-import { timeLeft, type Poll } from "@/lib/polls";
+import { timeLeft, type Poll } from "@/lib/votaciones/polls";
 
 /**
  * 4.44.0 · «Te toca»: lo que espera tu respuesta, junto y justo debajo del partido. Cada cosa se contesta

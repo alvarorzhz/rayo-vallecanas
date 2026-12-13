@@ -6,7 +6,7 @@ import { fetchMatch } from "@/lib/partidos/match-queries";
 import { activeUsers, announceMvpOpen, finishMvp, scoreLine } from "@/lib/mvp/mvp-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp/mvp";
-import { closesAt } from "@/lib/polls";
+import { closesAt } from "@/lib/votaciones/polls";
 import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
 import { shirtName, type Player } from "@/lib/plantilla/squad";

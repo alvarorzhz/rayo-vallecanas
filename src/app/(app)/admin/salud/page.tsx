@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { RunCronButton } from "@/components/admin/run-cron-button";
 import { CRON_JOBS, cronHealth, type CronHealth, type CronRun } from "@/lib/sistema/cron-jobs";
-import { ago } from "@/lib/polls";
+import { ago } from "@/lib/votaciones/polls";
 import { fecha } from "@/lib/comun/format";
 import { madridDay } from "@/lib/comun/dates";
 import { runCronNow } from "./actions";

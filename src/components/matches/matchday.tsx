@@ -13,7 +13,7 @@ import type { ReportView } from "@/lib/partidos/reports";
 import type { MvpBoard } from "@/lib/mvp/mvp";
 import { MvpGala } from "@/components/matches/mvp-gala";
 import type { GalaInfo } from "@/components/matches/mvp-section";
-import { timeLeft } from "@/lib/polls";
+import { timeLeft } from "@/lib/votaciones/polls";
 import { skyOf, weatherTip, type MatchWeather } from "@/lib/partidos/weather";
 import { Crest } from "@/components/matches/crest";
 import { FormStrip, MatchLine } from "@/components/matches/match-bits";

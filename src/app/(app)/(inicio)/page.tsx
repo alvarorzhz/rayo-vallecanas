@@ -24,7 +24,7 @@ import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { MySeason } from "@/components/squad/my-season";
 import { SponsorStrip } from "@/components/sponsors/showcase";
 import { fetchDisplay, type Showcase } from "@/lib/finanzas/sponsors";
-import type { Poll } from "@/lib/polls";
+import type { Poll } from "@/lib/votaciones/polls";
 import { fetchMvpBoard } from "@/lib/mvp/mvp-server";
 import { galaFresh } from "@/lib/mvp/mvp";
 import { countPublished, fetchMyPendingInterviews, fetchPendingChronicle, fetchPublished } from "@/lib/noticias/news-queries";

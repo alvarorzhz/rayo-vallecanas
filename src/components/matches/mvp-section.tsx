@@ -5,7 +5,7 @@ import { MvpChoices, MvpSuperPanel, OpenMvpButton, type MvpChoice } from "@/comp
 import { closeMvpNow, openMvp, pickMvp, reopenMvp, replayMvpGala, setMvpClose, voteMvp } from "@/app/(app)/partidos/mvp-actions";
 import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { closeShortcuts, madridInput, mvpClosesAt, mvpStage, ranking, votesLabel, type MvpBoard } from "@/lib/mvp/mvp";
-import { timeLeft } from "@/lib/polls";
+import { timeLeft } from "@/lib/votaciones/polls";
 import { fecha } from "@/lib/comun/format";
 import type { MatchRow } from "@/lib/partidos/matches";
 import type { ReportPlayer } from "@/lib/partidos/reports";

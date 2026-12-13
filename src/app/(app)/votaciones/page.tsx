@@ -6,7 +6,7 @@ import { Empty, PageHeader } from "@/components/ui";
 import { PollCard } from "@/components/polls/poll-card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SuperVote } from "@/components/polls/poll-forms";
-import { choiceLabel, type Poll } from "@/lib/polls";
+import { choiceLabel, type Poll } from "@/lib/votaciones/polls";
 
 export const metadata = { title: "Votaciones" };
 

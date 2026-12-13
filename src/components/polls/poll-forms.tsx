@@ -5,7 +5,7 @@ import { BellRing, Check, Clock, ListChecks, Lock, LockOpen, Plus, Radio, Square
 import { FormMessage } from "@/components/form-message";
 import { whistle } from "@/lib/comun/haptics";
 import { SubmitButton } from "@/components/submit-button";
-import { DURATIONS, MAX_OPTIONS } from "@/lib/polls";
+import { DURATIONS, MAX_OPTIONS } from "@/lib/votaciones/polls";
 import { madridInput } from "@/lib/mvp/mvp";
 import { fecha } from "@/lib/comun/format";
 import { UntilForm, type Until } from "@/components/until-form";

@@ -1,5 +1,5 @@
 /** Votación del MVP de cada partido: tipos y cálculos (sin dependencias de servidor, para poder probarlos). */
-import { madridToUtc } from "../polls.ts";
+import { madridToUtc } from "../votaciones/polls.ts";
 import { madridDay } from "../comun/dates.ts";
 
 export type MvpBoard = {
