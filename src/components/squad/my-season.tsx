@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Cross, Plane } from "lucide-react";
-import { POSITION_LABEL, STATUS_LABEL, lineOf, ratio, seasonSlug, shirtName, type RosterEntry } from "@/lib/squad";
-import { outcomeOf, shortDay, sides, type MatchRow } from "@/lib/matches";
-import type { Appearance } from "@/lib/reports";
+import { POSITION_LABEL, STATUS_LABEL, lineOf, ratio, seasonSlug, shirtName, type RosterEntry } from "@/lib/plantilla/squad";
+import { outcomeOf, shortDay, sides, type MatchRow } from "@/lib/partidos/matches";
+import type { Appearance } from "@/lib/partidos/reports";
 import { OutcomeDot } from "@/components/matches/match-bits";
 import { PlayerCard } from "@/components/squad/player-card";
 import { CountUp } from "@/components/squad/count-up";

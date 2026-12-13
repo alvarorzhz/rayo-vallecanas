@@ -5,7 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import {
   CATEGORIES, CATEGORY_HINT, CATEGORY_LABEL, CONDITIONS, CONDITION_LABEL, SIZES, type MaterialItem, type MaterialLot,
-} from "@/lib/material";
+} from "@/lib/material/material";
 import type { MaterialState } from "@/app/(app)/admin/material/actions";
 import { askConfirm } from "@/components/confirm-dialog";
 

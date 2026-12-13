@@ -2,13 +2,13 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
-import { fetchFees, fetchRoster } from "@/lib/squad-queries";
-import { parseEuros, phoneE164 } from "@/lib/format";
-import { feeOf, fullName, shirtName } from "@/lib/squad";
+import { getSession } from "@/lib/sistema/session";
+import { sendPush } from "@/lib/push/push";
+import { fetchFees, fetchRoster } from "@/lib/plantilla/squad-queries";
+import { parseEuros, phoneE164 } from "@/lib/comun/format";
+import { feeOf, fullName, shirtName } from "@/lib/plantilla/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const SEASON = /^\d{4}\/\d{2}$/;

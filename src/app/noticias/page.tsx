@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NEWS_NAME } from "@/lib/news";
-import { loadPublicList } from "@/lib/news-public";
+import { NEWS_NAME } from "@/lib/noticias/news";
+import { loadPublicList } from "@/lib/noticias/news-public";
 import { Masthead } from "@/components/news/masthead";
 import { LeadStory, StoryCard, StoryLine } from "@/components/news/story";
 import { JsonLd } from "@/components/seo/json-ld";
-import { CLUB_LD, NEWS_DESCRIPTION, NEWS_SITE_LD } from "@/lib/seo";
+import { CLUB_LD, NEWS_DESCRIPTION, NEWS_SITE_LD } from "@/lib/noticias/seo";
 
 // 4.38.3 · Página pública: se guarda hecha 5 min (cada visita no gasta servidor). Al vender, sortear o
 // publicar se renueva al momento (revalidatePath en las acciones).

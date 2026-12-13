@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { rivalColor, rivalShort, type Rival } from "@/lib/matches";
+import { rivalColor, rivalShort, type Rival } from "@/lib/partidos/matches";
 
 /**
  * Escudo del rival (el suyo o uno genérico con sus siglas) o el nuestro.

@@ -2,9 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSession } from "@/lib/session";
-import { sendPush, vapidKeys } from "@/lib/push";
-import { logDbError } from "@/lib/db-result";
+import { getSession } from "@/lib/sistema/session";
+import { sendPush, vapidKeys } from "@/lib/push/push";
+import { logDbError } from "@/lib/comun/db-result";
 
 type Sub = { endpoint: string; keys: { p256dh: string; auth: string } };
 

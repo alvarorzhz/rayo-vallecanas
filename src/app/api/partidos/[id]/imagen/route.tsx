@@ -1,12 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatch, fetchReport } from "@/lib/match-queries";
-import { CLUB_NAME, COMPETITION_LABEL, byKickoff, hhmm, longDay, outcomeOf, rivalColor, rivalShort, shortDay, type MatchRow, type Outcome } from "@/lib/matches";
-import { shirtName } from "@/lib/squad";
-import { mainSponsorLogos, rivalCrest, within, embed } from "@/lib/poster-sources";
-import { fetchMvpBoard } from "@/lib/mvp-server";
-import { getLeagueTable } from "@/lib/league-table";
-import { imageResponse } from "@/lib/image-cache";
-import { drawPoster, loadAssets, type Format, type PosterData } from "@/lib/result-image";
+import { fetchMatch, fetchReport } from "@/lib/partidos/match-queries";
+import { CLUB_NAME, COMPETITION_LABEL, byKickoff, hhmm, longDay, outcomeOf, rivalColor, rivalShort, shortDay, type MatchRow, type Outcome } from "@/lib/partidos/matches";
+import { shirtName } from "@/lib/plantilla/squad";
+import { mainSponsorLogos, rivalCrest, within, embed } from "@/lib/imagenes/poster-sources";
+import { fetchMvpBoard } from "@/lib/mvp/mvp-server";
+import { getLeagueTable } from "@/lib/liga/league-table";
+import { imageResponse } from "@/lib/imagenes/image-cache";
+import { drawPoster, loadAssets, type Format, type PosterData } from "@/lib/imagenes/result-image";
 
 export const runtime = "nodejs";
 
@@ -108,6 +108,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     sponsors,
   };
 
-  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/image-cache.ts)
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/imagenes/image-cache.ts)
   return imageResponse(req, `resultado-${format}`, data, () => drawPoster(data, format), "private, max-age=60");
 }

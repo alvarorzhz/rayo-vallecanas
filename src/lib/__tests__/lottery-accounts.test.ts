@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accountBar, accountsTotals, sellerAccount } from "../lottery/accounts.ts";
+import { accountBar, accountsTotals, sellerAccount } from "../loteria/accounts.ts";
 
 const row = (sold: number, paid: number, handed: number) => ({ seller_id: "s", full_name: "Rubén", shares: 1, sold_cents: sold, paid_cents: paid, handed_cents: handed });
 

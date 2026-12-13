@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lighten } from "../svg-lighten.ts";
+import { lighten } from "../comun/svg-lighten.ts";
 
 const svg = (mask: string, img: string) =>
   `<svg><defs><mask id="satori_om-id-1">${mask}</mask></defs><image ${img} href="data:x" clip-path="url(#satori_cp-id-1)" mask="url(#satori_om-id-1)"/></svg>`;

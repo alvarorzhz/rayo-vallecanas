@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { safeNext } from "@/lib/safe-next";
-import { logAccess, sessionIdFromToken } from "@/lib/access-log";
+import { safeNext } from "@/lib/comun/safe-next";
+import { logAccess, sessionIdFromToken } from "@/lib/auditoria/access-log";
 
 // Enlaces de invitación y recuperación de contraseña.
 export async function GET(request: NextRequest) {

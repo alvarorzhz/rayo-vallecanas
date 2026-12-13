@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Star, Trophy } from "lucide-react";
 import { Crest } from "@/components/matches/crest";
-import { CLUB_SHORT, rivalShort } from "@/lib/matches";
-import type { MatchSheet } from "@/lib/news-queries";
+import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
+import type { MatchSheet } from "@/lib/noticias/news-queries";
 
 /** Ficha técnica del partido, sacada del acta (nunca del texto). Sin alineaciones: el marcador, los goles, el MVP y la tabla. */
 export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?: boolean }) {

@@ -4,8 +4,8 @@ import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { createClient } from "@/lib/supabase/server";
-import { publicRaffleUrl } from "@/lib/lottery/public";
-import { euros } from "@/lib/format";
+import { publicRaffleUrl } from "@/lib/loteria/public";
+import { euros } from "@/lib/comun/format";
 
 export const runtime = "nodejs";
 

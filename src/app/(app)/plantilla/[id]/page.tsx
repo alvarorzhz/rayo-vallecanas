@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Camera, ClipboardList, Cross, FolderLock, Mail, Pencil, Phone, Plane, ShieldAlert, Shirt, Unlink, UserCheck, Wallet } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
-import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
-import { fetchFees } from "@/lib/squad-queries";
+import { seasonOf } from "@/lib/finanzas/finance";
+import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
+import { fetchFees } from "@/lib/plantilla/squad-queries";
 import {
   ARMBAND_LABEL, FEE_STATUS_LABEL, FEE_STATUS_TONE, FOOT_LABEL, LINE_LABEL, STATUS_LABEL, STATUS_TONE,
   ageOf, feeOf, feeStatus, fullName, lineOf, ratio, seasonFromSlug, seasonSlug, shirtName, sumStats,
   type Membership, type Player, type PlayerDocument, type PlayerPrivate,
-} from "@/lib/squad";
+} from "@/lib/plantilla/squad";
 import { OutcomeDot } from "@/components/matches/match-bits";
-import { shortDay, type MatchRow } from "@/lib/matches";
-import type { Appearance } from "@/lib/reports";
-import { REPLY_LABEL, REPLY_TONE, callupRecord, type Callup } from "@/lib/callups";
+import { shortDay, type MatchRow } from "@/lib/partidos/matches";
+import type { Appearance } from "@/lib/partidos/reports";
+import { REPLY_LABEL, REPLY_TONE, callupRecord, type Callup } from "@/lib/convocatorias/callups";
 import { Avatar } from "@/components/avatar";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { Jersey } from "@/components/squad/jersey";
@@ -27,20 +27,20 @@ import { FeeOverrideForm, FeePaymentForm } from "@/components/squad/fee-forms";
 import { CountUp } from "@/components/squad/count-up";
 import { SigningReplay } from "@/components/squad/signing-reveal";
 import { Achievements } from "@/components/squad/achievements";
-import { achievements } from "@/lib/achievements";
-import { streaks } from "@/lib/streaks";
+import { achievements } from "@/lib/plantilla/achievements";
+import { streaks } from "@/lib/plantilla/streaks";
 import { Streaks } from "@/components/squad/streaks";
-import { fetchDiscipline } from "@/lib/discipline-queries";
+import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { CardCycle } from "@/components/squad/card-cycle";
 import { FoldCard } from "@/components/squad/fold-card";
-import { fetchSuspensions } from "@/lib/suspension-queries";
-import { partidos } from "@/lib/suspensions";
+import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
+import { partidos } from "@/lib/partidos/suspensions";
 import { RemoveSuspensionForm, SuspensionForm } from "@/components/squad/suspension-forms";
 import { CategoryIcon, KitShirt } from "@/components/material/icons";
-import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material";
+import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLot } from "@/lib/material/material";
 import { addSuspension, createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, removeSuspension, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
 import { registerFeePayment, saveFeeOverride } from "../cuotas/actions";
-import { madridDay } from "@/lib/dates";
+import { madridDay } from "@/lib/comun/dates";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Ficha del jugador" };

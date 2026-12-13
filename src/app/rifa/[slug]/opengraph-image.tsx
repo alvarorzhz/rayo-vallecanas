@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { euros } from "@/lib/format";
+import { euros } from "@/lib/comun/format";
 import { loadPublicRaffle } from "./data";
-import { reservedMap } from "@/lib/lottery/public";
+import { reservedMap } from "@/lib/loteria/public";
 
 // 4.44.2 · La tarjeta que sale al compartir el enlace de la rifa por WhatsApp o en redes
 export const runtime = "nodejs";

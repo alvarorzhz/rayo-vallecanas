@@ -6,11 +6,11 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseCalendar, parseCompetitionMenu, parseCompetitionName, type LeagueRow } from "../league-parse.ts";
+import { parseCalendar, parseCompetitionMenu, parseCompetitionName, type LeagueRow } from "../liga/league-parse.ts";
 import {
   LEAGUE_DATA, NoRetry, findOurTeam, inBatches, leagueFinished, mergeLeagueStats, previewOf, suspiciousRead, teamKey, withRetry, storedLeagueDone, nothingPending,
-} from "../league-plan.ts";
-import { changesText, leagueOver, nextLeagueText } from "../league-status.ts";
+} from "../liga/league-plan.ts";
+import { changesText, leagueOver, nextLeagueText } from "../liga/league-status.ts";
 
 const page = (name: string) => readFileSync(new URL(`./fixtures/futormes/${name}.html`, import.meta.url), "utf8");
 const RAYO = "176726";

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Timer, X } from "lucide-react";
 import { nightContext } from "@/app/(app)/night-actions";
-import { FINAL_DESCUENTO, parte, SEGUNDA_AMARILLA, type Parte, type Reloj } from "@/lib/madrugada";
+import { FINAL_DESCUENTO, parte, SEGUNDA_AMARILLA, type Parte, type Reloj } from "@/lib/fiestas/madrugada";
 import { AWAY_MS, nightClock } from "@/components/night-clock";
 
 /*

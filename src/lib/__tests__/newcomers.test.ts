@@ -5,8 +5,8 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parsePlayer, type LeaguePlayer } from "../league-parse.ts";
-import { isIgnored, matchPlayer, mergeNewcomers, newcomersText, splitName, storedNewcomers, type Newcomer } from "../newcomers.ts";
+import { parsePlayer, type LeaguePlayer } from "../liga/league-parse.ts";
+import { isIgnored, matchPlayer, mergeNewcomers, newcomersText, splitName, storedNewcomers, type Newcomer } from "../liga/newcomers.ts";
 
 const lp = (extId: string, name: string, number: number | null = null): LeaguePlayer => ({
   extId, name, number, nickname: null, line: "DFC", foot: null, birth: null, height: null, apps: 2, goals: 1, conceded: 0, yellows: 0, reds: 0,

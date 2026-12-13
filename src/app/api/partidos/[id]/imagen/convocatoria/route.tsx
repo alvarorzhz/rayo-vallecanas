@@ -1,11 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchCallups, fetchMatch } from "@/lib/match-queries";
-import { hhmm } from "@/lib/matches";
-import { lineOf, shirtName } from "@/lib/squad";
-import { loadAssets, type Format } from "@/lib/result-image";
-import { imageResponse } from "@/lib/image-cache";
-import { PHOTO_BOX, drawCallupPoster } from "@/lib/match-posters";
-import { competitionLabel, embed, mainSponsorLogos, posterDay, posterTeams } from "@/lib/poster-sources";
+import { fetchCallups, fetchMatch } from "@/lib/partidos/match-queries";
+import { hhmm } from "@/lib/partidos/matches";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
+import { loadAssets, type Format } from "@/lib/imagenes/result-image";
+import { imageResponse } from "@/lib/imagenes/image-cache";
+import { PHOTO_BOX, drawCallupPoster } from "@/lib/imagenes/match-posters";
+import { competitionLabel, embed, mainSponsorLogos, posterDay, posterTeams } from "@/lib/imagenes/poster-sources";
 
 export const runtime = "nodejs";
 
@@ -46,6 +46,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     sponsors,
     players: rows.map((r, i) => ({ name: shirtName(r.player), number: r.number, line: lineOf(r.position), photo: photos[i] })),
   };
-  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/image-cache.ts)
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/imagenes/image-cache.ts)
   return imageResponse(req, `convocatoria-${format}`, data, () => drawCallupPoster(data, format), "private, max-age=60");
 }

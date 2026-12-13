@@ -4,10 +4,10 @@ import {
   COMPETITION_LABEL, MATCH_STATUS_LABEL, MATCH_STATUS_TONE, OUTCOME_LABEL, OUTCOME_TONE,
   hhmm, kickoffDate, longDay, outcomeOf, relativeDay, rivalShort, shortDay, sides, CLUB_SHORT,
   type MatchRow,
-} from "@/lib/matches";
+} from "@/lib/partidos/matches";
 import { Crest } from "@/components/matches/crest";
 import { Countdown } from "@/components/matches/countdown";
-import { ordinal, pts, type MatchRanks, type Rank } from "@/lib/standings";
+import { ordinal, pts, type MatchRanks, type Rank } from "@/lib/liga/standings";
 import { FlipScore } from "@/components/fx/flip-score";
 import { FRIENDLY_CARD, FriendlyBackdrop, FriendlyStamp, isFriendly } from "@/components/matches/friendly";
 import { CleanSheet } from "@/components/fx/clean-sheet";

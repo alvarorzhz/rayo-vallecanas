@@ -5,8 +5,8 @@ import { Sparkles, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { Confetti } from "@/components/matches/matchday-fx";
 import { locutorOn, locutorSupported, setLocutor, subscribeLocutor, unlockLocutor } from "@/components/matches/locutor";
 import { bomboSpeaker, loadBomboVoice, prefetchBomboVoice, type BomboSpeaker } from "@/components/lottery/bombo-voice";
-import { padNumber } from "@/lib/lottery/winner";
-import { bomboCalls, bomboSequence } from "@/lib/lottery/bombo-voice";
+import { padNumber } from "@/lib/loteria/winner";
+import { bomboCalls, bomboSequence } from "@/lib/loteria/bombo-voice";
 
 /**
  * Momentos del bombo (ms). 4.64.0 · Son lo MÍNIMO que dura cada paso: si la voz tarda más, el bombo la espera

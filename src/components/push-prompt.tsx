@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BellRing, Check, Lock, Share, SquarePlus, X } from "lucide-react";
-import { enablePush, isIOS, isStandalone, pushSupported, syncSubscription } from "@/lib/push-client";
-import { promptDecision, type PromptMode } from "@/lib/push-prompt-rules";
+import { enablePush, isIOS, isStandalone, pushSupported, syncSubscription } from "@/lib/push/push-client";
+import { promptDecision, type PromptMode } from "@/lib/push/push-prompt-rules";
 
 const KEY = "rv-avisos-pantalla";
 

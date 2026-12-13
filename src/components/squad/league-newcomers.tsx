@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { Check, UserPlus, X } from "lucide-react";
 import { addLeagueNewcomers, ignoreLeagueNewcomer, type ActionState } from "@/app/(app)/plantilla/actions";
-import { POSITION_LABEL } from "@/lib/squad";
+import { POSITION_LABEL } from "@/lib/plantilla/squad";
 import { BoardMessage } from "@/components/board-message";
 
 export type NewcomerItem = {

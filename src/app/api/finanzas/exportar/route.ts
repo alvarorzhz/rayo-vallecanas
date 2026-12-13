@@ -4,10 +4,10 @@ import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
-import { KIND_LABEL, MOVEMENT_SELECT, type FinanceSummary, type MovementRow } from "@/lib/finance";
-import { applyFilters, parseFilters, periodLabel, type FinanceFilterParams } from "@/lib/finance-filters";
-import { logDbError, must } from "@/lib/db-result";
+import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
+import { KIND_LABEL, MOVEMENT_SELECT, type FinanceSummary, type MovementRow } from "@/lib/finanzas/finance";
+import { applyFilters, parseFilters, periodLabel, type FinanceFilterParams } from "@/lib/finanzas/finance-filters";
+import { logDbError, must } from "@/lib/comun/db-result";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

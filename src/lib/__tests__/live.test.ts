@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clockLabel, clockText, draftFromLive, liveClock, liveOver, liveOverAt, liveScore, type LiveEvent } from "../live.ts";
+import { clockLabel, clockText, draftFromLive, liveClock, liveOver, liveOverAt, liveScore, type LiveEvent } from "../partidos/live.ts";
 
 let t = 0;
 const ev = (kind: LiveEvent["kind"], player_id: string | null = null, extra: Partial<LiveEvent> = {}): LiveEvent => ({

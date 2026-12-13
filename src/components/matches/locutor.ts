@@ -1,5 +1,5 @@
 "use client";
-import type { Line } from "@/lib/commentator";
+import type { Line } from "@/lib/partidos/commentator";
 
 /**
  * 4.22.0 · La voz del locutor y el rugido de la grada con lo que ya trae el móvil (síntesis de voz y

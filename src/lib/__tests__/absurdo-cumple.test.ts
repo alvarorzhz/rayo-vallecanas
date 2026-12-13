@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { datoCumple, datosCumple, dec, type CumpleInput } from "../absurdo-cumple.ts";
+import { datoCumple, datosCumple, dec, type CumpleInput } from "../fiestas/absurdo-cumple.ts";
 
 const base: CumpleInput = { playerId: "p1", name: "Pitu", month: 11, day: 14, year: 2026, number: 9, apps: [], team: [] };
 const app = (date: string, goals = 0) => ({ date, goals, assists: 0, mvp: false });

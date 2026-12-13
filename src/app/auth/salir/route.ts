@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { logAccess } from "@/lib/access-log";
+import { logAccess } from "@/lib/auditoria/access-log";
 
 /** Cierra la sesión (las páginas no pueden borrar cookies) y vuelve al login con el motivo. */
 export async function GET(request: NextRequest) {

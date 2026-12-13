@@ -4,14 +4,14 @@ import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
-import { fecha } from "@/lib/format";
-import { fetchRoster } from "@/lib/squad-queries";
+import { seasonOf } from "@/lib/finanzas/finance";
+import { fecha } from "@/lib/comun/format";
+import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import {
   ARMBAND_LABEL, FOOT_LABEL, LINES, POSITION_LABEL, STATUS_LABEL, ageOf, fullName, lineOf, seasonFromSlug, shirtName, sumStats,
   type PlayerPrivate,
-} from "@/lib/squad";
-import { logDbError } from "@/lib/db-result";
+} from "@/lib/plantilla/squad";
+import { logDbError } from "@/lib/comun/db-result";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

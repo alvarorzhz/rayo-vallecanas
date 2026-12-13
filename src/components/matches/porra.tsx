@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Target, Trophy } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchPorra } from "@/lib/porra-queries";
-import { porraOpen } from "@/lib/porra";
-import { rivalShort, type MatchRow } from "@/lib/matches";
-import { seasonSlug } from "@/lib/squad";
+import { fetchPorra } from "@/lib/partidos/porra-queries";
+import { porraOpen } from "@/lib/partidos/porra";
+import { rivalShort, type MatchRow } from "@/lib/partidos/matches";
+import { seasonSlug } from "@/lib/plantilla/squad";
 import { savePorra } from "@/app/(app)/partidos/porra-actions";
 import { PorraBox } from "@/components/matches/porra-box";
 import { FoldCard } from "@/components/squad/fold-card";

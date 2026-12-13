@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { groupOlderReleases } from "../novedades.ts";
+import { groupOlderReleases } from "../sistema/novedades.ts";
 
 const r = (version: string, date: string) => ({ version, date });
 
@@ -13,7 +13,7 @@ test("las versiones anteriores se agrupan por tandas de diez, la más nueva prim
 });
 
 test("4.62.0 · el buscador encuentra sin tildes ni mayúsculas y pide todas las palabras", async () => {
-  const { searchWords, searchReleases, highlightParts } = await import("../novedades.ts");
+  const { searchWords, searchReleases, highlightParts } = await import("../sistema/novedades.ts");
   const log = [
     { version: "4.35.0", title: "Cumpleaños con más fiesta", list: ["Dedicatorias en la tarjeta de Inicio."] },
     { version: "3.8.0", title: "Historial de convocatorias", list: ["Quién fue convocado y qué contestó."] },

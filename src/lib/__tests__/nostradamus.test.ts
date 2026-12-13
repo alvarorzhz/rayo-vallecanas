@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isNostradamus, nostradamusSet, oracleFor, type PlayedMatch } from "../nostradamus.ts";
+import { isNostradamus, nostradamusSet, oracleFor, type PlayedMatch } from "../partidos/nostradamus.ts";
 
 const M = (id: string, date: string, gf: number, ga: number): PlayedMatch => ({ id, match_date: date, status: "played", goals_for: gf, goals_against: ga, rival: `Rival ${id}` });
 const matches = [M("a", "2026-11-07", 2, 1), M("b", "2026-11-14", 0, 0), M("c", "2026-11-21", 3, 2)];

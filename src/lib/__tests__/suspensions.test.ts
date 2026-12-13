@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { madridStamp, suspensionState, suspensionsByPlayer, type ServedMatch, type Suspension } from "../suspensions.ts";
+import { madridStamp, suspensionState, suspensionsByPlayer, type ServedMatch, type Suspension } from "../partidos/suspensions.ts";
 
 const s = (over: Partial<Suspension> = {}): Suspension => ({ id: "s1", player_id: "rami", matches: 1, reason: "Roja", created_at: "2026-11-29T19:20:00Z", ...over });
 const m = (match_date: string, over: Partial<ServedMatch> = {}): ServedMatch => ({ match_date, kickoff: "18:00:00", status: "played", competition: "league", ...over });

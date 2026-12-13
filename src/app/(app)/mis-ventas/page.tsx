@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ChevronRight, ShoppingCart } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchSales } from "@/lib/lottery/queries";
-import { euros } from "@/lib/format";
+import { fetchSales } from "@/lib/loteria/queries";
+import { euros } from "@/lib/comun/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { TicketCut, TicketHead, TICKET_CARD } from "@/components/lottery/ticket";
 import { SalesTable } from "@/components/lottery/sales-table";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CLUB } from "@/lib/club";
+import { CLUB } from "@/lib/comun/club";
 
 export const metadata = { title: "Protección de datos" };
 

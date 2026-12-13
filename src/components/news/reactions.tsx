@@ -1,6 +1,6 @@
 "use client";
 import { useOptimistic, useState, useTransition } from "react";
-import { REACTIONS, REACTION_LABEL, type Reaction } from "@/lib/news";
+import { REACTIONS, REACTION_LABEL, type Reaction } from "@/lib/noticias/news";
 import type { NewsState } from "@/app/(app)/la-voz/actions";
 
 type Props = {

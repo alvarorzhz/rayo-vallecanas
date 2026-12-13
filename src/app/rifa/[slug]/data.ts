@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { RafflePublic } from "@/lib/lottery/public";
+import type { RafflePublic } from "@/lib/loteria/public";
 
 export const loadPublicRaffle = cache(async (slug: string) => {
   if (!/^[a-z0-9-]{4,60}$/.test(slug)) return null;

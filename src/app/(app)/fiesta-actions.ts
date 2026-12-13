@@ -1,11 +1,11 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
-import { madridDay } from "@/lib/dates";
-import { seasonOf } from "@/lib/finance";
-import { shirtName, type Player } from "@/lib/squad";
-import { CON_DATOS, estaciones, madridParts, type Fiesta, type Texto } from "@/lib/fiestas";
-import { cartaReyes, golesFantasma, gordo, parejaDelAno, parteMeteo, type Estacion, type GoalRow, type PlayedRow } from "@/lib/fiestas-datos";
+import { getSession } from "@/lib/sistema/session";
+import { madridDay } from "@/lib/comun/dates";
+import { seasonOf } from "@/lib/finanzas/finance";
+import { shirtName, type Player } from "@/lib/plantilla/squad";
+import { CON_DATOS, estaciones, madridParts, type Fiesta, type Texto } from "@/lib/fiestas/fiestas";
+import { cartaReyes, golesFantasma, gordo, parejaDelAno, parteMeteo, type Estacion, type GoalRow, type PlayedRow } from "@/lib/fiestas/fiestas-datos";
 
 type MatchRow = { id: string; match_date: string; status: string; goals_for: number | null; goals_against: number | null; mvp_player_id: string | null; rival: { name: string } };
 

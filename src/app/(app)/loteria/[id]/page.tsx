@@ -1,25 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Archive, ArchiveRestore, Download, Pencil, ShoppingCart, Users, Grid3x3, List, Trophy, ShieldAlert, Wallet, Globe, ExternalLink, Fingerprint, HandCoins, MoreHorizontal, RotateCcw, Play, MessageCircle, MessagesSquare } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, NUMBERING_MODE_LABEL, phoneE164 } from "@/lib/format";
+import { euros, fecha, NUMBERING_MODE_LABEL, phoneE164 } from "@/lib/comun/format";
 import { CampaignBadge, Empty, PageHeader, Progress, Stat } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { SalesTable } from "@/components/lottery/sales-table";
-import { fetchNumbers, fetchSales, fetchUnpaidNumbers, type NumberRow } from "@/lib/lottery/queries";
+import { fetchNumbers, fetchSales, fetchUnpaidNumbers, type NumberRow } from "@/lib/loteria/queries";
 import { DeleteCampaignForm, RaffleDrawForm } from "@/components/lottery/client-forms";
 import { ImportCampaignButton } from "@/components/finance/client-forms";
 import { importCampaign } from "@/app/(app)/finanzas/actions";
 import { archiveCampaign, deleteCampaign, drawRaffle, markPrizeDelivered, setCampaignStatus, setRafflePublic, setWinningPrize, undoPrizeDelivered } from "../actions";
 import { ShareImageButton } from "@/components/matches/share-image";
 import { PrizeDelivery } from "@/components/lottery/prize-delivery";
-import { groupMessage, whatsappUrl, winnerMessage } from "@/lib/lottery/winner";
+import { groupMessage, whatsappUrl, winnerMessage } from "@/lib/loteria/winner";
 import { CopyButton } from "@/components/lottery/public-raffle";
 import { BomboReplay } from "@/components/lottery/bombo";
-import { publicRaffleUrl } from "@/lib/lottery/public";
-import type { Campaign, Summary } from "@/lib/types";
-import { must } from "@/lib/db-result";
+import { publicRaffleUrl } from "@/lib/loteria/public";
+import type { Campaign, Summary } from "@/lib/loteria/types";
+import { must } from "@/lib/comun/db-result";
 
 type Rank = { seller_id: string; full_name: string; sales_count: number; shares: number; sold_cents: number; paid_cents: number; pending_cents: number };
 

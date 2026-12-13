@@ -1,10 +1,10 @@
 "use client";
-import { whistle } from "@/lib/haptics";
+import { whistle } from "@/lib/comun/haptics";
 import { useState, useTransition } from "react";
 import { badgeChanged } from "@/components/app-badge";
 import { Minus, Plus } from "lucide-react";
 import type { PorraState } from "@/app/(app)/partidos/porra-actions";
-import type { Rival } from "@/lib/matches";
+import type { Rival } from "@/lib/partidos/matches";
 import { Crest } from "@/components/matches/crest";
 
 type Score = { goals_for: number; goals_against: number } | null;

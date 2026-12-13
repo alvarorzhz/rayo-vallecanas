@@ -3,13 +3,13 @@ import { Jersey } from "@/components/squad/jersey";
 import { MvpGala } from "@/components/matches/mvp-gala";
 import { MvpChoices, MvpSuperPanel, OpenMvpButton, type MvpChoice } from "@/components/matches/mvp-forms";
 import { closeMvpNow, openMvp, pickMvp, reopenMvp, replayMvpGala, setMvpClose, voteMvp } from "@/app/(app)/partidos/mvp-actions";
-import { lineOf, shirtName } from "@/lib/squad";
-import { closeShortcuts, madridInput, mvpClosesAt, mvpStage, ranking, votesLabel, type MvpBoard } from "@/lib/mvp";
-import { timeLeft } from "@/lib/polls";
-import { fecha } from "@/lib/format";
-import type { MatchRow } from "@/lib/matches";
-import type { ReportPlayer } from "@/lib/reports";
-import type { RosterEntry } from "@/lib/squad";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
+import { closeShortcuts, madridInput, mvpClosesAt, mvpStage, ranking, votesLabel, type MvpBoard } from "@/lib/mvp/mvp";
+import { timeLeft } from "@/lib/votaciones/polls";
+import { fecha } from "@/lib/comun/format";
+import type { MatchRow } from "@/lib/partidos/matches";
+import type { ReportPlayer } from "@/lib/partidos/reports";
+import type { RosterEntry } from "@/lib/plantilla/squad";
 
 export type GalaInfo = { entry: RosterEntry; me: string; rival: string; auto: boolean };
 

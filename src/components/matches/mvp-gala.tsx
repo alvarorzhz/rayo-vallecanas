@@ -4,8 +4,8 @@ import { createPortal } from "react-dom";
 import { Sparkles, Star, X } from "lucide-react";
 import { FutCard } from "@/components/squad/player-card";
 import { Confetti } from "@/components/matches/matchday-fx";
-import { shirtName, type RosterEntry } from "@/lib/squad";
-import { galaKey, galaSeen, votesLabel } from "@/lib/mvp";
+import { shirtName, type RosterEntry } from "@/lib/plantilla/squad";
+import { galaKey, galaSeen, votesLabel } from "@/lib/mvp/mvp";
 
 const KEY = "rv-mvp-gala";
 /** Momentos de la gala (ms). */

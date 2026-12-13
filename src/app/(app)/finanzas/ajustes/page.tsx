@@ -1,8 +1,8 @@
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { AddCategoryForm, CategoryRow, OpeningForm } from "@/components/finance/client-forms";
-import type { Category } from "@/lib/finance";
+import type { Category } from "@/lib/finanzas/finance";
 import { addCategory, renameCategory, saveOpening, toggleCategory } from "../actions";
 
 export const metadata = { title: "Ajustes de Finanzas" };

@@ -1,13 +1,13 @@
 import { redirect } from "next/navigation";
 import { BellRing, Bug, Smartphone, Monitor, Tablet } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { madridDay } from "@/lib/dates";
-import { fecha, ultimaConexion } from "@/lib/format";
-import { AREA_BY_KEY, areaStats, dailyPeople, personStats, type UsageGroup, type UsageRow } from "@/lib/usage";
+import { madridDay } from "@/lib/comun/dates";
+import { fecha, ultimaConexion } from "@/lib/comun/format";
+import { AREA_BY_KEY, areaStats, dailyPeople, personStats, type UsageGroup, type UsageRow } from "@/lib/auditoria/usage";
 import { Empty, PageHeader, Stat } from "@/components/ui";
-import { ERROR_KIND_LABEL, groupErrors, type ErrorRow } from "@/lib/error-log";
+import { ERROR_KIND_LABEL, groupErrors, type ErrorRow } from "@/lib/auditoria/error-log";
 import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata = { title: "Uso de la app" };

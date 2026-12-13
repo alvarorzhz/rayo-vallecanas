@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
-import { todayMadrid } from "@/lib/matches";
-import { squadBirthdays } from "@/lib/birthday-push";
-import { ensureBirthdayGreeting } from "@/lib/birthday-greeting";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
+import { todayMadrid } from "@/lib/partidos/matches";
+import { squadBirthdays } from "@/lib/fiestas/birthday-push";
+import { ensureBirthdayGreeting } from "@/lib/fiestas/birthday-greeting";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;

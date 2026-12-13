@@ -1,14 +1,14 @@
 import { notFound, redirect } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchCallups, fetchMatch, fetchReport } from "@/lib/match-queries";
-import { CLUB_NAME, longDay } from "@/lib/matches";
-import { emptyApp, presetKeeper, type DraftApp, type ReportDraft } from "@/lib/reports";
+import { fetchCallups, fetchMatch, fetchReport } from "@/lib/partidos/match-queries";
+import { CLUB_NAME, longDay } from "@/lib/partidos/matches";
+import { emptyApp, presetKeeper, type DraftApp, type ReportDraft } from "@/lib/partidos/reports";
 import { PageHeader } from "@/components/ui";
 import { DeleteReportButton, ReportEditor } from "@/components/matches/report-editor";
 import { deleteReport, leaguePrefill, saveReport } from "../../report-actions";
-import { fetchLiveEvents } from "@/lib/live-queries";
-import { draftFromLive } from "@/lib/live";
+import { fetchLiveEvents } from "@/lib/partidos/live-queries";
+import { draftFromLive } from "@/lib/partidos/live";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Acta del partido" };

@@ -1,14 +1,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
-import { pollAudienceUsers, pollButtons } from "@/lib/poll-push";
-import { checkClose, cleanOptions, closesAt, timeLeft, type PollAudience } from "@/lib/polls";
-import { fecha } from "@/lib/format";
-import { logDbError } from "@/lib/db-result";
+import { sendPush } from "@/lib/push/push";
+import { pollAudienceUsers, pollButtons } from "@/lib/votaciones/poll-push";
+import { checkClose, cleanOptions, closesAt, timeLeft, type PollAudience } from "@/lib/votaciones/polls";
+import { fecha } from "@/lib/comun/format";
+import { logDbError } from "@/lib/comun/db-result";
 
 export type PollState = { error?: string; ok?: string } | undefined;
 

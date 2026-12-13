@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildQuestionsPrompt, interviewNotes, interviewToBody, mergeAnswers, parseBody, parseQuestions, readQuestions, MAX_QUESTIONS, type PlayerFacts } from "../news.ts";
+import { buildQuestionsPrompt, interviewNotes, interviewToBody, mergeAnswers, parseBody, parseQuestions, readQuestions, MAX_QUESTIONS, type PlayerFacts } from "../noticias/news.ts";
 
 const player: PlayerFacts = { name: "Chino", position: "Delantero", number: 9, season: "2026/27", stats: { apps: 6, goals: 7, assists: 2, mvps: 2 } };
 

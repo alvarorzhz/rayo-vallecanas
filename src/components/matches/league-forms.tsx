@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { RefreshCw, Search } from "lucide-react";
-import { shortDay } from "@/lib/matches";
+import { shortDay } from "@/lib/partidos/matches";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import type { LeagueState } from "@/app/(app)/partidos/actions";

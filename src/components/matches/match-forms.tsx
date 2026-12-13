@@ -5,7 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { Crest } from "@/components/matches/crest";
 import { previewCrest } from "@/components/matches/crest-preview";
-import { COMPETITIONS, hhmm, CLUB_NAME, type Match, type Rival } from "@/lib/matches";
+import { COMPETITIONS, hhmm, CLUB_NAME, type Match, type Rival } from "@/lib/partidos/matches";
 import type { MatchState } from "@/app/(app)/partidos/actions";
 import { askConfirm } from "@/components/confirm-dialog";
 

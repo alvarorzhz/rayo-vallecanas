@@ -1,7 +1,7 @@
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchRivals } from "@/lib/match-queries";
-import { todayMadrid } from "@/lib/matches";
+import { fetchRivals } from "@/lib/partidos/match-queries";
+import { todayMadrid } from "@/lib/partidos/matches";
 import { PageHeader } from "@/components/ui";
 import { MatchForm } from "@/components/matches/match-forms";
 import { createMatch } from "../actions";

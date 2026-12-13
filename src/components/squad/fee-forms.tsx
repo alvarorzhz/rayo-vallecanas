@@ -2,8 +2,8 @@
 import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { PAYMENT_METHOD_LABEL } from "@/lib/format";
-import type { FeeOverride, FeePlan } from "@/lib/squad";
+import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
+import type { FeeOverride, FeePlan } from "@/lib/plantilla/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;

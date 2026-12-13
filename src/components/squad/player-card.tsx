@@ -1,7 +1,7 @@
 import { Cross, Flame, Plane } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { LegendCard } from "@/components/squad/legend-card";
-import { LINE_TONE, POSITION_LABEL, STAT_LABEL, cardStats, lineOf, shirtName, type RosterEntry } from "@/lib/squad";
+import { LINE_TONE, POSITION_LABEL, STAT_LABEL, cardStats, lineOf, shirtName, type RosterEntry } from "@/lib/plantilla/squad";
 
 /** Brazalete de capitán (C) o de segundo capitán (2C). */
 export function Armband({ kind, className = "" }: { kind: "captain" | "vice" | null; className?: string }) {

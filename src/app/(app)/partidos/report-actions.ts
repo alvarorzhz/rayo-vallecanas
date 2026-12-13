@@ -1,18 +1,18 @@
 "use server";
-import { teamKey } from "@/lib/league-plan";
+import { teamKey } from "@/lib/liga/league-plan";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { checkSeasonGoals } from "@/lib/season-goals-server";
+import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
-import { fetchSheet } from "@/lib/league-sync";
-import { CLUB_NAME, type MatchRow } from "@/lib/matches";
-import { shirtName, type Player } from "@/lib/squad";
-import { activeUsers, announceMvpOpen } from "@/lib/mvp-server";
-import { mvpClosesAt, untilLabel } from "@/lib/mvp";
-import { emptyApp, type DraftApp, type ReportDraft } from "@/lib/reports";
+import { getSession } from "@/lib/sistema/session";
+import { sendPush } from "@/lib/push/push";
+import { fetchSheet } from "@/lib/liga/league-sync";
+import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
+import { shirtName, type Player } from "@/lib/plantilla/squad";
+import { activeUsers, announceMvpOpen } from "@/lib/mvp/mvp-server";
+import { mvpClosesAt, untilLabel } from "@/lib/mvp/mvp";
+import { emptyApp, type DraftApp, type ReportDraft } from "@/lib/partidos/reports";
 
 export type ReportState = { error?: string; ok?: string } | undefined;
 export type PrefillResult = { error?: string; ok?: string; draft?: ReportDraft };

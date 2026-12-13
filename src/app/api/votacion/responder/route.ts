@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyPollToken } from "@/lib/poll-push";
-import { usedSince } from "@/lib/token-guard";
+import { verifyPollToken } from "@/lib/votaciones/poll-push";
+import { usedSince } from "@/lib/push/token-guard";
 
 export const dynamic = "force-dynamic";
 

@@ -3,14 +3,14 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import Link from "next/link";
 import { Bold, Check, ClipboardCopy, Heading2, ImagePlus, MessageCircleQuestion, Plus, Quote, Send, Sparkles, Trash2, Undo2, Wand2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { shrinkImage } from "@/lib/shrink-image";
+import { shrinkImage } from "@/lib/comun/shrink-image";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { ArticleBody } from "@/components/news/article-body";
-import { DEFAULT_BYLINE, FEATURED_HOURS, KINDS, MAX_QUESTION, MAX_QUESTIONS, imageLine, interviewToBody, parseAiReply, type Article, type NewsKind } from "@/lib/news";
-import type { Interview, MatchOption, PlayerOption, SponsorCard } from "@/lib/news-queries";
+import { DEFAULT_BYLINE, FEATURED_HOURS, KINDS, MAX_QUESTION, MAX_QUESTIONS, imageLine, interviewToBody, parseAiReply, type Article, type NewsKind } from "@/lib/noticias/news";
+import type { Interview, MatchOption, PlayerOption, SponsorCard } from "@/lib/noticias/news-queries";
 import type { AiDraft, NewsState } from "@/app/(app)/la-voz/actions";
-import { asideKeyFor, copyDate, copyIsUseless, describeCopy, draftKeyFor, hasContent, parseCopy, type DraftCopy, type Snap } from "@/lib/news-draft";
+import { asideKeyFor, copyDate, copyIsUseless, describeCopy, draftKeyFor, hasContent, parseCopy, type DraftCopy, type Snap } from "@/lib/noticias/news-draft";
 import { askConfirm, confirmClick } from "@/components/confirm-dialog";
 
 /**

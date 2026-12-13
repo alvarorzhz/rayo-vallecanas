@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { appSecret } from "@/lib/app-secret";
-import { readCalendarToken } from "@/lib/calendar-token";
-import { tokenRevoked } from "@/lib/token-guard";
+import { appSecret } from "@/lib/comun/app-secret";
+import { readCalendarToken } from "@/lib/partidos/calendar-token";
+import { tokenRevoked } from "@/lib/push/token-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { matchesCalendar } from "@/lib/ics";
-import { byKickoff, type MatchRow } from "@/lib/matches";
-import { addDays } from "@/lib/matchday";
-import { madridDay } from "@/lib/dates";
-import { siteUrl } from "@/lib/receipt";
+import { matchesCalendar } from "@/lib/partidos/ics";
+import { byKickoff, type MatchRow } from "@/lib/partidos/matches";
+import { addDays } from "@/lib/partidos/matchday";
+import { madridDay } from "@/lib/comun/dates";
+import { siteUrl } from "@/lib/loteria/receipt";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ const PAST_DAYS = 400;
 
 /**
  * 4.32.4 · Calendario con todos los partidos para suscribirse desde el móvil (Google, Apple, Outlook).
- * El móvil lo pide sin sesión, así que va con un enlace personal firmado (lib/calendar-token.ts).
+ * El móvil lo pide sin sesión, así que va con un enlace personal firmado (lib/partidos/calendar-token.ts).
  */
 export async function GET(_: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

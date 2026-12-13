@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BellRing, Vote } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
@@ -9,7 +9,7 @@ import { NoticeCatalog, NoticeHistory, type LogRow } from "@/components/notice-p
 import { NoticeForm } from "@/components/notice-form";
 import { PollForm } from "@/components/polls/poll-forms";
 import { createPoll } from "@/app/(app)/votaciones/actions";
-import { areaOf, type NoticeArea } from "@/lib/notifications";
+import { areaOf, type NoticeArea } from "@/lib/push/notifications";
 import { sendNotice } from "./actions";
 
 export const metadata = { title: "Avisos" };

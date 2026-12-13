@@ -1,5 +1,5 @@
-import { leagueOutlook, needLabel, type Goal } from "@/lib/league-outlook";
-import type { LeagueTable } from "@/lib/league-table";
+import { leagueOutlook, needLabel, type Goal } from "@/lib/liga/league-outlook";
+import type { LeagueTable } from "@/lib/liga/league-table";
 
 const TAG: Record<Goal["state"], { text: string; cls: string }> = {
   hecho: { text: "¡HECHO!", cls: "text-[#6b5410]" },

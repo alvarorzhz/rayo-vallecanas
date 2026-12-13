@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
-import { getPublicStatus } from "@/lib/app-settings-server";
-import { backAtLabel } from "@/lib/app-settings";
+import { getPublicStatus } from "@/lib/sistema/app-settings-server";
+import { backAtLabel } from "@/lib/sistema/app-settings";
 import { createClient } from "@/lib/supabase/server";
 import { RetrySoon } from "./retry";
 

@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, PackagePlus, Pencil, ShoppingCart, UserRound, Users, Warehouse, X } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
-import { fecha } from "@/lib/format";
-import { fullName } from "@/lib/squad";
+import { seasonOf } from "@/lib/finanzas/finance";
+import { fecha } from "@/lib/comun/format";
+import { fullName } from "@/lib/plantilla/squad";
 import {
   CATEGORY_LABEL, CONDITION_LABEL, CONDITION_TONE, missingNumbers, purchaseHref, repeatedNumbers, shortfall, sizeSummary, sortLots, tally,
   type MaterialItem, type MaterialLot,
-} from "@/lib/material";
+} from "@/lib/material/material";
 import { PageHeader } from "@/components/ui";
 import { FoldCard } from "@/components/squad/fold-card";
 import { CategoryIcon, KitShirt } from "@/components/material/icons";

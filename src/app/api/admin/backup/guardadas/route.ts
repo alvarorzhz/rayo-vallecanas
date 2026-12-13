@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { isBackupName, readBackup } from "@/lib/backup";
+import { isBackupName, readBackup } from "@/lib/sistema/backup";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

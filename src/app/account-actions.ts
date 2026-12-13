@@ -1,6 +1,6 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
-import { logDbError } from "@/lib/db-result";
+import { logDbError } from "@/lib/comun/db-result";
 
 /*
  * 4.30.4 · Lo que antes mandaba el navegador directamente a Supabase pasa por el servidor.

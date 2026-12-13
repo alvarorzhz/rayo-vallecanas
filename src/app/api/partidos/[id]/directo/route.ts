@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatch } from "@/lib/match-queries";
-import { fetchLiveView } from "@/lib/live-queries";
+import { fetchMatch } from "@/lib/partidos/match-queries";
+import { fetchLiveView } from "@/lib/partidos/live-queries";
 
 export const dynamic = "force-dynamic";
 

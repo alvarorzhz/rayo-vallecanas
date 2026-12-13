@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { Award, CalendarCheck, Play, Target, Trophy } from "lucide-react";
-import { getSession, requirePerm } from "@/lib/session";
+import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
-import { fetchMatchSeasons } from "@/lib/match-queries";
-import { fetchRoster } from "@/lib/squad-queries";
-import { lineOf, seasonSlug, shirtName } from "@/lib/squad";
-import { shortDay } from "@/lib/matches";
-import { playerSummary, teamSummary } from "@/lib/season-summary";
-import { fetchCompetitions, fetchSummaryData, porraOf, resolveScope, scopeSlug, competitionShort } from "@/lib/season-summary-queries";
-import { plural } from "@/lib/stats-board";
+import { seasonOf } from "@/lib/finanzas/finance";
+import { fetchMatchSeasons } from "@/lib/partidos/match-queries";
+import { fetchRoster } from "@/lib/plantilla/squad-queries";
+import { lineOf, seasonSlug, shirtName } from "@/lib/plantilla/squad";
+import { shortDay } from "@/lib/partidos/matches";
+import { playerSummary, teamSummary } from "@/lib/temporada/season-summary";
+import { fetchCompetitions, fetchSummaryData, porraOf, resolveScope, scopeSlug, competitionShort } from "@/lib/temporada/season-summary-queries";
+import { plural } from "@/lib/plantilla/stats-board";
 import { Empty, PageHeader } from "@/components/ui";
 import { Jersey } from "@/components/squad/jersey";
 import { CountUp } from "@/components/squad/count-up";
 import { ShareImageButton } from "@/components/matches/share-image";
-import { fetchCapsule } from "@/lib/capsule-server";
+import { fetchCapsule } from "@/lib/temporada/capsule-server";
 
 export const metadata = { title: "Resumen de temporada" };
 

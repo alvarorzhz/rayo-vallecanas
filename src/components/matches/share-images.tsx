@@ -1,7 +1,7 @@
 import { Images } from "lucide-react";
 import { ShareImageTile } from "@/components/matches/share-image";
 import { FoldCard } from "@/components/squad/fold-card";
-import type { MatchRow } from "@/lib/matches";
+import type { MatchRow } from "@/lib/partidos/matches";
 
 /**
  * «Imágenes para compartir» (v4.4.0): todas las imágenes del partido en un sitio, cada una en

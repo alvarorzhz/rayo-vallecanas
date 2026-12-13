@@ -34,7 +34,7 @@ erDiagram
 ```
 
 - `role_permissions` no apunta a nadie: clave `(role, module)` con `can_read/create/update/delete`.
-- `cron_runs` (4.39.0) apunta cada vuelta de una tarea automática (cuándo, cuánto tardó, si fue bien, resumen y quién la lanzó si fue a mano). La escribe solo el servidor (`src/lib/cron-log.ts`), la lee el superadministrador en *Gestión → Salud* y se guarda 60 días.
+- `cron_runs` (4.39.0) apunta cada vuelta de una tarea automática (cuándo, cuánto tardó, si fue bien, resumen y quién la lanzó si fue a mano). La escribe solo el servidor (`src/lib/sistema/cron-log.ts`), la lee el superadministrador en *Gestión → Salud* y se guarda 60 días.
 - `app_settings` (una sola fila) guarda los *Mandos*: mantenimiento, mensaje fijo, apartados apagados, «forzar actualización».
 - `app_secrets` guarda las claves del servidor (VAPID de los avisos, firma de los tokens). **No entra en las copias.**
 
@@ -196,6 +196,6 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 1. Migración nueva en `supabase/migrations/` con fecha y número mayores que la última.
 2. RLS activado y políticas con `(select has_perm(...))`.
 3. Disparador `audit_*` si guarda algo que alguien querría saber quién cambió.
-4. Añadirla a `src/lib/backup-tables.ts` (una prueba falla si falta).
+4. Añadirla a `src/lib/sistema/backup-tables.ts` (una prueba falla si falta).
 5. Apuntar la migración en [cambios-base-de-datos.md](cambios-base-de-datos.md) (otra prueba falla si falta).
 6. Si cambia una relación de las de arriba, actualizar este documento.

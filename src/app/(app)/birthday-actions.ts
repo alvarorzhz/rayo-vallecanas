@@ -1,8 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
-import { WISH_MAX } from "@/lib/birthday-texts";
+import { getSession } from "@/lib/sistema/session";
+import { WISH_MAX } from "@/lib/fiestas/birthday-texts";
 
 /** Felicitar (o quitar la felicitación) a quien cumple años hoy. */
 export async function toggleWish(playerId: string, year: number): Promise<{ error?: string }> {

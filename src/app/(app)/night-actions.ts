@@ -1,10 +1,10 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
-import { madridDay } from "@/lib/dates";
-import { addDays } from "@/lib/matchday";
-import type { NightCtx } from "@/lib/madrugada";
-import type { Reply } from "@/lib/callups";
+import { getSession } from "@/lib/sistema/session";
+import { madridDay } from "@/lib/comun/dates";
+import { addDays } from "@/lib/partidos/matchday";
+import type { NightCtx } from "@/lib/fiestas/madrugada";
+import type { Reply } from "@/lib/convocatorias/callups";
 
 type Row = {
   id: string; match_date: string; kickoff: string | null; meet_time: string | null; status: string;

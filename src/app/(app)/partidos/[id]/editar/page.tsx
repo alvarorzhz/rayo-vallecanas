@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatch, fetchRivals } from "@/lib/match-queries";
+import { fetchMatch, fetchRivals } from "@/lib/partidos/match-queries";
 import { PageHeader } from "@/components/ui";
 import { MatchForm } from "@/components/matches/match-forms";
 import { updateMatch } from "../../actions";

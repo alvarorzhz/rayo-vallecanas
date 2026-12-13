@@ -1,11 +1,11 @@
 import { notFound, redirect } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchCallups, fetchMatch, fetchReportPool } from "@/lib/match-queries";
-import { fetchLiveEvents, fetchLiveView } from "@/lib/live-queries";
-import { fetchDiscipline } from "@/lib/discipline-queries";
-import { CLUB_NAME, todayMadrid } from "@/lib/matches";
-import { lineOf, shirtName } from "@/lib/squad";
+import { fetchCallups, fetchMatch, fetchReportPool } from "@/lib/partidos/match-queries";
+import { fetchLiveEvents, fetchLiveView } from "@/lib/partidos/live-queries";
+import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
+import { CLUB_NAME, todayMadrid } from "@/lib/partidos/matches";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";
 import { LiveConsole, type LivePlayer } from "@/components/matches/live-console";
 

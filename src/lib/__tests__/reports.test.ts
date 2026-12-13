@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { presetKeeper, type ReportDraft } from "../reports.ts";
+import { presetKeeper, type ReportDraft } from "../partidos/reports.ts";
 
 const app = (o = {}) => ({ started: false, goalkeeper: false, conceded: 0, yellows: 0, red: false, ...o });
 const pos = new Map([["gk", "POR"], ["gk2", "POR"], ["df", "DFC"]]);

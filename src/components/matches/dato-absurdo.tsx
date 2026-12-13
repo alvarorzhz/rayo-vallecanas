@@ -1,4 +1,4 @@
-import type { Dato } from "@/lib/absurdo";
+import type { Dato } from "@/lib/fiestas/absurdo";
 
 /** Un dato con pinta de serio y ningún sentido. Se sella como «oficial» con asterisco. */
 export function DatoAbsurdo({ dato, section }: { dato: Dato; section?: string }) {

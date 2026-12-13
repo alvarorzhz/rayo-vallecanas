@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Crest } from "@/components/matches/crest";
-import { KIND_LABEL, readingMinutes, teaser, plainText } from "@/lib/news";
-import { CLUB_SHORT, rivalShort } from "@/lib/matches";
-import { shirtName } from "@/lib/squad";
-import type { ArticleCard } from "@/lib/news-queries";
+import { KIND_LABEL, readingMinutes, teaser, plainText } from "@/lib/noticias/news";
+import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
+import { shirtName } from "@/lib/plantilla/squad";
+import type { ArticleCard } from "@/lib/noticias/news-queries";
 
 const when = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
 export const newsDate = (s: string | null) => (s ? when.format(new Date(s)).replace(".", "") : "");

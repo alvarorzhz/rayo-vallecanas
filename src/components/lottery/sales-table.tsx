@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { euros, fecha } from "@/lib/format";
+import { euros, fecha } from "@/lib/comun/format";
 import { PaymentBadge } from "@/components/ui";
 
 export type SaleRow = {

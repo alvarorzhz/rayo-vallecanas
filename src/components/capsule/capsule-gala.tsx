@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Confetti } from "@/components/matches/matchday-fx";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
-import type { Gala, GalaMessage, GalaQuestion } from "@/lib/capsule-server";
+import type { Gala, GalaMessage, GalaQuestion } from "@/lib/temporada/capsule-server";
 
 const MEDAL = ["🥇", "🥈", "🥉"];
 

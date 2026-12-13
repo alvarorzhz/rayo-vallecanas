@@ -1,11 +1,11 @@
 import { ArrowDown, ArrowUp, Minus, Sparkles, Table2 } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import type { MatchRow } from "@/lib/matches";
-import type { ReportView } from "@/lib/reports";
-import { fetchHitos, fetchJornada } from "@/lib/post-match-server";
-import { deltaLabel, pct } from "@/lib/league-forecast";
-import type { Hito, Jornada } from "@/lib/post-match";
+import type { MatchRow } from "@/lib/partidos/matches";
+import type { ReportView } from "@/lib/partidos/reports";
+import { fetchHitos, fetchJornada } from "@/lib/partidos/post-match-server";
+import { deltaLabel, pct } from "@/lib/liga/league-forecast";
+import type { Hito, Jornada } from "@/lib/partidos/post-match";
 
 /**
  * 4.36.0 · Post partido: «La jornada, de un vistazo» y «Hitos del partido».

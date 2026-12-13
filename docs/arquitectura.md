@@ -55,13 +55,13 @@ flowchart LR
 |---|---|---|
 | **Next.js 16 (App Router)** | Pinta las pantallas en el servidor y ejecuta las acciones de los formularios (Server Actions). Casi no hay lógica en el navegador. | `src/app/`, `src/components/` |
 | **Proxy** | En cada petición renueva la sesión de Supabase y manda al login a quien no la tiene, salvo en las rutas públicas (`/rifa`, `/noticias`, `/privacidad`, `/reparar`, `/mantenimiento`, `/api/cron`, respuestas desde avisos…). | `src/proxy.ts` |
-| **Supabase Auth** | Entrar con email y contraseña. El registro abierto está apagado: solo entra quien da de alta un gestor. | `src/lib/session.ts`, `src/app/login`, `src/app/auth` |
+| **Supabase Auth** | Entrar con email y contraseña. El registro abierto está apagado: solo entra quien da de alta un gestor. | `src/lib/sistema/session.ts`, `src/app/login`, `src/app/auth` |
 | **Postgres + RLS** | Toda la seguridad está también en la base de datos: cada tabla tiene políticas que preguntan a `has_perm()`. Aunque alguien manipule la app, solo lee y cambia lo que su perfil permite. | `supabase/migrations/` |
 | **Funciones SQL (RPC)** | Lo delicado (vender números, cobrar, sortear, votar, dar de baja…) se hace dentro de una función SQL, en una sola transacción. | ver [base-de-datos.md](base-de-datos.md#funciones-sql-críticas) |
 | **Storage** | Cajones de archivos. Públicos (se ven con el enlace): `avatars`, `player-photos`, `rival-crests`, `sponsor-logos`, `news-photos`, `news-press` (voz de Don Rayo). Privados (solo con permiso): `finance-docs`, `player-docs`, `sponsor-docs` y `backups` (lo crea la primera copia). | migraciones (`insert into storage.buckets`) |
-| **Web Push** | Avisos al móvil. Las claves VAPID se generan solas la primera vez y se guardan en `app_secrets`. | `src/lib/push.ts`, `public/sw.js` |
-| **Vercel Cron** | Tareas programadas (abajo). Cada una comprueba la cabecera `Authorization: Bearer CRON_SECRET`; si falta `CRON_SECRET` en el servidor, todas se rechazan (503) en lugar de quedar abiertas (4.32.1). | `vercel.json`, `src/app/api/cron/`, `src/lib/cron.ts` |
-| **Copias** | Copia completa cada lunes (tablas + archivos) en Vercel Blob o, si no hay, en el cajón `backups`; se guardan 8. | `src/lib/backup.ts`, ver [recuperacion.md](recuperacion.md) |
+| **Web Push** | Avisos al móvil. Las claves VAPID se generan solas la primera vez y se guardan en `app_secrets`. | `src/lib/push/push.ts`, `public/sw.js` |
+| **Vercel Cron** | Tareas programadas (abajo). Cada una comprueba la cabecera `Authorization: Bearer CRON_SECRET`; si falta `CRON_SECRET` en el servidor, todas se rechazan (503) en lugar de quedar abiertas (4.32.1). | `vercel.json`, `src/app/api/cron/`, `src/lib/sistema/cron.ts` |
+| **Copias** | Copia completa cada lunes (tablas + archivos) en Vercel Blob o, si no hay, en el cajón `backups`; se guardan 8. | `src/lib/sistema/backup.ts`, ver [recuperacion.md](recuperacion.md) |
 
 ### Tres formas de hablar con la base de datos
 
@@ -71,13 +71,13 @@ flowchart LR
 
 ### Responder desde el aviso sin iniciar sesión
 
-Los botones «Voy / No voy» de una convocatoria y «Sí / No» de una votación llevan un **token firmado** (HMAC con una clave guardada en `app_secrets`). La ruta `/api/convocatoria/responder` o `/api/votacion/responder` comprueba el token y responde en nombre de esa persona con la clave de servicio. Código: `src/lib/signed-token.ts`.
+Los botones «Voy / No voy» de una convocatoria y «Sí / No» de una votación llevan un **token firmado** (HMAC con una clave guardada en `app_secrets`). La ruta `/api/convocatoria/responder` o `/api/votacion/responder` comprueba el token y responde en nombre de esa persona con la clave de servicio. Código: `src/lib/push/signed-token.ts`.
 
-Desde 4.60.0 el gestor puede mandar la convocatoria por WhatsApp, uno a uno (botón en la convocatoria, sin API de Meta: se abre su propio WhatsApp con el texto escrito). Cada mensaje lleva un enlace personal `/convocatoria/<token>` (uso `callup_wa`, firmado para el partido y la **ficha** del jugador, así que vale también sin cuenta). Abrir la página no cambia nada; al pulsar Voy / Duda / No voy, `replyFromLink` guarda con la clave de servicio. Se puede cambiar la respuesta mientras la convocatoria siga abierta. Código: `src/lib/callup-wa.ts`, `src/lib/callup-wa-server.ts`, `src/app/convocatoria/[token]/`.
+Desde 4.60.0 el gestor puede mandar la convocatoria por WhatsApp, uno a uno (botón en la convocatoria, sin API de Meta: se abre su propio WhatsApp con el texto escrito). Cada mensaje lleva un enlace personal `/convocatoria/<token>` (uso `callup_wa`, firmado para el partido y la **ficha** del jugador, así que vale también sin cuenta). Abrir la página no cambia nada; al pulsar Voy / Duda / No voy, `replyFromLink` guarda con la clave de servicio. Se puede cambiar la respuesta mientras la convocatoria siga abierta. Código: `src/lib/convocatorias/callup-wa.ts`, `src/lib/convocatorias/callup-wa-server.ts`, `src/app/convocatoria/[token]/`.
 
 ### Calendario de partidos (4.32.4)
 
-En **Perfil → Partidos en tu calendario** cada persona saca un enlace personal `/api/calendario/<token>.ics` para suscribirse desde Google, Apple u Outlook. El móvil lo lee sin sesión, así que el token va firmado (HMAC con la clave `calendar_feed_secret` de `app_secrets`) y no caduca, pero deja de valer si a esa persona le cierran las sesiones, cambia la contraseña, la desactivan o pierde el permiso de ver partidos (mismo historial de accesos que los botones de los avisos). Sale lo jugado en los últimos 400 días y todo lo que queda. Código: `src/lib/calendar-token.ts`, `src/lib/ics.ts`, `src/app/api/calendario/`.
+En **Perfil → Partidos en tu calendario** cada persona saca un enlace personal `/api/calendario/<token>.ics` para suscribirse desde Google, Apple u Outlook. El móvil lo lee sin sesión, así que el token va firmado (HMAC con la clave `calendar_feed_secret` de `app_secrets`) y no caduca, pero deja de valer si a esa persona le cierran las sesiones, cambia la contraseña, la desactivan o pierde el permiso de ver partidos (mismo historial de accesos que los botones de los avisos). Sale lo jugado en los últimos 400 días y todo lo que queda. Código: `src/lib/partidos/calendar-token.ts`, `src/lib/partidos/ics.ts`, `src/app/api/calendario/`.
 
 ## Tareas automáticas (`vercel.json`)
 
@@ -118,7 +118,25 @@ src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de W
 src/app/mantenimiento, reparar/   Pantalla de obras y reparación de la app en el móvil
 src/app/api/           Exportaciones, imágenes, copia, respuestas desde avisos y tareas automáticas
 src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__), consultas (*-queries.ts),
-                       liga (league-*.ts), avisos (push*.ts), sesión y permisos
+                       una carpeta por dominio (desde 4.65.1):
+  comun/               Utilidades que usan varios dominios (fechas, formatos, errores de BD, buscador…)
+  supabase/            Clientes de la base de datos (sesión, servicio, público, navegador)
+  partidos/            Partidos, directo y acta, post partido, calendario, tiempo, sanciones, porra
+  convocatorias/       Convocatoria y sus avisos por push y WhatsApp
+  mvp/                 Votación del MVP y notas del partido
+  liga/                futormes: lectura, sincronización, clasificación, «¿Subimos?», escudos
+  plantilla/           Jugadores, logros, rachas, cuadro de honor, cumpleaños
+  temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón
+  fiestas/             Días señalados, sorpresas, estadística absurda, fiesta de cumpleaños
+  noticias/            La Voz del Rayo, Don Rayo, Gemini y voz, SEO
+  loteria/             Rifa y lotería: ventas, justificante, bombo, ganador
+  finanzas/            Movimientos, filtros, cuotas, patrocinadores
+  push/                Avisos al móvil y tokens de sus botones
+  votaciones/          Votaciones y su aviso
+  imagenes/            Imágenes para compartir (pósters) y su caché
+  material/            Inventario de material
+  auditoria/           Auditoría, accesos, uso y registro de fallos
+  sistema/             Mandos, sesión y perfiles, tutorial, versiones, tareas automáticas, copias, cabecera
 src/components/        Componentes de pantalla compartidos
 tests/db/              Pruebas contra el Supabase local
 e2e/                   Prueba de humo de la app entera (Playwright)

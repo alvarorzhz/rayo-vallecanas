@@ -1,4 +1,4 @@
-import { jsonLdText } from "@/lib/site";
+import { jsonLdText } from "@/lib/comun/site";
 
 /**
  * 4.52.0 · Datos estructurados para Google (schema.org). El contenido sale de la base de datos (titulares que escribe

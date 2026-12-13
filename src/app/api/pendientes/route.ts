@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { countPending } from "@/lib/pending-server";
+import { countPending } from "@/lib/sistema/pending-server";
 
 export const dynamic = "force-dynamic";
 

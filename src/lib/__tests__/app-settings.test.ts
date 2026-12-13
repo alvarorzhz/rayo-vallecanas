@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeBanner, backAtLabel, isoToMadridLocal, madridLocalToIso, needsReload, needsVersionReload, needsVisitRefresh, normalizeSettings, DEFAULT_SETTINGS } from "../app-settings.ts";
+import { activeBanner, backAtLabel, isoToMadridLocal, madridLocalToIso, needsReload, needsVersionReload, needsVisitRefresh, normalizeSettings, DEFAULT_SETTINGS } from "../sistema/app-settings.ts";
 
 test("sin fila (SQL sin ejecutar) la app sigue como siempre", () => {
   assert.deepEqual(normalizeSettings(null), DEFAULT_SETTINGS);

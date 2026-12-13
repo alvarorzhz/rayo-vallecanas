@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Newspaper, Sparkles } from "lucide-react";
-import { NEWS_NAME } from "@/lib/news";
-import type { ArticleCard } from "@/lib/news-queries";
+import { NEWS_NAME } from "@/lib/noticias/news";
+import type { ArticleCard } from "@/lib/noticias/news-queries";
 import { Masthead, editionStamp } from "@/components/news/masthead";
 import { LeadStory, StoryLine, kickerOf, newsDate } from "@/components/news/story";
 

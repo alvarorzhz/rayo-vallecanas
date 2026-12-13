@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Activity, AlertTriangle, Archive, Bug, CheckCircle2, Clock, Hand } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { RunCronButton } from "@/components/admin/run-cron-button";
-import { CRON_JOBS, cronHealth, type CronHealth, type CronRun } from "@/lib/cron-jobs";
-import { ago } from "@/lib/polls";
-import { fecha } from "@/lib/format";
-import { madridDay } from "@/lib/dates";
+import { CRON_JOBS, cronHealth, type CronHealth, type CronRun } from "@/lib/sistema/cron-jobs";
+import { ago } from "@/lib/votaciones/polls";
+import { fecha } from "@/lib/comun/format";
+import { madridDay } from "@/lib/comun/dates";
 import { runCronNow } from "./actions";
 
 export const metadata = { title: "Salud de la app" };

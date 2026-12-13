@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { missingNumbers, normalizeSize, purchaseHref, repeatedNumbers, shortfall, sizeSummary, sortLots, tally } from "../material.ts";
+import { missingNumbers, normalizeSize, purchaseHref, repeatedNumbers, shortfall, sizeSummary, sortLots, tally } from "../material/material.ts";
 
 const lot = (qty: number, condition: "new" | "used" | "broken", extra: { size?: string | null; number?: number | null; holder?: string | null } = {}) =>
   ({ qty, condition, size: extra.size ?? null, number: extra.number ?? null, holder_player_id: extra.holder ?? null });

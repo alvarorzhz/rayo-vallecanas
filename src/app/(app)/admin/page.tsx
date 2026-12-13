@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BellRing, CheckCircle2, ShieldCheck, Shirt, Users, type LucideIcon } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchProfileDefs } from "@/lib/roles";
-import { madridDay } from "@/lib/dates";
-import { madridDayRange } from "@/lib/audit";
-import { CRON_JOBS, cronHealth, type CronRun } from "@/lib/cron-jobs";
-import { fecha } from "@/lib/format";
-import { activeBanner } from "@/lib/app-settings";
+import { fetchProfileDefs } from "@/lib/sistema/roles";
+import { madridDay } from "@/lib/comun/dates";
+import { madridDayRange } from "@/lib/auditoria/audit";
+import { CRON_JOBS, cronHealth, type CronRun } from "@/lib/sistema/cron-jobs";
+import { fecha } from "@/lib/comun/format";
+import { activeBanner } from "@/lib/sistema/app-settings";
 import { OfficePlaque } from "@/components/admin-office";
-import { shortfall, tally, type MaterialLot } from "@/lib/material";
+import { shortfall, tally, type MaterialLot } from "@/lib/material/material";
 
 export const metadata = { title: "Gestión" };
 

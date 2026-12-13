@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
-import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
-import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/matches";
-import { sponsorReminders } from "@/lib/sponsor-alerts";
-import { birthdayPushes } from "@/lib/birthday-push";
-import { logDbError } from "@/lib/db-result";
+import { sendPush } from "@/lib/push/push";
+import { replyButtons, usersOfPlayers } from "@/lib/convocatorias/callup-push";
+import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
+import { sponsorReminders } from "@/lib/finanzas/sponsor-alerts";
+import { birthdayPushes } from "@/lib/fiestas/birthday-push";
+import { logDbError } from "@/lib/comun/db-result";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;

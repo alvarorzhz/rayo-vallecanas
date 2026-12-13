@@ -2,11 +2,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
-import { euros, parseEuros } from "@/lib/format";
-import { splitInstallments } from "@/lib/sponsors";
-import { madridDay } from "@/lib/dates";
-import { must } from "@/lib/db-result";
+import { getSession } from "@/lib/sistema/session";
+import { euros, parseEuros } from "@/lib/comun/format";
+import { splitInstallments } from "@/lib/finanzas/sponsors";
+import { madridDay } from "@/lib/comun/dates";
+import { must } from "@/lib/comun/db-result";
 
 export type SponsorState = { error?: string; ok?: string } | undefined;
 

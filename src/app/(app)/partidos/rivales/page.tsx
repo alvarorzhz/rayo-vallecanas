@@ -1,7 +1,7 @@
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchRivals } from "@/lib/match-queries";
-import { record, type Match } from "@/lib/matches";
+import { fetchRivals } from "@/lib/partidos/match-queries";
+import { record, type Match } from "@/lib/partidos/matches";
 import { Empty, PageHeader } from "@/components/ui";
 import { Crest } from "@/components/matches/crest";
 import { DeleteButton, RivalForm } from "@/components/matches/match-forms";

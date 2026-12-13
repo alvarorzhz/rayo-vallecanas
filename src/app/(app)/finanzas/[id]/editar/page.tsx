@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { MovementForm } from "@/components/finance/movement-form";
-import { fetchMovementLinks } from "@/lib/finance-links";
-import { KIND_LABEL, today, type Category, type Movement } from "@/lib/finance";
+import { fetchMovementLinks } from "@/lib/finanzas/finance-links";
+import { KIND_LABEL, today, type Category, type Movement } from "@/lib/finanzas/finance";
 import { updateMovement } from "../../actions";
 
 export const metadata = { title: "Editar movimiento" };

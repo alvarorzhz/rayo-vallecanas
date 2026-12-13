@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { easter, estaciones, fiestaDe, fiestaForzada, lunesDeAguas, nocheUniversitaria, saludoDe, FIESTAS } from "../fiestas.ts";
+import { easter, estaciones, fiestaDe, fiestaForzada, lunesDeAguas, nocheUniversitaria, saludoDe, FIESTAS } from "../fiestas/fiestas.ts";
 
 const at = (iso: string) => fiestaDe(new Date(iso));
 const saludos = (iso: string) => at(iso).saludos.map((s) => s.f);

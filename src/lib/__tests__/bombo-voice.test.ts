@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bomboCalls, bomboScript, bomboSequence, readBomboCues, splitTake, TAKES } from "../lottery/bombo-voice.ts";
+import { bomboCalls, bomboScript, bomboSequence, readBomboCues, splitTake, TAKES } from "../loteria/bombo-voice.ts";
 
 const RATE = 24000;
 /** Audio de prueba: «frases» (un tono con pequeñas pausas dentro) separadas por silencios. */

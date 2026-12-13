@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gapLabel, matchRanks, perGame, rivalRow, stakes, teamGames } from "../standings.ts";
-import { parseCalendar, parseTable } from "../league-parse.ts";
+import { gapLabel, matchRanks, perGame, rivalRow, stakes, teamGames } from "../liga/standings.ts";
+import { parseCalendar, parseTable } from "../liga/league-parse.ts";
 import { readFileSync } from "node:fs";
-import type { StandingRow } from "../league-parse.ts";
+import type { StandingRow } from "../liga/league-parse.ts";
 
 const row = (pos: number, teamId: string, name: string, points: number, played = 6): StandingRow => ({
   pos, teamId, name, played, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, gd: 0, penalty: 0, points, move: 0, zone: null, form: [],

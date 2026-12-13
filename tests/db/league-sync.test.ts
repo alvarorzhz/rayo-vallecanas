@@ -11,9 +11,9 @@ import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { admin, as, ok } from "./helpers.ts";
-import { inspectCalendar, inspectTeam, type LeagueRow } from "../../src/lib/league-parse.ts";
-import { seasonOf } from "../../src/lib/finance.ts";
-import type { Newcomer } from "../../src/lib/newcomers.ts";
+import { inspectCalendar, inspectTeam, type LeagueRow } from "../../src/lib/liga/league-parse.ts";
+import { seasonOf } from "../../src/lib/finanzas/finance.ts";
+import type { Newcomer } from "../../src/lib/liga/newcomers.ts";
 
 const COMPETITION = "15868";
 const TEAM = "176726";
@@ -94,7 +94,7 @@ before(async () => {
   }
 });
 
-const { syncLeague, checkNewcomers } = await import("../../src/lib/league-sync.ts");
+const { syncLeague, checkNewcomers } = await import("../../src/lib/liga/league-sync.ts");
 
 type Summary = Awaited<ReturnType<typeof syncLeague>>;
 const ourMatches = async () =>

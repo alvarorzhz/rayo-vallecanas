@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { getSession, requirePerm } from "@/lib/session";
+import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMyPlayerId } from "@/lib/match-queries";
-import { loadWrapped } from "@/lib/wrapped-server";
+import { fetchMyPlayerId } from "@/lib/partidos/match-queries";
+import { loadWrapped } from "@/lib/temporada/wrapped-server";
 import { WrappedStories } from "@/components/matches/wrapped-stories";
-import { fetchCapsule } from "@/lib/capsule-server";
-import { seasonSlug } from "@/lib/squad";
+import { fetchCapsule } from "@/lib/temporada/capsule-server";
+import { seasonSlug } from "@/lib/plantilla/squad";
 
 export const metadata = { title: "Rayo Wrapped" };
 

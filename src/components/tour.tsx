@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Sparkles, Trophy, UserRound, X, Newspaper } from "lucide-react";
 import { BoardIcon, CoinsIcon, CrestIcon, KitIcon, MatchdayIcon, TicketIcon } from "@/components/club-icons";
 import { saveSeenAction } from "@/app/account-actions";
-import type { TourStep } from "@/lib/tour";
+import type { TourStep } from "@/lib/sistema/tour";
 
 const ICONS = { Sparkles, Home: CrestIcon, CalendarDays: MatchdayIcon, Shirt: KitIcon, Ticket: TicketIcon, Wallet: CoinsIcon, Settings: BoardIcon, UserRound, Trophy, Newspaper };
 const KEY = "rv-tutorial-visto";

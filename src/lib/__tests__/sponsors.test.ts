@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { money, shownStatus, splitInstallments, type Agreement } from "../sponsors.ts";
+import { money, shownStatus, splitInstallments, type Agreement } from "../finanzas/sponsors.ts";
 
 test("los plazos reparten el importe y caen el mismo día de cada mes", () => {
   assert.deepEqual(splitInstallments(100_00, 3, "2026-09-30"), [

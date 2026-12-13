@@ -1,15 +1,15 @@
 "use server";
 import { revalidatePath, updateTag } from "next/cache";
-import { refreshHeader } from "@/lib/header-cache";
+import { refreshHeader } from "@/lib/sistema/header-cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
-import { resultNotice } from "@/lib/result-watch";
-import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/matches";
-import { logDbError, must } from "@/lib/db-result";
-import { crestPath, prepareCrest } from "@/lib/crest-image";
+import { getSession } from "@/lib/sistema/session";
+import { sendPush } from "@/lib/push/push";
+import { resultNotice } from "@/lib/liga/result-watch";
+import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/partidos/matches";
+import { logDbError, must } from "@/lib/comun/db-result";
+import { crestPath, prepareCrest } from "@/lib/liga/crest-image";
 
 export type MatchState = { error?: string; ok?: string } | undefined;
 
@@ -264,9 +264,9 @@ export async function deleteRival(id: string): Promise<MatchState> {
 export type LeagueState = {
   error?: string; ok?: string; teams?: { id: string; name: string }[]; competition?: string;
   /** Lo que se traería de la competición: se enseña antes de guardarla */
-  preview?: import("@/lib/league-plan").LeaguePreview & { change: boolean };
+  preview?: import("@/lib/liga/league-plan").LeaguePreview & { change: boolean };
   /** Otras competiciones de la liga donde aparece nuestro equipo */
-  found?: import("@/lib/league-sync").FoundLeague[];
+  found?: import("@/lib/liga/league-sync").FoundLeague[];
 } | undefined;
 
 type LeagueCfg = { competition: string; team: string; team_name: string | null };
@@ -282,7 +282,7 @@ const ignoredOnly = (summary: Record<string, unknown> | null) =>
 export async function saveLeague(_: LeagueState, f: FormData): Promise<LeagueState> {
   const s = await getSession();
   if (!s.can("matches", "update")) return { error: "No tienes permiso para hacer esto" };
-  const { competitionFromUrl, previewLeague } = await import("@/lib/league-sync");
+  const { competitionFromUrl, previewLeague } = await import("@/lib/liga/league-sync");
   const competition = competitionFromUrl(str(f, "url"));
   if (!competition) return { error: "Pega la dirección de la competición en futormes (la que acaba en «?itm=…»)" };
   try {
@@ -311,7 +311,7 @@ export async function saveLeague(_: LeagueState, f: FormData): Promise<LeagueSta
     // 4.28.0 · La liga que se deja queda como terminada si no le queda nada por jugar (antes solo se
     // marcaba al sincronizar pasados 5 días del último partido, y si se cambiaba antes se quedaba «en juego»)
     if (change && cfg) {
-      const { nothingPending } = await import("@/lib/league-plan");
+      const { nothingPending } = await import("@/lib/liga/league-plan");
       const { data: old } = await supabase.from("matches").select("status").eq("league_competition", cfg.competition);
       if (old?.length && nothingPending(old)) logDbError(await supabase.from("league_competitions").update({ finished: true }).eq("competition", cfg.competition), "liga (competición terminada)");
     }
@@ -331,7 +331,7 @@ export async function findLeagues(): Promise<LeagueState> {
     const supabase = await createClient();
     const { data: cfg } = await supabase.from("league_sync").select("competition, team, team_name").eq("id", 1).maybeSingle<LeagueCfg>();
     if (!cfg) return { error: "La primera vez hay que pegar la dirección de la competición. Después la app ya sabe buscar las siguientes." };
-    const { discoverLeagues } = await import("@/lib/league-sync");
+    const { discoverLeagues } = await import("@/lib/liga/league-sync");
     const found = await discoverLeagues({ current: cfg.competition, teamName: cfg.team_name });
     if (!found.length) return { ok: "No aparecemos en ninguna otra competición abierta de futormes. Cuando la liga publique la nueva, vuelve a buscar o pega su dirección." };
     return { found };
@@ -344,7 +344,7 @@ export async function runLeagueSync(): Promise<LeagueState> {
   const s = await getSession();
   if (!s.can("matches", "update")) return { error: "No tienes permiso para hacer esto" };
   try {
-    const { syncLeague } = await import("@/lib/league-sync");
+    const { syncLeague } = await import("@/lib/liga/league-sync");
     const r = await syncLeague({ notifyExcept: s.user.id });
     updateTag("league-table");
     refresh();

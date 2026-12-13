@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchesCalendar, matchTitle } from "../ics.ts";
-import { readCalendarToken, signCalendarToken } from "../calendar-token.ts";
-import type { MatchRow } from "../matches.ts";
+import { matchesCalendar, matchTitle } from "../partidos/ics.ts";
+import { readCalendarToken, signCalendarToken } from "../partidos/calendar-token.ts";
+import type { MatchRow } from "../partidos/matches.ts";
 
 const base = {
   id: "3ce3ae4b-ad87-4b87-b5ed-9d26b00365fb", match_date: "2026-12-06", kickoff: "18:30:00", is_home: true, status: "scheduled",
@@ -68,7 +68,7 @@ test("un enlace del calendario tocado, con otra clave o de otro uso no vale", ()
 });
 
 test("4.35.1 · el texto escapa punto y coma, comas, barras y saltos de línea", async () => {
-  const { esc } = await import("../ics.ts");
+  const { esc } = await import("../partidos/ics.ts");
   assert.equal(esc("Campo 1; vestuario 3, al fondo\\pasillo\nhora"), "Campo 1\x5c; vestuario 3\\, al fondo\\\\pasillo\\nhora");
   const ics = matchesCalendar([m({ venue: "Aldehuela; campo 2" })], "https://rayo.test", NOW);
   assert.match(ics, /LOCATION:Aldehuela\x5c; campo 2/);

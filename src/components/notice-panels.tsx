@@ -1,7 +1,7 @@
 import { History, ListChecks } from "lucide-react";
 import { Empty } from "@/components/ui";
-import { AREA_LABEL, HOW_LABEL, NOTICE_CATALOG, areaOf, type NoticeArea } from "@/lib/notifications";
-import { fecha } from "@/lib/format";
+import { AREA_LABEL, HOW_LABEL, NOTICE_CATALOG, areaOf, type NoticeArea } from "@/lib/push/notifications";
+import { fecha } from "@/lib/comun/format";
 
 export type LogRow = { id: number; title: string; body: string | null; url: string | null; tag: string | null; people: number; devices: number; created_at: string };
 

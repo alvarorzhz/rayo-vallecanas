@@ -2,7 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Check, MessageCircle, Smartphone } from "lucide-react";
 import { BoardMessage } from "@/components/board-message";
-import { REPLY_LABEL, REPLY_TONE } from "@/lib/callups";
+import { REPLY_LABEL, REPLY_TONE } from "@/lib/convocatorias/callups";
 import type { CallupWaItem, CallupWaState } from "@/app/(app)/partidos/callup-actions";
 
 /** Los ya enviados de este partido se recuerdan en este móvil (no en la BD): solo sirve para no repetir. */

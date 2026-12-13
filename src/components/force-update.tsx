@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { needsReload, needsVersionReload } from "@/lib/app-settings";
+import { needsReload, needsVersionReload } from "@/lib/sistema/app-settings";
 
 const KEY = "rv_reload_seen";
 const EVERY = 60_000;

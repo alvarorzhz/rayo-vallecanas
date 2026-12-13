@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { CampaignForm } from "@/components/lottery/campaign-form";
 import { updateCampaign } from "../../actions";
-import type { Campaign } from "@/lib/types";
+import type { Campaign } from "@/lib/loteria/types";
 
 export const metadata = { title: "Editar campaña" };
 

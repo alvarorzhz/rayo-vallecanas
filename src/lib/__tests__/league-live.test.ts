@@ -6,7 +6,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inspectCalendar, inspectPlayer, inspectSheet, inspectTable, inspectTeam, parseCompetitionName } from "../league-parse.ts";
+import { inspectCalendar, inspectPlayer, inspectSheet, inspectTable, inspectTeam, parseCompetitionName } from "../liga/league-parse.ts";
 
 const live = process.env.LEAGUE_LIVE === "1";
 const competition = process.env.LEAGUE_COMPETITION ?? "15868";

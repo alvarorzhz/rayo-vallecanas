@@ -1,4 +1,4 @@
-import { inline, parseBody } from "@/lib/news";
+import { inline, parseBody } from "@/lib/noticias/news";
 
 function Inline({ text }: { text: string }) {
   return <>{inline(text).map((x, i) => (x.bold ? <strong key={i}>{x.text}</strong> : <span key={i}>{x.text}</span>))}</>;

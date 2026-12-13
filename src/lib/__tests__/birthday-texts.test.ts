@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { birthdayMatchLine, eveMessage } from "../birthday-texts.ts";
+import { birthdayMatchLine, eveMessage } from "../fiestas/birthday-texts.ts";
 
 test("aviso de la víspera: con partido habla del partido, y es siempre el mismo para el mismo cumple", () => {
   const a = eveMessage("Pitu", true, "p1-2026-11-29");

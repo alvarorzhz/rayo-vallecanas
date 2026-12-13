@@ -2,15 +2,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
-import { getSession } from "@/lib/session";
-import { sendPush } from "@/lib/push";
-import { CLUB_NAME, hhmm, longDay, type MatchRow } from "@/lib/matches";
-import { isFormation, slotsOf, type Reply } from "@/lib/callups";
+import { replyButtons, usersOfPlayers } from "@/lib/convocatorias/callup-push";
+import { getSession } from "@/lib/sistema/session";
+import { sendPush } from "@/lib/push/push";
+import { CLUB_NAME, hhmm, longDay, type MatchRow } from "@/lib/partidos/matches";
+import { isFormation, slotsOf, type Reply } from "@/lib/convocatorias/callups";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { callupLinkSigner } from "@/lib/callup-wa-server";
-import { callupWaText, waSendUrl } from "@/lib/callup-wa";
-import { shirtName } from "@/lib/squad";
+import { callupLinkSigner } from "@/lib/convocatorias/callup-wa-server";
+import { callupWaText, waSendUrl } from "@/lib/convocatorias/callup-wa";
+import { shirtName } from "@/lib/plantilla/squad";
 
 export type CallupState = { error?: string; ok?: string } | undefined;
 

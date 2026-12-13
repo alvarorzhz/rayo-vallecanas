@@ -1,10 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
-import { loadAssets, type Format } from "@/lib/result-image";
-import { mainSponsorLogos } from "@/lib/poster-sources";
-import { imageResponse } from "@/lib/image-cache";
-import { drawSummaryPoster, drawWrappedCard, summaryPosterData } from "@/lib/summary-poster";
-import { loadWrapped } from "@/lib/wrapped-server";
-import { SLIDE_KEYS, type SlideKey } from "@/lib/wrapped";
+import { loadAssets, type Format } from "@/lib/imagenes/result-image";
+import { mainSponsorLogos } from "@/lib/imagenes/poster-sources";
+import { imageResponse } from "@/lib/imagenes/image-cache";
+import { drawSummaryPoster, drawWrappedCard, summaryPosterData } from "@/lib/imagenes/summary-poster";
+import { loadWrapped } from "@/lib/temporada/wrapped-server";
+import { SLIDE_KEYS, type SlideKey } from "@/lib/temporada/wrapped";
 
 export const runtime = "nodejs";
 
@@ -23,7 +23,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ jugador:
   const [w, { crest }, sponsors] = await Promise.all([loadWrapped(supabase, jugador, alcance, auth.claims.sub), loadAssets(), mainSponsorLogos(supabase)]);
   const slide = w?.slides.find((s) => s.key === historia);
   if (!w || !slide) return new Response("No encontrado", { status: 404 });
-  // 4.38.3 · Con los mismos datos no se vuelve a dibujar; el móvil pregunta siempre si ha cambiado (ver lib/image-cache.ts)
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar; el móvil pregunta siempre si ha cambiado (ver lib/imagenes/image-cache.ts)
   if (slide.key === "titulo") {
     const data = await summaryPosterData(w, crest, sponsors);
     return imageResponse(req, `resumen-${format}`, data, () => drawSummaryPoster(data, format), "private, no-cache");

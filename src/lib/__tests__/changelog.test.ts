@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { APP_VERSION, CHANGELOG, releaseToAnnounce, visibleChanges, type Release } from "../changelog.ts";
+import { APP_VERSION, CHANGELOG, releaseToAnnounce, visibleChanges, type Release } from "../sistema/changelog.ts";
 
 const r = (version: string, quiet = false): Release => ({ version, date: "2026-01-01", title: version, changes: ["x"], quiet });
 
@@ -68,7 +68,7 @@ test("a un jugador no se le cuentan los cambios de gestión ni se le abre una ve
 });
 
 test("4.46.2 · el trozo que va al navegador anuncia lo mismo que el registro entero y pesa poco", async () => {
-  const { announceWindow, pickRelease } = await import("../changelog-core.ts");
+  const { announceWindow, pickRelease } = await import("../sistema/changelog-core.ts");
   for (const staff of [true, false]) {
     const win = announceWindow(CHANGELOG, staff);
     assert.ok(win.length >= 1 && win.length < 10, `ventana de ${win.length} versiones`);
@@ -89,7 +89,7 @@ test("4.46.2 · el trozo que va al navegador anuncia lo mismo que el registro en
 });
 
 test("4.52.2 · se queda con la marca más reciente entre la del móvil y la de la cuenta", async () => {
-  const { laterVersion, pickRelease } = await import("../changelog-core.ts");
+  const { laterVersion, pickRelease } = await import("../sistema/changelog-core.ts");
   assert.equal(laterVersion("4.52.1", "4.52.2"), "4.52.2");
   assert.equal(laterVersion("4.52.10", "4.52.9"), "4.52.10");
   assert.equal(laterVersion("4.9.0", "4.10.0"), "4.10.0");

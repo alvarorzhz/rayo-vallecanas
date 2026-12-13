@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { DeskNav, type DeskDrawer } from "@/components/admin-tabs";
 
 /**

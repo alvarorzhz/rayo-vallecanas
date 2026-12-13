@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { datoAbsurdo, datosAbsurdos, type HistMatch } from "../absurdo.ts";
+import { datoAbsurdo, datosAbsurdos, type HistMatch } from "../fiestas/absurdo.ts";
 
 const names = new Map([["pitu", "Pitu"], ["dani", "Dani"]]);
 const m = (id: string, date: string, gf: number, ga: number, extra: Partial<HistMatch> = {}): HistMatch =>
@@ -58,7 +58,7 @@ test("de vez en cuando: no sale en todos los partidos, y el mismo partido da sie
 });
 
 test("4.34.0 · datos de calendario: la luna, el horario y los festivos de Salamanca", async () => {
-  const { fullMoon, newMoon, summerTime, nearHoliday } = await import("../absurdo.ts");
+  const { fullMoon, newMoon, summerTime, nearHoliday } = await import("../fiestas/absurdo.ts");
   assert.ok(fullMoon("2026-11-24"));
   assert.ok(!fullMoon("2026-11-10"));
   assert.ok(newMoon("2026-11-09"));
@@ -76,7 +76,7 @@ test("4.34.0 · datos de calendario: la luna, el horario y los festivos de Salam
 });
 
 test("4.38.0 · el dato para Don Rayo: en la previa, el de la previa y sin emojis", async () => {
-  const { datoDonRayo } = await import("../absurdo.ts");
+  const { datoDonRayo } = await import("../fiestas/absurdo.ts");
   const d = datoDonRayo(hist, { ...up, firstYes: "pitu" }, names, "previa");
   assert.equal(d, "Cuando Pitu contesta «Voy» el primero, el Rayo no conoce la derrota: 2 victorias y 1 empate en 3 partidos. Y ojo: esta vez Pitu ya ha contestado el primero.");
   assert.doesNotMatch(d!, /\p{Extended_Pictographic}/u);
@@ -86,7 +86,7 @@ test("4.38.0 · el dato para Don Rayo: en la previa, el de la previa y sin emoji
 });
 
 test("4.38.0 · el dato para Don Rayo en la crónica: mejor uno que se ha vuelto a cumplir hoy", async () => {
-  const { datoDonRayo } = await import("../absurdo.ts");
+  const { datoDonRayo } = await import("../fiestas/absurdo.ts");
   // Hoy (partido 6) Pitu contestó el primero y se ganó: la racha sigue
   const today = m("6", "2026-11-07", 2, 0, { firstYes: "pitu" });
   const d = datoDonRayo([...hist, today], { id: "6", date: today.date, kickoff: today.kickoff, rival: today.rival, firstYes: "pitu" }, names, "cronica");

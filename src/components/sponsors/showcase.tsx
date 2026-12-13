@@ -1,4 +1,4 @@
-import type { Showcase } from "@/lib/sponsors";
+import type { Showcase } from "@/lib/finanzas/sponsors";
 
 /**
  * Patrocinadores al pie de Inicio: una línea discreta con los logos en gris,

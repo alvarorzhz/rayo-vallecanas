@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { groupMessage, padNumber, raffleName, whatsappUrl, winnerMessage } from "../lottery/winner.ts";
+import { groupMessage, padNumber, raffleName, whatsappUrl, winnerMessage } from "../loteria/winner.ts";
 
 test("el número lleva los ceros de la papeleta", () => {
   assert.equal(padNumber(7, 300), "007");

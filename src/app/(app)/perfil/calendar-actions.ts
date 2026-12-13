@@ -1,8 +1,8 @@
 "use server";
-import { getSession } from "@/lib/session";
-import { appSecret } from "@/lib/app-secret";
-import { signCalendarToken } from "@/lib/calendar-token";
-import { siteUrl } from "@/lib/receipt";
+import { getSession } from "@/lib/sistema/session";
+import { appSecret } from "@/lib/comun/app-secret";
+import { signCalendarToken } from "@/lib/partidos/calendar-token";
+import { siteUrl } from "@/lib/loteria/receipt";
 
 /** 4.32.4 · Enlace personal al calendario con todos los partidos (para suscribirse desde el móvil). */
 export async function calendarLink(): Promise<{ url?: string; error?: string }> {

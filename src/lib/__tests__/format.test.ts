@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { euros, fecha, ultimaConexion, fechaLarga, parseEuros, parseRanges, phoneE164, ranges } from "../format.ts";
+import { euros, fecha, ultimaConexion, fechaLarga, parseEuros, parseRanges, phoneE164, ranges } from "../comun/format.ts";
 
 const plain = (s: string) => s.replace(/\s/g, " ");
 

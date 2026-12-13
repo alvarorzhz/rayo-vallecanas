@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allows, blocked, isUuid, profileKey, EDITABLE_MODULES, PLAYER_BLOCKED } from "../roles.ts";
+import { allows, blocked, isUuid, profileKey, EDITABLE_MODULES, PLAYER_BLOCKED } from "../sistema/roles.ts";
 
 const all = { read: true, create: true, update: true, delete: true };
 

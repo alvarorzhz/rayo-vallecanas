@@ -17,17 +17,17 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 1. Rama `claude/…`, PR contra `main`. Claude crea el PR y lo fusiona él mismo cuando las pruebas pasan, salvo que traiga SQL (punto 3).
 2. **Probar de verdad antes de sacar versión** (Supabase local + app arrancada, capturas si cambia algo visible). Nada de parches a ciegas para que Alvaro los pruebe.
 3. **SQL:** Claude no toca la base de datos de producción. Si el PR trae migración, Alvaro ejecuta el SQL en el *SQL Editor* de producción **antes** de fusionar. Se le da el SQL listo para pegar, con la línea final de `registerSql()` (`scripts/schema-compare.mjs`) que apunta la migración; esa línea **no** va en el archivo de `supabase/migrations/`.
-4. Con varios hilos en paralelo, cada uno usa el número de versión que le toca: comprueba `src/lib/changelog.ts` en `main` y los PRs abiertos antes de elegirlo.
+4. Con varios hilos en paralelo, cada uno usa el número de versión que le toca: comprueba `src/lib/sistema/changelog.ts` en `main` y los PRs abiertos antes de elegirlo.
 5. Las ideas nuevas se plantean antes de programarlas; cada fase grande, en conversación aparte.
 
 ## Versiones (obligatorio en cada cambio de la app)
 
-- Sube `version` en `package.json` y añade una entrada **arriba** en `src/lib/changelog.ts` (MAYOR.MENOR.PARCHE: fase · función nueva · arreglo). La fecha, en hora de Madrid.
+- Sube `version` en `package.json` y añade una entrada **arriba** en `src/lib/sistema/changelog.ts` (MAYOR.MENOR.PARCHE: fase · función nueva · arreglo). La fecha, en hora de Madrid.
 - Cambio en texto = lo ven todos. `{ staff: "…" }` = solo gestores y superadministradores; di ahí si lleva SQL o no («Sin SQL.» / «Con SQL: …»).
 - `quiet: true` = retoque que no abre la ventana de Novedades.
 - `src/lib/__tests__/changelog.test.ts` exige orden, fechas que no retroceden y **ningún hueco** en la numeración. Si un número reservado acaba saliendo con otro, añade una entrada «Mantenimiento interno» con `quiet: true` para ese número.
-- Los componentes de cliente importan de `src/lib/changelog-core.ts`, nunca de `changelog.ts` (pesa más de 120 KB y entraría en todas las pantallas).
-- Si cambia mucho el recorrido de bienvenida, sube `TOUR_VERSION` en `src/lib/tour.ts`.
+- Los componentes de cliente importan de `src/lib/sistema/changelog-core.ts`, nunca de `changelog.ts` (pesa más de 120 KB y entraría en todas las pantallas).
+- Si cambia mucho el recorrido de bienvenida, sube `TOUR_VERSION` en `src/lib/sistema/tour.ts`.
 
 ## Base de datos
 
@@ -36,20 +36,20 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 - Tras ejecutarla en producción, `node scripts/comparar-bd.mjs` dice si producción = repositorio.
 - Seguridad en la base de datos: cada tabla con RLS que pregunta a `has_perm()`. Lo delicado (vender números, cobrar, sortear, votar, acta, bajas) va en una función SQL de una sola transacción.
 - Guardas que no hay que saltarse: un gestor solo lo cambia el superadministrador; nadie se cambia a sí mismo perfil, acceso o permisos; el impulsor (`profiles.is_founder`) no se puede degradar, deshabilitar ni dar de baja, y su marca solo se toca desde el SQL Editor.
-- Los jugadores **nunca** acceden a Finanzas, datos privados de la plantilla ni patrocinadores (`PLAYER_BLOCKED` en `src/lib/roles.ts`, también bloqueado en SQL).
-- Supabase no lanza excepciones: usa `must(res, "qué")` de `src/lib/db-result.ts` para lo importante y `logDbError(res, "dónde")` para lo accesorio. `db-result.test.ts` falla si se escribe en la base de datos sin mirar el resultado.
+- Los jugadores **nunca** acceden a Finanzas, datos privados de la plantilla ni patrocinadores (`PLAYER_BLOCKED` en `src/lib/sistema/roles.ts`, también bloqueado en SQL).
+- Supabase no lanza excepciones: usa `must(res, "qué")` de `src/lib/comun/db-result.ts` para lo importante y `logDbError(res, "dónde")` para lo accesorio. `db-result.test.ts` falla si se escribe en la base de datos sin mirar el resultado.
 
 ## Código
 
 - `src/app/(app)/`: pantallas con sesión (Inicio, partidos, plantilla, loteria, mis-ventas, finanzas, la-voz, votaciones, perfil, novedades, admin = Gestión). Públicas: `rifa/`, `noticias/`, `convocatoria/[token]`, `privacidad/`, `mantenimiento/`, `reparar/`, `offline/`. Rutas públicas declaradas en `src/proxy.ts`.
-- `src/lib/`: lógica de cada módulo, pura y con pruebas en `src/lib/__tests__/` (los libs con pruebas se importan entre sí con rutas relativas `./x.ts`); consultas en `*-queries.ts` y `*-server.ts`.
-- Permisos en el servidor: `getSession()`, `requirePerm(módulo, acción)` y `requireOn(apartado)` de `src/lib/session.ts`. La sesión, permisos y mandos llegan en una sola petición (`session_bundle()`).
+- `src/lib/`: lógica de cada módulo, pura y con pruebas en `src/lib/__tests__/` (los libs con pruebas se importan entre sí con rutas relativas `./x.ts` o `../dominio/x.ts`); consultas en `*-queries.ts` y `*-server.ts`. Una carpeta por dominio (`partidos/`, `liga/`, `loteria/`, `finanzas/`, `push/`, `sistema/`…, lista en `docs/arquitectura.md`); `comun/` solo para lo que usan varios dominios. Un fichero nuevo va a la carpeta de su dominio, no suelto en `src/lib/`.
+- Permisos en el servidor: `getSession()`, `requirePerm(módulo, acción)` y `requireOn(apartado)` de `src/lib/sistema/session.ts`. La sesión, permisos y mandos llegan en una sola petición (`session_bundle()`).
 - Clave de servicio (`src/lib/supabase/admin.ts`) solo en el servidor y para lo justo (altas, avisos, tareas automáticas, copias, enlaces firmados). Lo normal es la sesión de la persona (`src/lib/supabase/server.ts`), bajo RLS.
-- Enlaces sin sesión (botones de avisos, convocatoria por WhatsApp, calendario `.ics`): firmados con `src/lib/signed-token.ts` / `token-guard.ts`; caducan y se anulan al cerrar las sesiones de esa persona.
-- Tareas automáticas: `vercel.json` (horas en UTC) → `src/app/api/cron/*`, protegidas con `CRON_SECRET` (`src/lib/cron.ts`, fallan cerradas con 503). Si añades una, regístrala también en el panel Salud (`src/lib/cron-jobs.ts`) y en `docs/arquitectura.md`.
+- Enlaces sin sesión (botones de avisos, convocatoria por WhatsApp, calendario `.ics`): firmados con `src/lib/push/signed-token.ts` / `token-guard.ts`; caducan y se anulan al cerrar las sesiones de esa persona.
+- Tareas automáticas: `vercel.json` (horas en UTC) → `src/app/api/cron/*`, protegidas con `CRON_SECRET` (`src/lib/sistema/cron.ts`, fallan cerradas con 503). Si añades una, regístrala también en el panel Salud (`src/lib/sistema/cron-jobs.ts`) y en `docs/arquitectura.md`.
 - Variable de entorno nueva → `docs/variables-de-entorno.md` y `.env.example` (lo exige `docs.test.ts`).
 - Ahorro (plan gratis de Vercel): no precargar pantallas enteras, nada de sondeos rápidos, animaciones con CSS/GPU y quietas con «reducir movimiento». No usar `experimental.viewTransition` (pasa React al canal experimental).
-- IA: Gemini (`src/lib/gemini.ts`) recibe solo **apodos**, nunca nombres. La clave lleva signos: no la «limpies».
+- IA: Gemini (`src/lib/noticias/gemini.ts`) recibe solo **apodos**, nunca nombres. La clave lleva signos: no la «limpies».
 - Si cambias una pieza de la arquitectura (servicio nuevo, tarea automática, otra forma de entrar), actualiza `docs/arquitectura.md` en el mismo PR.
 
 ## Pruebas
@@ -75,7 +75,7 @@ Trampas del entorno local:
 
 ## Liga
 
-Datos de futormes (`src/lib/league-*.ts`): calendario, resultados y clasificación con histórico por competición (Apertura y Clausura en la misma temporada). Las actas de la app mandan sobre las cifras de la web. Cuando cambie la división habrá un enlace nuevo de futormes.
+Datos de futormes (`src/lib/liga/league-*.ts`): calendario, resultados y clasificación con histórico por competición (Apertura y Clausura en la misma temporada). Las actas de la app mandan sobre las cifras de la web. Cuando cambie la división habrá un enlace nuevo de futormes.
 
 ## Pendiente conocido
 

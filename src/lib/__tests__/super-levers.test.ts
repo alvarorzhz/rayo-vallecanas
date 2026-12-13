@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { driftedKeys, planUndo, sameValue } from "../audit-undo.ts";
-import { CRON_JOBS, cronDetail, cronHealth, cronOk } from "../cron-jobs.ts";
+import { driftedKeys, planUndo, sameValue } from "../auditoria/audit-undo.ts";
+import { CRON_JOBS, cronDetail, cronHealth, cronOk } from "../sistema/cron-jobs.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 

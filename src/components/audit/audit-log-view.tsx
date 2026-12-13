@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { fecha } from "@/lib/format";
-import { ACTION_LABEL, ACTION_TONE, ADMIN_ACTIONS, ADMIN_TABLES, SECURITY_TABLES, TABLE_LABEL, changedFields, collectIds, madridDayRange, pgList, recordSummary, snapshotFields, tableGroupsFor, type AuditRow } from "@/lib/audit";
-import { namesFor } from "@/lib/audit-names";
+import { fecha } from "@/lib/comun/format";
+import { ACTION_LABEL, ACTION_TONE, ADMIN_ACTIONS, ADMIN_TABLES, SECURITY_TABLES, TABLE_LABEL, changedFields, collectIds, madridDayRange, pgList, recordSummary, snapshotFields, tableGroupsFor, type AuditRow } from "@/lib/auditoria/audit";
+import { namesFor } from "@/lib/auditoria/audit-names";
 import { Empty, PageHeader } from "@/components/ui";
 import { Pager } from "@/components/pager";
 import { AuditTabs } from "@/components/audit/audit-tabs";
 import { UndoButton } from "@/components/audit/undo-button";
-import { planUndo, undoQuestion } from "@/lib/audit-undo";
+import { planUndo, undoQuestion } from "@/lib/auditoria/audit-undo";
 import { undoAudit } from "@/app/(app)/admin/auditoria/actions";
 
 const PAGE = 40;

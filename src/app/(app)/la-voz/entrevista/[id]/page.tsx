@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { NEWS_NAME } from "@/lib/news";
-import { fetchInterviewById } from "@/lib/news-queries";
-import { shirtName } from "@/lib/squad";
+import { NEWS_NAME } from "@/lib/noticias/news";
+import { fetchInterviewById } from "@/lib/noticias/news-queries";
+import { shirtName } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";
 import { InterviewAnswers } from "@/components/news/interview-answers";
 import { answerInterview } from "../../actions";

@@ -1,6 +1,6 @@
 # Registro de cambios de la base de datos
 
-Va junto al registro de la app (`src/lib/changelog.ts`, lo que se ve en *Novedades*): aquí solo están las versiones que **cambiaron la base de datos**, con su migración. Las versiones que no salen aquí no traen SQL.
+Va junto al registro de la app (`src/lib/sistema/changelog.ts`, lo que se ve en *Novedades*): aquí solo están las versiones que **cambiaron la base de datos**, con su migración. Las versiones que no salen aquí no traen SQL.
 
 **Cómo se apunta un cambio** (en el mismo PR que la migración):
 

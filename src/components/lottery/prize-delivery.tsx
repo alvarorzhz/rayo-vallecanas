@@ -5,8 +5,8 @@ import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { askConfirm } from "@/components/confirm-dialog";
 import { createClient } from "@/lib/supabase/client";
-import { shrinkImage } from "@/lib/shrink-image";
-import { fecha } from "@/lib/format";
+import { shrinkImage } from "@/lib/comun/shrink-image";
+import { fecha } from "@/lib/comun/format";
 
 type Props = {
   campaignId: string;

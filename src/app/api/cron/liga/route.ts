@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { checkLeagueHealth, discoverLeagues } from "@/lib/league-sync";
-import { alertLeagueProblem, announceNextLeague, recordLeagueHealth } from "@/lib/league-alerts";
+import { checkLeagueHealth, discoverLeagues } from "@/lib/liga/league-sync";
+import { alertLeagueProblem, announceNextLeague, recordLeagueHealth } from "@/lib/liga/league-alerts";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

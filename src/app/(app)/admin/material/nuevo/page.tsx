@@ -1,4 +1,4 @@
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { PageHeader } from "@/components/ui";
 import { ItemForm } from "@/components/material/forms";
 import { saveItem } from "../actions";

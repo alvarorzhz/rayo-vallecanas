@@ -3,7 +3,7 @@
 App web instalable (PWA) para llevar todo el Rayo Vallecañas, equipo amateur de **fútbol 7**, en un único sitio: sorteos, dinero, plantilla, partidos, patrocinadores, material, periódico del club y avisos al móvil. Sustituye a los Excel y a los procesos a mano.
 
 - **Producción:** <https://rayo-vallecanas.vercel.app>
-- **Versión actual:** la de `package.json` (4.64.x en diciembre de 2026). El historial de la app está en la propia app (*Novedades*) y en `src/lib/changelog.ts`; el de la base de datos, en [docs/cambios-base-de-datos.md](docs/cambios-base-de-datos.md).
+- **Versión actual:** la de `package.json` (4.64.x en diciembre de 2026). El historial de la app está en la propia app (*Novedades*) y en `src/lib/sistema/changelog.ts`; el de la base de datos, en [docs/cambios-base-de-datos.md](docs/cambios-base-de-datos.md).
 - **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage, RLS) · Web Push · Vercel (región Frankfurt). Google Gemini (plan gratis) para los borradores de La Voz y la voz de Don Rayo.
 - **Para quien programa (o para Claude):** las normas de trabajo del repositorio están en [CLAUDE.md](CLAUDE.md).
 
@@ -76,7 +76,7 @@ Cuatro cajones: **Equipo**, **Avisos**, **Material** y **Control**.
 - **Avisos**: mensajes push al equipo, **votaciones** de sí/no o de 2 a 6 opciones (también «en directo», con voto desde el aviso si hay dos opciones) y registro de todo lo enviado.
 - **Material**: inventario del club (equipaciones por talla y dorsal, balones, petos, botiquín…), quién tiene cada cosa, aviso «Lo que falta» y compra apuntada en Finanzas. Cada jugador ve en su ficha solo lo suyo.
 - **Control** (solo superadministrador):
-  - *Auditoría*, separada en tres (`auditKind()` en `src/lib/audit.ts`): **funcional** (partidos, cuotas, rifa, finanzas, patrocinadores, material… con el valor anterior y el nuevo), **administrativa** (usuarios, perfiles y permisos, bajas, Mandos, exportaciones y copias) y **seguridad** (entradas, fallos, cambios de contraseña y sesiones cerradas con dispositivo e IP, más las sesiones abiertas con botón para cerrarlas). Solo guarda los campos que cambian, se limpia a los 2 años y permite **deshacer** un cambio, recuperar un borrado o deshacer un alta.
+  - *Auditoría*, separada en tres (`auditKind()` en `src/lib/auditoria/audit.ts`): **funcional** (partidos, cuotas, rifa, finanzas, patrocinadores, material… con el valor anterior y el nuevo), **administrativa** (usuarios, perfiles y permisos, bajas, Mandos, exportaciones y copias) y **seguridad** (entradas, fallos, cambios de contraseña y sesiones cerradas con dispositivo e IP, más las sesiones abiertas con botón para cerrarlas). Solo guarda los campos que cambian, se limpia a los 2 años y permite **deshacer** un cambio, recuperar un borrado o deshacer un alta.
   - *Salud*: cómo fueron las tareas automáticas (última vez, si fue bien, cuánto tardó), botón para lanzarlas a mano, fallos de la semana y última copia.
   - *Ensayo*: probar un aviso (solo te llega a ti), el bombo, la gala del MVP o el ¡GOOOL! sin guardar nada.
   - *Uso*: qué pantallas abre el equipo, quién entra, app instalada o navegador, participación.
@@ -143,7 +143,7 @@ Cada cambio que entra en `main` se despliega en Vercel. Si un cambio trae SQL nu
 3. Se comprueba con `node scripts/comparar-bd.mjs` que producción quedó igual que el repositorio, se pone la fecha y **después** se fusiona.
 
 ## Versiones
-Cada cambio de la app sube la versión en `package.json` y añade una entrada arriba en `src/lib/changelog.ts` (MAYOR.MENOR.PARCHE: fase nueva · función nueva · arreglo). Lo que se ve en *Novedades* sale de ahí:
+Cada cambio de la app sube la versión en `package.json` y añade una entrada arriba en `src/lib/sistema/changelog.ts` (MAYOR.MENOR.PARCHE: fase nueva · función nueva · arreglo). Lo que se ve en *Novedades* sale de ahí:
 - Los cambios en texto normal los ven todos, en palabras de jugador; lo técnico o de gestión va en `{ staff: "…" }` y solo lo ven gestores y superadministradores.
 - `quiet: true` no abre la ventana de novedades (retoques sin importancia).
 - No puede haber huecos en la numeración (lo comprueba `changelog.test.ts`): si un número reservado sale con otro, va una entrada «Mantenimiento interno» con `quiet: true`.

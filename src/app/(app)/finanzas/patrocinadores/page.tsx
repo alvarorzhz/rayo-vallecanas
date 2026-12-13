@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Gift, Handshake, Plus } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf, today as todayMadrid } from "@/lib/finance";
-import { euros, fecha } from "@/lib/format";
+import { seasonOf, today as todayMadrid } from "@/lib/finanzas/finance";
+import { euros, fecha } from "@/lib/comun/format";
 import {
   SHOWN_LABEL, SHOWN_TONE, TIER_LABEL, daysTo, fetchAgreements, fetchDisplay, hasInKind, money, shownStatus, type Agreement, type Sponsor,
-} from "@/lib/sponsors";
+} from "@/lib/finanzas/sponsors";
 import { Empty, PageHeader } from "@/components/ui";
 import { SponsorLogo } from "@/components/sponsors/logo";
 import { DisplayForm } from "@/components/sponsors/forms";
 import { moveMainSponsor, saveDisplay } from "./actions";
-import { MAX_POSTER_SPONSORS } from "@/lib/poster-sources";
+import { MAX_POSTER_SPONSORS } from "@/lib/imagenes/poster-sources";
 import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata = { title: "Patrocinadores" };

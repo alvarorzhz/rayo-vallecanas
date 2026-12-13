@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { finishMvp } from "@/lib/mvp-server";
+import { finishMvp } from "@/lib/mvp/mvp-server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;

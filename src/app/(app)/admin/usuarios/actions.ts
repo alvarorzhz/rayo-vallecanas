@@ -3,8 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { tempPassword } from "@/lib/password";
-import { EDITABLE_MODULES, isUuid } from "@/lib/roles";
+import { tempPassword } from "@/lib/sistema/password";
+import { EDITABLE_MODULES, isUuid } from "@/lib/sistema/roles";
 
 export type ActionState = { error?: string; ok?: string; password?: string; name?: string; phone?: string | null; email?: string } | undefined;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();

@@ -3,9 +3,9 @@ import { Avatar } from "@/components/avatar";
 import { ChoiceButtons, PollAdminActions, PollSuperPanel, VoteButtons, type SuperVote } from "@/components/polls/poll-forms";
 import { LiveRefresh } from "@/components/polls/live-refresh";
 import { closePoll, deletePoll, remindPoll, removePollVote, setPollCloseAt, setPollLive, votePoll, votePollChoice } from "@/app/(app)/votaciones/actions";
-import { closeShortcuts, madridInput } from "@/lib/mvp";
-import { AUDIENCE_LABEL, OUTCOME_LABEL, ago, choiceLabel, optionOutcome, optionResults, results, timeLeft, type Poll } from "@/lib/polls";
-import { fecha } from "@/lib/format";
+import { closeShortcuts, madridInput } from "@/lib/mvp/mvp";
+import { AUDIENCE_LABEL, OUTCOME_LABEL, ago, choiceLabel, optionOutcome, optionResults, results, timeLeft, type Poll } from "@/lib/votaciones/polls";
+import { fecha } from "@/lib/comun/format";
 
 /** Barra de resultados: verde el sí, rojo el no. */
 function ResultBar({ p, dark = false }: { p: Poll; dark?: boolean }) {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { birthdayIn, birthdays, whenLabel } from "../birthdays.ts";
+import { birthdayIn, birthdays, whenLabel } from "../plantilla/birthdays.ts";
 
 test("quién cumple hoy y quién en los próximos días", () => {
   const rows = [

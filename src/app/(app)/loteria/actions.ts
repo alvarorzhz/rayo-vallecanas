@@ -1,16 +1,16 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { lotteryManagers, sendPush } from "@/lib/push";
+import { lotteryManagers, sendPush } from "@/lib/push/push";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { euros, parseEuros, parseRanges, phoneE164 } from "@/lib/format";
-import { loadReceipt } from "@/lib/lottery/receipt-data";
-import { fetchUnpaidNumbers } from "@/lib/lottery/queries";
-import { receiptText } from "@/lib/receipt";
-import { sendReceiptEmail, sendReceiptWhatsApp } from "@/lib/notify";
-import { logDbError, must } from "@/lib/db-result";
+import { euros, parseEuros, parseRanges, phoneE164 } from "@/lib/comun/format";
+import { loadReceipt } from "@/lib/loteria/receipt-data";
+import { fetchUnpaidNumbers } from "@/lib/loteria/queries";
+import { receiptText } from "@/lib/loteria/receipt";
+import { sendReceiptEmail, sendReceiptWhatsApp } from "@/lib/loteria/notify";
+import { logDbError, must } from "@/lib/comun/db-result";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 

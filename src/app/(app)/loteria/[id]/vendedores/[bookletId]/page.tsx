@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Printer } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, ranges } from "@/lib/format";
+import { euros, ranges } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
 import { ReleaseButton, SettleForm } from "@/components/lottery/external-seller";
 import { registerExternalSale, releaseBooklet } from "../../../actions";

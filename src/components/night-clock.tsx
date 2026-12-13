@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { esMadrugada, horaForzada, relojMadrid, type Reloj } from "@/lib/madrugada-reloj";
+import { esMadrugada, horaForzada, relojMadrid, type Reloj } from "@/lib/fiestas/madrugada-reloj";
 
 /*
  * 4.46.2 · Lo poco de la sorpresa de madrugada que hace falta en todas las pantallas: saber si es de madrugada

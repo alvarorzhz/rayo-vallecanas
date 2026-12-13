@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, AtSign, CalendarRange, Check, Globe, Gift, Mail, Phone, Plus, Sparkles } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf, today as todayMadrid } from "@/lib/finance";
-import { PAYMENT_METHOD_LABEL, euros, fecha } from "@/lib/format";
+import { seasonOf, today as todayMadrid } from "@/lib/finanzas/finance";
+import { PAYMENT_METHOD_LABEL, euros, fecha } from "@/lib/comun/format";
 import {
   KIND_LABEL, SHOWN_LABEL, SHOWN_TONE, TIER_LABEL, fetchAgreements, hasInKind, hasMoney, instagramUrl, money, seasonChoices, shownStatus,
   type Agreement, type Sponsor,
-} from "@/lib/sponsors";
+} from "@/lib/finanzas/sponsors";
 import { PageHeader } from "@/components/ui";
 import { SponsorLogo } from "@/components/sponsors/logo";
 import { AgreementForm, ContractUpload, DeleteButton, InstallmentForm, PaymentForm, SponsorForm } from "@/components/sponsors/forms";

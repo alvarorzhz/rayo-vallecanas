@@ -1,19 +1,19 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { refreshHeader } from "@/lib/header-cache";
+import { refreshHeader } from "@/lib/sistema/header-cache";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
-import { buildPrompt, buildQuestionsPrompt, interviewNotes, interviewToBody, kindOf, mergeAnswers, newsSlug, parseAiReply, parseQuestions, readDraft, readQuestions, KIND_LABEL, NEWS_NAME, teaser, type InterviewQA, type SponsorFacts } from "@/lib/news";
-import { fetchInterview, fetchInterviewById, fetchMatchSheet, fetchPlayerFacts, sponsorCards } from "@/lib/news-queries";
-import { askGemini, speakWithGemini } from "@/lib/gemini";
-import { fetchDatoDonRayo } from "@/lib/match-queries";
-import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript, wavFile } from "@/lib/president";
-import { shirtName } from "@/lib/squad";
-import { REACTIONS, type Reaction } from "@/lib/news";
-import { logDbError } from "@/lib/db-result";
+import { sendPush } from "@/lib/push/push";
+import { buildPrompt, buildQuestionsPrompt, interviewNotes, interviewToBody, kindOf, mergeAnswers, newsSlug, parseAiReply, parseQuestions, readDraft, readQuestions, KIND_LABEL, NEWS_NAME, teaser, type InterviewQA, type SponsorFacts } from "@/lib/noticias/news";
+import { fetchInterview, fetchInterviewById, fetchMatchSheet, fetchPlayerFacts, sponsorCards } from "@/lib/noticias/news-queries";
+import { askGemini, speakWithGemini } from "@/lib/noticias/gemini";
+import { fetchDatoDonRayo } from "@/lib/partidos/match-queries";
+import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript, wavFile } from "@/lib/noticias/president";
+import { shirtName } from "@/lib/plantilla/squad";
+import { REACTIONS, type Reaction } from "@/lib/noticias/news";
+import { logDbError } from "@/lib/comun/db-result";
 
 export type NewsState = { error?: string; ok?: string } | undefined;
 

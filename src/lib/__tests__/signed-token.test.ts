@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_LIFETIME_MS, readToken, signToken } from "../signed-token.ts";
+import { MAX_LIFETIME_MS, readToken, signToken } from "../push/signed-token.ts";
 
 const KEY = "clave-de-prueba";
 const MATCH = "3ce3ae4b-ad87-4b87-b5ed-9d26b00365fb";

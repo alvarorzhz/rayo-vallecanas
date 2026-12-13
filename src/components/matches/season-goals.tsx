@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check, Pencil } from "lucide-react";
-import type { GoalCard } from "@/lib/season-goals-server";
+import type { GoalCard } from "@/lib/temporada/season-goals-server";
 import { GoalDone } from "@/components/fx/goal-done";
 import { Empty, Progress } from "@/components/ui";
 

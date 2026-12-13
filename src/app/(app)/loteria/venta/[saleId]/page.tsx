@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MessageCircle, ShoppingBag, ShoppingCart, Trophy } from "lucide-react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga, phoneE164 } from "@/lib/format";
-import { whatsappUrl, winnerMessage } from "@/lib/lottery/winner";
+import { euros, fecha, PAYMENT_METHOD_LABEL, ranges, fechaLarga, phoneE164 } from "@/lib/comun/format";
+import { whatsappUrl, winnerMessage } from "@/lib/loteria/winner";
 import { PageHeader, PaymentBadge } from "@/components/ui";
 import { TicketCut, TICKET_CARD } from "@/components/lottery/ticket";
 import { TicketTear } from "@/components/fx/ticket-tear";
 import { PaidStamp } from "@/components/fx/paid-stamp";
 import { CancelForm, PaymentForm, SendReceipt } from "@/components/lottery/sale-actions";
-import { loadReceipt } from "@/lib/lottery/receipt-data";
-import { headline, headlineLabel } from "@/lib/receipt";
-import { emailConfigured, whatsappConfigured } from "@/lib/notify";
+import { loadReceipt } from "@/lib/loteria/receipt-data";
+import { headline, headlineLabel } from "@/lib/loteria/receipt";
+import { emailConfigured, whatsappConfigured } from "@/lib/loteria/notify";
 import { addPayment, cancelSale, openWhatsAppManual, sendReceipt } from "../../actions";
 
 export const metadata = { title: "Venta" };

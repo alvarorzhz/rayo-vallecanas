@@ -1,7 +1,7 @@
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finance";
-import { POSITION_LABEL, fullName, nextSeason, seasonFromSlug, seasonSlug, type Membership, type Player } from "@/lib/squad";
+import { seasonOf } from "@/lib/finanzas/finance";
+import { POSITION_LABEL, fullName, nextSeason, seasonFromSlug, seasonSlug, type Membership, type Player } from "@/lib/plantilla/squad";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";

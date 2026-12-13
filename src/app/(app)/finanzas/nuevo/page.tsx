@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { MovementForm } from "@/components/finance/movement-form";
-import { fetchMovementLinks } from "@/lib/finance-links";
-import { kindFromSlug, today, type Category } from "@/lib/finance";
+import { fetchMovementLinks } from "@/lib/finanzas/finance-links";
+import { kindFromSlug, today, type Category } from "@/lib/finanzas/finance";
 import { createMovement } from "../actions";
 import { PiggyFlash } from "@/components/fx/piggy-flash";
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clubYears } from "../anniversary.ts";
+import { clubYears } from "../fiestas/anniversary.ts";
 
 test("cuenta los años solo el mismo día y mes", () => {
   assert.equal(clubYears("2024-12-03", "2026-12-03"), 2);

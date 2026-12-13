@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ChevronDown, Search, X } from "lucide-react";
 import { PageHeader } from "@/components/ui";
-import { CHANGELOG, visibleChanges } from "@/lib/changelog";
-import { getSession } from "@/lib/session";
-import { fecha } from "@/lib/format";
-import { groupOlderReleases, highlightParts, RECENT_RELEASES, searchReleases, searchWords } from "@/lib/novedades";
+import { CHANGELOG, visibleChanges } from "@/lib/sistema/changelog";
+import { getSession } from "@/lib/sistema/session";
+import { fecha } from "@/lib/comun/format";
+import { groupOlderReleases, highlightParts, RECENT_RELEASES, searchReleases, searchWords } from "@/lib/sistema/novedades";
 
 export const metadata = { title: "Novedades" };
 

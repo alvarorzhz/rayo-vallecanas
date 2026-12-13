@@ -1,57 +1,57 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Award, ShoppingCart, Ticket } from "lucide-react";
-import { fetchCallups, fetchMatchday, fetchMatchdayFocus, fetchMatchdayPreview, fetchMyPlayerId, fetchPlayerLog, fetchReport } from "@/lib/match-queries";
+import { fetchCallups, fetchMatchday, fetchMatchdayFocus, fetchMatchdayPreview, fetchMyPlayerId, fetchPlayerLog, fetchReport } from "@/lib/partidos/match-queries";
 import { MatchdayDetails, MatchdayHero } from "@/components/matches/matchday";
 import { PostMatchBoard, PostMatchHitos } from "@/components/matches/post-match";
-import { ensurePreviaPress, readPreviaPress } from "@/lib/previa-press";
-import { fetchMatchWeather } from "@/lib/weather";
+import { ensurePreviaPress, readPreviaPress } from "@/lib/noticias/previa-press";
+import { fetchMatchWeather } from "@/lib/partidos/weather";
 import { callupOpen } from "@/components/matches/callup-section";
 import { OracleEgg } from "@/components/matches/oracle-egg";
-import { fetchMyOracle, fetchPorra, preloadPorra } from "@/lib/porra-queries";
-import { porraOpen } from "@/lib/porra";
+import { fetchMyOracle, fetchPorra, preloadPorra } from "@/lib/partidos/porra-queries";
+import { porraOpen } from "@/lib/partidos/porra";
 import { MyStatusLine, TeToca, type TeTocaItem } from "@/components/home/te-toca";
 import { AppBadge } from "@/components/app-badge";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha } from "@/lib/format";
+import { euros, fecha } from "@/lib/comun/format";
 import { Progress } from "@/components/ui";
-import type { Campaign, Summary } from "@/lib/types";
-import { seasonOf } from "@/lib/finance";
-import { fetchRoster, fetchRosterEntry } from "@/lib/squad-queries";
-import { form } from "@/lib/matches";
-import { lineOf, shirtName } from "@/lib/squad";
+import type { Campaign, Summary } from "@/lib/loteria/types";
+import { seasonOf } from "@/lib/finanzas/finance";
+import { fetchRoster, fetchRosterEntry } from "@/lib/plantilla/squad-queries";
+import { form } from "@/lib/partidos/matches";
+import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import { MySeason } from "@/components/squad/my-season";
 import { SponsorStrip } from "@/components/sponsors/showcase";
-import { fetchDisplay, type Showcase } from "@/lib/sponsors";
-import type { Poll } from "@/lib/polls";
-import { fetchMvpBoard } from "@/lib/mvp-server";
-import { galaFresh } from "@/lib/mvp";
-import { countPublished, fetchMyPendingInterviews, fetchPendingChronicle, fetchPublished } from "@/lib/news-queries";
-import { isFeaturedNow } from "@/lib/news";
+import { fetchDisplay, type Showcase } from "@/lib/finanzas/sponsors";
+import type { Poll } from "@/lib/votaciones/polls";
+import { fetchMvpBoard } from "@/lib/mvp/mvp-server";
+import { galaFresh } from "@/lib/mvp/mvp";
+import { countPublished, fetchMyPendingInterviews, fetchPendingChronicle, fetchPublished } from "@/lib/noticias/news-queries";
+import { isFeaturedNow } from "@/lib/noticias/news";
 import { HomeFront, HomeLatest } from "@/components/news/home";
-import { competitionShort } from "@/lib/season-summary-queries";
-import { fetchLiveView } from "@/lib/live-queries";
-import { birthdays, whenLabel, type BirthdayRow } from "@/lib/birthdays";
-import { clubYears } from "@/lib/anniversary";
+import { competitionShort } from "@/lib/temporada/season-summary-queries";
+import { fetchLiveView } from "@/lib/partidos/live-queries";
+import { birthdays, whenLabel, type BirthdayRow } from "@/lib/plantilla/birthdays";
+import { clubYears } from "@/lib/fiestas/anniversary";
 import { ClubAnniversary } from "@/components/fx/club-anniversary";
 import { BirthdayCard, type BirthdayToday } from "@/components/squad/birthday-card";
-import { todayMadrid } from "@/lib/matches";
+import { todayMadrid } from "@/lib/partidos/matches";
 import { after } from "next/server";
-import { goalTitle, type SeasonGoal } from "@/lib/season-goals";
-import { checkSeasonGoals } from "@/lib/season-goals-server";
-import { capsuleTick, fetchCapsuleHome } from "@/lib/capsule-server";
-import { untilLabel } from "@/lib/capsule";
+import { goalTitle, type SeasonGoal } from "@/lib/temporada/season-goals";
+import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
+import { capsuleTick, fetchCapsuleHome } from "@/lib/temporada/capsule-server";
+import { untilLabel } from "@/lib/temporada/capsule";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
-import { madridDay } from "@/lib/dates";
-import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/absurdo-cumple";
-import { birthdayMatchLine } from "@/lib/birthday-texts";
-import { ensureBirthdayGreeting } from "@/lib/birthday-greeting";
-import { readCues, splitSentences } from "@/lib/president";
+import { madridDay } from "@/lib/comun/dates";
+import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/fiestas/absurdo-cumple";
+import { birthdayMatchLine } from "@/lib/fiestas/birthday-texts";
+import { ensureBirthdayGreeting } from "@/lib/fiestas/birthday-greeting";
+import { readCues, splitSentences } from "@/lib/noticias/president";
 import { RaffleWinnerCard } from "@/components/lottery/winner-card";
-import type { RaffleDraw } from "@/lib/lottery/winner";
-import { getAppSettings } from "@/lib/app-settings-server";
-import { offSeason } from "@/lib/off-season";
+import type { RaffleDraw } from "@/lib/loteria/winner";
+import { getAppSettings } from "@/lib/sistema/app-settings-server";
+import { offSeason } from "@/lib/temporada/off-season";
 import { SeasonLoading } from "@/components/home/season-loading";
 
 
@@ -287,7 +287,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <MyStatusLine m={statusFor} reply={callupFor && callupFor.m.id === statusFor.id ? callupFor.mine.reply : null}
       porra={porraFor?.id === statusFor.id ? porraBoard?.mine ?? null : null} />
   ) : null;
-  // 4.46.0 · El mismo número, en el icono de la app (src/lib/pending-server.ts lo cuenta igual para el resto de pantallas)
+  // 4.46.0 · El mismo número, en el icono de la app (src/lib/sistema/pending-server.ts lo cuenta igual para el resto de pantallas)
   const teToca = <><AppBadge count={toca.length} /><TeToca items={toca} openPolls={polls.length} />{statusLine}</>;
 
   // La Voz del Rayo: si hay una noticia destacada (2 días), Inicio se abre como la portada del periódico

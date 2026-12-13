@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { fiestaDe, fiestaForzada, madridParts, type Adorno, type DiaFiesta } from "@/lib/fiestas";
-import { hash } from "@/lib/absurdo";
+import { fiestaDe, fiestaForzada, madridParts, type Adorno, type DiaFiesta } from "@/lib/fiestas/fiestas";
+import { hash } from "@/lib/fiestas/absurdo";
 
 /*
  * 4.34.0 · Piezas de los días señalados (sorpresa: no sale en Novedades).

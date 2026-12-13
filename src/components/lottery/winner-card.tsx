@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { BomboReplay } from "@/components/lottery/bombo";
 import { ShareImageButton } from "@/components/matches/share-image";
-import { padNumber, type RaffleDraw } from "@/lib/lottery/winner";
+import { padNumber, type RaffleDraw } from "@/lib/loteria/winner";
 
 /**
  * 4.51.0 · Tarjeta del número ganador en Inicio (48 h tras el sorteo), para todo el equipo:

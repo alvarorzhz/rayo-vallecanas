@@ -2,14 +2,14 @@
 import { useActionState, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Bell, BellRing, Megaphone, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
-import { whistle } from "@/lib/haptics";
+import { whistle } from "@/lib/comun/haptics";
 import { Jersey } from "@/components/squad/jersey";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
-import { LINES, STATUS_LABEL, lineOf, shirtName, type RosterEntry } from "@/lib/squad";
-import { FORMATIONS, DEFAULT_FORMATION, REPLIES, REPLY_LABEL, slotsOf, type Reply } from "@/lib/callups";
-import { hhmm, type MatchRow } from "@/lib/matches";
+import { LINES, STATUS_LABEL, lineOf, shirtName, type RosterEntry } from "@/lib/plantilla/squad";
+import { FORMATIONS, DEFAULT_FORMATION, REPLIES, REPLY_LABEL, slotsOf, type Reply } from "@/lib/convocatorias/callups";
+import { hhmm, type MatchRow } from "@/lib/partidos/matches";
 import type { CallupState } from "@/app/(app)/partidos/callup-actions";
-import { CYCLE, type Discipline } from "@/lib/discipline";
+import { CYCLE, type Discipline } from "@/lib/partidos/discipline";
 import { VoyShot } from "@/components/fx/voy-shot";
 import { askConfirm } from "@/components/confirm-dialog";
 

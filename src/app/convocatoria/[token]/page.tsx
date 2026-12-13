@@ -3,12 +3,12 @@ import { redirect } from "next/navigation";
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { AuthShell } from "@/components/auth-shell";
 import { ReplyBox } from "@/components/matches/callup-forms";
-import { getPublicStatus } from "@/lib/app-settings-server";
+import { getPublicStatus } from "@/lib/sistema/app-settings-server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyCallupLink } from "@/lib/callup-wa-server";
-import { callupVs, callupWhen } from "@/lib/callup-wa";
-import { hhmm } from "@/lib/matches";
-import type { Reply } from "@/lib/callups";
+import { verifyCallupLink } from "@/lib/convocatorias/callup-wa-server";
+import { callupVs, callupWhen } from "@/lib/convocatorias/callup-wa";
+import { hhmm } from "@/lib/partidos/matches";
+import type { Reply } from "@/lib/convocatorias/callups";
 import { replyFromLink } from "./actions";
 
 export const dynamic = "force-dynamic";

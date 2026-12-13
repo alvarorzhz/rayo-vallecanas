@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Paperclip, Pencil, Shirt, Ticket } from "lucide-react";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fecha, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
 import { Amount } from "@/components/finance/movements-table";
 import { VoidMovementForm } from "@/components/finance/client-forms";
-import { KIND_LABEL, MOVEMENT_SELECT, type MovementRow } from "@/lib/finance";
+import { KIND_LABEL, MOVEMENT_SELECT, type MovementRow } from "@/lib/finanzas/finance";
 import { voidMovement } from "../actions";
 import { PiggyFlash } from "@/components/fx/piggy-flash";
 import { BoardMessage } from "@/components/board-message";

@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { Hero, PageHeader } from "@/components/ui";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { PushSettings } from "@/components/push-settings";
@@ -8,7 +8,7 @@ import { LogOut, Shirt, Vote } from "lucide-react";
 import { signOut } from "@/app/login/actions";
 import { createClient } from "@/lib/supabase/server";
 import { removeAvatar, uploadAvatar } from "./actions";
-import { fetchMyFee } from "@/lib/squad-queries";
+import { fetchMyFee } from "@/lib/plantilla/squad-queries";
 import { MyFeeCard } from "@/components/squad/my-fee";
 import { ChangePassword } from "@/components/change-password";
 import { CalendarSubscribe } from "@/components/calendar-subscribe";

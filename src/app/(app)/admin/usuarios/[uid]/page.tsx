@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requirePerm } from "@/lib/session";
+import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { Avatar } from "@/components/avatar";
@@ -8,7 +8,7 @@ import { RemoveMemberForm, ResetPasswordForm, UserEditForm } from "@/components/
 import { removeMember, resetPassword, setUserAccess, updateUser } from "../actions";
 import { Lock, LockOpen, UserX } from "lucide-react";
 import { FounderBadge } from "@/components/founder-badge";
-import { EDITABLE_MODULES, fetchProfileDefs, profileKey } from "@/lib/roles";
+import { EDITABLE_MODULES, fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
 
 export const metadata = { title: "Usuario" };
 

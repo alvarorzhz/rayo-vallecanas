@@ -5,7 +5,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { admin, as, ok, tag } from "./helpers.ts";
-import { changedFields, recordSummary, type AuditRow } from "../../src/lib/audit.ts";
+import { changedFields, recordSummary, type AuditRow } from "../../src/lib/auditoria/audit.ts";
 
 const last = async (table: string, record: string) =>
   ok(await admin.from("audit_log").select("*").eq("table_name", table).eq("record_id", record).order("id", { ascending: false }).limit(1).single()) as AuditRow;

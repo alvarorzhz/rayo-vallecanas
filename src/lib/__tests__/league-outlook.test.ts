@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { goalState, leagueOutlook, needLabel, remainingByTeam, zones } from "../league-outlook.ts";
+import { goalState, leagueOutlook, needLabel, remainingByTeam, zones } from "../liga/league-outlook.ts";
 
 const row = (pos: number, teamId: string, points: number, zone: string | null = null) => ({
   pos, teamId, name: teamId, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, gd: 0, penalty: 0, points, move: 0,

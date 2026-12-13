@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { cronDenied } from "@/lib/cron";
-import { cronRoute } from "@/lib/cron-log";
+import { cronDenied } from "@/lib/sistema/cron";
+import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { checkNewcomers, discoverLeagues } from "@/lib/league-sync";
-import { announceNextLeague } from "@/lib/league-alerts";
-import { storedLeagueDone } from "@/lib/league-plan";
-import { madridDay } from "@/lib/dates";
-import type { StoredSummary } from "@/lib/league-status";
-import { logDbError } from "@/lib/db-result";
+import { checkNewcomers, discoverLeagues } from "@/lib/liga/league-sync";
+import { announceNextLeague } from "@/lib/liga/league-alerts";
+import { storedLeagueDone } from "@/lib/liga/league-plan";
+import { madridDay } from "@/lib/comun/dates";
+import type { StoredSummary } from "@/lib/liga/league-status";
+import { logDbError } from "@/lib/comun/db-result";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

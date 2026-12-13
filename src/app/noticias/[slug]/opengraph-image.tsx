@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { KIND_LABEL, NEWS_NAME } from "@/lib/news";
-import { loadPublicArticle } from "@/lib/news-public";
+import { KIND_LABEL, NEWS_NAME } from "@/lib/noticias/news";
+import { loadPublicArticle } from "@/lib/noticias/news-public";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };

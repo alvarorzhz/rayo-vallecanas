@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { googleVerification, jsonLdText } from "../site.ts";
+import { googleVerification, jsonLdText } from "../comun/site.ts";
 
 test("jsonLdText no deja cerrar la etiqueta script con un titular", () => {
   const out = jsonLdText({ headline: "Goleada </script><script>alert(1)</script> & más" });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { whistle, WHISTLE } from "../haptics.ts";
+import { whistle, WHISTLE } from "../comun/haptics.ts";
 
 test("silbato: vibra con el patrón corto donde hay navigator.vibrate, y no repite en la misma confirmación", () => {
   const calls: unknown[] = [];

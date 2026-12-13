@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fecha, ultimaConexion } from "@/lib/format";
-import { ACCESS_EVENT_LABEL, ACCESS_EVENT_TONE, madridDayRange } from "@/lib/audit";
+import { fecha, ultimaConexion } from "@/lib/comun/format";
+import { ACCESS_EVENT_LABEL, ACCESS_EVENT_TONE, madridDayRange } from "@/lib/auditoria/audit";
 import { Empty, PageHeader, Stat } from "@/components/ui";
 import { Pager } from "@/components/pager";
 import { AuditTabs } from "@/components/audit/audit-tabs";

@@ -1,12 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
-import { safeNext } from "@/lib/safe-next";
+import { safeNext } from "@/lib/comun/safe-next";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendPush } from "@/lib/push";
-import { siteUrl } from "@/lib/receipt";
-import { logAccess, sessionIdFromToken } from "@/lib/access-log";
+import { sendPush } from "@/lib/push/push";
+import { siteUrl } from "@/lib/loteria/receipt";
+import { logAccess, sessionIdFromToken } from "@/lib/auditoria/access-log";
 
 /** email: el que se escribió, para que no se borre del formulario al fallar (React lo vacía tras cada envío). */
 export type FormState = { error?: string; ok?: string; email?: string } | undefined;

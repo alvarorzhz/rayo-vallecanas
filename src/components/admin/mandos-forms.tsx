@@ -3,7 +3,7 @@ import { useActionState, useState, useTransition } from "react";
 import { Construction, Eye, LogOut, Megaphone, RefreshCw, ToggleRight, TriangleAlert } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { APP_MODULES, type BannerTone } from "@/lib/app-settings";
+import { APP_MODULES, type BannerTone } from "@/lib/sistema/app-settings";
 import {
   closeAllSessions, forceUpdate, saveBanner, saveMaintenance, saveModules, startViewAs, type MandoState,
 } from "@/app/(app)/admin/mandos/actions";

@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
-import { euros } from "@/lib/format";
+import { euros } from "@/lib/comun/format";
 import { askConfirm } from "@/components/confirm-dialog";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;

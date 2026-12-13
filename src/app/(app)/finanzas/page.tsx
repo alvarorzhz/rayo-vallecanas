@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { BarChart3, Handshake, Minus, Plus, Scale, Settings2, List, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
-import { getSession, requirePerm } from "@/lib/session";
+import { getSession, requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { euros, fecha } from "@/lib/format";
+import { euros, fecha } from "@/lib/comun/format";
 import { Empty, Hero, PageHeader } from "@/components/ui";
 import { MovementsTable } from "@/components/finance/movements-table";
-import { MOVEMENT_SELECT, seasonOf, seasonRange, type FinanceSummary, type MovementRow } from "@/lib/finance";
-import { must } from "@/lib/db-result";
+import { MOVEMENT_SELECT, seasonOf, seasonRange, type FinanceSummary, type MovementRow } from "@/lib/finanzas/finance";
+import { must } from "@/lib/comun/db-result";
 
 export const metadata = { title: "Finanzas" };
 

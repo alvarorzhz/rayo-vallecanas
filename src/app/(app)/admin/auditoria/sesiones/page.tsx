@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fecha, ROLE_LABEL, ultimaConexion } from "@/lib/format";
+import { fecha, ROLE_LABEL, ultimaConexion } from "@/lib/comun/format";
 import { Empty, PageHeader } from "@/components/ui";
 import { AuditTabs } from "@/components/audit/audit-tabs";
 import { DeviceLabel } from "@/components/audit/device-label";

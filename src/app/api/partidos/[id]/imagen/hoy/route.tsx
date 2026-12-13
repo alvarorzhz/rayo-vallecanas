@@ -1,13 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchMatch } from "@/lib/match-queries";
-import { byKickoff, hhmm, longDay, outcomeOf, todayMadrid, type MatchRow, type Outcome } from "@/lib/matches";
-import { addDays } from "@/lib/matchday";
-import { fetchMatchWeather, skyOf } from "@/lib/weather";
-import { gapLabel } from "@/lib/standings";
-import { loadAssets, type Format } from "@/lib/result-image";
-import { imageResponse } from "@/lib/image-cache";
-import { drawMatchdayPoster, type Sky } from "@/lib/match-posters";
-import { competitionLabel, mainSponsorLogos, posterDay, posterTeams, within } from "@/lib/poster-sources";
+import { fetchMatch } from "@/lib/partidos/match-queries";
+import { byKickoff, hhmm, longDay, outcomeOf, todayMadrid, type MatchRow, type Outcome } from "@/lib/partidos/matches";
+import { addDays } from "@/lib/partidos/matchday";
+import { fetchMatchWeather, skyOf } from "@/lib/partidos/weather";
+import { gapLabel } from "@/lib/liga/standings";
+import { loadAssets, type Format } from "@/lib/imagenes/result-image";
+import { imageResponse } from "@/lib/imagenes/image-cache";
+import { drawMatchdayPoster, type Sky } from "@/lib/imagenes/match-posters";
+import { competitionLabel, mainSponsorLogos, posterDay, posterTeams, within } from "@/lib/imagenes/poster-sources";
 
 export const runtime = "nodejs";
 
@@ -70,6 +70,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     gap: ranks ? gapLabel(ranks.us, ranks.rival) : null,
     weather: weather && sky ? { temp: Math.round(weather.temp), text: sky.text, kind: skyKind(weather.code) } : null,
   };
-  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/image-cache.ts)
+  // 4.38.3 · Con los mismos datos no se vuelve a dibujar (ver lib/imagenes/image-cache.ts)
   return imageResponse(req, `hoy-${format}`, data, () => drawMatchdayPoster(data, format), "private, max-age=60");
 }

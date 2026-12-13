@@ -1,6 +1,6 @@
 import { BriefcaseMedical, Hand, Package, Shirt, TrafficCone } from "lucide-react";
 import { Ball } from "@/components/squad/ball";
-import type { Condition, MaterialCategory } from "@/lib/material";
+import type { Condition, MaterialCategory } from "@/lib/material/material";
 
 /** Icono de cada tipo de material (el balón es el del club, no el de voleibol de la librería). */
 export function CategoryIcon({ category, size = 22, className = "" }: { category: MaterialCategory; size?: number; className?: string }) {

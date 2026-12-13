@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appsLine, assistsLine, goalsLine, joinNames, pct, rankBy } from "../stats-board.ts";
+import { appsLine, assistsLine, goalsLine, joinNames, pct, rankBy } from "../plantilla/stats-board.ts";
 
 const p = (name: string, n: number, dorsal: number) => ({ name, n, dorsal });
 

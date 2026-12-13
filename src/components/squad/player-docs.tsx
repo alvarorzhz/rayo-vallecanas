@@ -2,9 +2,9 @@
 import { startTransition, useActionState, useRef, useState, useTransition } from "react";
 import { AlertTriangle, FileText, ImageIcon, Trash2, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { shrinkImage } from "@/lib/shrink-image";
-import { fecha } from "@/lib/format";
-import { DOC_KINDS, DOC_KIND_LABEL, DOC_MAX_BYTES, DOC_MIME, DOC_REQUIRED, docExpiry, fileSize, type PlayerDocument } from "@/lib/squad";
+import { shrinkImage } from "@/lib/comun/shrink-image";
+import { fecha } from "@/lib/comun/format";
+import { DOC_KINDS, DOC_KIND_LABEL, DOC_MAX_BYTES, DOC_MIME, DOC_REQUIRED, docExpiry, fileSize, type PlayerDocument } from "@/lib/plantilla/squad";
 import { FormMessage } from "@/components/form-message";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 import { askConfirm } from "@/components/confirm-dialog";

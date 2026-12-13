@@ -1,4 +1,4 @@
-import { cleanCrest } from "@/lib/crest-clean";
+import { cleanCrest } from "@/lib/liga/crest-clean";
 
 /** Lado máximo con el que se hace la vista previa (más no se nota y tarda más en el móvil). */
 const MAX = 512;

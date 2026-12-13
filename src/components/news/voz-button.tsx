@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NEWS_NAME } from "@/lib/news";
+import { NEWS_NAME } from "@/lib/noticias/news";
 
 const SEEN_KEY = "rv-voz-visto";
 const FRESH_MS = 48 * 3_600_000;

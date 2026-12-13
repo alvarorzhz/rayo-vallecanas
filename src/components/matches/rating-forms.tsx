@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { Check, Minus, Plus, X } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
-import { fmtScore, leftToRate, nudge, scoreTone, scoreWord } from "@/lib/ratings";
+import { fmtScore, leftToRate, nudge, scoreTone, scoreWord } from "@/lib/mvp/ratings";
 
 type S = { error?: string; ok?: string } | undefined;
 export type RatePlayer = { id: string; name: string; number: number | null; goalkeeper: boolean; me: boolean };
