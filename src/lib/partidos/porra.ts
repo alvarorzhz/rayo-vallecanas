@@ -1,4 +1,5 @@
 /** La porra del partido: puntos y clasificación. Puro, con pruebas. */
+import { madridToUtc } from "../comun/dates.ts";
 
 export type Prediction = { match_id: string; user_id: string; goals_for: number; goals_against: number };
 export type ScoredMatch = { id: string; status: string; goals_for: number | null; goals_against: number | null };
@@ -49,13 +50,7 @@ export function porraTable(preds: Prediction[], matches: ScoredMatch[]): PorraRo
 export function porraClosesAt(m: { match_date: string; kickoff: string | null }): Date {
   const [y, mo, d] = m.match_date.split("-").map(Number);
   const [h, mi] = (m.kickoff ?? "00:00").split(":").map(Number);
-  // Hora de Madrid → UTC: se prueba con +1 y +2 y se queda la que, vista en Madrid, da la hora buscada
-  for (const off of [1, 2]) {
-    const t = new Date(Date.UTC(y, mo - 1, d, h - off, mi));
-    const local = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
-    if (local === `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`) return t;
-  }
-  return new Date(Date.UTC(y, mo - 1, d, h - 1, mi));
+  return madridToUtc(y, mo, d, h, mi);
 }
 
 export const porraOpen = (m: { status: string; match_date: string; kickoff: string | null }, now = new Date()) =>

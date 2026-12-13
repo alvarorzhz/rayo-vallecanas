@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { madridNow } from "@/lib/comun/dates";
 import { BACKUP_TABLES as TABLES } from "@/lib/sistema/backup-tables";
 import { readTables } from "@/lib/sistema/backup";
 
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
 
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "").replace(/^(\d{8})(\d{4})$/, "$1-$2");
+  const stamp = madridNow().replace(/[-:]/g, "").replace(" ", "-"); // hora de Madrid
   const name = `rayo-vallecanas-copia-${stamp}`;
 
   if (format === "json") {

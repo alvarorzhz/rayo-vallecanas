@@ -130,9 +130,8 @@ export const MVP_REMIND_HOUR = 23;
 /** 4.65.0 · Si la votación se abrió hace menos de esto, no se recuerda (acaba de llegar el aviso de «Vota al MVP»). */
 export const MVP_REMIND_MIN_AGE_HOURS = 3;
 
-const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" });
 /** Hora (0-23) en Madrid. */
-export const madridHour = (at: Date) => Number(hourFmt.format(at));
+export const madridHour = (at: Date) => Number(madridNow(at).slice(11, 13));
 
 /**
  * 4.65.0 · ¿Toca recordar esta votación ahora? Sí si son las 23:xx en Madrid, sigue abierta y cierra

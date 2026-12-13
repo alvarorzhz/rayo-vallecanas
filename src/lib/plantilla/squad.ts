@@ -136,8 +136,9 @@ export const shirtName = (p: Pick<Player, "first_name" | "last_name" | "nickname
 export function ageOf(birth: string | null | undefined, on = new Date()): number | null {
   if (!birth) return null;
   const [y, m, d] = birth.split("-").map(Number);
-  let age = on.getFullYear() - y;
-  if (on.getMonth() + 1 < m || (on.getMonth() + 1 === m && on.getDate() < d)) age--;
+  const [ty, tm, td] = madridDay(on).split("-").map(Number); // el día de hoy en Madrid, no en el servidor
+  let age = ty - y;
+  if (tm < m || (tm === m && td < d)) age--;
   return age;
 }
 

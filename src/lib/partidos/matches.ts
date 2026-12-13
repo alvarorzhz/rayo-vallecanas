@@ -1,4 +1,4 @@
-import { madridDay } from "../comun/dates.ts";
+import { madridDay, madridToUtc } from "../comun/dates.ts";
 /** Fase 4 · Partidos: tipos, etiquetas y utilidades (sin dependencias del servidor). */
 
 export type MatchStatus = "scheduled" | "played" | "postponed" | "cancelled";
@@ -126,12 +126,9 @@ export const hhmm = (t: string | null | undefined) => (t ? t.slice(0, 5) : null)
 
 /** Fecha y hora del partido como instante (hora de Madrid). */
 export function kickoffDate(m: Pick<Match, "match_date" | "kickoff">): Date {
-  const time = m.kickoff ? m.kickoff.slice(0, 5) : "12:00";
-  // Desfase de Madrid ese día (CET +1 / CEST +2)
-  const guess = new Date(`${m.match_date}T${time}:00Z`);
-  const madrid = new Date(guess.toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
-  const utc = new Date(guess.toLocaleString("en-US", { timeZone: "UTC" }));
-  return new Date(guess.getTime() - (madrid.getTime() - utc.getTime()));
+  const [y, mo, d] = m.match_date.split("-").map(Number);
+  const [h, mi] = (m.kickoff ? m.kickoff.slice(0, 5) : "12:00").split(":").map(Number);
+  return madridToUtc(y, mo, d, h, mi);
 }
 
 /** Hoy en Madrid, "2026-11-06". */

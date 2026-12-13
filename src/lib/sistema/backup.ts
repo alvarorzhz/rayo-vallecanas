@@ -2,6 +2,7 @@ import "server-only";
 import { gzipSync } from "node:zlib";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { madridNow } from "@/lib/comun/dates";
 import { BACKUP_SEALED, BACKUP_TABLES } from "@/lib/sistema/backup-tables";
 import { APP_VERSION } from "@/lib/sistema/changelog";
 
@@ -86,7 +87,7 @@ export async function runBackup(): Promise<StoredBackup & { tables: number; rows
   const [tables, files] = await Promise.all([readTables(admin), readFiles(admin)]);
   const at = new Date().toISOString();
   const body = gzipSync(JSON.stringify({ app: "rayo-vallecanas", version: APP_VERSION, created_at: at, tables, files }));
-  const stamp = at.slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+  const stamp = madridNow(new Date(at)).replace(/[-:]/g, "").replace(" ", "-"); // hora de Madrid
   const name = `rayo-vallecanas-copia-${stamp}.json.gz`;
   let where: StoredBackup["where"] = "supabase";
   let blobError = "";

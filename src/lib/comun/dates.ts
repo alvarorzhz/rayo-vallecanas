@@ -31,3 +31,10 @@ export function madridNow(at: Date = new Date()) {
   );
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }
+
+/**
+ * 4.65.3 · Formateador de textos en hora de Madrid (`es-ES` por defecto), para enseñar fechas y horas en pantalla:
+ * `madridFormat({ day: "numeric", month: "short" }).format(fecha)`. Los cálculos van con madridDay / madridNow.
+ */
+export const madridFormat = (opts: Intl.DateTimeFormatOptions, locale = "es-ES") =>
+  new Intl.DateTimeFormat(locale, { ...opts, timeZone: CLUB_TZ });
