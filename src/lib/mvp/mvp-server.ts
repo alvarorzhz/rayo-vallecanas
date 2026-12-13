@@ -5,15 +5,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
 import { type MatchRow } from "@/lib/partidos/matches";
 import { shirtName, type Player } from "@/lib/squad";
-import { votesLabel, type MvpBoard } from "@/lib/mvp";
-import type { RatingBoard } from "@/lib/ratings";
+import { votesLabel, type MvpBoard } from "@/lib/mvp/mvp";
+import type { RatingBoard } from "@/lib/mvp/ratings";
 
 type DB = Awaited<ReturnType<typeof createClient>> | ReturnType<typeof createAdminClient>;
 
 type FinishResult = { just_closed: boolean; winner_id?: string | null; votes?: number; tie?: boolean };
 
-export { scoreLine, activeUsers } from "@/lib/mvp-remind";
-import { scoreLine, activeUsers } from "@/lib/mvp-remind";
+export { scoreLine, activeUsers } from "@/lib/mvp/mvp-remind";
+import { scoreLine, activeUsers } from "@/lib/mvp/mvp-remind";
 
 /**
  * Tablero de la votación de un partido. Si ya pasó la hora de cierre y nadie ha hecho

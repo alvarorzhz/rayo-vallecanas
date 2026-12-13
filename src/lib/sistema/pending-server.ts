@@ -6,7 +6,7 @@ import { fetchPorra } from "@/lib/partidos/porra-queries";
 import { porraOpen } from "@/lib/partidos/porra";
 import { fetchMyPendingInterviews } from "@/lib/news-queries";
 import type { Poll } from "@/lib/polls";
-import type { MvpBoard } from "@/lib/mvp";
+import type { MvpBoard } from "@/lib/mvp/mvp";
 import { pendingTargets } from "@/lib/sistema/pending";
 
 /**

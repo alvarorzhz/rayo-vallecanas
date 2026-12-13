@@ -3,14 +3,14 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMatch } from "@/lib/partidos/match-queries";
-import { activeUsers, announceMvpOpen, finishMvp, scoreLine } from "@/lib/mvp-server";
+import { activeUsers, announceMvpOpen, finishMvp, scoreLine } from "@/lib/mvp/mvp-server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp";
+import { checkMvpClose, mvpClosesAt, untilLabel } from "@/lib/mvp/mvp";
 import { closesAt } from "@/lib/polls";
 import { sendPush } from "@/lib/push/push";
 import { fecha } from "@/lib/comun/format";
 import { shirtName, type Player } from "@/lib/squad";
-import { validScore } from "@/lib/ratings";
+import { validScore } from "@/lib/mvp/ratings";
 
 export type MvpState = { error?: string; ok?: string } | undefined;
 

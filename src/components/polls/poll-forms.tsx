@@ -6,7 +6,7 @@ import { FormMessage } from "@/components/form-message";
 import { whistle } from "@/lib/comun/haptics";
 import { SubmitButton } from "@/components/submit-button";
 import { DURATIONS, MAX_OPTIONS } from "@/lib/polls";
-import { madridInput } from "@/lib/mvp";
+import { madridInput } from "@/lib/mvp/mvp";
 import { fecha } from "@/lib/comun/format";
 import { UntilForm, type Until } from "@/components/until-form";
 import { askConfirm } from "@/components/confirm-dialog";

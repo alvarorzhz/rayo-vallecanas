@@ -4,7 +4,7 @@ import { MvpGala } from "@/components/matches/mvp-gala";
 import { MvpChoices, MvpSuperPanel, OpenMvpButton, type MvpChoice } from "@/components/matches/mvp-forms";
 import { closeMvpNow, openMvp, pickMvp, reopenMvp, replayMvpGala, setMvpClose, voteMvp } from "@/app/(app)/partidos/mvp-actions";
 import { lineOf, shirtName } from "@/lib/squad";
-import { closeShortcuts, madridInput, mvpClosesAt, mvpStage, ranking, votesLabel, type MvpBoard } from "@/lib/mvp";
+import { closeShortcuts, madridInput, mvpClosesAt, mvpStage, ranking, votesLabel, type MvpBoard } from "@/lib/mvp/mvp";
 import { timeLeft } from "@/lib/polls";
 import { fecha } from "@/lib/comun/format";
 import type { MatchRow } from "@/lib/partidos/matches";

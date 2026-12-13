@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/sistema/cron";
 import { cronRoute } from "@/lib/sistema/cron-log";
-import { remindMvpVoters } from "@/lib/mvp-remind";
+import { remindMvpVoters } from "@/lib/mvp/mvp-remind";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;

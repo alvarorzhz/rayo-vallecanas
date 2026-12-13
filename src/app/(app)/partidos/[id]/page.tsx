@@ -5,8 +5,8 @@ import { MapPin, Pencil, Radio, Settings2, StickyNote, Swords } from "lucide-rea
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchCallups, fetchMatch, fetchMyPlayerId, fetchReport, fetchReportPool } from "@/lib/partidos/match-queries";
-import { fetchMvpBoard, fetchRatingBoard } from "@/lib/mvp-server";
-import { galaFresh } from "@/lib/mvp";
+import { fetchMvpBoard, fetchRatingBoard } from "@/lib/mvp/mvp-server";
+import { galaFresh } from "@/lib/mvp/mvp";
 import { fetchRosterEntry } from "@/lib/squad-queries";
 import {
   COMPETITION_LABEL, MATCH_STATUS_LABEL, hhmm, longDay, mapsLink, record, todayMadrid,

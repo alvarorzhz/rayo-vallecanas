@@ -10,7 +10,7 @@ import { OVER_TITLE, PHASE_TITLE, matchOverAt, type MatchdayPhase } from "@/lib/
 import { tally, type CallupRow } from "@/lib/convocatorias/callups";
 import { lineOf, shirtName, type Player } from "@/lib/squad";
 import type { ReportView } from "@/lib/partidos/reports";
-import type { MvpBoard } from "@/lib/mvp";
+import type { MvpBoard } from "@/lib/mvp/mvp";
 import { MvpGala } from "@/components/matches/mvp-gala";
 import type { GalaInfo } from "@/components/matches/mvp-section";
 import { timeLeft } from "@/lib/polls";

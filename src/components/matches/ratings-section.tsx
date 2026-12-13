@@ -3,9 +3,9 @@ import { Jersey } from "@/components/squad/jersey";
 import { RatingPad, ScorePill, type RatePlayer } from "@/components/matches/rating-forms";
 import { rateMatchPlayer } from "@/app/(app)/partidos/mvp-actions";
 import { lineOf, shirtName, type Line } from "@/lib/squad";
-import { MIN_RATERS, TOP_VISIBLE, fmtScore, ratingRanking, ratingsLabel, type RatingBoard } from "@/lib/ratings";
+import { MIN_RATERS, TOP_VISIBLE, fmtScore, ratingRanking, ratingsLabel, type RatingBoard } from "@/lib/mvp/ratings";
 import { timeLeft } from "@/lib/polls";
-import type { MvpBoard } from "@/lib/mvp";
+import type { MvpBoard } from "@/lib/mvp/mvp";
 import type { MatchRow } from "@/lib/partidos/matches";
 import type { ReportPlayer } from "@/lib/partidos/reports";
 

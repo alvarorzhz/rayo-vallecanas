@@ -8,7 +8,7 @@ import { form, outcomeOf, record, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf, ratio, seasonFromSlug, seasonSlug, shirtName, sortRoster, type Membership, type Player } from "@/lib/squad";
 import { getLeagueTableQuick } from "@/lib/league-table";
 import { perGame } from "@/lib/standings";
-import { fmtScore, seasonRatingPool, type SeasonRating } from "@/lib/ratings";
+import { fmtScore, seasonRatingPool, type SeasonRating } from "@/lib/mvp/ratings";
 import { appsLine, assistsLine, goalsLine, joinNames, pct, plural, rankBy, type Ranked } from "@/lib/stats-board";
 import { Empty, PageHeader } from "@/components/ui";
 import { Jersey } from "@/components/squad/jersey";

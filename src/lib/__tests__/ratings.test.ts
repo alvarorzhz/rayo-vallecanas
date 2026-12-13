@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fmtScore, leftToRate, nudge, ratingRanking, scoreTone, seasonRatingPool, validScore } from "../ratings.ts";
+import { fmtScore, leftToRate, nudge, ratingRanking, scoreTone, seasonRatingPool, validScore } from "../mvp/ratings.ts";
 
 test("las notas van del 1 al 10 de medio en medio punto", () => {
   for (const ok of [1, 1.5, 6.5, 10]) assert.equal(validScore(ok), true, String(ok));

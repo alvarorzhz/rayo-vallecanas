@@ -3,7 +3,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/finance";
 import { fetchRoster } from "@/lib/squad-queries";
 import { lineOf, shirtName } from "@/lib/squad";
-import { seasonRatingPool, type SeasonRating } from "@/lib/ratings";
+import { seasonRatingPool, type SeasonRating } from "@/lib/mvp/ratings";
 import { teamSummary } from "@/lib/season-summary";
 import { fetchSummaryData, resolveScope, scopeSlug } from "@/lib/season-summary-queries";
 import { wrappedSlides, type SeasonRatingOf } from "@/lib/wrapped";

@@ -3,7 +3,7 @@ import { Avatar } from "@/components/avatar";
 import { ChoiceButtons, PollAdminActions, PollSuperPanel, VoteButtons, type SuperVote } from "@/components/polls/poll-forms";
 import { LiveRefresh } from "@/components/polls/live-refresh";
 import { closePoll, deletePoll, remindPoll, removePollVote, setPollCloseAt, setPollLive, votePoll, votePollChoice } from "@/app/(app)/votaciones/actions";
-import { closeShortcuts, madridInput } from "@/lib/mvp";
+import { closeShortcuts, madridInput } from "@/lib/mvp/mvp";
 import { AUDIENCE_LABEL, OUTCOME_LABEL, ago, choiceLabel, optionOutcome, optionResults, results, timeLeft, type Poll } from "@/lib/polls";
 import { fecha } from "@/lib/comun/format";
 

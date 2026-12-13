@@ -10,8 +10,8 @@ import { sendPush } from "@/lib/push/push";
 import { fetchSheet } from "@/lib/league-sync";
 import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
 import { shirtName, type Player } from "@/lib/squad";
-import { activeUsers, announceMvpOpen } from "@/lib/mvp-server";
-import { mvpClosesAt, untilLabel } from "@/lib/mvp";
+import { activeUsers, announceMvpOpen } from "@/lib/mvp/mvp-server";
+import { mvpClosesAt, untilLabel } from "@/lib/mvp/mvp";
 import { emptyApp, type DraftApp, type ReportDraft } from "@/lib/partidos/reports";
 
 export type ReportState = { error?: string; ok?: string } | undefined;

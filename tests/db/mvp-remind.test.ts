@@ -5,8 +5,8 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { admin, ok, PEOPLE } from "./helpers.ts";
-import { remindMvpVoters } from "@/lib/mvp-remind";
-import { mvpRemindTag } from "@/lib/mvp";
+import { remindMvpVoters } from "@/lib/mvp/mvp-remind";
+import { mvpRemindTag } from "@/lib/mvp/mvp";
 
 const people: Record<string, string> = {};
 let matchId = "";

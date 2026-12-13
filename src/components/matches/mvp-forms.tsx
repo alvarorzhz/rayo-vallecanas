@@ -5,7 +5,7 @@ import { Clapperboard, Clock, Lock, LockOpen, Sparkles, Star, Vote } from "lucid
 import { Jersey } from "@/components/squad/jersey";
 import { FormMessage } from "@/components/form-message";
 import { whistle } from "@/lib/comun/haptics";
-import { madridInput } from "@/lib/mvp";
+import { madridInput } from "@/lib/mvp/mvp";
 import { Notify, UntilForm, type Until } from "@/components/until-form";
 import { fecha } from "@/lib/comun/format";
 import { askConfirm } from "@/components/confirm-dialog";
