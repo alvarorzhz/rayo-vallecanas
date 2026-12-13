@@ -14,7 +14,7 @@ import {
 import { OutcomeDot } from "@/components/matches/match-bits";
 import { shortDay, type MatchRow } from "@/lib/partidos/matches";
 import type { Appearance } from "@/lib/partidos/reports";
-import { REPLY_LABEL, REPLY_TONE, callupRecord, type Callup } from "@/lib/callups";
+import { REPLY_LABEL, REPLY_TONE, callupRecord, type Callup } from "@/lib/convocatorias/callups";
 import { Avatar } from "@/components/avatar";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { Jersey } from "@/components/squad/jersey";

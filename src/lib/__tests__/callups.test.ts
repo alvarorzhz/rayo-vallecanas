@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callupClosed, callupRecord, callupVsReport, isFormation, slotsOf, sortCallups, tally, FORMATIONS, type Reply } from "../callups.ts";
+import { callupClosed, callupRecord, callupVsReport, isFormation, slotsOf, sortCallups, tally, FORMATIONS, type Reply } from "../convocatorias/callups.ts";
 import type { Player } from "../squad.ts";
 
 test("cada dibujo de fútbol 7 tiene portero y seis jugadores de campo", () => {

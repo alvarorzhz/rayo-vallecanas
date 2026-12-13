@@ -4,7 +4,7 @@
  * con un parte que sabe si mañana hay partido, si estás convocado o si anoche marcaste.
  * Aquí solo va lo puro (horas y frases), para poder probarlo sin navegador.
  */
-import type { Reply } from "./callups.ts";
+import type { Reply } from "./convocatorias/callups.ts";
 
 // 4.46.2 · La hora y «¿es de madrugada?» viven en madrugada-reloj.ts: el navegador las usa en todas las pantallas
 // (gorro del escudo) y así no se lleva los textos del parte, que solo se descargan de madrugada.

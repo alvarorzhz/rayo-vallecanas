@@ -73,7 +73,7 @@ flowchart LR
 
 Los botones «Voy / No voy» de una convocatoria y «Sí / No» de una votación llevan un **token firmado** (HMAC con una clave guardada en `app_secrets`). La ruta `/api/convocatoria/responder` o `/api/votacion/responder` comprueba el token y responde en nombre de esa persona con la clave de servicio. Código: `src/lib/push/signed-token.ts`.
 
-Desde 4.60.0 el gestor puede mandar la convocatoria por WhatsApp, uno a uno (botón en la convocatoria, sin API de Meta: se abre su propio WhatsApp con el texto escrito). Cada mensaje lleva un enlace personal `/convocatoria/<token>` (uso `callup_wa`, firmado para el partido y la **ficha** del jugador, así que vale también sin cuenta). Abrir la página no cambia nada; al pulsar Voy / Duda / No voy, `replyFromLink` guarda con la clave de servicio. Se puede cambiar la respuesta mientras la convocatoria siga abierta. Código: `src/lib/callup-wa.ts`, `src/lib/callup-wa-server.ts`, `src/app/convocatoria/[token]/`.
+Desde 4.60.0 el gestor puede mandar la convocatoria por WhatsApp, uno a uno (botón en la convocatoria, sin API de Meta: se abre su propio WhatsApp con el texto escrito). Cada mensaje lleva un enlace personal `/convocatoria/<token>` (uso `callup_wa`, firmado para el partido y la **ficha** del jugador, así que vale también sin cuenta). Abrir la página no cambia nada; al pulsar Voy / Duda / No voy, `replyFromLink` guarda con la clave de servicio. Se puede cambiar la respuesta mientras la convocatoria siga abierta. Código: `src/lib/convocatorias/callup-wa.ts`, `src/lib/convocatorias/callup-wa-server.ts`, `src/app/convocatoria/[token]/`.
 
 ### Calendario de partidos (4.32.4)
 

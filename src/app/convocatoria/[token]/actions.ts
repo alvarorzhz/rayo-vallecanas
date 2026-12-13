@@ -1,9 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyCallupLink } from "@/lib/callup-wa-server";
+import { verifyCallupLink } from "@/lib/convocatorias/callup-wa-server";
 import type { CallupState } from "@/app/(app)/partidos/callup-actions";
-import type { Reply } from "@/lib/callups";
+import type { Reply } from "@/lib/convocatorias/callups";
 
 /**
  * 4.60.0 · Contestar a la convocatoria desde el enlace del WhatsApp, sin sesión. Repite las comprobaciones de

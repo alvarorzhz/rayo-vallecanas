@@ -4,8 +4,8 @@
  * El mensaje lleva un enlace personal para contestar Voy / Duda / No voy sin entrar en la app.
  * Sin API de Meta: sale del WhatsApp del gestor y no cuesta nada.
  */
-import { phoneE164 } from "./comun/format.ts";
-import { CLUB_NAME, hhmm, longDay, type MatchRow } from "./partidos/matches.ts";
+import { phoneE164 } from "../comun/format.ts";
+import { CLUB_NAME, hhmm, longDay, type MatchRow } from "../partidos/matches.ts";
 
 type M = Pick<MatchRow, "is_home" | "match_date" | "kickoff" | "meet_time" | "meet_place" | "venue"> & { rival: { name: string } };
 

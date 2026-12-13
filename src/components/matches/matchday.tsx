@@ -7,7 +7,7 @@ import {
   type MatchRow,
 } from "@/lib/partidos/matches";
 import { OVER_TITLE, PHASE_TITLE, matchOverAt, type MatchdayPhase } from "@/lib/partidos/matchday";
-import { tally, type CallupRow } from "@/lib/callups";
+import { tally, type CallupRow } from "@/lib/convocatorias/callups";
 import { lineOf, shirtName, type Player } from "@/lib/squad";
 import type { ReportView } from "@/lib/partidos/reports";
 import type { MvpBoard } from "@/lib/mvp";

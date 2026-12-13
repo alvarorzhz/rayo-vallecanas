@@ -27,7 +27,7 @@ import { RatingsSection } from "@/components/matches/ratings-section";
 import { PorraSection } from "@/components/matches/porra";
 import { CallupHistory } from "@/components/matches/callup-history";
 import { ShareImages } from "@/components/matches/share-images";
-import { callupClosed } from "@/lib/callups";
+import { callupClosed } from "@/lib/convocatorias/callups";
 import { seasonOf } from "@/lib/finance";
 import { getForecastQuick, getStandings } from "@/lib/league-table";
 import { matchRanks, rivalRow } from "@/lib/standings";

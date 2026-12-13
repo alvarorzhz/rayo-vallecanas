@@ -4,7 +4,7 @@ import { appSecret } from "@/lib/comun/app-secret";
 import { readToken, signToken } from "@/lib/push/signed-token";
 import { tokenRevoked } from "@/lib/push/token-guard";
 import { SITE_URL } from "@/lib/comun/site";
-import { callupLinkExpiry } from "@/lib/callup-wa";
+import { callupLinkExpiry } from "@/lib/convocatorias/callup-wa";
 
 /**
  * 4.60.0 · Enlace personal del WhatsApp de la convocatoria: /convocatoria/<token>.

@@ -3,7 +3,7 @@ import { cronDenied } from "@/lib/sistema/cron";
 import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
-import { replyButtons, usersOfPlayers } from "@/lib/callup-push";
+import { replyButtons, usersOfPlayers } from "@/lib/convocatorias/callup-push";
 import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
 import { sponsorReminders } from "@/lib/sponsor-alerts";
 import { birthdayPushes } from "@/lib/birthday-push";

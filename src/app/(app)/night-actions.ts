@@ -4,7 +4,7 @@ import { getSession } from "@/lib/sistema/session";
 import { madridDay } from "@/lib/comun/dates";
 import { addDays } from "@/lib/partidos/matchday";
 import type { NightCtx } from "@/lib/madrugada";
-import type { Reply } from "@/lib/callups";
+import type { Reply } from "@/lib/convocatorias/callups";
 
 type Row = {
   id: string; match_date: string; kickoff: string | null; meet_time: string | null; status: string;

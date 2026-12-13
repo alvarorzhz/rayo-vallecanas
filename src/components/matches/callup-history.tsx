@@ -6,7 +6,7 @@ import { MeetLine } from "@/components/matches/callup-section";
 import {
   ATTENDANCE_LABEL, ATTENDANCE_TONE, REPLY_LABEL, REPLY_TONE, callupVsReport, tally,
   type CallupRow, type Reply,
-} from "@/lib/callups";
+} from "@/lib/convocatorias/callups";
 import { fecha } from "@/lib/comun/format";
 import type { MatchRow } from "@/lib/partidos/matches";
 import type { ReportView } from "@/lib/partidos/reports";

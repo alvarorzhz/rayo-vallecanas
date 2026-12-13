@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callupLinkExpiry, callupWaText, waSendUrl } from "../callup-wa.ts";
+import { callupLinkExpiry, callupWaText, waSendUrl } from "../convocatorias/callup-wa.ts";
 
 const m = {
   is_home: true, match_date: "2026-12-13", kickoff: "10:00:00", meet_time: "09:15:00", meet_place: "la puerta del campo",

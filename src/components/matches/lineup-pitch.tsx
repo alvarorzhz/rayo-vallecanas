@@ -1,6 +1,6 @@
 import { Jersey } from "@/components/squad/jersey";
 import { shirtName, type Player } from "@/lib/squad";
-import { slotsOf } from "@/lib/callups";
+import { slotsOf } from "@/lib/convocatorias/callups";
 
 type Placed = { player: Pick<Player, "first_name" | "last_name" | "nickname">; number: number | null } | null;
 
