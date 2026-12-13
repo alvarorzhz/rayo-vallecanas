@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import { euros, fecha } from "@/lib/comun/format";
 import { Progress } from "@/components/ui";
 import type { Campaign, Summary } from "@/lib/loteria/types";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { fetchRoster, fetchRosterEntry } from "@/lib/plantilla/squad-queries";
 import { form } from "@/lib/partidos/matches";
 import { lineOf, shirtName } from "@/lib/plantilla/squad";

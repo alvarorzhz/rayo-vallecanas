@@ -8,3 +8,6 @@ const dayFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: CLUB_TZ });
 
 /** Día de Madrid (AAAA-MM-DD) de un instante; sin argumento, hoy. */
 export const madridDay = (at: Date = new Date()): string => dayFmt.format(at);
+
+/** Fecha de hoy en Madrid, en formato AAAA-MM-DD. */
+export const today = () => madridDay();

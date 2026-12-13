@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";
 import { fetchGoalsBoard } from "@/lib/temporada/season-goals-server";
 import { PageHeader } from "@/components/ui";

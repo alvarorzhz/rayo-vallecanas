@@ -1,7 +1,7 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { COMPETITION_LABEL, form, hhmm, longDay, outcomeOf, relativeDay, shortDay, type MatchRow } from "@/lib/partidos/matches";
 import { fetchCallups, fetchMatch, fetchMatchday, fetchReport } from "@/lib/partidos/match-queries";
 import { getStandings } from "@/lib/liga/league-table";

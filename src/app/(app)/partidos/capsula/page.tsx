@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Lock, PartyPopper, Settings } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { fecha, fechaLarga } from "@/lib/comun/format";
 import { madridDay } from "@/lib/comun/dates";
 import { nextSeason, seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";

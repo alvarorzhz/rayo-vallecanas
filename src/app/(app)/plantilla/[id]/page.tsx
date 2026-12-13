@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Camera, ClipboardList, Cross, FolderLock, Mail, Pencil, Phone, Plane, ShieldAlert, Shirt, Unlink, UserCheck, Wallet } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { fetchFees } from "@/lib/plantilla/squad-queries";
 import {

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { madridDay } from "../comun/dates.ts";
-import { kindFromSlug, seasonOf, seasonRange } from "../finanzas/finance.ts";
+import { kindFromSlug } from "../finanzas/finance.ts";
+import { seasonOf, seasonRange } from "../comun/season.ts";
 
 test("el día de Madrid cambia a medianoche de Madrid, no de UTC", () => {
   assert.equal(madridDay(new Date("2026-11-14T22:59:00Z")), "2026-11-14");

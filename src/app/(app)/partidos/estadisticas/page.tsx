@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Award, Flame, Footprints, Hand, Shirt, Star, Target, Trophy } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { fetchMatchSeasons } from "@/lib/partidos/match-queries";
 import { form, outcomeOf, record, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf, ratio, seasonFromSlug, seasonSlug, shirtName, sortRoster, type Membership, type Player } from "@/lib/plantilla/squad";

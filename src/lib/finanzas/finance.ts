@@ -1,4 +1,3 @@
-import { madridDay } from "../comun/dates.ts";
 export type FinanceKind = "income" | "expense";
 
 export type Category = { id: string; kind: FinanceKind; name: string; sort: number; active: boolean };
@@ -45,25 +44,6 @@ export type FinanceSummary = {
 export const KIND_LABEL: Record<FinanceKind, string> = { income: "Ingreso", expense: "Gasto" };
 export const KIND_SLUG: Record<FinanceKind, string> = { income: "ingreso", expense: "gasto" };
 export const kindFromSlug = (s?: string | null): FinanceKind | null => (s === "ingreso" ? "income" : s === "gasto" ? "expense" : null);
-
-/** Temporada deportiva (septiembre a agosto) de una fecha: "2026/27". Igual que finance_season() en la BD. */
-export function seasonOf(d: string | Date = new Date()): string {
-  const iso = typeof d === "string" ? d : madridDay(d);
-  const [y, m] = iso.split("-").map(Number);
-  const start = m >= 9 ? y : y - 1;
-  return `${start}/${String((start + 1) % 100).padStart(2, "0")}`;
-}
-
-/** "2026/27" -> { from: "2026-09-01", to: "2027-08-31" } */
-export function seasonRange(season: string): { from: string; to: string } | null {
-  const m = season.match(/^(\d{4})\/\d{2}$/);
-  if (!m) return null;
-  const y = Number(m[1]);
-  return { from: `${y}-09-01`, to: `${y + 1}-08-31` };
-}
-
-/** Fecha de hoy en Madrid, en formato AAAA-MM-DD. */
-export const today = () => madridDay();
 
 export const MOVEMENT_SELECT = "*, category:finance_categories(name), author:profiles!finance_movements_created_by_fkey(full_name)";
 

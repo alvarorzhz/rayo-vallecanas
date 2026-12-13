@@ -5,7 +5,7 @@ import { getCompetitionStandings } from "@/lib/liga/league-table";
 import { competitionShort } from "@/lib/temporada/season-summary-queries";
 import { goalState } from "@/lib/liga/league-outlook";
 import { goalProgress, goalTitle, type GoalFacts, type GoalProgress, type SeasonGoal } from "@/lib/temporada/season-goals";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { sendPush } from "@/lib/push/push";
 
 type DB = Awaited<ReturnType<typeof createClient>> | ReturnType<typeof createAdminClient>;

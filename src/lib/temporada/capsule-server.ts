@@ -1,7 +1,7 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { seasonOf } from "@/lib/finanzas/finance";
+import { seasonOf } from "@/lib/comun/season";
 import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { porraNames } from "@/lib/partidos/porra-queries";
 import { getCompetitionStandings, getStandings } from "@/lib/liga/league-table";
