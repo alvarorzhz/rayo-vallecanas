@@ -16,6 +16,9 @@ import { PressDesk } from "@/components/news/press-desk";
 import { readCues, splitSentences } from "@/lib/noticias/president";
 import { reactNews, removePress, savePressText, setNewsPublic, voicePress, writePress } from "../actions";
 import { BoardMessage } from "@/components/board-message";
+import { MarkNewsRead } from "@/components/news/mark-read";
+import { ReadersPanel } from "@/components/news/readers-panel";
+import { readersSummary, type Member, type NewsRead } from "@/lib/noticias/news-reads";
 
 // Escribir la rueda de prensa y ponerle voz llama a Gemini dos veces: hasta un minuto
 export const maxDuration = 180; // 4.64.3 · la voz de Don Rayo puede tardar hasta ~2,5 min
@@ -34,7 +37,8 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
   if (!a) notFound();
   const canEdit = s.can("news", "update") || (s.can("news", "create") && a.created_by === s.user.id);
   const isSuper = s.profile.role === "superadmin";
-  const [sheet, facts, more, reacts] = await Promise.all([
+  const showReaders = isSuper && a.status === "published";
+  const [sheet, facts, more, reacts, readers] = await Promise.all([
     a.match_id && (a.kind === "cronica" || a.kind === "previa") ? fetchMatchSheet(supabase, a.match_id, { standings: a.kind === "previa" }) : Promise.resolve(null),
     a.kind === "entrevista" && a.player_id ? fetchPlayerFacts(supabase, a.player_id) : Promise.resolve(null),
     fetchPublished(supabase, { limit: 4 }),
@@ -42,6 +46,13 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
       ? supabase.from("news_reactions").select("emoji, user_id, profile:profiles(full_name)").eq("article_id", a.id)
           .returns<{ emoji: string; user_id: string; profile: { full_name: string } | null }[]>().then((r) => r.data ?? [])
       : Promise.resolve([]),
+    // 4.68.0 · Quién lo ha leído (solo superadministrador; null si falta el SQL)
+    showReaders
+      ? Promise.all([
+          supabase.from("news_reads").select("user_id, first_read_at").eq("article_id", a.id).returns<NewsRead[]>(),
+          supabase.from("member_directory").select("id, full_name, active").returns<Member[]>(),
+        ]).then(([r, m]) => (r.error || m.error ? null : readersSummary(r.data ?? [], m.data ?? [])))
+      : Promise.resolve(null),
   ]);
   const tally = tallyReactions(reacts.map((r) => ({ emoji: r.emoji, user_id: r.user_id, name: r.profile?.full_name?.split(" ")[0] ?? null })), s.user.id);
   // Don Rayo: solo en crónicas de un partido jugado
@@ -66,11 +77,13 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
 
   return (
     <>
+      {a.status === "published" && <MarkNewsRead id={a.id} />}
       {canEdit && <ForgetLocalDraft a={{ id: a.id, kind: a.kind, title: a.title, body: a.body, player_id: a.player_id, updated_at: a.updated_at }} />}
       <ArticleView a={a} sheet={sheet} player={player} others={more.filter((x) => x.id !== a.id).slice(0, 3)} home="/la-voz" hrefOf={(x) => `/la-voz/${x.id}`}
         notice={
           <>
             {sp.publicada && <BoardMessage className="mt-3">¡Publicada! Ya está en la portada de {NEWS_NAME}.</BoardMessage>}
+            {showReaders && <ReadersPanel s={readers} />}
             {a.status === "draft" && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 ring-1 ring-amber-600/20">Borrador: solo lo ve la redacción.</p>}
           </>
         }
