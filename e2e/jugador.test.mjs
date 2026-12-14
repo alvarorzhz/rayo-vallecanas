@@ -1,0 +1,136 @@
+// Lo que hace un jugador: lo que no puede ver, la convocatoria, el MVP y las notas, y las votaciones.
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { BASE, PEOPLE, dismissOverlays, eventually, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser, visit } from "./helpers.mjs";
+
+withBrowser();
+
+describe("jugador", () => {
+  let s;
+  before(async () => { s = await signIn("dani@rayo.test"); });
+  after(async () => { await s?.ctx.close(); });
+
+  test("no tiene Finanzas ni Gestión en el menú", async () => {
+    await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const labels = (await s.page.locator('nav[aria-label="Menú principal"]:visible a').allInnerTexts()).map((l) => l.trim());
+    assert.ok(labels.includes("Partidos") && labels.includes("Plantilla"), `menú: ${labels}`);
+    assert.ok(!labels.includes("Finanzas") && !labels.includes("Gestión"), `menú: ${labels}`);
+  });
+
+  for (const path of ["/finanzas", "/finanzas/movimientos", "/admin/usuarios", "/admin/auditoria", "/admin/uso", "/finanzas/patrocinadores", "/admin/material", "/plantilla/cuotas"]) {
+    test(`no puede entrar en ${path} aunque escriba la dirección`, async () => {
+      await s.page.goto(BASE + path, { waitUntil: "networkidle" });
+      assert.notEqual(new URL(s.page.url()).pathname, path, `${path} se ha abierto para un jugador`);
+    });
+  }
+
+  for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, () => visit(s, path));
+
+  test("contesta «Voy» a la convocatoria desde Inicio y queda apuntado", async () => {
+    await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const voy = s.page.getByRole("button", { name: /^\W*Voy$/i }).first();
+    assert.ok(await voy.isVisible(), "no sale la tarjeta de la convocatoria");
+    await voy.click();
+    await s.page.waitForLoadState("networkidle");
+    await s.page.reload({ waitUntil: "networkidle" });
+    // 4.44.0 · Contestada, sale de «Te toca» y queda en la línea de lo ya contestado
+    const done = s.page.getByRole("link", { name: /Has dicho\s*Voy/i }).first();
+    assert.ok(await done.isVisible(), "la respuesta «Voy» no se ha guardado");
+  });
+});
+
+describe("jugador · contesta, vota y puntúa", () => {
+  const db = serviceDb();
+  const skip = !db && "sin Supabase local";
+  let s, ids, dani, javi;
+  const cleanup = [];
+  before(async () => {
+    s = await signIn(PEOPLE.dani);
+    if (!db) return;
+    ids = await profileIds(db, [PEOPLE.superadmin, PEOPLE.gestor, PEOPLE.dani, PEOPLE.javi]);
+    const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
+    dani = players.find((p) => p.nickname === "Dani").id;
+    javi = players.find((p) => p.nickname === "Javi").id;
+  });
+  after(async () => {
+    for (const f of cleanup.reverse()) await Promise.resolve(f()).catch(() => {});
+    await s?.ctx.close();
+  });
+
+  test("contesta «No voy» con un comentario desde el partido", { skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(6), status: "scheduled", callup_published_at: new Date().toISOString() });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    await db.from("match_callups").insert([{ match_id: m.id, player_id: dani }, { match_id: m.id, player_id: javi }]);
+
+    await s.page.goto(`${BASE}/partidos/${m.id}`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    const box = s.page.getByRole("group", { name: "¿Vas al partido?" });
+    await s.page.fill("#reply-note", "Estoy de boda (prueba)");
+    await box.getByRole("button", { name: /No voy/ }).click();
+    await s.page.getByText("Anotado. ¡Otra vez será!").waitFor({ timeout: 15_000 });
+    const { data: row } = await db.from("match_callups").select("reply, reply_note").eq("match_id", m.id).eq("player_id", dani).single();
+    assert.deepEqual(row, { reply: "no", reply_note: "Estoy de boda (prueba)" });
+    await s.page.reload({ waitUntil: "networkidle" });
+    assert.ok(await s.page.getByText("Tu respuesta: no va").isVisible(), "la respuesta no se queda guardada al volver");
+    assert.ok(await s.page.getByText("«Estoy de boda (prueba)»").isVisible(), "el comentario no sale en la lista");
+    noJsErrors(s);
+  });
+
+  test("vota al MVP y pone notas a los compañeros, pero no a sí mismo", { skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 1, goals_against: 0, report_saved_at: new Date().toISOString() });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: roster } = await db.from("squad_members_full").select("player_id").eq("season", m.season).not("player_id", "in", `(${dani},${javi})`).limit(1);
+    const third = roster[0].player_id;
+    const candidates = [dani, javi, third];
+    await db.from("match_appearances").insert(candidates.map((p) => ({ match_id: m.id, player_id: p, started: true })));
+    const { error } = await db.from("mvp_polls").insert({ match_id: m.id, candidates, closes_at: new Date(Date.now() + 6 * 3600_000).toISOString() });
+    assert.ifError(error);
+
+    await s.page.goto(`${BASE}/partidos/${m.id}`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    const vote = s.page.getByRole("radiogroup", { name: "Tu voto al MVP" });
+    assert.ok(await vote.getByRole("radio", { name: /Dani/ }).isDisabled(), "puede votarse a sí mismo");
+    await vote.getByRole("radio", { name: /Javi/ }).click();
+    await s.page.getByText(/Has votado a\s*Javi/).waitFor({ timeout: 15_000 });
+    const { data: v } = await db.from("mvp_votes").select("candidate_id").eq("match_id", m.id).eq("voter_id", ids[PEOPLE.dani]).single();
+    assert.equal(v.candidate_id, javi);
+
+    await s.page.getByRole("group", { name: "Nota para Javi" }).getByRole("button", { name: "7", exact: true }).click();
+    await s.page.getByRole("button", { name: "Subir medio punto a Javi" }).click();
+    await s.page.waitForLoadState("networkidle");
+    assert.equal(await s.page.getByRole("group", { name: "Nota para Dani" }).count(), 0, "puede ponerse nota a sí mismo");
+    await eventually(async () => {
+      const { data } = await db.from("player_ratings").select("score").eq("match_id", m.id).eq("voter_id", ids[PEOPLE.dani]).eq("player_id", javi).maybeSingle();
+      return Number(data?.score) === 7.5;
+    }, "la nota de Javi no ha quedado en 7,5");
+    noJsErrors(s);
+  });
+
+  test("vota en una votación de sí o no, cambia el voto y elige en una de varias opciones", { skip }, async () => {
+    const closes = new Date(Date.now() + 864e5).toISOString();
+    const { data: polls, error } = await db.from("polls").insert([
+      { question: "¿Cena de Navidad el día 20? (prueba)", audience: "all", closes_at: closes, created_by: ids[PEOPLE.gestor] },
+      { question: "¿Qué día entrenamos? (prueba)", audience: "all", closes_at: closes, created_by: ids[PEOPLE.gestor], options: ["Martes", "Jueves", "Viernes"] },
+    ]).select("id");
+    assert.ifError(error);
+    cleanup.push(() => db.from("polls").delete().in("id", polls.map((p) => p.id)));
+    const [yesNo, multi] = polls.map((p) => p.id);
+    const myVote = async (id) => (await db.from("poll_votes").select("vote, choice").eq("poll_id", id).eq("user_id", ids[PEOPLE.dani]).maybeSingle()).data;
+
+    await s.page.goto(`${BASE}/votaciones`, { waitUntil: "networkidle" });
+    await dismissOverlays(s.page);
+    const card = s.page.locator(`[id="${yesNo}"]`);
+    await card.getByRole("group", { name: "Tu voto" }).getByRole("button", { name: /Sí/ }).click();
+    await card.getByText("Has votado SÍ").waitFor({ timeout: 15_000 });
+    assert.equal((await myVote(yesNo)).vote, true);
+    await card.getByRole("group", { name: "Tu voto" }).getByRole("button", { name: /No/ }).click();
+    await card.getByText("Has votado NO").waitFor({ timeout: 15_000 });
+    assert.equal((await myVote(yesNo)).vote, false);
+
+    const many = s.page.locator(`[id="${multi}"]`);
+    await many.getByRole("radiogroup", { name: "Tu voto" }).getByRole("radio", { name: /Jueves/ }).click();
+    await many.getByText(/Has votado\s*«Jueves»/).waitFor({ timeout: 15_000 });
+    await eventually(async () => (await myVote(multi))?.choice === 1, "no se guarda «Jueves» (la segunda opción)");
+    noJsErrors(s);
+  });
+});

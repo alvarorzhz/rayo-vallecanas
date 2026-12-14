@@ -139,7 +139,7 @@ src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__)
   sistema/             Mandos, sesión y perfiles, tutorial, versiones, tareas automáticas, copias, cabecera
 src/components/        Componentes de pantalla compartidos
 tests/db/              Pruebas contra el Supabase local
-e2e/                   Prueba de humo de la app entera (Playwright)
+e2e/                   La app entera con Playwright, un fichero por perfil (helpers.mjs = lo común)
 scripts/               Datos simulados de futormes y restauración de copias
 public/                Escudo, iconos de la PWA, logos y service worker
 docs/                  Esta documentación
