@@ -21,6 +21,9 @@ after(async () => { await browser?.close(); });
 /** Abre una sesión nueva ya iniciada, sin animaciones y sin las ventanas de bienvenida. */
 async function signIn(email, viewport = PHONE) {
   const ctx = await browser.newContext({ viewport, reducedMotion: "reduce", locale: "es-ES", timezoneId: "Europe/Madrid" });
+  // La sorpresa de madrugada (1:00-5:59 en Madrid) tapa la pantalla: si las pruebas caen a esas horas, se finge
+  // mediodía con el mismo truco que usa la app para probarla (?madrugada=12:00 → sessionStorage «rv-madrugada»)
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rv-madrugada", "12:00"); } catch {} });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(`${e.message} (en ${new URL(page.url()).pathname})`));
