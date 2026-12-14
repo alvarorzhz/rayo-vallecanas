@@ -8,8 +8,10 @@ const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 // 4.49.1 · Fotos de perfil y de las fichas (Supabase). Cada subida tiene nombre nuevo, así que se guardan
 // para siempre en su propio cajón, que no se borra al cambiar de versión. Se queda con las últimas 300.
+// 4.70.1 · También los escudos de los rivales (cada subida o limpieza lleva nombre nuevo): así al abrir la app el
+// escudo sale al momento y no el genérico mientras llega.
 const PHOTOS = "rv-fotos";
-const PHOTO_PATH = /\/storage\/v1\/object\/public\/(avatars|player-photos)\//;
+const PHOTO_PATH = /\/storage\/v1\/object\/public\/(avatars|player-photos|rival-crests)\//;
 const PHOTO_MAX = 300;
 const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png"];
 

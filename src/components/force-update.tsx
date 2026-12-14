@@ -20,12 +20,19 @@ if (typeof document !== "undefined") {
   document.addEventListener("submit", () => { typing = false; }, true);
 }
 
+/**
+ * Fotos y escudos guardados en el móvil (public/sw.js). Cada subida lleva nombre nuevo, así que nunca se quedan
+ * viejos: 4.70.1 · no se borran al recargar (antes, tras cada versión nueva, todos los escudos y fotos se volvían a
+ * descargar y mientras tanto salía el escudo genérico).
+ */
+const KEEP_CACHE = "rv-fotos";
+
 /** Borra las cachés de la app y recarga con la última versión. */
 async function hardReload() {
   try {
     const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
     await Promise.all(regs.map((r) => r.update().catch(() => undefined)));
-    if ("caches" in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    if ("caches" in window) await Promise.all((await caches.keys()).filter((k) => k !== KEEP_CACHE).map((k) => caches.delete(k)));
   } catch { /* recarga igualmente */ }
   location.reload();
 }
@@ -77,6 +84,9 @@ export function ForceUpdate({ reloadAt, stamp, version }: { reloadAt: string | n
     // Ha cambiado de pantalla: lo que estuviera escribiendo ya no está
     typing = false;
     const look = async () => {
+      // 4.70.1 · La app se ha abierto con una copia guardada y aún no se sabe si hay versión nueva: de eso se encarga
+      // quick-open.tsx (recarga una sola vez, tapada). Si no, recargaban los dos a la vez. Se mira en la siguiente.
+      if (window.__rvStale || window.__rvQuick) return;
       if (Date.now() - last.current < EVERY) return;
       last.current = Date.now();
       try {
@@ -96,7 +106,13 @@ export function ForceUpdate({ reloadAt, stamp, version }: { reloadAt: string | n
     void look();
     const onVisible = () => { if (document.visibilityState === "visible") void look(); };
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    // Cuando quick-open.tsx ya sabe que la copia era de esta misma versión, se mira lo demás (forzar actualización…)
+    const onQuickDone = () => void look();
+    window.addEventListener("rv-quick-done", onQuickDone);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("rv-quick-done", onQuickDone);
+    };
   }, [path, router, version]);
   return null;
 }

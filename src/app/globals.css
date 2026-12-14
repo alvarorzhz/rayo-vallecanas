@@ -309,6 +309,21 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 @keyframes splash-auto {
   to { opacity: 0; visibility: hidden; }
 }
+/* 4.70.1 · Pantalla de carga que tapa la recarga por versión nueva (quick-open.tsx): quieta, sin animación de
+   entrada, y con su propio «por si algo falla» (otro nombre para que la cuenta empiece de cero) */
+.splash.splash-sigue {
+  animation: splash-auto-sigue 0.4s ease 6s forwards;
+}
+.splash.splash-sigue .splash-franja,
+.splash.splash-sigue .splash-titulo {
+  animation: none;
+}
+.splash.splash-sigue .splash-escudo {
+  animation: splash-latido 1.6s ease-in-out infinite;
+}
+@keyframes splash-auto-sigue {
+  to { opacity: 0; visibility: hidden; }
+}
 
 /* =====================================================================
    Animaciones futboleras de la Plantilla
