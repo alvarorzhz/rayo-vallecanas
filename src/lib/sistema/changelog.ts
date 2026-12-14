@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.67.0",
+    date: "2026-12-14",
+    title: "Un aviso más para contestar a la convocatoria",
+    changes: [
+      "Si no has contestado a la convocatoria, ahora te llega un aviso dos días antes del partido («📋 El sábado hay partido: ¿vas?»), con los botones Voy y No voy. Se suma a los de la víspera y el mismo día, así que como mucho son tres, y en cuanto contestas dejan de llegar.",
+      { staff: "Sin SQL. El cron diario /api/cron/convocatorias (9:00 de Madrid) mira ahora hoy, mañana y pasado; la regla está en src/lib/convocatorias/callup-remind.ts con pruebas. El de dos días antes solo sale si la convocatoria lleva publicada 12 h o más. Sigue habiendo uno al día por partido (callup_reminded_at)." },
+    ],
+  },
+  {
     version: "4.66.0",
     date: "2026-12-14",
     title: "Acta express",
