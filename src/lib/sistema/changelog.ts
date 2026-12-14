@@ -24,6 +24,18 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.69.1",
+    date: "2026-12-14",
+    title: "Fallos vuelve a abrirse desde Salud",
+    quiet: true,
+    changes: [
+      "Arreglos por dentro, sin cambios a la vista.",
+      { staff: "Sin SQL. Gestión → Salud → «Fallos de la app» llevaba a /admin/uso#fallos, que desde la 4.69.0 se quedaba en General porque los fallos pasaron a su propio apartado: ahora abre /admin/uso?d=7&v=fallos (los mismos 7 días que cuenta la tarjeta), y quien llegue con el enlace antiguo pasa solo al apartado Fallos (admin/uso/fallos-hash.tsx). Prueba e2e del clic." },
+      { staff: "Cada despliegue en Vercel (también los de prueba de cada PR) pedía la cabecera común a la base de datos de producción una vez por pantalla mientras se construía la app: ~150 consultas por despliegue que llenaban las 10 conexiones de Supabase y tardaban 3-5 s cada una (medido hoy en los registros de Supabase: 15:10-15:45 y 17:10-17:40, a la vez que los despliegues). lib/sistema/header-cache.ts ya no consulta nada durante la construcción (NEXT_PHASE); medido en local: 48 cargas de la cabecera por construcción → 0." },
+      { staff: "Las novedades vistas (components/whats-new.tsx) y los fichajes presentados (squad/signings-on-enter.tsx) se apuntan en la cuenta una sola vez por versión o marca mientras la app está abierta. Si la sesión no se podía renovar (refresh_token_already_used), la cuenta seguía con la marca vieja y se volvía a apuntar en bucle, repintando Inicio: medido en local, 97 llamadas en 10 s → 1. En producción hoy no se ha visto el bucle en los registros, pero podía darse." },
+    ],
+  },
+  {
     version: "4.69.0",
     date: "2026-12-14",
     title: "Más estadísticas de uso para el superadministrador",

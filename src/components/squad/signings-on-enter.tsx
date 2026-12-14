@@ -25,12 +25,17 @@ const later = (a: string, b: string) => !b || Date.parse(a) > Date.parse(b);
  * `init`: aún no tiene marca (primera vez con esta función): se pone la de ahora sin presentar
  * a la plantilla que ya estaba.
  */
+const savedMarks = new Set<string>();
+
 export function SigningsOnEnter({ entries, init, now, me }: { entries: RosterEntry[]; init: boolean; now: string; me: string }) {
   const [list, setList] = useState<RosterEntry[] | null>(null);
   const newest = entries.reduce((m, e) => (later(e.player.created_at, m) ? e.player.created_at : m), "");
 
   const save = useCallback((mark: string) => {
     try { localStorage.setItem(`${KEY}:${me}`, mark); } catch {}
+    // 4.69.1 · Una vez por marca: si la sesión no se renovaba, la cuenta no se enteraba y se volvía a apuntar sin parar
+    if (savedMarks.has(mark)) return;
+    savedMarks.add(mark);
     saveSeenAction({ fichajes: mark }).catch(() => {});
   }, [me]);
 
