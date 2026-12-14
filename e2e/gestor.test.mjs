@@ -107,6 +107,47 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
+  test("4.66.0 · acta express: marcador y acta de una vez, con un toque por cosa", { skip }, async () => {
+    // Partido de ayer todavía sin resultado (de copa, para que cuente)
+    const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "scheduled", competition: "cup" });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
+    const dani = players.find((p) => p.nickname === "Dani").id;
+    const javi = players.find((p) => p.nickname === "Javi").id;
+
+    const page = s.page;
+    await page.goto(`${BASE}/partidos/${m.id}/acta-express`, { waitUntil: "networkidle" });
+    const plus = page.getByRole("button", { name: "Goles de Rayo: uno más" });
+    await plus.click();
+    await plus.click();
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await page.getByRole("button", { name: "Dani: no jugó" }).click();
+    await page.getByRole("button", { name: "Javi: no jugó" }).click();
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    const pick = (name) => page.locator("ul.grid-cols-3 button").filter({ has: page.locator("span.truncate", { hasText: new RegExp(`^${name}$`) }) }).first().click();
+    await pick("Dani");
+    await pick("Javi");
+    await pick("Javi");
+    await page.getByRole("button", { name: "Sin asistencia" }).click();
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await page.getByRole("button", { name: "Javi: sin tarjeta" }).click();
+    await page.getByRole("button", { name: "Revisar" }).click();
+    await page.getByRole("checkbox", { name: /Avisar al equipo/ }).uncheck();
+    await page.getByRole("button", { name: "Guardar acta" }).click();
+    await page.waitForURL((u) => u.searchParams.get("acta") === "1", { timeout: 20_000 });
+
+    const { data: saved } = await db.from("matches").select("status, goals_for, goals_against, report_saved_at").eq("id", m.id).single();
+    assert.equal(saved.status, "played");
+    assert.deepEqual([saved.goals_for, saved.goals_against], [2, 0]);
+    assert.ok(saved.report_saved_at, "no se guardó el acta");
+    const { data: goals } = await db.from("match_goals").select("scorer_id, assist_id").eq("match_id", m.id).order("sort");
+    assert.deepEqual(goals, [{ scorer_id: dani, assist_id: javi }, { scorer_id: javi, assist_id: null }]);
+    const { data: apps } = await db.from("match_appearances").select("player_id, yellows").eq("match_id", m.id);
+    assert.deepEqual(apps.map((a) => a.player_id).sort(), [dani, javi].sort());
+    assert.equal(apps.find((a) => a.player_id === javi).yellows, 1);
+    noJsErrors(s);
+  });
+
   test("rellena el acta de un partido y suma en el cromo de los jugadores", { skip }, async () => {
     // De copa: los amistosos no suman en el cromo
     const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 2, goals_against: 1 });

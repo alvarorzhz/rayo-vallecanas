@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Mic, Star, Target, Vote } from "lucide-react";
+import { ChevronRight, ClipboardCheck, Mic, Star, Target, Vote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { ReplyBox } from "@/components/matches/callup-forms";
 import { ChoiceButtons, VoteButtons } from "@/components/polls/poll-forms";
@@ -21,7 +21,8 @@ export type TeTocaItem =
   | { kind: "mvp"; m: MatchRow; closesAt: string; voters: number; eligible: number }
   | { kind: "poll"; p: Poll }
   | { kind: "porra"; m: MatchRow; count: number }
-  | { kind: "interview"; id: string; questions: number; answered: number };
+  | { kind: "interview"; id: string; questions: number; answered: number }
+  | { kind: "acta"; m: MatchRow };
 
 const vsRival = (m: MatchRow) => `${m.is_home ? "contra" : "en casa de"} ${m.rival.name}`;
 const when = (m: MatchRow) => `${shortDay(m.match_date)}${m.kickoff ? ` · ${hhmm(m.kickoff)}` : ""}`;
@@ -94,6 +95,17 @@ function Item({ it }: { it: TeTocaItem }) {
             </summary>
             <div className="mt-3"><PorraBox action={savePorra.bind(null, it.m.id)} mine={null} rival={it.m.rival} isHome={it.m.is_home} count={it.count} /></div>
           </details>
+        </li>
+      );
+    case "acta":
+      // 4.66.0 · Solo a quien puede editar partidos: el acta pendiente, en un minuto
+      return (
+        <li>
+          <Link href={`/partidos/${it.m.id}/acta-express`} prefetch={false} className="group flex items-center gap-3 px-4 py-3 transition hover:bg-gris/60">
+            <Icon><ClipboardCheck size={18} /></Icon>
+            <span className="min-w-0 flex-1"><Head title="Acta express del partido" sub={`${vsRival(it.m)} · casi hecha: revisa y guarda para abrir el MVP`} /></span>
+            <span className="btn-primary shrink-0 px-3 py-1.5 text-sm">Hacer</span>
+          </Link>
         </li>
       );
     case "interview":

@@ -106,7 +106,7 @@ export async function resetLive(matchId: string): Promise<LiveState> {
   return { ok: "Directo reiniciado" };
 }
 
-/** Pitido final: guarda el marcador, avisa al equipo (si se quiere) y lleva al acta, ya rellena con lo apuntado. */
+/** Pitido final: guarda el marcador, avisa al equipo (si se quiere) y lleva al acta express, ya rellena con lo apuntado. */
 export async function finishLive(matchId: string, notify: boolean): Promise<LiveState> {
   try {
     const { s, supabase, m } = await ready(matchId);
@@ -125,5 +125,5 @@ export async function finishLive(matchId: string, notify: boolean): Promise<Live
   revalidatePath("/partidos", "layout");
   refreshHeader(); // 4.56.0 · el resultado en la tira «Hoy jugamos»
   refresh(matchId);
-  redirect(`/partidos/${matchId}/acta?directo=1`);
+  redirect(`/partidos/${matchId}/acta-express?directo=1`); // 4.66.0 · al resumen del acta express
 }
