@@ -45,6 +45,7 @@ export const NOTICE_CATALOG: NoticeKind[] = [
   { area: "matches", title: "📋 Acta del partido", when: "La primera vez que se guarda el acta, si se deja marcado «Avisar» y la votación del MVP ya estaba abierta.", who: "Todo el equipo.", how: "opt" },
   { area: "matches", title: "⚽ ¡Estás convocado!", when: "Al publicar la convocatoria (o al añadir a alguien después). Con botones «Voy» y «No voy».", who: "Los convocados.", how: "opt" },
   { area: "matches", title: "⏰ ¿Vas al partido?", when: "Con «Recordar» en la convocatoria.", who: "Los convocados que no han contestado.", how: "manual" },
+  { area: "matches", title: "📋 El sábado hay partido: ¿vas?", when: "Cada mañana a las 9:00 (10:00 en verano), dos días antes del partido, si la convocatoria salió al menos 12 horas antes. Con botones «Voy» y «No voy».", who: "Los convocados que no han contestado.", how: "auto" },
   { area: "matches", title: "⏰ Mañana hay partido: ¿vas?", when: "Cada mañana a las 9:00 (10:00 en verano), la víspera del partido.", who: "Los convocados que no han contestado.", how: "auto" },
   { area: "matches", title: "⚽ ¡Hoy jugamos!", when: "La mañana del partido, con la hora y el sitio de quedada.", who: "Los convocados que van o dudan.", how: "auto" },
   { area: "matches", title: "⚽ Hoy jugamos: ¿vas?", when: "La mañana del partido, con la hora y el sitio de quedada. Con botones «Voy» y «No voy».", who: "Los convocados que aún no han contestado.", how: "auto" },
