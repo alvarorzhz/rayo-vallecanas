@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.70.1",
+    date: "2026-12-14",
+    title: "Al abrir, el escudo de verdad desde el principio",
+    changes: [
+      "Al abrir la app ya no sale un momento el escudo genérico del rival antes del suyo: el escudo de verdad se ve desde el primer instante.",
+      "Cuando hay versión nueva, la app ya no parpadea al recargarse: la pantalla de carga del escudo se queda puesta hasta que está lista.",
+      { staff: "Sin SQL. matches/crest.tsx: el genérico ya no se pinta en el HTML mientras la app arranca (salía hasta la hidratación aunque la imagen ya estuviera); la imagen se ve desde el principio y el genérico solo si tarda más de 1,5 s o falla (se mantiene el reintento a los 5 s de la 4.64.4). public/sw.js guarda también rival-crests en rv-fotos (nombres únicos por subida). Medido en local (CPU ×4, apertura con copia guardada): antes genérico ~0,9 s → real; ahora 0 genéricos." },
+      { staff: "Versión nueva al abrir con copia guardada (quick-open.tsx): antes copia → recarga a la vista → genérico otra vez → real; ahora la recarga va tapada por la pantalla de carga sin repetir su animación (clase splash-sigue, clave rv-splash-sigue) y la quita al estar lista (2,1 s frente a 2,4 s en local). force-update.tsx no comprueba la versión mientras quick-open espera respuesta (antes podían recargar los dos a la vez) y hardReload ya no borra rv-fotos, que obligaba a descargar de nuevo todas las fotos y escudos tras cada versión." },
+    ],
+  },
+  {
     version: "4.69.1",
     date: "2026-12-14",
     title: "Fallos vuelve a abrirse desde Salud",
