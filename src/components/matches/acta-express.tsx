@@ -270,10 +270,12 @@ function PlayedStep({ players, apps, onToggle, onStarter, sources, hasLineup }: 
 }) {
   const [all, setAll] = useState(false);
   const [starters, setStarters] = useState(false);
-  // Arriba los que iban (o ya están marcados); el resto de la plantilla, plegado
-  const main = players.filter((p) => p.going || apps[p.id]);
+  // Arriba los que iban (o ya venían marcados al abrir); el resto de la plantilla, plegado. Se fija al abrir
+  // para que la lista no cambie al tocar (sin «Voy» se enseña toda la plantilla desde el principio)
+  const [first] = useState(() => new Set(players.filter((p) => p.going || apps[p.id]).map((p) => p.id)));
+  const main = players.filter((p) => first.has(p.id) || apps[p.id]);
   const rest = players.filter((p) => !main.includes(p));
-  const list = all || main.length === 0 ? [...main, ...rest] : main;
+  const list = all || first.size === 0 ? [...main, ...rest] : main;
   const nStarters = players.filter((p) => apps[p.id]?.started).length;
   const from = [sources.callups ? `los ${sources.callups} «Voy»` : null, sources.live ? "el acta en vivo" : null, sources.league ? "el acta de la liga" : null].filter(Boolean);
   return (
@@ -298,7 +300,7 @@ function PlayedStep({ players, apps, onToggle, onStarter, sources, hasLineup }: 
           );
         })}
       </ul>
-      {!starters && !all && rest.length > 0 && main.length > 0 && (
+      {!starters && !all && rest.length > 0 && first.size > 0 && (
         <button type="button" onClick={() => setAll(true)} className="text-sm font-bold text-rojo hover:underline">+ Añadir de la plantilla ({rest.length} más)</button>
       )}
       <p className="flex items-center gap-1.5 text-sm text-negro/65">

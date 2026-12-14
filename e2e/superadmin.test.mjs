@@ -1,123 +1,10 @@
-// Prueba de humo: entra en la app como una persona, recorre todas las secciones y
-// comprueba que ninguna pantalla se rompe. Necesita la app arrancada (npm run build && npm start)
-// contra un Supabase local con los datos de ejemplo de supabase/seed.sql.
-//
-//   npm run test:e2e                      (por defecto http://localhost:3000)
-//   E2E_URL=http://localhost:3001 npm run test:e2e
+// Lo que hace el superadministrador: recorre todas las secciones, apunta un gasto, las palancas del MVP,
+// Salud, deshacer desde Auditoría, el modo mantenimiento y dar de alta a un jugador nuevo.
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { chromium } from "playwright";
-import { createClient } from "@supabase/supabase-js";
+import { BASE, PHONE, PEOPLE, anonymous, confirmInApp, dismissOverlays, firstDetail, HYDRATION_RETRY, noJsErrors, serviceDb, signIn, withBrowser, visit } from "./helpers.mjs";
 
-const BASE = process.env.E2E_URL ?? "http://localhost:3000";
-const PASSWORD = "Rayo1234!";
-const PHONE = { width: 390, height: 844 };
-
-let browser;
-before(async () => { browser = await chromium.launch(); });
-after(async () => { await browser?.close(); });
-
-/** Abre una sesión nueva ya iniciada, sin animaciones y sin las ventanas de bienvenida. */
-async function signIn(email, viewport = PHONE) {
-  const ctx = await browser.newContext({ viewport, reducedMotion: "reduce", locale: "es-ES", timezoneId: "Europe/Madrid" });
-  // La sorpresa de madrugada (1:00-5:59 en Madrid) tapa la pantalla: si las pruebas caen a esas horas, se finge
-  // mediodía con el mismo truco que usa la app para probarla (?madrugada=12:00 → sessionStorage «rv-madrugada»)
-  await ctx.addInitScript(() => { try { sessionStorage.setItem("rv-madrugada", "12:00"); } catch {} });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(`${e.message} (en ${new URL(page.url()).pathname})`));
-  await page.goto(`${BASE}/login`);
-  await page.fill("#email", email);
-  await page.fill("#password", PASSWORD);
-  await page.click('button[type="submit"]');
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20_000 });
-  await dismissOverlays(page);
-  return { ctx, page, errors };
-}
-
-/** Cierra el tutorial, las novedades y el aviso de notificaciones si aparecen. */
-/** 4.48.0 · Las confirmaciones son una hoja propia de la app (components/confirm-dialog.tsx), no la ventana del
- * navegador: espera la hoja, devuelve la pregunta y pulsa el botón de seguir. */
-async function confirmInApp(page) {
-  const sheet = page.locator("dialog[open]");
-  await sheet.waitFor({ state: "visible", timeout: 10_000 });
-  const question = await sheet.locator("#rv-confirm-q").innerText();
-  await sheet.getByRole("button").last().click();
-  return question;
-}
-
-async function dismissOverlays(page) {
-  await page.waitForLoadState("networkidle");
-  for (const sel of ['button[aria-label="Saltar el tutorial"]', 'button:has-text("Entendido")', 'button:has-text("Ahora no")']) {
-    const el = page.locator(sel).first();
-    if (await el.isVisible().catch(() => false)) await el.click().catch(() => {});
-  }
-  // La pantalla de avisos sale 1,5 s después de cerrar el tutorial o las novedades: si no se cierra aquí
-  // vuelve a salir en cada carga y tapa lo que se pulse después (fallaba a veces el «Voy» en CI).
-  const later = page.locator('#rv-avisos button:is(:text("Ahora no"), :text("Entendido"))').first();
-  if (await later.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false)) await later.click().catch(() => {});
-}
-
-/** Abre una ruta y comprueba lo básico: responde, tiene título, no revienta y no se sale de la pantalla. */
-async function visit(s, path, { width = PHONE.width } = {}) {
-  const res = await s.page.goto(BASE + path, { waitUntil: "networkidle" });
-  assert.ok(res && res.status() < 400, `${path} responde ${res?.status()}`);
-  assert.equal(new URL(s.page.url()).pathname, path.split("?")[0], `${path} no debe redirigir`);
-  const text = await s.page.locator("body").innerText();
-  assert.doesNotMatch(text, /Application error|Internal Server Error|This page could not be found/i, `${path} muestra un error`);
-  assert.ok(await s.page.locator("main h1, main h2, main .sport").first().isVisible(), `${path} no tiene contenido`);
-  const scrollWidth = await s.page.evaluate(() => document.documentElement.scrollWidth);
-  assert.ok(scrollWidth <= width, `${path} se sale de la pantalla (${scrollWidth}px en un móvil de ${width}px)`);
-  const all = s.errors.splice(0); // se vacía para que un error no arrastre a las pantallas siguientes
-  // Con el servidor muy cargado, React a veces empieza a «hidratar» antes de que lleguen todos los
-  // datos de la página, se lía y la vuelve a pintar entera (error 418). La pantalla queda bien (es lo
-  // que comprueban las líneas de arriba) y ya pasaba antes de esta prueba, así que se anota sin fallar.
-  // Cualquier otro error de JavaScript sí hace fallar la prueba.
-  const errors = all.filter((e) => !HYDRATION_RETRY.test(e));
-  if (all.length > errors.length) console.log(`  (aviso) ${path}: React repintó la página al arrancar${await serverVsScreen(s.page, res)}`);
-  if (errors.length) assert.fail(`${path} tiene errores de JavaScript: ${errors.join(" | ")}${await serverVsScreen(s.page, res)}`);
-}
-
-const HYDRATION_RETRY = /Minified React error #418|Hydration failed because the server rendered/;
-
-/**
- * Pista para los errores de hidratación: el primer texto en que se diferencian lo que
- * mandó el servidor y lo que acabó pintando el navegador.
- */
-async function serverVsScreen(page, res) {
-  try {
-    const html = await res.text();
-    const diff = await page.evaluate((html) => {
-      const words = (root) => {
-        const out = [];
-        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-          if (n.parentElement?.closest("script, style, template, noscript")) continue;
-          const t = n.nodeValue.replace(/\s+/g, " ").trim();
-          if (t) out.push(t);
-        }
-        return out;
-      };
-      const server = words(new DOMParser().parseFromString(html, "text/html").body);
-      const screen = words(document.body);
-      const i = server.findIndex((w, k) => w !== screen[k]);
-      if (i < 0) return server.length === screen.length ? null : { server: "(fin)", screen: screen.slice(server.length, server.length + 8) };
-      return { server: server.slice(Math.max(0, i - 3), i + 5), screen: screen.slice(Math.max(0, i - 3), i + 5) };
-    }, html);
-    return diff ? `\n  servidor: ${JSON.stringify(diff.server)}\n  pantalla: ${JSON.stringify(diff.screen)}` : "";
-  } catch {
-    return "";
-  }
-}
-
-/** Primer enlace de la página que apunta a una ficha (ruta con un identificador). */
-async function firstDetail(page, prefix) {
-  const hrefs = await page.locator(`main a[href^="${prefix}/"]`).evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-  const href = hrefs.find((h) => /\/[0-9a-f]{8}-[0-9a-f-]{27}(\?.*)?$/.test(h ?? ""));
-  assert.ok(href, `no hay ninguna ficha enlazada bajo ${prefix}`);
-  return href;
-}
+withBrowser();
 
 describe("superadministrador", () => {
   let s;
@@ -198,74 +85,6 @@ describe("superadministrador", () => {
     await s.page.setViewportSize(PHONE);
   });
 });
-
-describe("jugador", () => {
-  let s;
-  before(async () => { s = await signIn("dani@rayo.test"); });
-  after(async () => { await s?.ctx.close(); });
-
-  test("no tiene Finanzas ni Gestión en el menú", async () => {
-    await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
-    const labels = (await s.page.locator('nav[aria-label="Menú principal"]:visible a').allInnerTexts()).map((l) => l.trim());
-    assert.ok(labels.includes("Partidos") && labels.includes("Plantilla"), `menú: ${labels}`);
-    assert.ok(!labels.includes("Finanzas") && !labels.includes("Gestión"), `menú: ${labels}`);
-  });
-
-  for (const path of ["/finanzas", "/finanzas/movimientos", "/admin/usuarios", "/admin/auditoria", "/admin/uso", "/finanzas/patrocinadores", "/admin/material", "/plantilla/cuotas"]) {
-    test(`no puede entrar en ${path} aunque escriba la dirección`, async () => {
-      await s.page.goto(BASE + path, { waitUntil: "networkidle" });
-      assert.notEqual(new URL(s.page.url()).pathname, path, `${path} se ha abierto para un jugador`);
-    });
-  }
-
-  for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, () => visit(s, path));
-
-  test("contesta «Voy» a la convocatoria desde Inicio y queda apuntado", async () => {
-    await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
-    const voy = s.page.getByRole("button", { name: /^\W*Voy$/i }).first();
-    assert.ok(await voy.isVisible(), "no sale la tarjeta de la convocatoria");
-    await voy.click();
-    await s.page.waitForLoadState("networkidle");
-    await s.page.reload({ waitUntil: "networkidle" });
-    // 4.44.0 · Contestada, sale de «Te toca» y queda en la línea de lo ya contestado
-    const done = s.page.getByRole("link", { name: /Has dicho\s*Voy/i }).first();
-    assert.ok(await done.isVisible(), "la respuesta «Voy» no se ha guardado");
-  });
-});
-
-describe("sin iniciar sesión", () => {
-  test("las páginas privadas llevan a la entrada y las públicas se ven", async () => {
-    const ctx = await browser.newContext({ viewport: PHONE });
-    const page = await ctx.newPage();
-    for (const path of ["/", "/finanzas", "/plantilla", "/admin/usuarios", "/la-voz"]) {
-      await page.goto(BASE + path, { waitUntil: "networkidle" });
-      assert.equal(new URL(page.url()).pathname, "/login", `${path} debería pedir entrar`);
-    }
-    for (const path of ["/login", "/privacidad", "/noticias"]) {
-      const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
-      assert.equal(res?.status(), 200, path);
-    }
-    // Una noticia que no es pública no existe para quien no ha entrado
-    const res = await page.goto(BASE + "/noticias/no-existe-esta-noticia", { waitUntil: "networkidle" });
-    assert.equal(res?.status(), 404);
-    assert.ok(await page.getByText("Fuera de juego").isVisible(), "la noticia que no existe no enseña la pantalla del club");
-    await ctx.close();
-  });
-});
-
-/** Supabase local con la clave de servicio (de .env.local, como la app), para preparar datos de una prueba. */
-function serviceDb() {
-  const env = { ...process.env };
-  try {
-    for (const line of readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n")) {
-      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-      if (m && !env[m[1]]) env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-    }
-  } catch { /* sin .env.local */ }
-  const url = env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(url) || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  return createClient(url, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-}
 
 describe("4.38.7 · cerrar ya la votación del MVP", () => {
   const db = serviceDb();
@@ -513,5 +332,90 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     assert.deepEqual(back, { matches: 2, reason: "Roja directa (prueba)" });
     assert.deepEqual(s.errors.filter((e) => !HYDRATION_RETRY.test(e)), []);
     await s.ctx.close();
+  });
+});
+
+describe("superadministrador · mantenimiento y altas", () => {
+  const db = serviceDb();
+
+  test("pone la app en mantenimiento: el jugador ve «Estamos de obras» y él sigue entrando", { skip: !db && "sin Supabase local" }, async () => {
+    // El jugador entra antes: con el mantenimiento puesto, la página de entrada ya no enseña el formulario
+    const j = await signIn(PEOPLE.dani);
+    const s = await signIn(PEOPLE.superadmin);
+    const msg = `Prueba: volvemos enseguida (${Date.now()})`;
+    try {
+      await s.page.goto(`${BASE}/admin/mandos`, { waitUntil: "networkidle" });
+      const form = s.page.getByTestId("mandos-mantenimiento");
+      await form.locator("#m-msg").fill(msg);
+      await form.getByRole("button", { name: /Poner en mantenimiento/ }).click();
+      await form.getByText("Mantenimiento puesto").first().waitFor({ timeout: 15_000 });
+
+      await j.page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      assert.equal(new URL(j.page.url()).pathname, "/mantenimiento", "el jugador sigue entrando en la app");
+      assert.ok(await j.page.getByText("Estamos de obras").isVisible());
+      assert.ok(await j.page.getByText(msg).isVisible(), "no sale el mensaje para el equipo");
+
+      const anon = await anonymous();
+      await anon.page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+      assert.ok(await anon.page.getByTestId("login-maintenance").isVisible(), "la entrada no avisa del mantenimiento");
+      await anon.ctx.close();
+
+      await s.page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      assert.equal(new URL(s.page.url()).pathname, "/");
+      assert.ok(await s.page.getByText("Modo mantenimiento puesto: solo entras tú.").isVisible(), "no se le recuerda que está puesto");
+
+      await s.page.goto(`${BASE}/admin/mandos`, { waitUntil: "networkidle" });
+      await s.page.getByTestId("mandos-mantenimiento").getByRole("button", { name: "Quitar mantenimiento" }).click();
+      await s.page.getByText("Mantenimiento quitado").first().waitFor({ timeout: 15_000 });
+      await j.page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      assert.equal(new URL(j.page.url()).pathname, "/", "el jugador no vuelve a entrar al quitarlo");
+      noJsErrors(s);
+    } finally {
+      // Pase lo que pase, la app no se queda cerrada para el resto de pruebas
+      await db.from("app_settings").update({ maintenance: false, maintenance_message: null }).eq("id", true);
+      await j.ctx.close();
+      await s.ctx.close();
+    }
+  });
+
+  test("da de alta a un jugador con contraseña provisional y el nuevo entra y elige la suya", { skip: !db && "sin Supabase local" }, async () => {
+    const email = `fichaje-${Date.now()}@rayo.test`;
+    let uid;
+    try {
+      const s = await signIn(PEOPLE.superadmin);
+      await s.page.goto(`${BASE}/admin/usuarios`, { waitUntil: "networkidle" });
+      const form = s.page.locator("form", { has: s.page.getByRole("button", { name: "Dar de alta" }) });
+      await form.locator('input[name="full_name"]').fill("Fichaje De Prueba");
+      await form.locator('input[name="email"]').fill(email);
+      await form.getByRole("button", { name: "Dar de alta" }).click();
+      const done = s.page.getByText("Usuario creado: Fichaje De Prueba");
+      await done.waitFor({ timeout: 20_000 });
+      const password = (await s.page.locator("div.font-mono > div", { hasText: /^Contraseña:/ }).locator("b").innerText()).trim();
+      assert.ok(password.length >= 8, `contraseña provisional rara: «${password}»`);
+      noJsErrors(s);
+      await s.ctx.close();
+
+      const n = await anonymous();
+      await n.page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+      await n.page.fill("#email", email);
+      await n.page.fill("#password", password);
+      await n.page.click('button[type="submit"]');
+      await n.page.waitForURL((u) => u.pathname === "/auth/nueva-clave", { timeout: 20_000 });
+      assert.ok(await n.page.getByText("Has entrado con una contraseña provisional").isVisible());
+      await n.page.fill("#password", "MiClaveNueva2026");
+      await n.page.fill("#confirm", "MiClaveNueva2026");
+      await n.page.getByRole("button", { name: "Guardar y entrar" }).click();
+      await n.page.waitForURL((u) => !u.pathname.startsWith("/auth"), { timeout: 20_000 });
+      assert.ok(!new URL(n.page.url()).pathname.startsWith("/login"), "no ha entrado en la app");
+      const { data: p } = await db.from("profiles").select("id, role, must_change_password").eq("email", email).single();
+      uid = p.id;
+      assert.equal(p.role, "player");
+      assert.equal(p.must_change_password, false, "sigue con la contraseña provisional");
+      assert.deepEqual(n.errors.filter((e) => !HYDRATION_RETRY.test(e)), []);
+      await n.ctx.close();
+    } finally {
+      if (!uid) uid = (await db.from("profiles").select("id").eq("email", email).maybeSingle()).data?.id;
+      if (uid) await db.auth.admin.deleteUser(uid);
+    }
   });
 });

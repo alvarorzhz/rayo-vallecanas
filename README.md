@@ -131,7 +131,7 @@ npm run test:db      # contra el Supabase local (supabase start): sorteos, vende
                      # buscadores, huella del esquema y la sincronización con la liga (con la web de la liga simulada)
 npm run test:live    # la web de la liga de verdad: comprueba que se sigue leyendo bien
 npm run build && npm start &
-npm run test:e2e     # prueba de humo: entra como superadministrador y como jugador y recorre la app
+npm run test:e2e     # la app entera con Playwright: un fichero por perfil (superadmin, gestor, jugador, sin sesión)
 npx tsc --noEmit && npm run lint
 ```
 En cada PR, GitHub Actions pasa las pruebas de lógica, los tipos, el lint, las pruebas contra la base de datos y la prueba de humo contra un Supabase local. `test:db` se niega a correr si la dirección de Supabase no es localhost: escribe datos de prueba.
