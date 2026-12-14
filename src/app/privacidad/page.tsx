@@ -75,6 +75,8 @@ export default function PrivacyPage() {
             tutorial), si abres los avisos que te llegan, si usas la app instalada o el navegador y si es un móvil o un ordenador.
             Las horas a las que se entra se cuentan sin saber quién. No guardamos lo que escribes ni el resto de clics. Sirve para
             saber qué partes de la app se usan y cuáles sobran. Solo lo ve el superadministrador.</p>
+          <p><b>Lectores de La Voz:</b> qué artículos de La Voz del Rayo has abierto en la app y cuándo los abriste por primera vez,
+            para saber cuánto se lee cada uno. Solo lo ve el superadministrador. En la web pública no se cuenta nada.</p>
         </S>
 
         <S title="3. Lo que se ve fuera de la app">
@@ -97,7 +99,7 @@ export default function PrivacyPage() {
             <li><b>Noticias, imágenes y estadísticas del equipo:</b> el interés legítimo del club en contar su actividad deportiva, como
               hace cualquier equipo (art. 6.1.f). Puedes oponerte cuando quieras.</li>
             <li><b>Registro de accesos:</b> el interés legítimo en mantener la app segura (art. 6.1.f).</li>
-            <li><b>Uso de la app:</b> el interés legítimo del club en mejorar la app y quitar lo que no se usa (art. 6.1.f). Puedes oponerte
+            <li><b>Uso de la app y lectores de La Voz:</b> el interés legítimo del club en mejorar la app y quitar lo que no se usa (art. 6.1.f). Puedes oponerte
               diciéndoselo a un gestor.</li>
             <li><b>Registro de operaciones económicas:</b> el interés legítimo en poder justificar las cuentas y evitar errores o fraudes (art. 6.1.f).</li>
             <li><b>No enviamos publicidad:</b> los datos de quien compra lotería o rifas solo se usan para su compra (el justificante
@@ -134,7 +136,7 @@ export default function PrivacyPage() {
             estadísticas y la historia deportiva del equipo (partidos, goles, temporadas) se conservan como parte de la historia del club.</p>
           <p>Cada lunes se hace una copia de seguridad de todos los datos y archivos, que se guarda en el mismo almacén privado de
             Frankfurt. Se conservan las 8 últimas (unos dos meses) y solo las puede descargar el superadministrador.</p>
-          <p>Las cuentas de uso de la app (qué pantallas se abren cada día) se guardan un año y después se borran solas.</p>
+          <p>Las cuentas de uso de la app (qué pantallas se abren cada día) y los lectores de La Voz se guardan un año y después se borran solos.</p>
           <p>La auditoría (quién cambió qué) y el historial de accesos a la app se guardan dos años y después se borran solos. Los
             datos privados de los jugadores (teléfono, email, contacto de emergencia, nacimiento y notas) no se copian en la auditoría:
             solo queda apuntado que se cambiaron, quién y cuándo.</p>

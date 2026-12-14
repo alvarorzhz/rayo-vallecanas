@@ -52,6 +52,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["news_articles", "La Voz del Rayo · noticias"],
   ["news_interviews", "La Voz del Rayo · entrevistas"],
   ["news_reactions", "La Voz del Rayo · reacciones"],
+  ["news_reads", "La Voz del Rayo · lectores"],
   ["push_log", "Avisos enviados"],
   ["push_opens", "Avisos enviados · abiertos"],
   ["audit_log", "Auditoría"],

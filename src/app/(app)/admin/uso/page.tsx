@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BellRing, Bug, Smartphone, Monitor, Tablet } from "lucide-react";
+import { BellRing, Bug, Eye, Smartphone, Monitor, Tablet } from "lucide-react";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,6 +15,7 @@ import { CallupsCard, DriftCard, HoursCard, MatchdayCard, PushCard, ButtonsCard,
 import { Empty, PageHeader, Stat } from "@/components/ui";
 import { ERROR_KIND_LABEL, groupErrors, type ErrorRow } from "@/lib/auditoria/error-log";
 import { ViewTabs } from "@/components/view-tabs";
+import { readersLabel, readsByArticle } from "@/lib/noticias/news-reads";
 
 export const metadata = { title: "Uso de la app" };
 
@@ -94,6 +96,13 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
     all<{ u: string }>((a, b) => admin.from("birthday_wishes").select("u:user_id").gte("created_at", fromTs).range(a, b)),
     admin.from("news_interviews").select("id", { count: "exact", head: true }).eq("status", "answered").gte("answered_at", fromTs),
   ]);
+  // 4.68.0 · Lectores de los últimos artículos de La Voz
+  const { data: lastNews } = await supabase.from("news_articles").select("id, title, published_at").eq("status", "published")
+    .order("published_at", { ascending: false }).limit(12).returns<{ id: string; title: string; published_at: string }[]>();
+  const newsReads = lastNews?.length
+    ? await all<{ article_id: string; user_id: string }>((a, b) => supabase.from("news_reads").select("article_id, user_id").in("article_id", lastNews.map((n) => n.id)).range(a, b))
+    : { data: [], error: null };
+  const readsReady = !newsReads.error;
 
   const ready = !usage.error;
   const rows = usage.data;
@@ -239,6 +248,39 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
               )}
             </div>
           </div>
+
+          {/* 4.68.0 · Quién lee La Voz */}
+          {(lastNews?.length ?? 0) > 0 && (() => {
+            const counts = readsByArticle(newsReads.data, new Set(members.map((m) => m.id)));
+            return (
+              <section className="card mb-4" id="la-voz">
+                <h2 className="h2 flex items-center gap-2"><Eye size={18} className="text-rojo" /> Lectores de La Voz</h2>
+                <p className="mb-3 text-xs text-negro/60">Personas distintas que han abierto cada artículo en la app (se cuenta desde la versión 4.68.0). Toca uno para ver quién lo ha leído.</p>
+                {!readsReady ? (
+                  <p className="text-sm text-negro/70">Todavía no está activado en la base de datos. Hay que ejecutar el SQL de la versión 4.68.0.</p>
+                ) : (
+                  <ul className="space-y-2 text-sm">
+                    {lastNews!.map((n) => {
+                      const c = counts.get(n.id) ?? 0;
+                      return (
+                        <li key={n.id}>
+                          <Link href={`/la-voz/${n.id}`} className="block rounded-lg hover:bg-black/[0.03]">
+                            <div className="flex items-baseline justify-between gap-3">
+                              <span className="min-w-0 truncate font-semibold">{n.title} <span className="text-xs font-normal text-negro/60">· {fecha(n.published_at)}</span></span>
+                              <span className="shrink-0 tabular-nums text-xs text-negro/65">{c ? <><b className="text-negro">{c}</b> de {members.length}</> : "Nadie aún"}</span>
+                            </div>
+                            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/5" role="img" aria-label={readersLabel(c, members.length)}>
+                              <div className="h-full rounded-full bg-negro" style={{ width: `${members.length ? (c / members.length) * 100 : 0}%` }} />
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            );
+          })()}
 
           <section className="card ledger">
             <h2 className="h2">Cada persona</h2>
