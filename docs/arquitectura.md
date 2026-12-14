@@ -75,6 +75,10 @@ Los botones «Voy / No voy» de una convocatoria y «Sí / No» de una votación
 
 Desde 4.60.0 el gestor puede mandar la convocatoria por WhatsApp, uno a uno (botón en la convocatoria, sin API de Meta: se abre su propio WhatsApp con el texto escrito). Cada mensaje lleva un enlace personal `/convocatoria/<token>` (uso `callup_wa`, firmado para el partido y la **ficha** del jugador, así que vale también sin cuenta). Abrir la página no cambia nada; al pulsar Voy / Duda / No voy, `replyFromLink` guarda con la clave de servicio. Se puede cambiar la respuesta mientras la convocatoria siga abierta. Código: `src/lib/convocatorias/callup-wa.ts`, `src/lib/convocatorias/callup-wa-server.ts`, `src/app/convocatoria/[token]/`.
 
+### Avisos que se abren (4.69.0)
+
+Cada aviso se apunta en `push_log` antes de salir y lleva su número (`pid`) dentro. Al tocarlo, el service worker (`public/sw.js`, `markOpened`) llama a `/api/avisos/abierto` con la sesión de la persona, que lo apunta en `push_opens` con `push_opened()` (una vez por aviso y persona). Si no hay sesión no se apunta nada. Lo ve el superadministrador en *Gestión → Uso → Avisos y botones*.
+
 ### Calendario de partidos (4.32.4)
 
 En **Perfil → Partidos en tu calendario** cada persona saca un enlace personal `/api/calendario/<token>.ics` para suscribirse desde Google, Apple u Outlook. El móvil lo lee sin sesión, así que el token va firmado (HMAC con la clave `calendar_feed_secret` de `app_secrets`) y no caduca, pero deja de valer si a esa persona le cierran las sesiones, cambia la contraseña, la desactivan o pierde el permiso de ver partidos (mismo historial de accesos que los botones de los avisos). Sale lo jugado en los últimos 400 días y todo lo que queda. Código: `src/lib/partidos/calendar-token.ts`, `src/lib/partidos/ics.ts`, `src/app/api/calendario/`.

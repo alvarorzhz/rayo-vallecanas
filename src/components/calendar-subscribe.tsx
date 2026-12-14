@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { CalendarPlus, Check, Copy } from "lucide-react";
 import { calendarLink } from "@/app/(app)/perfil/calendar-actions";
 import { FormMessage } from "@/components/form-message";
+import { trackButton } from "@/components/usage-tracker";
 
 /**
  * 4.32.4 · Suscribirse una vez al calendario con todos los partidos. El móvil lo vuelve a leer solo,
@@ -20,6 +21,7 @@ export function CalendarSubscribe() {
       <div className="space-y-2">
         <button type="button" className="btn-primary" disabled={pending}
           onClick={() => start(async () => {
+            trackButton("b_calendario");
             const r = await calendarLink().catch(() => ({ error: "Sin conexión. Prueba otra vez.", url: undefined }));
             if (r.url) setUrl(r.url); else setMsg({ error: r.error });
           })}>

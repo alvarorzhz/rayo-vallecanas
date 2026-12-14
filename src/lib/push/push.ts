@@ -59,15 +59,19 @@ export async function sendPush(userIds: string[], payload: PushPayload, perUser?
     const admin = createAdminClient();
     const { data: subs } = await admin.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth").in("user_id", ids);
     let ok = 0;
+    const reached = new Set<string>();
+    // 4.69.0 · Primero se apunta el aviso, para que lleve su número y se pueda contar quién lo abre
+    const pid = await startLog(payload, ids.length);
     await Promise.all(
       (subs ?? []).map(async (s) => {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            JSON.stringify({ icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", url: "/", ...payload, ...perUser?.(s.user_id as string) }),
+            JSON.stringify({ icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", url: "/", ...payload, ...perUser?.(s.user_id as string), ...(pid ? { pid } : {}) }),
             { TTL: 60 * 60 * 24 },
           );
           ok++;
+          reached.add(s.user_id as string);
           logDbError(await admin.from("push_subscriptions").update({ last_used_at: new Date().toISOString() }).eq("id", s.id), "avisos (último uso)");
         } catch (e) {
           const code = (e as { statusCode?: number }).statusCode;
@@ -76,23 +80,36 @@ export async function sendPush(userIds: string[], payload: PushPayload, perUser?
         }
       }),
     );
-    await logPush(payload, ids.length, ok);
+    await finishLog(pid, ok, reached.size);
     return ok;
   } catch {
     return 0;
   }
 }
 
-/** Apunta el aviso en el registro (Gestión → Avisos) y borra los de hace más de 90 días. Nunca lanza error. */
-async function logPush(p: PushPayload, people: number, devices: number) {
-  if (p.tag === "prueba") return; // el aviso de prueba de Mi perfil no se apunta
+/**
+ * Apunta el aviso en el registro (Gestión → Avisos) antes de mandarlo y devuelve su número (o null), y de vez en
+ * cuando borra los de hace más de 90 días. Nunca lanza error.
+ */
+async function startLog(p: PushPayload, people: number): Promise<number | null> {
+  if (p.tag === "prueba") return null; // el aviso de prueba de Mi perfil no se apunta
   try {
     const admin = createAdminClient();
-    logDbError(await admin.from("push_log").insert({ title: p.title.slice(0, 120), body: p.body.slice(0, 400), url: p.url ?? "/", tag: p.tag ?? null, people, devices }), "avisos (registro)");
+    const res = await admin.from("push_log").insert({ title: p.title.slice(0, 120), body: p.body.slice(0, 400), url: p.url ?? "/", tag: p.tag ?? null, people, devices: 0 }).select("id").single();
+    logDbError(res, "avisos (registro)");
     if (Math.random() < 0.1) logDbError(await admin.from("push_log").delete().lt("created_at", new Date(Date.now() - 90 * 86_400_000).toISOString()), "avisos (limpieza del registro)");
+    return (res.data?.id as number | undefined) ?? null;
   } catch {
-    // el registro es informativo: si falla, el aviso ya ha salido
+    return null; // el registro es informativo: el aviso sale igual
   }
+}
+
+/** A cuántos dispositivos y a cuántas personas llegó, cuando ya ha salido. */
+async function finishLog(pid: number | null, devices: number, reached: number) {
+  if (!pid) return;
+  try {
+    logDbError(await createAdminClient().from("push_log").update({ devices, reached }).eq("id", pid), "avisos (registro, dispositivos)");
+  } catch {}
 }
 
 /** Usuarios que gestionan sorteos (para avisos de ventas), según sus permisos efectivos. */

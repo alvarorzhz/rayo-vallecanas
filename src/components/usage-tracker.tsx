@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { trackUsageAction } from "@/app/account-actions";
 import { isStandalone } from "@/lib/push/push-client";
-import { deviceKind, usageArea } from "@/lib/auditoria/usage";
+import { deviceKind, usageArea, type UsageButton } from "@/lib/auditoria/usage";
 
 const last = new Map<string, number>();
 let sentDevice = false;
@@ -30,4 +30,15 @@ export function UsageTracker() {
     return () => clearTimeout(t);
   }, [path]);
   return null;
+}
+
+const lastButton = new Map<string, number>();
+/**
+ * 4.69.0 · Cuenta un toque en un botón (Gestión → Uso → Botones). Dos toques seguidos al mismo
+ * botón en menos de 5 segundos cuentan una vez. Nunca falla ni hace esperar.
+ */
+export function trackButton(key: UsageButton) {
+  if (Date.now() - (lastButton.get(key) ?? 0) < 5_000) return;
+  lastButton.set(key, Date.now());
+  trackUsageAction(key).catch(() => {});
 }

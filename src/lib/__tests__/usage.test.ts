@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AREA_BY_KEY, areaStats, dailyPeople, deviceKind, personStats, usageArea, USAGE_AREAS } from "../auditoria/usage.ts";
+import { AREA_BY_KEY, areaStats, buttonStats, dailyPeople, deviceKind, personStats, usageArea, USAGE_AREAS, USAGE_BUTTONS } from "../auditoria/usage.ts";
 
 test("cada dirección cuenta a su pantalla", () => {
   const cases: Record<string, string | null> = {
@@ -36,6 +36,18 @@ test("cada dirección cuenta a su pantalla", () => {
     "/votaciones": "votaciones",
     "/perfil": "perfil",
     "/rifa/x": null,
+    // 4.69.0 · pantallas que antes no contaban o contaban como otra
+    "/admin/material": "material",
+    "/admin/material/l1": "material",
+    "/admin/mandos": "mandos",
+    "/admin/salud": "salud",
+    "/admin/ensayo": "ensayo",
+    "/partidos/abc-123/acta-express": "acta_express",
+    "/partidos/capsula": "capsula",
+    "/partidos/capsula/gala": "capsula",
+    "/partidos/objetivos": "objetivos",
+    "/partidos/resumen": "resumen",
+    "/partidos/resumen/historias": "wrapped",
   };
   for (const [path, area] of Object.entries(cases)) assert.equal(usageArea(path), area, path);
 });
@@ -85,4 +97,23 @@ test("personas por día, con los días vacíos a 0", () => {
     { day: "2026-11-14", people: 1 },
     { day: "2026-11-15", people: 2 },
   ]);
+});
+
+test("4.69.0 · botones: formato válido, no se mezclan con las pantallas y se cuentan aparte", () => {
+  for (const b of USAGE_BUTTONS) {
+    assert.match(b.key, /^b_[a-z_]{1,30}$/);
+    assert.ok(!AREA_BY_KEY.has(b.key));
+  }
+  const withButtons = [...rows, { day: "2026-11-15", user_id: "b", area: "b_locutor_off", hits: 3 }, { day: "2026-11-16", user_id: "c", area: "b_locutor_off", hits: 1 }];
+  assert.deepEqual(personStats(withButtons).get("b"), { user_id: "b", days: 1, hits: 1, top: null, last: "2026-11-15" });
+  assert.ok(!personStats(withButtons).has("c"), "pulsar un botón no es una pantalla");
+  const locutor = buttonStats(withButtons).find((b) => b.key === "b_locutor_off")!;
+  assert.equal(locutor.hits, 4);
+  assert.equal(locutor.people, 2);
+  assert.ok(!areaStats(withButtons).some((a) => a.key.startsWith("b_")));
+});
+
+test("4.69.0 · las pantallas de directiva van marcadas (para separarlas en «Nadie la ha abierto»)", () => {
+  for (const k of ["mesa", "copia", "perfiles", "finanzas", "material", "acta_express", "redaccion"]) assert.ok(AREA_BY_KEY.get(k)?.staff, k);
+  for (const k of ["inicio", "porra", "convocatoria", "wrapped", "votaciones", "mis_ventas"]) assert.ok(!AREA_BY_KEY.get(k)?.staff, k);
 });

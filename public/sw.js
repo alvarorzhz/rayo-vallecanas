@@ -256,10 +256,23 @@ function replyFromNotification(n, reply) {
     .catch(() => openApp(d.url));
 }
 
+// 4.69.0 · Apunta que se ha tocado el aviso (Gestión → Uso → Avisos que se abren). Si falla, no pasa nada.
+function markOpened(pid) {
+  if (!pid) return Promise.resolve();
+  return fetch("/api/avisos/abierto", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    credentials: "same-origin",
+    redirect: "manual",
+    body: JSON.stringify({ pid }),
+  }).catch(() => undefined);
+}
+
 self.addEventListener("notificationclick", (event) => {
   const n = event.notification;
   n.close();
   const d = n.data || {};
+  event.waitUntil(markOpened(d.pid));
   if ((event.action === "yes" || event.action === "no" || /^o[0-5]$/.test(event.action || "")) && d.reply && d.reply.token) {
     event.waitUntil(replyFromNotification(n, event.action));
     return;

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, ImageDown, Share2, X } from "lucide-react";
+import { trackButton } from "@/components/usage-tracker";
 
 type Format = "post" | "story";
 type Ready = { file: File; src: string; format: Format };
@@ -62,6 +63,7 @@ export function useShareImage(url: string, name: string, title: string) {
   }
 
   async function prepare(format: Format = "post") {
+    if (!ready) trackButton("b_imagen_ver");
     setBusy(format);
     setError(false);
     try {
@@ -79,8 +81,9 @@ export function useShareImage(url: string, name: string, title: string) {
   // Descargar: en Android y en el ordenador se guarda directamente (en el móvil sale en la galería,
   // en «Descargas»). En iPhone una página web no puede meter nada en Fotos por su cuenta: lo más
   // directo es el menú de compartir con la imagen, donde «Guardar imagen» la manda a Fotos (4.18.3).
-  function saveFile() {
+  function saveFile(fromShare = false) {
     if (!ready) return;
+    if (!fromShare) trackButton("b_imagen_descargar");
     const a = document.createElement("a");
     a.href = ready.src;
     a.download = ready.file.name;
@@ -89,15 +92,16 @@ export function useShareImage(url: string, name: string, title: string) {
 
   async function share() {
     if (!ready) return;
+    trackButton("b_imagen_compartir");
     if (navigator.canShare?.({ files: [ready.file] })) {
       try {
         await navigator.share({ files: [ready.file] });
       } catch (e) {
         // Cancelar el menú no es un error; si el móvil no deja compartir, se descarga
-        if ((e as Error)?.name !== "AbortError") saveFile();
+        if ((e as Error)?.name !== "AbortError") saveFile(true);
       }
     } else {
-      saveFile();
+      saveFile(true);
     }
   }
 
@@ -131,7 +135,7 @@ export function useShareImage(url: string, name: string, title: string) {
         ) : (
           <div className="flex gap-2">
             {canShare && <button type="button" onClick={share} className="btn-ghost flex-1 bg-white"><Share2 size={16} /> Compartir</button>}
-            <button type="button" onClick={saveFile} className="btn-primary flex-1"><Download size={16} /> Descargar</button>
+            <button type="button" onClick={() => saveFile()} className="btn-primary flex-1"><Download size={16} /> Descargar</button>
           </div>
         )}
       </div>
