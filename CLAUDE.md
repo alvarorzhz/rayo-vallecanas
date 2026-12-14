@@ -61,7 +61,7 @@ npx tsc --noEmit && npm run lint
 npx supabase start            # Supabase local con supabase/seed.sql (necesita Docker)
 npm run test:db               # contra el Supabase local; se niega si la URL no es localhost
 npm run build && npm start &  # para la prueba de humo
-npm run test:e2e              # Playwright: entra como superadministrador y como jugador
+npm run test:e2e              # Playwright: flujos de verdad por perfil (e2e/superadmin, gestor, jugador, publico)
 npm run test:live             # lee la web de la liga de verdad (futormes)
 ```
 

@@ -1,0 +1,173 @@
+// Lo que hace un gestor con los botones de la app, de punta a punta: vender un número de rifa (y que el
+// comprador lo compruebe en la rifa pública), preparar la convocatoria, rellenar el acta, cobrar una cuota
+// y lo que no puede tocar. Cada prueba prepara sus datos con la clave de servicio y los borra al acabar.
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { BASE, PEOPLE, anonymous, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser } from "./helpers.mjs";
+
+withBrowser();
+
+const db = serviceDb();
+const skip = !db && "sin Supabase local";
+
+describe("gestor", () => {
+  let s;
+  const cleanup = [];
+  before(async () => { s = await signIn(PEOPLE.gestor); });
+  after(async () => {
+    for (const f of cleanup.reverse()) await Promise.resolve(f()).catch(() => {});
+    await s?.ctx.close();
+  });
+
+  test("tiene Finanzas y Gestión, pero no lo que es solo del superadministrador", async () => {
+    await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const labels = (await s.page.locator('nav[aria-label="Menú principal"]:visible a').allInnerTexts()).map((l) => l.trim());
+    assert.deepEqual(labels, ["Inicio", "Partidos", "Plantilla", "Sorteos", "Finanzas", "Gestión"]);
+    for (const path of ["/admin/auditoria", "/admin/mandos", "/admin/salud", "/admin/copia", "/admin/uso"]) {
+      await s.page.goto(BASE + path, { waitUntil: "networkidle" });
+      assert.ok(!new URL(s.page.url()).pathname.startsWith(path), `${path} se ha abierto para un gestor`);
+    }
+  });
+
+  test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { skip }, async () => {
+    const ids = await profileIds(db, [PEOPLE.gestor]);
+    const slug = `prueba-e2e-${Date.now()}`;
+    const { data: c, error } = await db.from("lottery_campaigns").insert({
+      name: "Rifa de prueba (e2e)", year: new Date().getFullYear(), kind: "raffle", price_cents: 200, total_shares: 10,
+      numbering_mode: "manual", ref_prefix: Math.random().toString(36).slice(2, 8).toUpperCase(), status: "active",
+      public_enabled: true, public_slug: slug, prize_text: "Una cesta", created_by: ids[PEOPLE.gestor],
+    }).select("id").single();
+    assert.ifError(error);
+    cleanup.push(() => db.from("lottery_campaigns").delete().eq("id", c.id));
+
+    const page = s.page;
+    await page.goto(`${BASE}/loteria/${c.id}/vender`, { waitUntil: "networkidle" });
+    await page.fill("#buyer_name", "Comprador De Prueba");
+    await page.fill("#buyer_phone", "600111222");
+    await page.getByRole("button", { name: "3", exact: true }).click();
+    assert.equal(await page.inputValue("#share_numbers"), "3");
+    await page.getByText("No enviar", { exact: true }).click();
+    await page.getByRole("button", { name: /Registrar venta · 2,00/ }).click();
+    await page.waitForURL((u) => u.pathname.startsWith("/loteria/venta/"), { timeout: 20_000 });
+    const title = (await page.locator("main h1").first().innerText()).trim();
+    const reference = title.replace(/^Venta\s+/i, "");
+    assert.match(reference, /\S+-\d/, `referencia rara: «${title}»`);
+    assert.ok(await page.locator("#justificante").getByText(reference).isVisible(), "el justificante no lleva la referencia");
+    const { data: share } = await db.from("lottery_shares").select("status").eq("campaign_id", c.id).eq("share_number", 3).single();
+    assert.equal(share.status, "sold");
+
+    // El 3 ya sale vendido y no deja venderlo otra vez
+    await page.goto(`${BASE}/loteria/${c.id}/vender`, { waitUntil: "networkidle" });
+    assert.ok(await page.getByRole("button", { name: "3, vendido" }).isVisible(), "el 3 no sale como vendido");
+    await page.fill("#share_numbers", "3");
+    assert.ok(await page.getByText("El 3 ya está vendido").isVisible(), "no avisa de que ya está vendido");
+    assert.ok(await page.getByRole("button", { name: /Registrar venta/ }).isDisabled(), "deja registrar la venta");
+    noJsErrors(s);
+
+    // El comprador, sin entrar en la app, comprueba su número con la referencia del justificante
+    const anon = await anonymous();
+    await anon.page.goto(`${BASE}/rifa/${slug}`, { waitUntil: "networkidle" });
+    await anon.page.fill("#number", "3");
+    await anon.page.fill("#reference", reference);
+    await anon.page.getByRole("button", { name: "Comprobar" }).click();
+    await anon.page.getByText("El número 3 está registrado").waitFor({ timeout: 15_000 });
+    await anon.page.fill("#number", "4");
+    await anon.page.fill("#reference", reference);
+    await anon.page.getByRole("button", { name: "Comprobar" }).click();
+    await anon.page.getByText("No encontramos ese número con esa referencia").waitFor({ timeout: 15_000 });
+    noJsErrors(anon);
+    await anon.ctx.close();
+  });
+
+  test("prepara y publica la convocatoria y ve lo que contestan", { skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(5), status: "scheduled" });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
+    const dani = players.find((p) => p.nickname === "Dani").id;
+    const javi = players.find((p) => p.nickname === "Javi").id;
+
+    const page = s.page;
+    await page.goto(`${BASE}/partidos/${m.id}/convocatoria`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Ninguno" }).click();
+    await page.locator(`input[name="player"][value="${dani}"]`).check();
+    await page.locator(`input[name="player"][value="${javi}"]`).check();
+    await page.locator('input[name="notify"]').uncheck();
+    await page.getByRole("button", { name: /Publicar convocatoria/ }).click();
+    await page.waitForURL((u) => u.searchParams.get("convocatoria") === "publicada", { timeout: 20_000 });
+    const { data: rows } = await db.from("match_callups").select("player_id, reply").eq("match_id", m.id);
+    assert.deepEqual(rows.map((r) => r.player_id).sort(), [dani, javi].sort());
+    assert.ok(rows.every((r) => r.reply === "pending"));
+    const { data: match } = await db.from("matches").select("callup_published_at").eq("id", m.id).single();
+    assert.ok(match.callup_published_at, "no queda publicada");
+
+    // Dani contesta que no va, con un comentario: el gestor lo ve en el partido
+    await db.from("match_callups").update({ reply: "no", reply_note: "Estoy de boda (prueba)", replied_at: new Date().toISOString() }).eq("match_id", m.id).eq("player_id", dani);
+    await page.reload({ waitUntil: "networkidle" });
+    assert.ok(await page.getByText("Estoy de boda (prueba)").first().isVisible(), "el gestor no ve el comentario de la respuesta");
+    noJsErrors(s);
+  });
+
+  test("rellena el acta de un partido y suma en el cromo de los jugadores", { skip }, async () => {
+    // De copa: los amistosos no suman en el cromo
+    const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 2, goals_against: 1 });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
+    const dani = players.find((p) => p.nickname === "Dani").id;
+    const javi = players.find((p) => p.nickname === "Javi").id;
+    const card = async (id) => (await db.from("squad_members_full").select("apps, goals, assists, yellows").eq("player_id", id).eq("season", m.season).single()).data;
+    const [daniBefore, javiBefore] = [await card(dani), await card(javi)];
+
+    const page = s.page;
+    await page.goto(`${BASE}/partidos/${m.id}/acta`, { waitUntil: "networkidle" });
+    const row = (name) => page.locator("li", { has: page.locator("span.font-bold", { hasText: new RegExp(`^${name}$`) }) });
+    await row("Dani").locator('input[type="checkbox"]').check();
+    await row("Javi").locator('input[type="checkbox"]').check();
+    // Un portero: el primero de la lista de porteros sale ya marcado como portero
+    const keeper = page.locator("fieldset").first().locator("li").first();
+    await keeper.locator('input[type="checkbox"]').check();
+    assert.equal(await keeper.getByRole("button", { name: "Portero" }).getAttribute("aria-pressed"), "true", "el portero no sale marcado");
+    await page.selectOption("#g-0", dani);
+    await page.selectOption("#a-0", javi);
+    await page.selectOption("#g-1", dani);
+    await row("Javi").getByRole("button", { name: "Amarillas: 0" }).click();
+    await page.locator('input[name="notify"]').uncheck();
+    await page.getByRole("button", { name: "Guardar acta" }).filter({ visible: true }).first().click();
+    await page.waitForURL((u) => u.searchParams.get("acta") === "1", { timeout: 20_000 });
+
+    const { data: goals } = await db.from("match_goals").select("scorer_id, assist_id").eq("match_id", m.id).order("sort");
+    assert.deepEqual(goals, [{ scorer_id: dani, assist_id: javi }, { scorer_id: dani, assist_id: null }]);
+    const { count: apps } = await db.from("match_appearances").select("player_id", { count: "exact", head: true }).eq("match_id", m.id);
+    assert.equal(apps, 3);
+    const { data: gk } = await db.from("match_appearances").select("goalkeeper, conceded").eq("match_id", m.id).eq("goalkeeper", true).single();
+    assert.equal(gk.conceded, 1, "el portero no encaja el gol del rival");
+
+    const [daniAfter, javiAfter] = [await card(dani), await card(javi)];
+    assert.equal(daniAfter.apps, daniBefore.apps + 1);
+    assert.equal(daniAfter.goals, daniBefore.goals + 2);
+    assert.equal(javiAfter.assists, javiBefore.assists + 1);
+    assert.equal(javiAfter.yellows, javiBefore.yellows + 1);
+    noJsErrors(s);
+  });
+
+  test("cobra una cuota en Plantilla y el pago sale en Finanzas", { skip }, async () => {
+    const page = s.page;
+    await page.goto(`${BASE}/plantilla/cuotas`, { waitUntil: "networkidle" });
+    const owing = page.locator("main li", { has: page.locator("summary", { hasText: /^Cobrar/ }) }).first();
+    assert.ok(await owing.isVisible(), "no hay nadie con cuota pendiente en los datos de ejemplo");
+    const href = await owing.locator('a[href^="/plantilla/"]').first().getAttribute("href");
+    const playerId = href.match(/\/plantilla\/([0-9a-f-]{36})/)[1];
+    const since = new Date().toISOString();
+    await owing.locator("summary", { hasText: /^Cobrar/ }).click();
+    await owing.getByLabel("Importe en euros").fill("1");
+    await owing.getByRole("button", { name: "Apuntar pago" }).click();
+    await page.getByText("Pago de 1,00 € apuntado en Finanzas").waitFor({ timeout: 15_000 });
+
+    const { data: mv } = await db.from("finance_movements").select("id, concept, amount_cents, fee_season").eq("player_id", playerId).gte("created_at", since).single();
+    cleanup.push(() => db.from("finance_movements").delete().eq("id", mv.id));
+    assert.equal(mv.amount_cents, 100);
+    assert.ok(mv.fee_season, "el pago no queda como cuota de la temporada");
+    await page.goto(`${BASE}/finanzas/movimientos`, { waitUntil: "networkidle" });
+    assert.ok(await page.getByText(mv.concept).first().isVisible(), `«${mv.concept}» no sale en Movimientos`);
+    noJsErrors(s);
+  });
+});
