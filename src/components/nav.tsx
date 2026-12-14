@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { CalmLink as Link } from "@/components/calm-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ShoppingBag, Users, ScrollText, LogOut, Newspaper } from "lucide-react";

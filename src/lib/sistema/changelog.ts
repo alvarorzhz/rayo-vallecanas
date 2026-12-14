@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.70.2",
+    date: "2026-12-14",
+    title: "La app arranca más ligera",
+    quiet: true,
+    changes: [
+      "Al abrir la app ya no se preparan a la vez todas las pantallas a las que puedes ir: primero carga la que abres y las demás se preparan unos segundos después. Arranca más ligera, sobre todo con poca cobertura o justo después de una actualización.",
+      { staff: "Sin SQL. components/calm-link.tsx: CalmLink (mismo uso que next/link) no precarga hasta 3 s después de cargar la página y con el navegador libre; luego precarga como siempre. Puesto en la barra de abajo y la lateral, la cabecera, el pie, Inicio, Te toca, Matchday y La Voz en Inicio. Antes, al abrir Inicio salían ~28 precargas en los primeros 3 s; en producción (14-12, 18:16, justo tras publicar la 4.69.0) eso despertó 8 servidores y renovó la sesión 7 veces en el mismo segundo, y un móvil se quedó «cargando más de 15 s». Medido en local con CPU de móvil: 28 → 0 en los 3 primeros segundos, mismas 23 después, y cambiar de pestaña igual de rápido (150-240 ms)." },
+    ],
+  },
+  {
     version: "4.69.1",
     date: "2026-12-14",
     title: "Fallos vuelve a abrirse desde Salud",

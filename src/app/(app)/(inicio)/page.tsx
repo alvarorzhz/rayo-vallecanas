@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CalmLink as Link } from "@/components/calm-link";
 import { Suspense } from "react";
 import { Award, ShoppingCart, Ticket } from "lucide-react";
 import { fetchCallups, fetchMatchday, fetchMatchdayFocus, fetchMatchdayPreview, fetchMyPlayerId, fetchPlayerLog, fetchReport } from "@/lib/partidos/match-queries";

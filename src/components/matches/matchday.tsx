@@ -1,6 +1,6 @@
 import type { Dato } from "@/lib/fiestas/absurdo";
 import { DatoAbsurdo } from "@/components/matches/dato-absurdo";
-import Link from "next/link";
+import { CalmLink as Link } from "@/components/calm-link";
 import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Star, Swords, Trophy, Zap } from "lucide-react";
 import {
   CLUB_SHORT, COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, relativeDay, rivalShort, shortDay, sides, streak,
