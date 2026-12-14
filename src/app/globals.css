@@ -309,6 +309,21 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 @keyframes splash-auto {
   to { opacity: 0; visibility: hidden; }
 }
+/* 4.70.1 · Pantalla de carga que tapa la recarga por versión nueva (quick-open.tsx): quieta, sin animación de
+   entrada, y con su propio «por si algo falla» (otro nombre para que la cuenta empiece de cero) */
+.splash.splash-sigue {
+  animation: splash-auto-sigue 0.4s ease 6s forwards;
+}
+.splash.splash-sigue .splash-franja,
+.splash.splash-sigue .splash-titulo {
+  animation: none;
+}
+.splash.splash-sigue .splash-escudo {
+  animation: splash-latido 1.6s ease-in-out infinite;
+}
+@keyframes splash-auto-sigue {
+  to { opacity: 0; visibility: hidden; }
+}
 
 /* =====================================================================
    Animaciones futboleras de la Plantilla
@@ -1696,3 +1711,8 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 .pretemporada :is(.bg-black\/60, .bg-black\/70) :is(.text-white\/40) { color: rgb(255 255 255 / 0.4); }
 .pretemporada .md-title { background: none; color: #0b0b0b; filter: none; }
 .pretemporada .ticket-chip { background: rgb(11 11 11 / 0.05); outline-color: rgb(11 11 11 / 0.3); }
+
+/* 4.70.0 · El campo de la lupa baja suave al abrirse (quieto con «reducir movimiento») */
+@keyframes rv-search-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.search-pop { animation: rv-search-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .search-pop { animation: none; } }

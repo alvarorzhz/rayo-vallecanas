@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import { seasonOf } from "@/lib/comun/season";
 import { requirePerm } from "@/lib/sistema/session";
@@ -11,6 +10,7 @@ import { bandOf } from "@/components/admin-office";
 import { InviteForm } from "@/components/admin-forms";
 import { FounderBadge } from "@/components/founder-badge";
 import { inviteUser } from "./actions";
+import { SearchToggle } from "@/components/search-toggle";
 import { madridFormat } from "@/lib/comun/dates";
 
 export const metadata = { title: "Usuarios" };
@@ -61,10 +61,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <InviteForm action={inviteUser} profiles={profiles} />
         </section>
       )}
-      <form action="/admin/usuarios" role="search" className="relative mb-4 sm:max-w-sm">
-        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-negro/60" />
-        <input name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Buscar nombre, apodo, dorsal, teléfono…" aria-label="Buscar persona" className="input pl-9" />
-      </form>
+      {/* 4.70.0 · Lupa en vez de barra fija */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <h2 className="flex-1 text-base">Fichero del club <span className="text-sm font-semibold text-negro/55">· {current.length} {current.length === 1 ? "persona" : "personas"}</span></h2>
+        <SearchToggle action="/admin/usuarios" value={q} label="Buscar persona" placeholder="Buscar nombre, apodo, dorsal, teléfono…" clearHref="/admin/usuarios" />
+      </div>
       {words.length > 0 && (
         <p className="mb-3 text-sm text-negro/65" aria-live="polite">
           {current.length + gone.length === 1 ? "1 persona" : `${current.length + gone.length} personas`} ·{" "}

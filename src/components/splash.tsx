@@ -2,6 +2,8 @@
 import { useEffect } from "react";
 
 const KEY = "rv-splash-visto";
+/** 4.70.1 · Recarga por versión nueva (quick-open.tsx): la pantalla de carga sigue puesta, sin volver a animarse. */
+export const SPLASH_KEEP = "rv-splash-sigue";
 
 /**
  * Oculta la pantalla de carga cuando la app ya está lista.
@@ -13,7 +15,8 @@ function SplashHide() {
   useEffect(() => {
     const el = document.getElementById("splash");
     if (!el || el.classList.contains("splash-gone")) return;
-    const wait = Math.max(0, 400 - performance.now());
+    // Si viene de una recarga por versión nueva, ya lleva rato en pantalla: fuera en cuanto la app está lista
+    const wait = el.classList.contains("splash-sigue") ? 0 : Math.max(0, 400 - performance.now());
     const t = setTimeout(() => {
       el.classList.add("splash-out");
       setTimeout(() => el.classList.add("splash-gone"), 450);
@@ -42,7 +45,7 @@ export function Splash() {
       {/* Solo se muestra al abrir la app, no en cada recarga de la misma sesión */}
       <script
         dangerouslySetInnerHTML={{
-          __html: `try{if(sessionStorage.getItem("${KEY}")){var s=document.getElementById("splash");s&&s.classList.add("splash-gone")}}catch(e){}`,
+          __html: `try{var s=document.getElementById("splash");if(sessionStorage.getItem("${SPLASH_KEEP}")){sessionStorage.removeItem("${SPLASH_KEEP}");s&&s.classList.add("splash-sigue")}else if(sessionStorage.getItem("${KEY}")){s&&s.classList.add("splash-gone")}}catch(e){}`,
         }}
       />
       <SplashHide />

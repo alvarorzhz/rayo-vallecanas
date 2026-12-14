@@ -8,17 +8,22 @@ import { countPublished, fetchDrafts, fetchNewsStrip, fetchPendingChronicle, fet
 import { Masthead, editionStamp } from "@/components/news/masthead";
 import { NewsStripBar } from "@/components/news/strip";
 import { Rotativa } from "@/components/news/rotativa";
-import { LeadStory, StoryCard, StoryLine, kickerOf, newsDate } from "@/components/news/story";
+import { LeadStory, StoryCard, StoryLine, StoryThumb, kickerOf, newsDate } from "@/components/news/story";
+import { matchesWords, searchWords } from "@/lib/comun/search";
+import { SearchResultLine, SearchToggle } from "@/components/search-toggle";
 
 export const metadata: Metadata = { title: NEWS_NAME };
 
-export default async function NewsFront({ searchParams }: { searchParams: Promise<{ tipo?: string; eliminada?: string }> }) {
+export default async function NewsFront({ searchParams }: { searchParams: Promise<{ tipo?: string; eliminada?: string; q?: string }> }) {
   const sp = await searchParams;
   const s = await requirePerm("news");
   const supabase = await createClient();
   const kind = kindOf(sp.tipo);
   const writer = s.can("news", "create") || s.can("news", "update");
-  const [items, total, drafts, pending, strip, newest] = await Promise.all([
+  // 4.70.0 · Buscador de la hemeroteca: titular, antetítulo, entradilla, texto, firma, rival y entrevistado
+  const q = (sp.q ?? "").trim().slice(0, 60);
+  const words = searchWords(q);
+  const [items, total, drafts, pending, strip, newest, archive] = await Promise.all([
     fetchPublished(supabase, { kind, limit: 40 }),
     countPublished(supabase),
     writer ? fetchDrafts(supabase) : Promise.resolve([]),
@@ -27,7 +32,10 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
     s.can("matches") ? fetchNewsStrip(supabase) : Promise.resolve(null),
     // El sello de la edición va por la última pieza publicada, sea de la sección que sea
     kind ? fetchPublished(supabase, { limit: 1 }) : Promise.resolve(null),
+    words.length ? fetchPublished(supabase, { kind, limit: 500 }) : Promise.resolve(null),
   ]);
+  const found = archive?.filter((a) => matchesWords(words, a.title, a.kicker, a.summary, a.body, a.byline, a.match?.rival.name, a.player?.nickname)) ?? null;
+  const clear = kind ? `/la-voz?tipo=${kind}` : "/la-voz";
   const [lead, ...rest] = items;
   const cards = rest.slice(0, 4);
   const lines = rest.slice(4);
@@ -39,12 +47,15 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
       {strip && <NewsStripBar strip={strip} />}
 
       {/* Secciones del periódico */}
-      <nav aria-label="Secciones" className={`${strip ? "" : "news-rule-thin "}mt-3 flex gap-1 overflow-x-auto pb-1 pt-2 text-[13px] font-bold`}>
+      <div className={`${strip ? "" : "news-rule-thin "}mt-3 flex flex-wrap items-center gap-2 pb-1 pt-2`}>
+      <nav aria-label="Secciones" className="flex min-w-0 flex-1 gap-1 overflow-x-auto text-[13px] font-bold [scrollbar-width:none]">
         <Link href="/la-voz" className={`shrink-0 rounded-full px-3 py-1 ${!kind ? "bg-[#141210] text-white" : "hover:bg-black/5"}`}>Portada</Link>
         {KINDS.map((k) => (
           <Link key={k.key} href={`/la-voz?tipo=${k.key}`} className={`shrink-0 rounded-full px-3 py-1 ${kind === k.key ? "bg-[#141210] text-white" : "hover:bg-black/5"}`}>{k.plural}</Link>
         ))}
       </nav>
+      <SearchToggle action="/la-voz" value={q} label="Buscar en La Voz" placeholder="Buscar noticia, rival, jugador…" hidden={{ tipo: kind }} clearHref={clear} />
+      </div>
 
       {sp.eliminada && <p className="mt-3 rounded-lg bg-black/5 px-3 py-2 text-sm font-medium">Pieza eliminada.</p>}
 
@@ -76,7 +87,16 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      {!lead ? (
+      {found ? (
+        <section aria-label="Resultados de la búsqueda" className="mt-4">
+          <SearchResultLine clearHref={clear}>{found.length === 1 ? "1 pieza" : `${found.length} piezas`} con «{q}»</SearchResultLine>
+          {found.length ? (
+            <div className="divide-y divide-[#141210]/10">{found.map((a) => <StoryThumb key={a.id} a={a} />)}</div>
+          ) : (
+            <p className="news-body py-10 text-center text-[#141210]/70">Nada en la hemeroteca con esas palabras.</p>
+          )}
+        </section>
+      ) : !lead ? (
         <div className="py-16 text-center">
           <p className="news-head text-2xl font-black">{kind ? "Todavía no hay piezas de esta sección." : "La rotativa está a punto de arrancar."}</p>
           <p className="news-body mt-2 text-[#141210]/70">{writer ? "Escribe la primera pieza y saldrá aquí, en portada." : "Muy pronto, las crónicas de cada partido."}</p>

@@ -21,6 +21,30 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "4.70.1",
+    date: "2026-12-14",
+    title: "Al abrir, el escudo de verdad desde el principio",
+    changes: [
+      "Al abrir la app ya no sale un momento el escudo genérico del rival antes del suyo: el escudo de verdad se ve desde el primer instante.",
+      "Cuando hay versión nueva, la app ya no parpadea al recargarse: la pantalla de carga del escudo se queda puesta hasta que está lista.",
+      { staff: "Sin SQL. matches/crest.tsx: el genérico ya no se pinta en el HTML mientras la app arranca (salía hasta la hidratación aunque la imagen ya estuviera); la imagen se ve desde el principio y el genérico solo si tarda más de 1,5 s o falla (se mantiene el reintento a los 5 s de la 4.64.4). public/sw.js guarda también rival-crests en rv-fotos (nombres únicos por subida). Medido en local (CPU ×4, apertura con copia guardada): antes genérico ~0,9 s → real; ahora 0 genéricos." },
+      { staff: "Versión nueva al abrir con copia guardada (quick-open.tsx): antes copia → recarga a la vista → genérico otra vez → real; ahora la recarga va tapada por la pantalla de carga sin repetir su animación (clase splash-sigue, clave rv-splash-sigue) y la quita al estar lista (2,1 s frente a 2,4 s en local). force-update.tsx no comprueba la versión mientras quick-open espera respuesta (antes podían recargar los dos a la vez) y hardReload ya no borra rv-fotos, que obligaba a descargar de nuevo todas las fotos y escudos tras cada versión." },
+    ],
+  },
+  {
+    version: "4.70.0",
+    date: "2026-12-14",
+    title: "Buscadores con lupa",
+    changes: [
+      "Los buscadores ya no ocupan una barra entera: ahora son una lupa. Tócala y se abre el campo; la ✕ lo cierra. Si hay una búsqueda puesta, la lupa lleva un puntito rojo. Así están en Plantilla, Novedades y, para quien los usa, en Usuarios, Participaciones y Ventas.",
+      "Partidos: busca un rival con la lupa y salen todos los partidos contra él, de todas las temporadas, con el balance de ganados, empatados y perdidos.",
+      "La Voz: busca en la hemeroteca por titular, texto, firma, rival o jugador entrevistado.",
+      "Como en los otros buscadores, da igual escribir con tildes o sin ellas, y con mayúsculas o minúsculas.",
+      { staff: "Gestión → Material: busca un artículo, una talla, un dorsal o quién lo tiene prestado. Finanzas → Movimientos: el buscador no tiene en cuenta las tildes, mira también la categoría y encuentra importes («25», «12,50», «25€» = ese importe justo). En Movimientos y en Ventas la lupa de arriba abre el cuadro de filtros, que sale abierto si hay alguno puesto." },
+      { staff: "Con SQL: 20261214000410_finance_search.sql (función finance_search(finance_movements), campo calculado de PostgREST con concepto, persona, observaciones y categoría sin tildes; no es columna, así que no sale en la auditoría ni en las copias). Pieza común components/search-toggle.tsx (SearchToggle, FilterToggle) con next/form: busca sin recargar la página. Importes y filtros en src/lib/comun/search.ts (amountCents, movementSearchFilters) con pruebas. Partidos, La Voz y Material buscan en el servidor sin tildes (matchesWords)." },
+    ],
+  },
+  {
     version: "4.69.1",
     date: "2026-12-14",
     title: "Fallos vuelve a abrirse desde Salud",

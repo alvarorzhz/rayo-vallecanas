@@ -1,9 +1,27 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { SPLASH_KEEP } from "@/components/splash";
 
 declare global {
-  interface Window { __rvStale?: number }
+  interface Window { __rvStale?: number; __rvQuick?: boolean }
+}
+
+/**
+ * 4.70.1 · Hay versión nueva: en vez de recargar a la vista (la pantalla parpadeaba y se repintaba entera), se tapa
+ * con la pantalla de carga del escudo y se recarga debajo; la página nueva la mantiene sin repetir la animación de
+ * entrada (components/splash.tsx, clave rv-splash-sigue) y la quita en cuanto está lista.
+ */
+function reloadBehindSplash() {
+  try {
+    sessionStorage.setItem(SPLASH_KEEP, "1");
+  } catch {}
+  const el = document.getElementById("splash");
+  if (el) {
+    el.classList.add("splash-sigue");
+    el.classList.remove("splash-gone", "splash-out");
+  }
+  location.reload();
 }
 
 /** Lo que tarda como mucho la pantalla de verdad antes de pedir los datos por nuestra cuenta. */
@@ -14,6 +32,7 @@ const WAIT_MS = 15000;
  * guardada de la pantalla y marca la página con window.__rvStale. Aquí se le pregunta cómo ha ido la de verdad:
  * misma versión → se piden los datos nuevos sin recargar; versión nueva → se recarga; el servidor manda a otro
  * sitio (sesión caducada, mantenimiento) → se va allí. Mientras, rueda el balón de carga arriba.
+ * 4.70.1 · La recarga por versión nueva va tapada por la pantalla de carga (reloadBehindSplash).
  */
 export function QuickOpen() {
   const router = useRouter();
@@ -23,6 +42,9 @@ export function QuickOpen() {
   useEffect(() => {
     if (!window.__rvStale) return;
     window.__rvStale = 0;
+    // Mientras se espera la respuesta, el aviso de versión nueva (force-update.tsx) no recarga por su cuenta:
+    // lo hace esto, una sola vez y sin borrar las fotos guardadas
+    window.__rvQuick = true;
     setWaiting(true);
     const key = location.pathname + location.search;
     const sw = navigator.serviceWorker;
@@ -32,10 +54,12 @@ export function QuickOpen() {
       done = true;
       sw?.removeEventListener("message", onMessage);
       clearTimeout(timer);
-      if (result === "build") return location.reload();
+      window.__rvQuick = false;
+      if (result === "build") return reloadBehindSplash();
       if (result === "go" && url && url.startsWith("/")) return location.replace(url);
       setWaiting(false);
       start(() => router.refresh());
+      window.dispatchEvent(new Event("rv-quick-done"));
     };
     const onMessage = (e: MessageEvent) => {
       const d = e.data as { type?: string; key?: string; result?: string; url?: string | null } | null;
@@ -50,6 +74,7 @@ export function QuickOpen() {
     sw.controller.postMessage({ type: "rv-fresh?", key });
     return () => {
       done = true;
+      window.__rvQuick = false;
       sw.removeEventListener("message", onMessage);
       clearTimeout(timer);
     };
