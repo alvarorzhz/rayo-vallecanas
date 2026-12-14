@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { CalmLink as Link } from "@/components/calm-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NEWS_NAME } from "@/lib/noticias/news";

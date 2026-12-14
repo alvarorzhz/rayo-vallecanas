@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CalmLink as Link } from "@/components/calm-link";
 import { getSession } from "@/lib/sistema/session";
 import { Avatar } from "@/components/avatar";
 import { PushPrompt } from "@/components/push-prompt";

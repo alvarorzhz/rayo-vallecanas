@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CalmLink as Link } from "@/components/calm-link";
 import { Newspaper, Sparkles } from "lucide-react";
 import { NEWS_NAME } from "@/lib/noticias/news";
 import type { ArticleCard } from "@/lib/noticias/news-queries";

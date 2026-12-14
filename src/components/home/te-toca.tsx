@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CalmLink as Link } from "@/components/calm-link";
 import { ChevronRight, ClipboardCheck, Mic, Star, Target, Vote } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { ReplyBox } from "@/components/matches/callup-forms";
