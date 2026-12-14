@@ -20,6 +20,12 @@ export async function fetchMatches(supabase: DB, season: string): Promise<MatchR
   return (data ?? []).sort(byKickoff);
 }
 
+/** 4.70.0 · Partidos de todas las temporadas, para buscar por rival (son pocos: un equipo amateur). */
+export async function fetchAllMatches(supabase: DB): Promise<MatchRow[]> {
+  const { data } = await supabase.from("matches").select(SELECT).returns<MatchRow[]>();
+  return (data ?? []).sort(byKickoff);
+}
+
 export async function fetchMatch(supabase: DB, id: string): Promise<MatchRow | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data } = await supabase.from("matches").select(SELECT).eq("id", id).maybeSingle<MatchRow>();

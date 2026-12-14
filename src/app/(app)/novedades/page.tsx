@@ -1,9 +1,9 @@
-import Link from "next/link";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { CHANGELOG, visibleChanges } from "@/lib/sistema/changelog";
 import { getSession } from "@/lib/sistema/session";
 import { fecha } from "@/lib/comun/format";
+import { SearchToggle } from "@/components/search-toggle";
 import { groupOlderReleases, highlightParts, RECENT_RELEASES, searchReleases, searchWords } from "@/lib/sistema/novedades";
 
 export const metadata = { title: "Novedades" };
@@ -34,17 +34,11 @@ export default async function NovedadesPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title="Novedades" subtitle="Historial de versiones de la app" />
       {/* 4.62.0 · Buscador: formulario normal (GET ?q=), se busca en el servidor sin mandar el registro entero al móvil */}
-      <form role="search" action="/novedades" className="relative mx-auto mb-5 max-w-2xl">
-        <Search size={18} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-negro/45" />
-        <input type="search" name="q" defaultValue={q} maxLength={60} enterKeyHint="search" autoComplete="off"
-          aria-label="Buscar en las novedades" placeholder="Buscar: convocatoria, rifa…" className="input pl-10 pr-24 [&::-webkit-search-cancel-button]:appearance-none" />
-        <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
-          {q && (
-            <Link href="/novedades" aria-label="Quitar la búsqueda" className="grid h-8 w-8 place-items-center rounded-full text-negro/55 hover:bg-black/5"><X size={16} /></Link>
-          )}
-          <button type="submit" className="rounded-lg bg-negro px-3 py-1.5 text-xs font-bold text-white">Buscar</button>
-        </div>
-      </form>
+      {/* 4.70.0 · Lupa en vez de barra fija */}
+      <div className="mx-auto mb-5 flex max-w-2xl flex-wrap items-center gap-2">
+        <p className="flex-1 text-sm font-semibold text-negro/55">Versión actual <b className="text-negro">{CHANGELOG[0].version}</b></p>
+        <SearchToggle action="/novedades" value={q} label="Buscar en las novedades" placeholder="Buscar: convocatoria, rifa…" clearHref="/novedades" />
+      </div>
 
       {found && (
         <section className="mx-auto max-w-2xl" aria-live="polite">

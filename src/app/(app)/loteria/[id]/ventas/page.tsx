@@ -7,6 +7,7 @@ import { fetchSales } from "@/lib/loteria/queries";
 import { Empty, PageHeader } from "@/components/ui";
 import { SalesTable } from "@/components/lottery/sales-table";
 import { Pager } from "@/components/pager";
+import { FilterToggle } from "@/components/search-toggle";
 
 export const metadata = { title: "Ventas" };
 const PAGE = 50;
@@ -46,9 +47,13 @@ export default async function SalesPage({
         title="Ventas"
         subtitle={c.name}
         back={{ href: `/loteria/${id}`, label: c.name }}
-        actions={<a href={`/api/loteria/${id}/export`} className="btn-ghost"><Download size={16} /> Exportar Excel</a>}
+        actions={<>
+          <FilterToggle target="filtros" active={!!(sp.q?.trim() || sp.estado || sp.vendedor)} />
+          <a href={`/api/loteria/${id}/export`} className="btn-ghost"><Download size={16} /> Exportar Excel</a>
+        </>}
       />
-      <form className="card mb-4 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
+      {/* 4.70.0 · Búsqueda y filtros plegados tras la lupa de arriba (abiertos si hay alguno puesto) */}
+      <form id="filtros" hidden={!(sp.q?.trim() || sp.estado || sp.vendedor)} role="search" className="card search-pop mb-4 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] [&[hidden]]:hidden">
         <input name="q" type="search" enterKeyHint="search" defaultValue={sp.q} maxLength={60} className="input" placeholder={c.kind === "raffle" ? "Buscar comprador, vendedor, número o referencia" : "Buscar comprador, vendedor, participación o referencia"} aria-label="Buscar ventas" />
         <select name="estado" defaultValue={sp.estado ?? ""} className="input" aria-label="Estado del cobro">
           <option value="">Todos los pagos</option>

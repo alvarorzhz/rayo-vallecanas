@@ -36,3 +36,29 @@ export function matchesWordsOrNumber(
   const num = number === null || number === undefined || number === "" ? null : String(Number(number));
   return words.every((w) => (/^\d+$/.test(w) ? String(Number(w)) === num || (w.length >= 6 && digits.includes(w)) : text.includes(w)));
 }
+
+/**
+ * 4.70.0 · Una palabra que parece un importe («25», «25,50», «25.5», «25€») en céntimos; si no, null.
+ * «1.200» no vale (sería 1,20 o mil doscientos): se busca como texto.
+ */
+export function amountCents(word: string): number | null {
+  const m = /^(\d{1,6})(?:[.,](\d{1,2}))?\s*€?$/.exec(word.trim());
+  if (!m) return null;
+  return Number(m[1]) * 100 + (m[2] ? Number(m[2].padEnd(2, "0")) : 0);
+}
+
+/**
+ * 4.70.0 · Filtros de PostgREST para buscar movimientos de Finanzas: uno por palabra (tienen que cumplirse todos).
+ * Cada uno mira el texto sin tildes (`finance_search`, campo calculado en la base de datos) y, si la palabra es un
+ * importe, también ese importe justo. Se quitan los signos que rompen la sintaxis de `or()`.
+ */
+export function movementSearchFilters(q: string | null | undefined): string[] {
+  return searchWords(q).flatMap((w) => {
+    const parts: string[] = [];
+    const cents = amountCents(w);
+    if (cents) parts.push(`amount_cents.eq.${cents}`);
+    const text = w.replace(/[%_,()*"\\:.]/g, " ").trim().split(/\s+/).filter(Boolean);
+    if (text.length) parts.push(`finance_search.ilike.*${text.join("*")}*`);
+    return parts.length ? [parts.join(",")] : [];
+  });
+}

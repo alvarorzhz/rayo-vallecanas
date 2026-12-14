@@ -1,6 +1,6 @@
 import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import Link from "next/link";
-import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, Plus, Search, Shirt } from "lucide-react";
+import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, Plus, Shirt } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
@@ -23,6 +23,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { storedNewcomers } from "@/lib/liga/newcomers";
 import { madridDay } from "@/lib/comun/dates";
 import { ViewTabs } from "@/components/view-tabs";
+import { SearchToggle } from "@/components/search-toggle";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Plantilla" };
@@ -163,13 +164,9 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
           <ViewTabs label="Ordenar" items={SQUAD_ORDERS.map((o) => ({ key: o.key, href: link({ orden: o.key }), label: o.label, on: order === o.key }))} />
         )}
         <ViewTabs label="Temporada" items={seasons.map((t) => ({ key: t, href: link({ temporada: seasonSlug(t) }), label: t, on: t === season }))} />
-        <form action="/plantilla" className="relative ml-auto w-full sm:w-56">
-          <input type="hidden" name="temporada" value={seasonSlug(season)} />
-          {view !== "cromos" && <input type="hidden" name="vista" value={view} />}
-          {order !== "lineas" && <input type="hidden" name="orden" value={order} />}
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-negro/60" />
-          <input name="q" defaultValue={sp.q} placeholder="Buscar nombre o dorsal" className="input pl-9" />
-        </form>
+        {/* 4.70.0 · Lupa en vez de barra fija */}
+        <SearchToggle action="/plantilla" value={sp.q} label="Buscar jugador" placeholder="Buscar nombre o dorsal" clearHref={link({ q: undefined })}
+          hidden={{ temporada: seasonSlug(season), vista: view !== "cromos" ? view : null, orden: order !== "lineas" ? order : null, linea: sp.linea, estado: sp.estado }} />
       </div>
       {view !== "campo" && (
         <div className="-mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [scrollbar-width:none]">
