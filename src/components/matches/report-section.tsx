@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardCheck, Pencil, Star } from "lucide-react";
+import { ClipboardCheck, Pencil, Star, Zap } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { lineOf, shirtName } from "@/lib/plantilla/squad";
 import type { MatchRow } from "@/lib/partidos/matches";
@@ -16,7 +16,11 @@ export function ReportSection({ m, report, canEdit, hideMvp = false }: { m: Matc
           <h2 className="flex items-center gap-2"><ClipboardCheck size={18} className="text-rojo" /> Acta</h2>
           <p className="text-sm text-negro/65">Apunta quién jugó, los goles y las tarjetas: las estadísticas de los cromos salen de aquí. Al guardarla se abre la votación del MVP.</p>
         </div>
-        <Link href={`/partidos/${m.id}/acta`} className="btn-primary"><ClipboardCheck size={16} /> Rellenar acta</Link>
+        {/* 4.66.0 · Primero el acta express; la completa, para casos raros */}
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/partidos/${m.id}/acta-express`} className="btn-primary"><Zap size={16} /> Acta express</Link>
+          <Link href={`/partidos/${m.id}/acta`} className="btn-ghost">Completa</Link>
+        </div>
       </section>
     );
   }

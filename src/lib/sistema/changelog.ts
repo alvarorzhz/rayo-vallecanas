@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.66.0",
+    date: "2026-12-14",
+    title: "Acta express",
+    changes: [
+      "Nueva acta express para quien lleva los partidos: el acta en un minuto desde el móvil, en cuatro pasos (marcador, quién jugó, goles y portero con tarjetas) y un resumen, con un toque por cosa y sin teclado.",
+      "Llega casi hecha: con los «Voy» de la convocatoria, lo apuntado en el acta en vivo y lo que diga la web de la liga, todo junto y sin que una cosa borre a otra.",
+      "Se puede poner el marcador ahí mismo y se guarda con el acta: al guardar se abre la votación del MVP y se avisa al equipo, como siempre.",
+      "Cuando la liga publica el resultado, a quien lleva los partidos le llega «📋 Acta express · 1 minuto», y en Inicio le sale en «Te toca» hasta que la guarde.",
+      "Al dar el final del partido en el acta en vivo se pasa directo al resumen del acta express. El acta completa sigue ahí para casos raros.",
+      { staff: "Sin SQL. Pantalla /partidos/[id]/acta-express (components/matches/acta-express.tsx); el borrador se junta en src/lib/partidos/acta-express.ts (convocatoria → acta en vivo → liga, que suma en vez de sustituir; pruebas en acta-express.test.ts). La lectura de la liga sale a src/lib/partidos/league-draft-server.ts (también la usa «Rellenar con la liga»); en la pantalla espera como mucho 6 s. saveExpress guarda primero el marcador y luego el acta con save_match_report (lo mismo que el acta completa). La sincronización de la liga manda a users_with_perm(matches, update) el aviso del acta con la misma etiqueta que el del resultado (lo sustituye). «Te toca» y el número del icono cuentan el acta pendiente para gestores." },
+    ],
+  },
+  {
     version: "4.65.3",
     date: "2026-12-13",
     title: "Mantenimiento interno",

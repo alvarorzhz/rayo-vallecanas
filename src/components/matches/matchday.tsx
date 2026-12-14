@@ -1,7 +1,7 @@
 import type { Dato } from "@/lib/fiestas/absurdo";
 import { DatoAbsurdo } from "@/components/matches/dato-absurdo";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Star, Swords, Trophy } from "lucide-react";
+import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Flame, MapPin, Megaphone, Radio, Star, Swords, Trophy, Zap } from "lucide-react";
 import {
   CLUB_SHORT, COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, relativeDay, rivalShort, shortDay, sides, streak,
   type MatchRow,
@@ -176,6 +176,10 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
             {canLive && (phase === "day" || phase === "live") && !(over && !live?.started) && (
               <Link href={`/partidos/${m.id}/directo`} className="btn-primary"><Radio size={17} /> {over ? "Cerrar el acta en vivo" : live?.started ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</Link>
             )}
+            {/* 4.66.0 · Pitido final sin directo: el acta express, con el marcador y lo que se sepa */}
+            {canLive && phase === "live" && over && !live?.started && (
+              <Link href={`/partidos/${m.id}/acta-express`} className="btn-primary"><Zap size={17} /> Acta express</Link>
+            )}
             {!done && link && phase !== "live" && <a href={link} target="_blank" rel="noopener" className={canLive && phase === "day" ? darkBtn : "btn-primary"}><MapPin size={17} /> Cómo llegar</a>}
             {done && m.report_saved_at && <ShareImageButton url={`/api/partidos/${m.id}/imagen`} name={`resultado-${m.match_date}.png`} />}
             <Link href={`/partidos/${m.id}`} className={darkBtn}>{done ? <><ClipboardCheck size={17} /> Ver acta</> : <>Ver partido</>}</Link>
@@ -294,7 +298,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
           <div className="flex items-center gap-3 text-sm text-negro/70">
             <ClipboardCheck size={22} className="shrink-0 text-rojo" />
             <span className="flex-1">{m.report_saved_at ? (mvp ? "La votación del MVP terminó sin ganador: lo decide un gestor." : "El acta ya está, pero sin MVP.") : "Falta el acta: con ella salen los goleadores, la votación del MVP y la imagen para compartir."}</span>
-            {canEdit && !m.report_saved_at && <Link href={`/partidos/${m.id}/acta`} className="btn-primary shrink-0 px-3 py-1.5 text-sm">Rellenar</Link>}
+            {canEdit && !m.report_saved_at && <Link href={`/partidos/${m.id}/acta-express`} className="btn-primary shrink-0 px-3 py-1.5 text-sm">Acta express</Link>}
           </div>
         )}
         <div className="halfway pt-4">

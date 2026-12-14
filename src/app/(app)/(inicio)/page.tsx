@@ -36,7 +36,8 @@ import { birthdays, whenLabel, type BirthdayRow } from "@/lib/plantilla/birthday
 import { clubYears } from "@/lib/fiestas/anniversary";
 import { ClubAnniversary } from "@/components/fx/club-anniversary";
 import { BirthdayCard, type BirthdayToday } from "@/components/squad/birthday-card";
-import { todayMadrid } from "@/lib/partidos/matches";
+import { kickoffDate, todayMadrid } from "@/lib/partidos/matches";
+import { actaPending } from "@/lib/partidos/acta-express";
 import { after } from "next/server";
 import { goalTitle, type SeasonGoal } from "@/lib/temporada/season-goals";
 import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
@@ -281,6 +282,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     ...(porraFor && porraBoard?.open && !porraBoard.mine ? [{ kind: "porra" as const, m: porraFor, count: porraBoard.count }] : []),
     ...myInterviews.map((iv) => ({ kind: "interview" as const, id: iv.id, questions: iv.questions.length, answered: iv.questions.filter((x) => x.a).length })),
   ];
+  // 4.66.0 · A quien lleva los partidos: el acta pendiente, la primera de la lista
+  if (md && s.can("matches", "update") && actaPending(md.m, md.phase, md.m.kickoff ? kickoffDate(md.m) : null)) toca.unshift({ kind: "acta", m: md.m });
   // Lo ya contestado del próximo partido, en una línea (respuesta a la convocatoria y porra)
   const statusFor = callupFor?.m ?? porraFor;
   const statusLine = statusFor && (callupFor || porraBoard?.mine) ? (
