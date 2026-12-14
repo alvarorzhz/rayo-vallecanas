@@ -10,6 +10,7 @@ import { MOVEMENT_SELECT, type Category, type MovementRow } from "@/lib/finanzas
 import { seasonOf } from "@/lib/comun/season";
 import { applyFilters, filtersQuery, parseFilters, periodLabel, type FinanceFilterParams } from "@/lib/finanzas/finance-filters";
 import { must } from "@/lib/comun/db-result";
+import { FilterToggle, SearchResultLine } from "@/components/search-toggle";
 
 export const metadata = { title: "Movimientos" };
 const PAGE = 50;
@@ -38,6 +39,8 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
     if (r.kind === "income") inc += r.amount_cents;
     else exp += r.amount_cents;
   }
+  // 4.70.0 · El cuadro de filtros va plegado tras la lupa; sale abierto si hay algún filtro puesto
+  const filtering = !!(sp.q?.trim() || sp.tipo || sp.cat || sp.desde || sp.hasta || sp.anulados || sp.t);
   const seasonValue = f.from || f.to ? "" : f.season ?? "todas";
 
   return (
@@ -45,11 +48,12 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
       <PageHeader title="Movimientos" subtitle={periodLabel(f)} back={{ href: "/finanzas", label: "Finanzas" }}
         actions={
           <>
+            <FilterToggle target="filtros" active={filtering} />
             <a href={`/api/finanzas/exportar?${filtersQuery(sp, { formato: "xlsx" })}`} className="btn-ghost"><FileSpreadsheet size={16} /> Excel</a>
             <a href={`/api/finanzas/exportar?${filtersQuery(sp, { formato: "pdf" })}`} target="_blank" rel="noopener" className="btn-ghost"><FileText size={16} /> PDF</a>
           </>
         } />
-      <form className="card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+      <form id="filtros" hidden={!filtering} role="search" className="card search-pop mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end [&[hidden]]:hidden">
         <div>
           <label className="label" htmlFor="t">Temporada</label>
           <select id="t" name="t" defaultValue={seasonValue} className="input">
@@ -84,7 +88,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
         </div>
         <div className="sm:col-span-2 lg:col-span-4">
           <label className="label" htmlFor="q">Buscar</label>
-          <input id="q" name="q" defaultValue={f.q} className="input" placeholder="Concepto, persona, proveedor, observaciones…" />
+          <input id="q" name="q" type="search" enterKeyHint="search" defaultValue={f.q} maxLength={60} className="input" placeholder="Concepto, persona, categoría o importe (25,50)…" />
         </div>
         <div className="flex items-center gap-3 sm:col-span-2">
           <label className="flex items-center gap-1.5 text-sm text-negro/70">
@@ -95,6 +99,11 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
         </div>
         <p className="text-xs text-negro/65 sm:col-span-2 lg:col-span-6">Si pones fechas, se usan en lugar de la temporada.</p>
       </form>
+      {f.q && (
+        <SearchResultLine clearHref={`/finanzas/movimientos?${filtersQuery({ ...sp, q: undefined, p: undefined } as typeof sp)}`}>
+          {count === 1 ? "1 movimiento" : `${count ?? 0} movimientos`} con «{f.q}»
+        </SearchResultLine>
+      )}
 
       <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm">
         <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Ingresos</div><b className="tabular-nums text-green-700">{euros(inc)}</b></div>
