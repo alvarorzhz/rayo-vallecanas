@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.70.0",
+    date: "2026-12-14",
+    title: "Buscadores con lupa",
+    changes: [
+      "Los buscadores ya no ocupan una barra entera: ahora son una lupa. Tócala y se abre el campo; la ✕ lo cierra. Si hay una búsqueda puesta, la lupa lleva un puntito rojo. Así están en Plantilla, Novedades y, para quien los usa, en Usuarios, Participaciones y Ventas.",
+      "Partidos: busca un rival con la lupa y salen todos los partidos contra él, de todas las temporadas, con el balance de ganados, empatados y perdidos.",
+      "La Voz: busca en la hemeroteca por titular, texto, firma, rival o jugador entrevistado.",
+      "Como en los otros buscadores, da igual escribir con tildes o sin ellas, y con mayúsculas o minúsculas.",
+      { staff: "Gestión → Material: busca un artículo, una talla, un dorsal o quién lo tiene prestado. Finanzas → Movimientos: el buscador no tiene en cuenta las tildes, mira también la categoría y encuentra importes («25», «12,50», «25€» = ese importe justo). En Movimientos y en Ventas la lupa de arriba abre el cuadro de filtros, que sale abierto si hay alguno puesto." },
+      { staff: "Con SQL: 20261214000410_finance_search.sql (función finance_search(finance_movements), campo calculado de PostgREST con concepto, persona, observaciones y categoría sin tildes; no es columna, así que no sale en la auditoría ni en las copias). Pieza común components/search-toggle.tsx (SearchToggle, FilterToggle) con next/form: busca sin recargar la página. Importes y filtros en src/lib/comun/search.ts (amountCents, movementSearchFilters) con pruebas. Partidos, La Voz y Material buscan en el servidor sin tildes (matchesWords)." },
+    ],
+  },
+  {
     version: "4.69.1",
     date: "2026-12-14",
     title: "Fallos vuelve a abrirse desde Salud",

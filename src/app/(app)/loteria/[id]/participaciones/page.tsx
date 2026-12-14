@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { ShareStatusForm } from "@/components/lottery/client-forms";
 import { setShareStatus } from "../../actions";
+import { SearchToggle } from "@/components/search-toggle";
 import { fetchNumbers } from "@/lib/loteria/queries";
 
 export const metadata = { title: "Números" };
@@ -57,16 +58,15 @@ export default async function SharesPage({ params, searchParams }: { params: Pro
         </div>
       )}
       <div className="card">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="flex gap-1">
             <Link href={link({ v: "lista" })} className={`badge px-3 py-1.5 ${view === "lista" ? "tab-on bg-negro text-white" : "bg-gris"}`}>Lista</Link>
             <Link href={link({ v: "cuadricula" })} className={`badge px-3 py-1.5 ${view === "cuadricula" ? "tab-on bg-negro text-white" : "bg-gris"}`}>Cuadrícula</Link>
           </div>
-          <form className="flex gap-2">
-            <input type="hidden" name="v" value={view} />
-            <input type="hidden" name="b" value={block} />
-            <input name="q" defaultValue={term} className="input py-1.5" type="search" enterKeyHint="search" placeholder="Buscar número, comprador o vendedor" aria-label="Buscar número, comprador o vendedor" />
-          </form>
+          {/* 4.70.0 · Lupa en vez de barra fija */}
+          <SearchToggle action={`/loteria/${id}/participaciones`} value={term} label="Buscar número, comprador o vendedor"
+            placeholder="Buscar número, comprador o vendedor" hidden={{ v: view, b: String(block) }}
+            clearHref={`/loteria/${id}/participaciones${link({ q: undefined })}`} />
         </div>
         <div className="mb-3 flex flex-wrap gap-3 text-xs">
           {[["available", "Disponible"], ["reserved", "Reservada"], ["sold", "Vendida"], ["voided", "Anulada"]].map(([k, l]) => (

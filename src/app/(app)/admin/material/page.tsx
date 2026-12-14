@@ -10,12 +10,14 @@ import { CategoryIcon } from "@/components/material/icons";
 import { StockBar, StockLegend } from "@/components/material/stock";
 import { StarterForm } from "@/components/material/forms";
 import { createStarter } from "./actions";
+import { normalizeSearch, searchWords } from "@/lib/comun/search";
+import { SearchResultLine, SearchToggle } from "@/components/search-toggle";
 
 export const metadata = { title: "Material" };
 
 type Lot = Pick<MaterialLot, "item_id" | "qty" | "condition" | "size" | "number" | "holder_player_id">;
 
-export default async function MaterialPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+export default async function MaterialPage({ searchParams }: { searchParams: Promise<{ tipo?: string; q?: string }> }) {
   const sp = await searchParams;
   const s = await requirePerm("material", "read");
   const supabase = await createClient();
@@ -23,6 +25,16 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
     supabase.from("material_items").select("*").order("name").returns<MaterialItem[]>(),
     supabase.from("material_lots").select("item_id, qty, condition, size, number, holder_player_id").returns<Lot[]>(),
   ]);
+  // 4.70.0 · Buscar artículo, talla, dorsal, nota o quién lo tiene (sin tildes)
+  const q = (sp.q ?? "").trim().slice(0, 60);
+  const words = searchWords(q);
+  const holderIds = words.length ? [...new Set((lotRows ?? []).map((l) => l.holder_player_id).filter((x): x is string => !!x))] : [];
+  const holders = new Map<string, string>();
+  if (holderIds.length) {
+    const { data } = await supabase.from("players").select("id, first_name, last_name, nickname").in("id", holderIds)
+      .returns<{ id: string; first_name: string | null; last_name: string | null; nickname: string | null }[]>();
+    for (const p of data ?? []) holders.set(p.id, [p.nickname, p.first_name, p.last_name].filter(Boolean).join(" "));
+  }
   const items = itemRows ?? [];
   const lots = lotRows ?? [];
   const byItem = new Map<string, Lot[]>();
@@ -36,9 +48,20 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
   const all = tally(lots);
   const missing = rows.filter((r) => r.short > 0);
   const broken = rows.filter((r) => r.t.broken > 0);
+  // Una palabra que es solo un número es un dorsal o una talla justa («7» no saca el 17); lo demás, dentro del texto
+  const hit = (r: (typeof rows)[number]) => {
+    if (!words.length) return true;
+    const text = normalizeSearch([r.it.name, r.it.notes, CATEGORY_LABEL[r.it.category],
+      ...r.lots.flatMap((l) => [l.size, l.holder_player_id ? holders.get(l.holder_player_id) : null])].filter(Boolean).join(" "));
+    return words.every((w) => (/^\d+$/.test(w)
+      ? r.lots.some((l) => l.number === Number(w) || normalizeSearch(l.size ?? "") === w)
+      : text.includes(w)));
+  };
   const filter = (CATEGORIES as string[]).includes(sp.tipo ?? "") ? (sp.tipo as MaterialCategory) : null;
   const present = CATEGORIES.filter((c) => rows.some((r) => r.it.category === c));
-  const groups = (filter ? [filter] : present).map((c) => ({ c, rows: rows.filter((r) => r.it.category === c) })).filter((g) => g.rows.length);
+  const groups = (filter ? [filter] : present).map((c) => ({ c, rows: rows.filter((r) => r.it.category === c && hit(r)) })).filter((g) => g.rows.length);
+  const hits = groups.reduce((n, g) => n + g.rows.length, 0);
+  const clear = filter ? `/admin/material?tipo=${filter}` : "/admin/material";
   const canCreate = s.can("material", "create");
   const canBuy = s.can("finances", "create");
 
@@ -109,8 +132,9 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
             </section>
           )}
 
-          {present.length > 1 && (
-            <nav aria-label="Tipos de material" className="-mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+          {present.length > 1 ? (
+            <nav aria-label="Tipos de material" className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
               <div className="flex w-max gap-1.5">
                 <Link href="/admin/material" className={`rounded-full px-3 py-1.5 text-xs font-bold ring-1 ${!filter ? "bg-negro text-white ring-negro" : "bg-white text-negro/70 ring-black/10 hover:ring-rojo"}`}>
                   Todo · {items.length}
@@ -122,7 +146,14 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
                 ))}
               </div>
             </nav>
+          ) : <p className="flex-1 text-sm font-semibold text-negro/60">{items.length === 1 ? "1 artículo" : `${items.length} artículos`}</p>}
+          <SearchToggle action="/admin/material" value={q} label="Buscar material" placeholder="Buscar artículo, talla, dorsal o quién lo tiene"
+            hidden={{ tipo: filter }} clearHref={clear} />
+          </div>
+          {words.length > 0 && (
+            <SearchResultLine clearHref={clear}>{hits === 1 ? "1 artículo" : `${hits} artículos`} con «{q}»</SearchResultLine>
           )}
+          {words.length > 0 && hits === 0 && <p className="py-8 text-center text-sm text-negro/60">Nada en el almacén con esas palabras.</p>}
 
           <div className="space-y-7">
             {groups.map(({ c, rows: list }) => (

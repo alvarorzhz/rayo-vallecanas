@@ -1,6 +1,7 @@
 import { kindFromSlug, type FinanceKind } from "@/lib/finanzas/finance";
 import { seasonOf, seasonRange } from "@/lib/comun/season";
 import { fecha } from "@/lib/comun/format";
+import { movementSearchFilters } from "@/lib/comun/search";
 
 /** Filtros de movimientos, compartidos por la lista, los informes y las exportaciones (vienen de la URL). */
 export type FinanceFilterParams = { t?: string; desde?: string; hasta?: string; tipo?: string; cat?: string; q?: string; anulados?: string };
@@ -43,10 +44,8 @@ export function applyFilters<Q extends Record<string, any>>(query: Q, f: Finance
   if (f.to) q = q.lte("op_date", f.to);
   if (f.kind) q = q.eq("kind", f.kind);
   if (f.cat) q = q.eq("category_id", f.cat);
-  if (f.q) {
-    const like = `%${f.q.replace(/[%_,()*]/g, " ")}%`;
-    q = q.or(`concept.ilike.${like},counterparty.ilike.${like},notes.ilike.${like}`);
-  }
+  // 4.70.0 · Sin tildes y por importe: cada palabra tiene que salir (en el texto o como importe justo)
+  for (const clause of movementSearchFilters(f.q)) q = q.or(clause);
   if (!(opts.includeVoided ?? f.voided)) q = q.is("voided_at", null);
   return q as Q;
 }

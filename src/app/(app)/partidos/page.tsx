@@ -3,8 +3,10 @@ import { BarChart3, CalendarDays, Lock, Plus, Trophy } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
-import { fetchMatchSeasons, fetchMatches } from "@/lib/partidos/match-queries";
-import { monthLabel, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
+import { fetchAllMatches, fetchMatchSeasons, fetchMatches } from "@/lib/partidos/match-queries";
+import { monthLabel, record, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
+import { matchesWords, searchWords } from "@/lib/comun/search";
+import { SearchResultLine, SearchToggle } from "@/components/search-toggle";
 import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
@@ -29,7 +31,7 @@ import { BoardMessage } from "@/components/board-message";
 export const maxDuration = 60;
 export const metadata = { title: "Partidos" };
 
-type SP = { temporada?: string; ver?: string; eliminado?: string; liga?: string };
+type SP = { temporada?: string; ver?: string; eliminado?: string; liga?: string; q?: string };
 type Comp = { competition: string; name: string | null; team: string };
 
 export default async function MatchesPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -47,14 +49,22 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const forecastP = leagueP.then((l) => (l?.competition && l.team && current ? getForecastQuick(l.competition, l.team) : null));
   // 4.28.0 · Competiciones de la temporada (Apertura y Clausura), para ver la clasificación de cada una
   const compsP = supabase.from("league_competitions").select("competition, name, team").eq("season", season).order("created_at").returns<Comp[]>().then((r) => r.data ?? []);
-  const [matches, seasons, league, standings, forecast, comps] = await Promise.all([
+  // 4.70.0 · Buscar por rival: en todas las temporadas, sin tildes ni mayúsculas
+  const q = (sp.q ?? "").trim().slice(0, 60);
+  const words = view === "todos" ? searchWords(q) : [];
+  const searching = words.length > 0;
+  const [seasonMatches, seasons, league, standings, forecast, comps, allMatches] = await Promise.all([
     fetchMatches(supabase, season),
     fetchMatchSeasons(supabase),
     leagueP,
     standingsP,
     forecastP,
     compsP,
+    searching ? fetchAllMatches(supabase) : Promise.resolve(null),
   ]);
+  const found = allMatches?.filter((m) => matchesWords(words, m.rival.name, m.rival.short_name)) ?? null;
+  const matches = seasonMatches;
+  const shown = found ?? matches;
   const ranks = standings && league ? matchRanks(standings.rows, league.team, matches, season) : new Map<string, MatchRanks>();
 
   const today = todayMadrid();
@@ -63,7 +73,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
 
   // Agrupados por mes
   const months: { key: string; label: string; rows: MatchRow[] }[] = [];
-  for (const m of matches) {
+  for (const m of shown) {
     const key = m.match_date.slice(0, 7);
     let g = months.find((x) => x.key === key);
     if (!g) months.push((g = { key, label: monthLabel(m.match_date), rows: [] }));
@@ -110,7 +120,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         { href: "/partidos/liga", icon: Trophy, label: "Liga", show: s.can("matches", "update") },
       ]} />
 
-      {!tableView && hero && (
+      {!tableView && !searching && hero && (
         <section className="mb-6">
           <h2 className="sport mb-2 text-xl font-black">{hero === next ? "Próximo partido" : "Último resultado"}</h2>
           <Link href={`/partidos/${hero.id}`} className="block transition hover:-translate-y-0.5"><Scoreboard m={hero} ranks={ranks.get(hero.id)} /></Link>
@@ -125,17 +135,32 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         {tableView && (
           <ViewTabs label="Competición" items={tables.map((c) => ({ key: c.competition, href: link({ liga: c.competition }), label: competitionShort(c.name), on: c === shownComp }))} />
         )}
-        {!tableView && (
+        {!tableView && !searching && (
           <ViewTabs label="Temporada" items={seasons.map((t) => ({ key: t, href: link({ temporada: seasonSlug(t) }), label: t, on: t === season }))} />
+        )}
+        {!tableView && (
+          <SearchToggle action="/partidos" value={q} label="Buscar rival" placeholder="Buscar rival"
+            hidden={{ temporada: seasonSlug(season) }} clearHref={link({})} />
         )}
       </div>
 
+      {found && (() => {
+        const r = record(found);
+        return (
+          <SearchResultLine clearHref={link({})}>
+            {found.length === 1 ? "1 partido" : `${found.length} partidos`} contra «{q}» en todas las temporadas
+            {r.played > 0 && <> · <span className="whitespace-nowrap"><b className="text-green-700">{r.W}G</b> <b>{r.D}E</b> <b className="text-rojo">{r.L}P</b></span></>}
+          </SearchResultLine>
+        );
+      })()}
       {tableView ? (
         <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white/70 ring-1 ring-black/5" aria-label="Cargando la clasificación" />}>
           {finalTable && <p className="mb-3 text-sm text-negro/70">Clasificación final del <b>{competitionShort(shownComp!.name)}</b>.</p>}
           <FullTable supabase={supabase} competition={shownComp!.competition} team={shownComp!.team} final={finalTable} />
         </Suspense>
-      ) : matches.length === 0 ? (
+      ) : found && found.length === 0 ? (
+        <Empty art="whistle" title="Ni rastro">No hay ningún partido contra un rival que se llame así.</Empty>
+      ) : matches.length === 0 && !found ? (
         <Empty art="calendar" title="Calendario en blanco">
           Aún no hay partidos en la temporada {season}.{" "}
           {canCreate && <Link href="/partidos/nuevo" className="font-semibold text-rojo">Añade el primero</Link>}
@@ -153,7 +178,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
             </section>
           ))}
           {/* 4.32.4 · todos los partidos en el calendario del móvil (sustituye al botón de cada partido) */}
-          {current && (
+          {current && !searching && (
             <Link href="/perfil#calendario" className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-negro/65 hover:text-rojo">
               <CalendarDays size={16} className="text-rojo" /> Todos los partidos en tu calendario →
             </Link>
