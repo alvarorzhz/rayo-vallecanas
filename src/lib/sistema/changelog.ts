@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.68.0",
+    date: "2026-12-14",
+    title: "Quién lee La Voz",
+    changes: [
+      "La política de privacidad cuenta que la app apunta qué artículos de La Voz abres, para saber cuánto se lee cada uno. Solo lo ve el superadministrador.",
+      { staff: "Con SQL: 20261214000390_news_reads.sql (tabla news_reads + mark_news_read()). Solo para el superadministrador: en cada artículo publicado, «👁 Leído por X de Y» con la lista de quién lo ha leído (y cuándo) y quién no; y en Gestión → Uso, «Lectores de La Voz» con los 12 últimos artículos. Cuenta a quien se queda 2 s en el artículo dentro de la app, una vez por persona (Y = usuarios con acceso). Se cuenta desde esta versión; la web pública no cuenta nada. Se guarda un año." },
+    ],
+  },
+  {
     version: "4.67.0",
     date: "2026-12-14",
     title: "Un aviso más para contestar a la convocatoria",

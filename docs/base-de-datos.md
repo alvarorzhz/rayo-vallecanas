@@ -113,6 +113,7 @@ erDiagram
 erDiagram
   news_articles ||--o{ news_interviews : "cascade"
   news_articles ||--o{ news_reactions : "cascade"
+  news_articles ||--o{ news_reads : "cascade"
   matches ||--o{ news_articles : "match_id (set null)"
   sponsors ||--o{ news_articles : "sponsor_id (set null)"
   polls ||--o{ poll_votes : "cascade"
@@ -125,6 +126,7 @@ erDiagram
 ```
 
 - `capsule_predictions` y `capsule_messages` están **bajo llave** hasta que se abre la cápsula: ni RLS ni la copia de seguridad las enseñan antes.
+- `news_reads` (4.68.0): quién ha leído cada artículo en la app, una fila por artículo y persona (primera y última lectura). Solo la lee el superadministrador (cifra «Leído por X de Y» en el artículo y *Gestión → Uso*); solo escribe `mark_news_read()`, y solo para artículos publicados. La web pública no cuenta.
 - `push_log` registra cada aviso enviado; `audit_log` es la auditoría (solo inserta el disparador, nadie la edita).
 
 ## Funciones SQL críticas

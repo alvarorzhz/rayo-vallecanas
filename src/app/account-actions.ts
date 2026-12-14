@@ -19,6 +19,16 @@ export async function trackUsageAction(area: string, device?: string, installed?
   } catch {}
 }
 
+/** 4.68.0 · Apunta que la persona ha leído un artículo de La Voz (solo lo ve el superadministrador). Nunca lanza error. */
+export async function markNewsReadAction(articleId: string) {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(String(articleId))) return;
+    const supabase = await createClient();
+    const res = await supabase.rpc("mark_news_read", { p_article: articleId });
+    logDbError(res, "lectura de La Voz");
+  } catch {}
+}
+
 /** Apunta un fallo de la app (Gestión → Uso → Fallos). Nunca lanza error. */
 export async function logAppErrorAction(e: { kind: string; path: string; message: string; digest?: string | null; version?: string | null; device?: string | null }) {
   try {
