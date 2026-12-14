@@ -11,6 +11,7 @@ import {
   callupInsights, driftingAway, hourGrid, matchdayStats, pushStats, weeklyStats,
   type CallupMatch, type CallupRow, type HourRow, type PushLogRow, type PushOpenRow, type WeekRow,
 } from "@/lib/auditoria/usage-insights";
+import { FallosHash } from "./fallos-hash";
 import { CallupsCard, DriftCard, HoursCard, MatchdayCard, PushCard, ButtonsCard, WeeksCard } from "./sections";
 import { Empty, PageHeader, Stat } from "@/components/ui";
 import { ERROR_KIND_LABEL, groupErrors, type ErrorRow } from "@/lib/auditoria/error-log";
@@ -147,6 +148,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
 
   return (
     <>
+      <FallosHash />
       {header}
 
       {!ready ? (

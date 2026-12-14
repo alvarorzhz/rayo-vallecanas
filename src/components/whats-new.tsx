@@ -8,6 +8,19 @@ import { freshSeenNovedadesAction, saveSeenAction } from "@/app/account-actions"
 const KEY = "rv-version-vista";
 
 /**
+ * 4.69.1 · Apuntar en la cuenta lo ya visto, una sola vez por versión mientras la app está abierta. La acción
+ * renueva la sesión y la pantalla se vuelve a pintar; si la renovación falla (la sesión de ese móvil ya se había
+ * renovado en otro sitio), la cuenta seguía diciendo la versión anterior y se volvía a apuntar sin parar:
+ * medido en local, ~90 llamadas y ~20 repintados de Inicio en 10 segundos, y la app iba a tirones.
+ */
+let savedFor: string | null = null;
+function saveSeenOnce(version: string) {
+  if (!version || savedFor === version) return;
+  savedFor = version;
+  saveSeenAction({ novedades: version }).catch(() => {});
+}
+
+/**
  * Muestra las novedades una vez cuando la app se actualiza a una versión nueva.
  * 4.46.2 · `log` llega del servidor ya recortado (announceWindow): solo las versiones que hacen falta para decidir,
  * con los cambios que ve esta persona. Antes se importaba el registro entero y viajaba en todas las pantallas.
@@ -28,7 +41,7 @@ export function WhatsNew({ log, seen = null, skip = false }: { log: Release[]; s
     if (skip || !pickRelease(mark, log)) {
       remember(APP_VERSION);
       // Visto aquí (o en el tutorial) pero la cuenta aún no lo sabe: se apunta para los demás dispositivos
-      if (!skip && mark === APP_VERSION && seen !== APP_VERSION) saveSeenAction({ novedades: APP_VERSION }).catch(() => {});
+      if (!skip && mark === APP_VERSION && seen !== APP_VERSION) saveSeenOnce(APP_VERSION);
       return;
     }
     freshSeenNovedadesAction().then((fresh) => {
@@ -52,7 +65,7 @@ export function WhatsNew({ log, seen = null, skip = false }: { log: Release[]; s
     try {
       localStorage.setItem(KEY, APP_VERSION);
     } catch {}
-    saveSeenAction({ novedades: APP_VERSION }).catch(() => {});
+    saveSeenOnce(APP_VERSION);
   }
   if (!release) return null;
   const r = release;

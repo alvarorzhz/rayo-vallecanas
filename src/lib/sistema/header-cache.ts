@@ -41,6 +41,10 @@ async function load(day: string): Promise<HeaderData> {
 const cached = unstable_cache(load, ["app-header-v1"], { revalidate: 120, tags: [HEADER_TAG] });
 
 export async function getHeaderData(): Promise<HeaderData> {
+  // 4.70.1 · Al construir la app en Vercel, Next intenta preparar cada pantalla y el layout pedía la cabecera a la
+  // base de datos de producción una vez por pantalla (~300 consultas por despliegue, a 3-5 s cada una porque llenaban
+  // las 10 conexiones de Supabase). Esas pantallas dependen de la sesión y nunca se guardan hechas: no hace falta.
+  if (process.env.NEXT_PHASE === "phase-production-build") return { today: null, newsAt: null, fresh: [] };
   try {
     return await cached(todayMadrid());
   } catch (e) {
