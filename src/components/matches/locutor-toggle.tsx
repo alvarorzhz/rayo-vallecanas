@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { hasTouched, locutorOn, locutorSupported, sayHello, setLocutor, stopLocutor, subscribeLocutor, unlockLocutor } from "@/components/matches/locutor";
+import { trackButton } from "@/components/usage-tracker";
 
 /**
  * 4.22.0 · Botón del locutor bajo el marcador en directo: encendido por defecto, se silencia con un toque.
@@ -26,7 +27,7 @@ export function LocutorToggle({ className = "" }: { className?: string }) {
 
   const click = () => {
     unlockLocutor();
-    if (on && touched) { setLocutor(false); stopLocutor(); return; }
+    if (on && touched) { setLocutor(false); stopLocutor(); trackButton("b_locutor_off"); return; }
     setLocutor(true);
     sayHello();
   };

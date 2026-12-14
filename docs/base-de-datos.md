@@ -30,6 +30,7 @@ erDiagram
   AUTH_USERS ||--o| user_activity : "user_id (cascade)"
   AUTH_USERS ||--o{ session_activity : "user_id (cascade)"
   AUTH_USERS ||--o{ usage_daily : "user_id (cascade)"
+  AUTH_USERS ||--o{ push_opens : "user_id (cascade)"
   AUTH_USERS ||--o{ app_errors : "user_id (cascade)"
 ```
 
@@ -126,6 +127,8 @@ erDiagram
 ```
 
 - `capsule_predictions` y `capsule_messages` están **bajo llave** hasta que se abre la cápsula: ni RLS ni la copia de seguridad las enseñan antes.
+- `usage_hourly` (4.69.0): cuántas pantallas se abren cada hora (hora de Madrid) de cada día, **sin persona**, para el mapa de horas de *Gestión → Uso → Cuándo*. La rellena `track_usage()` junto con `usage_daily` (los botones `b_…` no cuentan); se guarda un año.
+- `push_opens` (4.69.0): quién ha tocado cada aviso (`log_id` → `push_log`, una fila por aviso y persona). La escribe `push_opened()`, que llama el service worker por `/api/avisos/abierto`; se borra con el aviso (90 días). `push_log.reached` dice a cuántas personas llegó (las que tienen avisos activados): solo los avisos con `reached` entran en el porcentaje. Solo los lee el superadministrador.
 - `news_reads` (4.68.0): quién ha leído cada artículo en la app, una fila por artículo y persona (primera y última lectura). Solo la lee el superadministrador (cifra «Leído por X de Y» en el artículo y *Gestión → Uso*); solo escribe `mark_news_read()`, y solo para artículos publicados. La web pública no cuenta.
 - `push_log` registra cada aviso enviado; `audit_log` es la auditoría (solo inserta el disparador, nadie la edita).
 

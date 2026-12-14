@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Sparkles, Trophy, UserRound, X, Newspaper } from "lucide-react";
 import { BoardIcon, CoinsIcon, CrestIcon, KitIcon, MatchdayIcon, TicketIcon } from "@/components/club-icons";
 import { saveSeenAction } from "@/app/account-actions";
+import { trackButton } from "@/components/usage-tracker";
 import type { TourStep } from "@/lib/sistema/tour";
 
 const ICONS = { Sparkles, Home: CrestIcon, CalendarDays: MatchdayIcon, Shirt: KitIcon, Ticket: TicketIcon, Wallet: CoinsIcon, Settings: BoardIcon, UserRound, Trophy, Newspaper };
@@ -94,10 +95,10 @@ export function Tour({ steps, version, seen, appVersion }: { steps: TourStep[]; 
   useEffect(() => {
     if (i === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finish();
+      if (e.key === "Escape") { trackButton("b_tutorial_saltado"); finish(); }
       else if (e.key === "ArrowRight") {
         if (i + 1 < steps.length) setI(i + 1);
-        else finish();
+        else { trackButton("b_tutorial_completo"); finish(); }
       }
       else if (e.key === "ArrowLeft" && i > 0) setI(i - 1);
     };
@@ -109,7 +110,7 @@ export function Tour({ steps, version, seen, appVersion }: { steps: TourStep[]; 
   const Icon = ICONS[step.icon];
   const last = i === steps.length - 1;
   const centered = i === 0 || last;
-  const next = () => (last ? finish() : setI(i + 1));
+  const next = () => (last ? (trackButton("b_tutorial_completo"), finish()) : setI(i + 1));
   const pad = 6;
 
   return (
@@ -139,7 +140,7 @@ export function Tour({ steps, version, seen, appVersion }: { steps: TourStep[]; 
       >
         <div className="animate-pop overflow-hidden rounded-2xl bg-negro text-white shadow-2xl ring-1 ring-white/10">
           <div className="franja relative px-5 pb-4 pt-5">
-            <button onClick={finish} aria-label="Saltar el tutorial" className="absolute right-2 top-2 z-10 rounded-lg p-1.5 text-white/60 hover:text-white">
+            <button onClick={() => { trackButton("b_tutorial_saltado"); finish(); }} aria-label="Saltar el tutorial" className="absolute right-2 top-2 z-10 rounded-lg p-1.5 text-white/60 hover:text-white">
               <X size={18} />
             </button>
             <div className="relative flex items-center gap-3 pr-8">
@@ -180,7 +181,7 @@ export function Tour({ steps, version, seen, appVersion }: { steps: TourStep[]; 
             </div>
             <div className="mt-4 flex gap-2">
               {i === 0 ? (
-                <button onClick={finish} className="btn flex-1 bg-white/10 text-white hover:bg-white/20">Saltar</button>
+                <button onClick={() => { trackButton("b_tutorial_saltado"); finish(); }} className="btn flex-1 bg-white/10 text-white hover:bg-white/20">Saltar</button>
               ) : (
                 !last && (
                   <button onClick={() => setI(i - 1)} className="btn bg-white/10 text-white hover:bg-white/20" aria-label="Paso anterior">

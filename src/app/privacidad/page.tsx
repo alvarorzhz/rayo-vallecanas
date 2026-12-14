@@ -70,9 +70,11 @@ export default function PrivacyPage() {
             abiertas, quienes pueden votar ven qué ha votado cada uno; en las de voto secreto, nadie lo ve, ni los gestores: solo el recuento.</p>
           <p><b>Accesos a la app:</b> cuándo entras y sales, con la dirección IP y el tipo de navegador o móvil, para poder detectar
             accesos extraños y cerrar sesiones abiertas. Solo lo ve el superadministrador.</p>
-          <p><b>Uso de la app:</b> cuántas veces abres cada pantalla cada día (por ejemplo, «Partidos, 3 veces el lunes»), si usas la
-            app instalada o el navegador y si es un móvil o un ordenador. No guardamos lo que escribes ni cada clic. Sirve para saber
-            qué partes de la app se usan y cuáles sobran. Solo lo ve el superadministrador.</p>
+          <p><b>Uso de la app:</b> cuántas veces abres cada pantalla cada día (por ejemplo, «Partidos, 3 veces el lunes»), cuántas
+            veces tocas unos pocos botones (compartir una imagen o una noticia, añadir el calendario, silenciar al locutor, el
+            tutorial), si abres los avisos que te llegan, si usas la app instalada o el navegador y si es un móvil o un ordenador.
+            Las horas a las que se entra se cuentan sin saber quién. No guardamos lo que escribes ni el resto de clics. Sirve para
+            saber qué partes de la app se usan y cuáles sobran. Solo lo ve el superadministrador.</p>
           <p><b>Lectores de La Voz:</b> qué artículos de La Voz del Rayo has abierto en la app y cuándo los abriste por primera vez,
             para saber cuánto se lee cada uno. Solo lo ve el superadministrador. En la web pública no se cuenta nada.</p>
         </S>

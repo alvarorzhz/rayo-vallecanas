@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import { Share2 } from "lucide-react";
+import { trackButton } from "@/components/usage-tracker";
 
 /** Comparte la noticia (menú del móvil) o copia el enlace. Con `url`, comparte esa dirección (la pública). */
 export function ShareButton({ title, url }: { title: string; url?: string }) {
   const [done, setDone] = useState(false);
   const share = async () => {
+    trackButton("b_noticia_compartir");
     const link = url ? new URL(url, location.origin).href : location.href.split("?")[0];
     try {
       if (navigator.share) await navigator.share({ title, text: `${title} · La Voz del Rayo`, url: link });

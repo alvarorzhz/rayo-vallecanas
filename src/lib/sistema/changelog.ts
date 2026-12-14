@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.69.0",
+    date: "2026-12-14",
+    title: "Más estadísticas de uso para el superadministrador",
+    changes: [
+      "La política de privacidad cuenta que ahora la app también apunta si abres los avisos que te llegan y cuántas veces tocas unos pocos botones (compartir, calendario, silenciar al locutor, tutorial), para saber qué sobra. Lo ve solo el superadministrador.",
+      { staff: "Gestión → Uso por apartados: General, Equipo, Cuándo, Avisos y botones, y Fallos. Equipo: quién se está descolgando (entraba y lleva dos semanas sin entrar), semana a semana (repiten, vuelven, nuevas y quién no vuelve) y convocatorias por dentro (quién contesta él, qué apunta un gestor por él, quién no contesta, cuánto tarda cada uno y cuándo llegan las respuestas respecto a los recordatorios). Cuándo: día de partido, víspera y día siguiente frente al resto de días, y mapa de horas por día de la semana. Avisos y botones: porcentaje de cada tipo de aviso que se abre y botones que se tocan (compartir imagen o noticia, descargar, calendario, silenciar al locutor, terminar o saltarse el tutorial)." },
+      { staff: "Arreglos en General: Material, Mandos, Salud y Ensayo ya cuentan; acta express, cápsula, objetivos y Rayo Wrapped tienen su propia línea (antes inflaban «Ficha de un partido» o «Resumen»). «Respuestas a convocatorias» solo cuenta lo que contesta cada jugador; lo que apunta un gestor va en otra línea. El periodo empieza a medianoche de Madrid también en verano. «Nadie la ha abierto» separa lo del equipo de las herramientas de directiva. «Con la app instalada» dice «X de Y» y qué son los otros." },
+      { staff: "Con SQL: 20261214000400_usage_more.sql (tablas usage_hourly sin persona y push_opens, columna push_log.reached, track_usage() también cuenta por hora, push_opened() y usage_weeks()). El aviso se apunta en push_log antes de salir y lleva su número (pid); el service worker lo manda a /api/avisos/abierto al tocarlo. Los botones usan el mismo contador de usage_daily con claves b_… (trackButton en components/usage-tracker.tsx). Cuentas puras en src/lib/auditoria/usage-insights.ts con pruebas. Política de privacidad al día." },
+    ],
+  },
+  {
     version: "4.68.0",
     date: "2026-12-14",
     title: "Quién lee La Voz",
