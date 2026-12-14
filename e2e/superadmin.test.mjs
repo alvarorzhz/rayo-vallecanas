@@ -246,6 +246,13 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     const s = await signIn("alvaro@rayo.test");
     await s.page.goto(`${BASE}/admin/salud`, { waitUntil: "networkidle" });
     await dismissOverlays(s.page);
+    // 4.70.1 · La tarjeta «Fallos de la app» lleva al apartado Fallos de Uso (antes se quedaba en General)
+    await s.page.getByRole("link", { name: /Fallos de la app/ }).click();
+    await s.page.locator("#fallos").waitFor({ timeout: 15_000 });
+    assert.match(s.page.url(), /\/admin\/uso\?d=7&v=fallos/);
+    await s.page.goto(`${BASE}/admin/uso#fallos`, { waitUntil: "networkidle" });
+    await s.page.locator("#fallos").waitFor({ timeout: 15_000 });
+    await s.page.goto(`${BASE}/admin/salud`, { waitUntil: "networkidle" });
     const card = s.page.locator("#tarea-mvp");
     assert.ok(await card.getByText("Cierre del MVP").isVisible());
     await card.getByRole("button", { name: /Lanzar ahora/ }).click();

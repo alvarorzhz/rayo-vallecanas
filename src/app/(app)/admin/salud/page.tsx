@@ -67,7 +67,8 @@ export default async function HealthPage() {
           <div><p className="text-xs font-bold uppercase tracking-wider text-negro/60">Tareas automáticas</p>
             <p className="font-black">{bad ? `${bad} con problemas` : "Todo en orden"}</p></div>
         </div>
-        <Link href="/admin/uso#fallos" className="card flex items-center gap-3 transition hover:ring-negro/30">
+        {/* 4.70.1 · Desde la 4.69.0 los fallos son un apartado de Uso (?v=fallos); el ancla #fallos ya no llevaba a nada */}
+        <Link href="/admin/uso?d=7&v=fallos" className="card flex items-center gap-3 transition hover:ring-negro/30">
           <Bug size={26} className={`shrink-0 ${errHits ? "text-rojo" : "text-green-700"}`} />
           <div><p className="text-xs font-bold uppercase tracking-wider text-negro/60">Fallos de la app · 7 días</p>
             <p className="font-black">{errHits ? `${errHits} ${errHits === 1 ? "fallo" : "fallos"}` : "Ninguno"}</p></div>

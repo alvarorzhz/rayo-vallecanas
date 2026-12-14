@@ -44,3 +44,4 @@ No van en Vercel.
 | `RESTORE_SUPABASE_URL`, `RESTORE_SERVICE_ROLE_KEY` | `scripts/restaurar-copia.mjs`: proyecto de destino de una restauración, ver [recuperacion.md](recuperacion.md) |
 | `PROD_SUPABASE_URL`, `PROD_SERVICE_ROLE_KEY` | `scripts/comparar-bd.mjs`: producción, para comparar su base de datos con la del repositorio (solo lee), ver [cambios-base-de-datos.md](cambios-base-de-datos.md) |
 | `NODE_ENV` | La pone Next.js sola; no se toca |
+| `NEXT_PHASE` | La pone Next.js sola (`phase-production-build` mientras se construye la app); `lib/sistema/header-cache.ts` la mira para no consultar la base de datos al construir. No se toca |
