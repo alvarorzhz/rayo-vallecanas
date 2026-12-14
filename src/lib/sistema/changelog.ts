@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.65.4",
+    date: "2026-12-14",
+    title: "Mantenimiento interno",
+    quiet: true,
+    changes: [
+      "Mantenimiento interno, sin cambios a la vista.",
+      { staff: "Sin SQL y sin cambios en la app. Más pruebas de la app entera (npm run test:e2e, de 69 a 80), ahora en un fichero por perfil (e2e/superadmin, gestor, jugador y publico, con lo común en e2e/helpers.mjs). Nuevas, todas con los botones de verdad: el superadministrador pone y quita el mantenimiento (el jugador ve «Estamos de obras») y da de alta a un jugador que entra y elige su contraseña; el gestor vende un número de rifa, no puede venderlo dos veces y el comprador lo comprueba en la rifa pública, publica una convocatoria y ve las respuestas, rellena un acta que suma en el cromo, cobra una cuota que sale en Finanzas y no entra en lo del superadministrador; el jugador contesta «No voy» con comentario, vota al MVP, pone notas y vota en votaciones de sí o no y de varias opciones; y una contraseña mala no entra. Las sesiones se reutilizan entre ficheros (Supabase local deja 30 entradas cada 5 minutos) y las pruebas dan por vista la sorpresa de madrugada, que tapaba los botones si la CI corría de noche." },
+    ],
+  },
+  {
     version: "4.65.3",
     date: "2026-12-13",
     title: "Mantenimiento interno",
