@@ -8,10 +8,12 @@ import { fetchMyPendingInterviews } from "@/lib/noticias/news-queries";
 import type { Poll } from "@/lib/votaciones/polls";
 import type { MvpBoard } from "@/lib/mvp/mvp";
 import { pendingTargets } from "@/lib/sistema/pending";
+import { actaPending } from "@/lib/partidos/acta-express";
+import { kickoffDate } from "@/lib/partidos/matches";
 
 /**
  * 4.46.0 · Cuántas cosas de «Te toca» te esperan (convocatoria sin contestar, MVP sin votar, votaciones, porra
- * y entrevistas), con las mismas reglas que la tarjeta de Inicio. Solo lee: no cierra votaciones ni manda avisos.
+ * entrevistas y, a los gestores, el acta pendiente), con las mismas reglas que la tarjeta de Inicio. Solo lee: no cierra votaciones ni manda avisos.
  */
 export async function countPending(): Promise<number> {
   const s = await getSession();
@@ -35,5 +37,7 @@ export async function countPending(): Promise<number> {
       : false,
   ]);
   const polls = board.filter((p) => p.open && p.can_vote && p.my_vote === null && p.my_choice == null).length;
-  return Number(callup) + Number(mvp) + Number(porra) + polls + interviews.length;
+  // 4.66.0 · A quien lleva los partidos, el acta pendiente (como en «Te toca» de Inicio)
+  const acta = !!focus && s.can("matches", "update") && actaPending(focus.m, focus.phase, focus.m.kickoff ? kickoffDate(focus.m) : null);
+  return Number(callup) + Number(mvp) + Number(porra) + polls + interviews.length + Number(acta);
 }

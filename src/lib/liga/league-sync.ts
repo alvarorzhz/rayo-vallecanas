@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanStoredCrests, crestPath, prepareCrest } from "@/lib/liga/crest-image";
 import { sendPush } from "@/lib/push/push";
-import { CLUB_NAME, hhmm, longDay } from "@/lib/partidos/matches";
+import { CLUB_NAME, CLUB_SHORT, hhmm, longDay } from "@/lib/partidos/matches";
 import { seasonOf } from "@/lib/comun/season";
 import {
   inspectCalendar, inspectPlayer, inspectSheet, inspectTable, inspectTeam, parseCompetitionMenu, parseCompetitionName, parseSheet, prettyTeam,
@@ -318,12 +318,14 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
   }
 
   // ---- Partidos
-  const { data: current } = await admin.from("matches").select("id, ext_id, match_date, kickoff, status, goals_for, goals_against, venue")
+  const { data: current } = await admin.from("matches").select("id, ext_id, match_date, kickoff, status, goals_for, goals_against, venue, report_saved_at")
     .in("ext_id", ours.map((r) => `futormes:${r.extId}`));
   const prev = new Map((current ?? []).map((m) => [m.ext_id as string, m]));
   const firstImport = !current?.length;
   let matchesNew = 0, matchesUpdated = 0, results = 0;
   const pushes: { title: string; body: string; id: string }[] = [];
+  // 4.66.0 · Partidos que acaban de recibir resultado y aún no tienen acta: a los gestores, «Acta lista»
+  const actaReady: { id: string; score: string }[] = [];
 
   for (const r of ours) {
     const home = r.homeId === cfg.team;
@@ -372,6 +374,7 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
       results++;
       const [gf, ga] = [score.goals_for!, score.goals_against!];
       pushes.push({ id: old.id, ...resultNotice({ gf, ga, home, club: CLUB_NAME, rival: oppName }) });
+      if (!old.report_saved_at) actaReady.push({ id: old.id, score: home ? `${CLUB_SHORT} ${gf}-${ga} ${oppName}` : `${oppName} ${ga}-${gf} ${CLUB_SHORT}` });
     } else if (!score && (old.match_date !== base.match_date || hhmm(old.kickoff) !== base.kickoff) && r.date >= madridDay()) {
       pushes.push({ id: old.id, title: "🔁 Cambio en el partido", body: `${vs} · ahora el ${longDay(r.date)}${r.time ? ` a las ${r.time}` : ""}` });
     }
@@ -382,6 +385,15 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
     const { data: people } = await admin.from("profiles").select("id").eq("active", true);
     const ids = (people ?? []).map((p) => p.id).filter((id) => id !== opts.notifyExcept);
     for (const p of pushes.slice(0, 5)) await sendPush(ids, { title: p.title, body: p.body, url: `/partidos/${p.id}`, tag: `partido-${p.id}` });
+    // 4.66.0 · Quien lleva los partidos recibe, en lugar del aviso del resultado (misma etiqueta: lo sustituye),
+    // el del acta express, que ya llega preparada con la convocatoria, el directo y la liga
+    if (actaReady.length) {
+      const { data: managers } = await admin.rpc("users_with_perm", { p_module: "matches", p_action: "update" });
+      const to = ((managers ?? []) as string[]).filter((id) => ids.includes(id));
+      for (const a of actaReady.slice(0, 3)) {
+        await sendPush(to, { title: "📋 Acta express · 1 minuto", body: `${a.score}. El acta está casi hecha: revísala y guárdala para abrir el MVP.`, url: `/partidos/${a.id}/acta-express`, tag: `partido-${a.id}` });
+      }
+    }
   }
 
   // ---- Plantilla de la temporada (si falla, el calendario ya está guardado)
