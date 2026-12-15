@@ -9,6 +9,9 @@ export const SPLASH_KEEP = "rv-splash-sigue";
 const MIN_MS = 1200;
 /** …y hasta que llega la pantalla de verdad, pero nunca más de esto desde que se abrió (globals.css la quita a los 9 s por si acaso). */
 const MAX_MS = 8000;
+/** 4.70.5 · Las páginas públicas (rifa, noticias, entrada…) no esperan a Inicio: el escudo, lo justo, como antes de la 4.70.3. */
+const MIN_PUBLIC_MS = 400;
+const PUBLIC = /^\/(rifa|noticias|privacidad|login|auth|mantenimiento|convocatoria|offline|reparar)(\/|$)/;
 
 /**
  * Oculta la pantalla de carga cuando la app ya está lista.
@@ -26,7 +29,7 @@ function SplashHide() {
     const el = document.getElementById("splash");
     if (!el || el.classList.contains("splash-gone")) return;
     // Si viene de una recarga por versión nueva, ya lleva rato en pantalla: no hay mínimo
-    const min = el.classList.contains("splash-sigue") ? 0 : MIN_MS;
+    const min = el.classList.contains("splash-sigue") ? 0 : PUBLIC.test(location.pathname) ? MIN_PUBLIC_MS : MIN_MS;
     let obs: MutationObserver | null = null;
     let t: ReturnType<typeof setTimeout> | undefined;
     let gone = false;
