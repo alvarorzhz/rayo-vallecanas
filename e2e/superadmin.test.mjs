@@ -27,6 +27,12 @@ describe("superadministrador", () => {
   ];
   for (const path of SECTIONS) test(`se abre ${path}`, () => visit(s, path));
 
+  test("4.70.5 · en su propia ficha de usuario no puede cambiarse el perfil ni los permisos", async () => {
+    await visit(s, "/admin/usuarios/00000000-0000-4000-8000-000000000001");
+    assert.equal(await s.page.locator("select#profile").isDisabled(), true);
+    await s.page.getByText("Tu propio perfil no lo puedes cambiar").waitFor();
+  });
+
   test("se abren las fichas de un partido, un jugador y una campaña", async () => {
     await s.page.goto(BASE + "/partidos", { waitUntil: "networkidle" });
     await visit(s, await firstDetail(s.page, "/partidos"));

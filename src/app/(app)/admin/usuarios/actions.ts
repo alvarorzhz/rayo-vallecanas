@@ -52,7 +52,11 @@ export async function inviteUser(_: ActionState, f: FormData): Promise<ActionSta
 
 export async function updateUser(uid: string, _: ActionState, f: FormData): Promise<ActionState> {
   const supabase = await createClient();
-  const target = await resolveProfile(supabase, str(f, "profile"));
+  // 4.70.5 · Nadie se cambia a sí mismo el perfil ni los permisos (tampoco el superadministrador: con un toque
+  // se quedaba sin Gestión). En su propia ficha solo se guardan el nombre y el teléfono.
+  const { data: claims } = await supabase.auth.getClaims();
+  const self = claims?.claims?.sub === uid;
+  const target = self ? {} : await resolveProfile(supabase, str(f, "profile"));
   if (!target) return { error: "Ese perfil no existe" };
   const { error } = await supabase
     .from("profiles")
@@ -65,7 +69,7 @@ export async function updateUser(uid: string, _: ActionState, f: FormData): Prom
   if (error) return { error: error.message };
 
   // Permisos personalizados por módulo
-  for (const m of MODULES) {
+  for (const m of self ? [] : MODULES) {
     if (f.get(`${m}.custom`) === "on") {
       const { error: e } = await supabase.from("user_permissions").upsert({
         user_id: uid,
