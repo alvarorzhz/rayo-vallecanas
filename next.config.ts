@@ -46,6 +46,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // 4.70.4 · La misma marca, para que el proxy conteste la comprobación rápida del service worker (src/proxy.ts)
+  env: { RV_BUILD: BUILD },
   // satori (imágenes para compartir) carga harfbuzz en WebAssembly desde su carpeta: si se empaqueta,
   // no encuentra el .wasm y las imágenes salen por el plan B, más lento
   serverExternalPackages: ["satori"],
