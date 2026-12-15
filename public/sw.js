@@ -132,6 +132,8 @@ function refreshPage(req, hit, c) {
     const build = (hit.headers.get("x-rv-build") || "") !== (res.headers.get("x-rv-build") || "-");
     // Servidor sin la comprobación rápida (versión anterior): ha mandado la pantalla entera, se guarda como antes
     if (res.status !== 204) return c.put(req, res).then(() => ({ type: build ? "build" : "same" }));
+    // Sin marca no se puede comparar: mejor ponerse al día que recargar en bucle
+    if (!res.headers.get("x-rv-build")) return { type: "same" };
     // Versión nueva: fuera la copia vieja, así la recarga va a la red (y guarda la nueva) en vez de enseñarla otra vez
     if (build) return c.delete(req).then(() => ({ type: "build" }));
     return { type: "same" };
