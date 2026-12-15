@@ -115,6 +115,7 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
         modules={EDITABLE_MODULES}
         userPerms={userPerms ?? []}
         canEdit={canEdit}
+        self={uid === s.user.id}
       />
         </>
       )}

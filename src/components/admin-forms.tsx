@@ -105,6 +105,7 @@ export function UserEditForm({
   modules,
   userPerms,
   canEdit,
+  self = false,
 }: {
   action: A;
   profile: { full_name: string; email: string | null; phone: string | null; role: string; custom_role_id: string | null; active: boolean };
@@ -112,6 +113,8 @@ export function UserEditForm({
   modules: string[];
   userPerms: PermRow[];
   canEdit: boolean;
+  /** 4.70.5 · Es tu propio usuario: puedes cambiar tu nombre y teléfono, pero no tu perfil ni tus permisos. */
+  self?: boolean;
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const [key, setKey] = useState(profile.custom_role_id ?? profile.role);
@@ -137,13 +140,14 @@ export function UserEditForm({
         </div>
         <div>
           <label className="label" htmlFor="profile">Perfil</label>
-          <select id="profile" name="profile" value={key} onChange={(e) => setKey(e.target.value)} className="input">
+          <select id="profile" name="profile" value={key} onChange={(e) => setKey(e.target.value)} disabled={self} className="input">
             <ProfileOptions profiles={profiles} />
           </select>
+          {self && <p className="mt-1 text-xs text-negro/65">Tu propio perfil no lo puedes cambiar: si hace falta, pídeselo a otro superadministrador.</p>}
         </div>
       </fieldset>
 
-      <fieldset disabled={!canEdit} className="card">
+      <fieldset disabled={!canEdit || self} className="card">
         <h2 className="mb-1 font-bold">Permisos</h2>
         <p className="mb-4 text-sm text-negro/65">
           Por defecto se aplican los de su perfil{selected && selected.key !== selected.base ? ` (${selected.name})` : ""}. Marca “Personalizar” para fijar permisos concretos en un módulo solo para esta persona.{" "}
