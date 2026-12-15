@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.70.5",
+    date: "2026-12-15",
+    title: "Repaso de las versiones de estos días",
+    changes: [
+      "En la rifa y las noticias públicas, la pantalla del escudo vuelve a quitarse al momento (desde la 4.70.3 se quedaba un segundo de más).",
+      { staff: "En tu propia ficha de Gestión → Usuarios ya no puedes cambiarte el perfil ni los permisos (salen bloqueados; el nombre y el teléfono sí). Antes un superadministrador que no fuera el impulsor podía quitarse de superadministrador con un toque y quedarse sin Gestión." },
+      { staff: "Sin SQL. Estabilización de 4.61.0 a 4.70.4 probada en local por perfiles: pruebas automáticas (lógica, base de datos y app entera), recorrido de todas las pantallas de cada perfil siguiendo sus enlaces sin fallos, lectores de La Voz, ensayo, buscadores con signos raros, avisos abiertos, recordatorio de la convocatoria dos días antes, tareas automáticas y la apertura con copia guardada. Arreglos: admin/usuarios/actions.ts (updateUser no toca perfil ni permisos si eres tú) y admin-forms.tsx; splash.tsx deja 0,4 s de mínimo en las rutas públicas (/rifa, /noticias, /login…) y 1,2 s en la app. Nueva prueba e2e de la ficha propia." },
+    ],
+  },
+  {
     version: "4.70.4",
     date: "2026-12-15",
     title: "Inicio se pone al día antes al abrir",
