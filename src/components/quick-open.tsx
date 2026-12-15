@@ -24,6 +24,8 @@ function reloadBehindSplash() {
   location.reload();
 }
 
+/** 4.70.4 · Cuándo se guarda la copia nueva de la pantalla tras ponerse al día. */
+const SAVE_MS = 8000;
 /** Lo que tarda como mucho la pantalla de verdad antes de pedir los datos por nuestra cuenta. */
 const WAIT_MS = 15000;
 
@@ -49,6 +51,7 @@ export function QuickOpen() {
     const key = location.pathname + location.search;
     const sw = navigator.serviceWorker;
     let done = false;
+    let saveLater: ReturnType<typeof setTimeout> | undefined;
     const finish = (result: string, url?: string | null) => {
       if (done) return;
       done = true;
@@ -60,6 +63,9 @@ export function QuickOpen() {
       setWaiting(false);
       start(() => router.refresh());
       window.dispatchEvent(new Event("rv-quick-done"));
+      // 4.70.4 · El service worker solo ha comprobado la sesión y la versión: la copia nueva de la pantalla se guarda
+      // un rato después, cuando ya se ve todo y han pasado las precargas (components/calm-link.tsx, a los 3 s)
+      if (result === "same") saveLater = setTimeout(() => navigator.serviceWorker?.controller?.postMessage({ type: "rv-guardar", key }), SAVE_MS);
     };
     const onMessage = (e: MessageEvent) => {
       const d = e.data as { type?: string; key?: string; result?: string; url?: string | null } | null;
@@ -74,6 +80,7 @@ export function QuickOpen() {
     sw.controller.postMessage({ type: "rv-fresh?", key });
     return () => {
       done = true;
+      clearTimeout(saveLater);
       window.__rvQuick = false;
       sw.removeEventListener("message", onMessage);
       clearTimeout(timer);

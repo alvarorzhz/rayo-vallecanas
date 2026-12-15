@@ -117,8 +117,10 @@ function keyOf(href) {
 }
 
 function refreshPage(req, hit, c) {
+  // 4.70.4 · Comprobación rápida (src/proxy.ts contesta 204 con la marca del despliegue, sin preparar la pantalla).
+  // La copia nueva se guarda después, cuando la app ya se ha puesto al día (mensaje rv-guardar).
   // Se sigue la redirección aquí (y no en el navegador) para saber adónde manda el servidor
-  return fetch(req.url, { credentials: "same-origin", redirect: "follow", cache: "no-store" }).then((res) => {
+  return fetch(req.url, { credentials: "same-origin", redirect: "follow", cache: "no-store", headers: { "x-rv-check": "1" } }).then((res) => {
     if (res.redirected) {
       c.delete(req);
       const to = new URL(res.url);
@@ -128,7 +130,19 @@ function refreshPage(req, hit, c) {
     }
     if (!res.ok || res.type !== "basic") return { type: "same" };
     const build = (hit.headers.get("x-rv-build") || "") !== (res.headers.get("x-rv-build") || "-");
-    return c.put(req, res).then(() => ({ type: build ? "build" : "same" }));
+    // Servidor sin la comprobación rápida (versión anterior): ha mandado la pantalla entera, se guarda como antes
+    if (res.status !== 204) return c.put(req, res).then(() => ({ type: build ? "build" : "same" }));
+    // Versión nueva: fuera la copia vieja, así la recarga va a la red (y guarda la nueva) en vez de enseñarla otra vez
+    if (build) return c.delete(req).then(() => ({ type: "build" }));
+    return { type: "same" };
+  });
+}
+
+/** 4.70.4 · Guarda la copia de una pantalla (la pide entera) para la próxima vez que se abra la app. */
+function savePage(href) {
+  return fetch(href, { credentials: "same-origin", redirect: "follow", cache: "no-store" }).then((res) => {
+    if (res.redirected || !res.ok || res.type !== "basic") return;
+    return caches.open(PAGES).then((c) => c.put(href, res));
   });
 }
 
@@ -141,6 +155,11 @@ self.addEventListener("message", (event) => {
     for (const [k, v] of pending) if (Date.now() - v.at > 60000) pending.delete(k);
     const reply = (r) => event.source.postMessage({ type: "rv-fresh", key: d.key, result: r.type, url: r.url || null });
     event.waitUntil((p ? p.result : Promise.resolve({ type: "unknown" })).then(reply, () => reply({ type: "same" })));
+  }
+  // 4.70.4 · La app ya se ha puesto al día tras abrir con la copia: se guarda la copia nueva sin prisa
+  if (d.type === "rv-guardar" && typeof d.key === "string" && d.key.startsWith("/")) {
+    const href = new URL(d.key, self.location.origin).href;
+    if (STALE_OK(new URL(href))) event.waitUntil(savePage(href).catch(() => {}));
   }
   // Al salir o entrar con otra cuenta no se guarda ninguna pantalla de la sesión anterior
   if (d.type === "rv-clear-pages") event.waitUntil(caches.delete(PAGES));

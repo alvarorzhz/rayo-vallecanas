@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.70.4",
+    date: "2026-12-15",
+    title: "Inicio se pone al día antes al abrir",
+    changes: [
+      "Al abrir la app, Inicio se pone al día antes: el servidor ya no prepara la pantalla dos veces seguidas.",
+      { staff: "Sin SQL. Al abrir con la copia guardada (4.56.0), el service worker pedía la pantalla entera para comprobar sesión y versión y guardarla, y luego quick-open.tsx hacía router.refresh: Inicio se preparaba dos veces seguidas (~30 consultas cada una) y en producción coincidían y se atascaban (15-12 10:56: session_bundle 0,5-0,7 s, tandas de 45 consultas a la vez). Ahora public/sw.js manda una comprobación con la cabecera x-rv-check y src/proxy.ts contesta 204 con X-Rv-Build (next.config.ts la pasa como RV_BUILD) sin preparar nada; la copia nueva se guarda 8 s después de ponerse al día (mensaje rv-guardar). Con versión nueva se borra la copia vieja para que la recarga vaya a la red. Si el servidor aún es el de antes, todo funciona como antes. Medido en local (150 ms de retraso por consulta): al día en 0,75 s frente a 1,22 s." },
+    ],
+  },
+  {
     version: "4.70.3",
     date: "2026-12-15",
     title: "Al abrir, la pantalla sale ya completa",

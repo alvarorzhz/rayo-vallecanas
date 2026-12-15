@@ -39,6 +39,15 @@ export async function proxy(request: NextRequest) {
     if (hadSession) url.searchParams.set("error", "caducada");
     return NextResponse.redirect(url);
   }
+  // 4.70.4 · Comprobación rápida del service worker al abrir con la copia guardada (public/sw.js, refreshPage):
+  // solo quiere saber si la sesión vale y de qué despliegue es el servidor. Antes pedía la pantalla entera y luego la
+  // app la volvía a pedir para ponerse al día: Inicio se preparaba dos veces seguidas (~30 consultas cada una).
+  if (user && request.headers.get("x-rv-check") === "1") {
+    const check = new NextResponse(null, { status: 204, headers: { "X-Rv-Build": process.env.RV_BUILD ?? "", "Cache-Control": "no-store" } });
+    // Si se ha renovado la sesión, las cookies nuevas van con la respuesta
+    for (const c of response.cookies.getAll()) check.cookies.set(c);
+    return check;
+  }
   if (user && path === "/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
