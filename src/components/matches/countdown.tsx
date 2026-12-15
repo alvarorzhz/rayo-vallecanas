@@ -19,7 +19,7 @@ export function Countdown({ to }: { to: string }) {
     ["seg", Math.floor(left / 1e3) % 60],
   ];
   return (
-    <div className="flex justify-center gap-1.5" aria-label="Cuenta atrás para el partido" role="timer">
+    <div className="flex justify-center gap-1.5" aria-label="Cuenta atrás para el partido" role="timer" data-rv-espera={now == null ? "" : undefined}>
       {parts.map(([k, v]) => (
         <div key={k} className="min-w-12 rounded-lg bg-black/50 px-2 py-1 text-center ring-1 ring-white/10">
           <div className="sport text-2xl font-black leading-none tabular-nums text-dorado" suppressHydrationWarning>{now == null ? "–" : String(v).padStart(2, "0")}</div>

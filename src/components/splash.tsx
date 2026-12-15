@@ -5,26 +5,60 @@ const KEY = "rv-splash-visto";
 /** 4.70.1 · Recarga por versión nueva (quick-open.tsx): la pantalla de carga sigue puesta, sin volver a animarse. */
 export const SPLASH_KEEP = "rv-splash-sigue";
 
+/** 4.70.3 · Al abrir en frío, el escudo se queda un poco más: como mínimo esto (antes 0,4 s)… */
+const MIN_MS = 1200;
+/** …y hasta que llega la pantalla de verdad, pero nunca más de esto desde que se abrió (globals.css la quita a los 9 s por si acaso). */
+const MAX_MS = 8000;
+
 /**
  * Oculta la pantalla de carga cuando la app ya está lista.
  * 4.46.2 · En cuanto la app responde (este efecto corre al terminar de arrancar React), sin esperar al evento «load»,
- * que espera a todas las fotos, y sin el mínimo de 0,7 s extra: solo se asegura de que el escudo haya estado
- * 0,4 s desde que se abrió la página. En un móvil con datos lentos la app se ve 1-3 s antes.
+ * que espera a todas las fotos.
+ * 4.70.3 · Pero React arranca con la silueta gris de la página (loading.tsx) mientras el servidor aún prepara los
+ * datos: se veía la cabecera al momento y luego un buen rato la silueta hasta que salía el partido con su cuenta
+ * atrás. Ahora, al abrir en frío, el escudo espera a que se vaya la silueta (data-rv-silueta, components/skeleton.tsx)
+ * y a que la cuenta atrás tenga sus números (data-rv-espera, matches/countdown.tsx y matchday-fx.tsx), y la pantalla
+ * aparece ya completa. Si la pantalla sale de la copia del móvil (quick-open.tsx) no hay silueta y se
+ * quita igual de rápido que antes.
  */
 function SplashHide() {
   useEffect(() => {
     const el = document.getElementById("splash");
     if (!el || el.classList.contains("splash-gone")) return;
-    // Si viene de una recarga por versión nueva, ya lleva rato en pantalla: fuera en cuanto la app está lista
-    const wait = el.classList.contains("splash-sigue") ? 0 : Math.max(0, 400 - performance.now());
-    const t = setTimeout(() => {
+    // Si viene de una recarga por versión nueva, ya lleva rato en pantalla: no hay mínimo
+    const min = el.classList.contains("splash-sigue") ? 0 : MIN_MS;
+    let obs: MutationObserver | null = null;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    let gone = false;
+    const hide = () => {
+      if (gone) return;
+      gone = true;
+      obs?.disconnect();
+      clearTimeout(cap);
       el.classList.add("splash-out");
       setTimeout(() => el.classList.add("splash-gone"), 450);
       try {
         sessionStorage.setItem(KEY, "1");
       } catch {}
-    }, wait);
-    return () => clearTimeout(t);
+    };
+    // Lista = sin silueta y sin nada esperando a arrancar (la cuenta atrás sale con rayas hasta entonces: data-rv-espera)
+    const ready = () => !document.querySelector("[data-rv-silueta], [data-rv-espera]");
+    const soon = () => (t = setTimeout(hide, Math.max(0, min - performance.now())));
+    const cap = setTimeout(hide, Math.max(0, MAX_MS - performance.now()));
+    if (ready()) soon();
+    else {
+      obs = new MutationObserver(() => {
+        if (!ready()) return;
+        obs?.disconnect();
+        soon();
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-rv-espera"] });
+    }
+    return () => {
+      obs?.disconnect();
+      clearTimeout(t);
+      clearTimeout(cap);
+    };
   }, []);
   return null;
 }
