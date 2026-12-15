@@ -23,7 +23,7 @@ export function MatchdayCountdown({ to }: { to: string }) {
     ["seg", Math.floor(left / 1e3) % 60],
   ];
   return (
-    <div className="flex items-end justify-center gap-1.5 sm:gap-2.5" role="timer" aria-label="Cuenta atrás para el pitido inicial">
+    <div className="flex items-end justify-center gap-1.5 sm:gap-2.5" role="timer" data-rv-espera={now == null ? "" : undefined} aria-label="Cuenta atrás para el pitido inicial">
       {parts.map(([k, v], i) => (
         <div key={k} className="flex items-end gap-1.5 sm:gap-2.5">
           {i > 0 && <span aria-hidden className="sport pb-6 text-2xl font-black text-white/30 sm:text-4xl">:</span>}

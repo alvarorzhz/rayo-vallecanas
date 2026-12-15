@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.70.3",
+    date: "2026-12-15",
+    title: "Al abrir, la pantalla sale ya completa",
+    changes: [
+      "Al abrir la app, la pantalla del escudo se queda un poco más y se va cuando Inicio está listo de verdad, con el partido y su cuenta atrás ya en marcha. Antes se veía la app enseguida, pero a medias, y el contador tardaba un buen rato en salir.",
+      { staff: "Sin SQL. components/splash.tsx: al abrir en frío (primera vez de la sesión) el escudo dura como mínimo 1,2 s (antes 0,4) y espera a que no quede silueta de carga (data-rv-silueta en components/skeleton.tsx) ni cuenta atrás con rayas (data-rv-espera en matches/countdown.tsx y matchday-fx.tsx); tope 8 s y globals.css la quita a los 9 s por si acaso (antes 6). Antes se quitaba al arrancar React con la silueta, que seguía hasta que el servidor mandaba Inicio (en producción, arranques en frío de varios segundos). Con copia guardada (quick-open.tsx) no hay silueta: se quita a los 1,2 s como antes. Medido en local (CPU ×4, Inicio retrasado 3 s): escudo hasta 3,4 s y luego la pantalla completa, sin silueta ni rayas; con 11 s de retraso el tope lo quita a los 7,9 s." },
+    ],
+  },
+  {
     version: "4.70.2",
     date: "2026-12-14",
     title: "La app arranca más ligera",

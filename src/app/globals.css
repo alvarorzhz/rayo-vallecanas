@@ -241,8 +241,8 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
   background: radial-gradient(ellipse at top, #222 0%, var(--color-negro) 60%);
   color: white;
   transition: opacity 0.4s ease, transform 0.4s ease;
-  /* Por si algo falla, desaparece sola */
-  animation: splash-auto 0.4s ease 6s forwards;
+  /* Por si algo falla, desaparece sola (4.70.3: a los 9 s; components/splash.tsx la quita antes, a los 8 como mucho) */
+  animation: splash-auto 0.4s ease 9s forwards;
 }
 .splash.splash-gone {
   display: none;
@@ -312,7 +312,7 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 /* 4.70.1 · Pantalla de carga que tapa la recarga por versión nueva (quick-open.tsx): quieta, sin animación de
    entrada, y con su propio «por si algo falla» (otro nombre para que la cuenta empiece de cero) */
 .splash.splash-sigue {
-  animation: splash-auto-sigue 0.4s ease 6s forwards;
+  animation: splash-auto-sigue 0.4s ease 9s forwards;
 }
 .splash.splash-sigue .splash-franja,
 .splash.splash-sigue .splash-titulo {

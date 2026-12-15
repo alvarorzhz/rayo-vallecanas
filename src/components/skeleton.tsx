@@ -56,7 +56,7 @@ function Rows({ n = 4 }: { n?: number }) {
 
 function Wrap({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div role="status" aria-live="polite" aria-busy="true" className="skeleton-in">
+    <div role="status" aria-live="polite" aria-busy="true" className="skeleton-in" data-rv-silueta>
       <span className="sr-only">Cargando {label}…</span>
       {children}
     </div>
