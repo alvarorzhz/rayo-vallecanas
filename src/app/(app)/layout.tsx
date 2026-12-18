@@ -27,6 +27,7 @@ import { AppStrips } from "@/components/app-strips";
 import { ForceUpdate } from "@/components/force-update";
 import { AppBadgeSync } from "@/components/app-badge";
 import { VozButton } from "@/components/news/voz-button";
+import { TemaSync } from "@/components/tema";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // 4.56.0 · La cabecera común se pide a la vez que la sesión (si está en caché, no espera a nada)
@@ -110,6 +111,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <PushPrompt />
       <ErrorReporter version={APP_VERSION} />
       <AppBadgeSync />
+      <TemaSync tema={s.tema} at={s.temaAt} />
       <ForceUpdate reloadAt={s.settings.reload_at} stamp={s.settings.updated_at ?? null} version={APP_VERSION} />
       <EasterEggs />
       {/* 4.41.0 · Barrido de la franja al cambiar de pestaña y destello del rayo en los botones */}

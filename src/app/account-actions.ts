@@ -1,6 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { logDbError } from "@/lib/comun/db-result";
+import { isTema } from "@/lib/sistema/tema";
 
 /*
  * 4.30.4 · Lo que antes mandaba el navegador directamente a Supabase pasa por el servidor.
@@ -71,5 +72,25 @@ export async function freshSeenNovedadesAction(): Promise<string | null> {
     return typeof v === "string" ? v : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * 5.0.0 · Guarda en la cuenta el modo elegido (Automático, Claro u Oscuro) para todos sus dispositivos y renueva la
+ * sesión para que la siguiente pantalla ya lo sepa. Devuelve si se guardó (el móvil ya lo ha aplicado igualmente).
+ */
+export async function saveTemaAction(tema: string, at: number): Promise<boolean> {
+  if (!isTema(tema) || !Number.isFinite(at)) return false;
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.updateUser({ data: { tema, tema_at: Math.round(at) } });
+    if (error) {
+      console.error("Tema:", error.message);
+      return false;
+    }
+    await supabase.auth.refreshSession();
+    return true;
+  } catch {
+    return false;
   }
 }

@@ -14,7 +14,7 @@ export function SponsorStrip({ sponsors }: { sponsors: Showcase[] }) {
         {shown.map((s) => {
           // eslint-disable-next-line @next/next/no-img-element
           const img = <img src={s.logo_url!} alt={s.name} loading="lazy"
-            className={`${s.tier === "main" ? "h-9 max-w-28" : "h-7 max-w-24"} w-auto object-contain opacity-55 grayscale transition hover:opacity-100 hover:grayscale-0`} />;
+            className={`logo-patro ${s.tier === "main" ? "h-9 max-w-28" : "h-7 max-w-24"} w-auto object-contain opacity-55 grayscale transition hover:opacity-100 hover:grayscale-0`} />;
           return (
             <li key={s.id}>
               {s.website ? <a href={s.website} target="_blank" rel="noopener" title={s.name}>{img}</a> : img}

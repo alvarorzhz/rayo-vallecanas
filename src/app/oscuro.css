@@ -1,0 +1,190 @@
+/* =====================================================================
+   5.0.0 · Modo oscuro «noche de partido»
+   La clase .oscuro del <html> la pone src/lib/sistema/tema.ts (Automático, Claro u Oscuro en Mi perfil).
+   La app está pintada con las clases de Tailwind de siempre (bg-white, text-negro/60…): aquí se les da su color de
+   noche. Va fuera de las capas de Tailwind, así que gana a las utilidades sin !important.
+   Lo que es un objeto con su propio color (cromos, La Voz en papel, boletos, el corcho…) se queda como está; si algo
+   tiene que seguir claro de verdad, se envuelve en .siempre-claro.
+   ===================================================================== */
+html.oscuro {
+  color-scheme: dark;
+  --noche: #0c0c0d;
+  --sup: #161618;
+  --sup-2: #1f1f22;
+  --sup-3: #29292d;
+  --tinta: 236 234 228;
+  --linea: rgb(255 255 255 / 0.09);
+}
+
+html.oscuro body {
+  background:
+    radial-gradient(900px 320px at 100% -80px, rgb(210 13 23 / 0.16), transparent 70%),
+    radial-gradient(700px 260px at -10% -60px, rgb(213 175 50 / 0.12), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0v8L0 16v16l14 8 14-8V16L14 8M14 40v8' fill='none' stroke='%23ffffff' stroke-opacity='.045'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    var(--noche);
+  color: rgb(var(--tinta));
+}
+
+/* ---------- Superficies ---------- */
+html.oscuro :is(.card, .bg-white) { background-color: var(--sup); }
+html.oscuro .card { --tw-ring-color: var(--linea); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 30px -16px rgb(0 0 0 / 0.9); }
+html.oscuro :is(.bg-white\/40, .bg-white\/45, .bg-white\/50, .bg-white\/60) { background-color: rgb(31 31 34 / 0.6); }
+html.oscuro :is(.bg-white\/70, .bg-white\/80) { background-color: rgb(22 22 24 / 0.8); }
+html.oscuro :is(.bg-white\/95, .bg-white\/90) { background-color: rgb(22 22 24 / 0.94); }
+html.oscuro :is(.bg-gris, .bg-\[\#f7f7f4\], .bg-\[\#FBF7E9\]) { background-color: var(--sup-2); }
+html.oscuro :is(.bg-gris\/40, .bg-gris\/50, .bg-gris\/60, .bg-gris\/70, .bg-gris\/80) { background-color: rgb(31 31 34 / 0.75); }
+html.oscuro :is(.hover\:bg-gris:hover, .hover\:bg-gris\/60:hover, .hover\:bg-white:hover) { background-color: var(--sup-3); }
+html.oscuro :is(.bg-black\/5, .bg-black\/\[0\.06\], .bg-negro\/5, .bg-\[\#141210\]\/10) { background-color: rgb(255 255 255 / 0.05); }
+html.oscuro :is(.bg-black\/10, .bg-negro\/10) { background-color: rgb(255 255 255 / 0.08); }
+html.oscuro :is(.hover\:bg-black\/5:hover) { background-color: rgb(255 255 255 / 0.07); }
+/* Las piezas negras de siempre (portadas, saldo, cromos de MVP…) se separan del fondo con un filo dorado muy fino */
+html.oscuro :is(.bg-negro, .bg-\[\#141210\]):not(header, aside, nav, button, a, .btn, .badge, span) { box-shadow: 0 0 0 1px rgb(213 175 50 / 0.13); }
+
+/* ---------- Textos ---------- */
+html.oscuro :is(.text-negro, .text-\[\#141210\]) { color: rgb(var(--tinta)); }
+html.oscuro .hover\:text-negro:hover { color: rgb(var(--tinta)); }
+html.oscuro :is(.text-negro\/90, .text-negro\/85, .text-negro\/80, .text-\[\#141210\]\/80) { color: rgb(var(--tinta) / 0.86); }
+html.oscuro :is(.text-negro\/75, .text-negro\/70, .text-\[\#141210\]\/75, .text-\[\#141210\]\/70) { color: rgb(var(--tinta) / 0.76); }
+html.oscuro :is(.text-negro\/65, .text-negro\/60, .text-negro\/55, .text-\[\#141210\]\/65, .text-\[\#141210\]\/60, .text-\[\#141210\]\/55) { color: rgb(var(--tinta) / 0.64); }
+html.oscuro :is(.text-negro\/50, .text-negro\/45, .text-negro\/40) { color: rgb(var(--tinta) / 0.5); }
+html.oscuro :is(.text-negro\/35, .text-negro\/30, .text-negro\/25, .text-negro\/20, .text-black\/20, .text-black\/30) { color: rgb(var(--tinta) / 0.42); }
+html.oscuro :is(.text-\[\#6b5410\], .text-\[\#8a6d12\]) { color: #e2c25a; }
+html.oscuro .text-rojo { color: #ff4f55; }
+html.oscuro .text-rojo-oscuro { color: #ff6b70; }
+html.oscuro ::placeholder { color: rgb(var(--tinta) / 0.4); }
+
+/* ---------- Líneas ---------- */
+html.oscuro :is(.ring-black\/5, .ring-black\/10, .ring-black\/15, .ring-black\/20, .ring-negro\/15, .ring-black\/\[0\.06\], .ring-gris, .ring-\[\#141210\]\/15) { --tw-ring-color: var(--linea); }
+html.oscuro :is(.hover\:ring-black\/25:hover, .hover\:ring-negro\/30:hover, .hover\:ring-negro\/40:hover, .hover\:ring-\[\#141210\]\/40:hover) { --tw-ring-color: rgb(255 255 255 / 0.22); }
+html.oscuro .ring-negro { --tw-ring-color: rgb(255 255 255 / 0.3); }
+html.oscuro :is(.border-black\/5, .border-black\/10, .border-black\/15, .border-black\/25, .border-negro\/10, .border-negro\/25, .border-\[\#141210\]\/15, .border-\[\#141210\]\/30) { border-color: var(--linea); }
+html.oscuro :is(.divide-black\/5, .divide-black\/10, .divide-\[\#141210\]\/10) > :not(:last-child) { border-color: rgb(255 255 255 / 0.07); }
+html.oscuro .halfway { --hw: rgb(255 255 255 / 0.12); }
+html.oscuro .halfway::after { background: radial-gradient(circle, rgb(255 255 255 / 0.3) 1.7px, transparent 2.2px); }
+
+/* ---------- Colores con significado (verde = cobrado/sí, ámbar = aviso, rojo = falta) ---------- */
+html.oscuro :is(.bg-green-50, .bg-emerald-50) { background-color: rgb(34 197 94 / 0.1); }
+html.oscuro :is(.bg-green-100, .bg-emerald-100, .bg-\[\#1f7a3a\]\/15, .bg-green-700\/15) { background-color: rgb(34 197 94 / 0.16); }
+html.oscuro :is(.text-green-600, .text-green-700, .text-green-800, .text-green-900, .text-emerald-800, .text-green-900\/70) { color: #5ee08f; }
+html.oscuro :is(.ring-green-600\/15, .ring-green-600\/30, .ring-emerald-300) { --tw-ring-color: rgb(94 224 143 / 0.3); }
+html.oscuro :is(.bg-amber-50, .bg-orange-100, .bg-yellow-50) { background-color: rgb(245 180 40 / 0.1); }
+html.oscuro .bg-amber-100 { background-color: rgb(245 180 40 / 0.17); }
+html.oscuro :is(.text-amber-800, .text-amber-900, .text-amber-950, .text-orange-800) { color: #f5cf6b; }
+html.oscuro :is(.ring-amber-200, .ring-amber-300, .ring-amber-600\/20, .ring-amber-600\/25) { --tw-ring-color: rgb(245 207 107 / 0.3); }
+html.oscuro .bg-red-50 { background-color: rgb(255 79 85 / 0.1); }
+html.oscuro .bg-red-100 { background-color: rgb(255 79 85 / 0.16); }
+html.oscuro :is(.text-red-800) { color: #ff8a8e; }
+html.oscuro :is(.ring-red-300, .ring-red-600\/15) { --tw-ring-color: rgb(255 79 85 / 0.32); }
+html.oscuro .bg-sky-100 { background-color: rgb(56 170 255 / 0.16); }
+html.oscuro :is(.text-sky-800, .text-sky-900) { color: #8fd0ff; }
+html.oscuro .bg-neutral-200 { background-color: var(--sup-3); }
+html.oscuro .text-gray-500 { color: rgb(var(--tinta) / 0.6); }
+/* Sobre dorado, ámbar o blanco puro, el texto sigue en negro */
+html.oscuro :is(.bg-dorado, .bg-amber-300, .bg-amber-400, .bg-yellow-400, .bg-neutral-400, .bg-\[\#F4D35E\], .bg-\[\#fff6d0\]) :is(.text-negro, .text-negro\/80, .text-negro\/70, .text-negro\/60),
+html.oscuro :is(.bg-dorado, .bg-amber-300, .bg-amber-400, .bg-yellow-400, .bg-neutral-400, .bg-\[\#F4D35E\], .bg-\[\#fff6d0\]):is(.text-negro, .text-negro\/80, .text-negro\/70, .text-negro\/60) { color: #080808; }
+
+/* ---------- Formularios y botones ---------- */
+html.oscuro :is(.input, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  background-color: #1b1b1e; border-color: rgb(255 255 255 / 0.13); color: rgb(var(--tinta));
+}
+html.oscuro :is(.input, input, select, textarea):focus { background-color: #202024; border-color: var(--color-rojo); }
+html.oscuro :is(.input, input, select, textarea):disabled { background-color: #141416; color: rgb(var(--tinta) / 0.45); }
+html.oscuro input[type="file"] { color: rgb(var(--tinta) / 0.75); }
+html.oscuro input[type="file"]::file-selector-button { background: var(--sup-3); color: rgb(var(--tinta)); border: 0; }
+html.oscuro .btn-ghost { background-color: var(--sup-2); color: rgb(var(--tinta)); --tw-ring-color: rgb(255 255 255 / 0.13); }
+html.oscuro .btn-ghost:hover { --tw-ring-color: rgb(255 255 255 / 0.3); }
+html.oscuro .btn-dark { background-color: #000; --tw-ring-color: rgb(255 255 255 / 0.16); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 8px 18px -10px rgb(0 0 0 / 0.9); }
+html.oscuro .label { color: rgb(var(--tinta) / 0.78); }
+html.oscuro .skeleton { background: linear-gradient(90deg, #1c1c1f 25%, #26262a 50%, #1c1c1f 75%); background-size: 200% 100%; }
+html.oscuro .table th { color: rgb(var(--tinta) / 0.66); border-color: rgb(255 255 255 / 0.1); }
+html.oscuro .table td { border-color: rgb(255 255 255 / 0.06); }
+html.oscuro .table tbody tr:hover { background: rgb(255 255 255 / 0.03); }
+
+/* ---------- Piezas de la app con color propio (globals.css) ---------- */
+html.oscuro .stub-ticket { background: var(--sup-3); }
+html.oscuro .stub-head { background: #000; }
+html.oscuro .stub-label { border-top-color: rgb(255 255 255 / 0.18); }
+html.oscuro .stub { filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.5)); }
+/* El botón de La Voz es un periódico: blanco y con tinta negra también de noche */
+html.oscuro .voz-btn { background-color: #fff; color: #080808; }
+html.oscuro .voz-btn :is(.text-negro) { color: #080808; }
+
+/* Casillas y botones de opción nativos (globals.css los pinta en blanco) */
+html.oscuro :is(input[type="checkbox"], input[type="radio"]):not(:checked) { background: var(--sup-2); border-color: rgb(255 255 255 / 0.32); }
+html.oscuro :is(input[type="checkbox"], input[type="radio"]):checked { background-color: #000; border-color: var(--color-dorado); }
+html.oscuro :is(input[type="checkbox"], input[type="radio"]):hover:not(:disabled):not(:checked) { border-color: rgb(255 255 255 / 0.6); }
+/* Etiqueta de los cajones de la copia: papel claro con tinta oscura */
+html.oscuro .drawer-label { background: #e9e2cc; border-color: rgb(0 0 0 / 0.4); color: rgb(8 8 8 / 0.75); }
+/* Logos de patrocinadores: muchos son oscuros; de noche van sobre una placa clara */
+html.oscuro .logo-patro { background: rgb(255 255 255 / 0.92); border-radius: 0.5rem; padding: 0.3rem 0.5rem; box-sizing: content-box; }
+
+/* ---------- Lo que se queda claro ---------- */
+html.oscuro :is(.siempre-claro, .paper) { color-scheme: light; color: var(--color-negro); }
+html.oscuro :is(.siempre-claro, .paper) :is(.bg-white) { background-color: #fff; }
+html.oscuro :is(.siempre-claro, .paper) :is(.card) { background-color: #fff; --tw-ring-color: rgb(0 0 0 / 0.06); }
+html.oscuro :is(.siempre-claro, .paper) :is(.bg-gris) { background-color: var(--color-gris); }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro, .text-\[\#141210\]) { color: var(--color-negro); }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/80, .text-negro\/75, .text-negro\/70) { color: rgb(8 8 8 / 0.75); }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/65, .text-negro\/60, .text-negro\/55, .text-\[\#141210\]\/60, .text-\[\#141210\]\/70) { color: rgb(8 8 8 / 0.62); }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/50, .text-negro\/40) { color: rgb(8 8 8 / 0.45); }
+html.oscuro :is(.siempre-claro, .paper) .text-rojo { color: var(--color-rojo); }
+html.oscuro :is(.siempre-claro, .paper) :is(.ring-black\/5, .ring-black\/10, .ring-black\/15) { --tw-ring-color: rgb(0 0 0 / 0.1); }
+html.oscuro :is(.siempre-claro, .paper) :is(.border-black\/5, .border-black\/10, .border-black\/15) { border-color: rgb(0 0 0 / 0.1); }
+html.oscuro :is(.siempre-claro, .paper) :is(.input, input, select, textarea) { background-color: #f7f7f4; border-color: rgb(0 0 0 / 0.1); color: var(--color-negro); }
+html.oscuro :is(.siempre-claro, .paper) .btn-ghost { background-color: #fff; color: var(--color-negro); --tw-ring-color: rgb(0 0 0 / 0.1); }
+
+/* Papel de La Voz y lo que se queda claro: cada opacidad vuelve a su color de día (generado) */
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/5, .text-negro\/10, .text-negro\/15, .text-negro\/20, .text-negro\/25, .text-negro\/30, .text-negro\/35, .text-negro\/40, .text-negro\/45, .text-negro\/50, .text-negro\/55, .text-negro\/60, .text-negro\/65, .text-negro\/70, .text-negro\/75, .text-negro\/80, .text-negro\/85, .text-negro\/90, .text-negro\/95, .text-\[\#141210\]\/5, .text-\[\#141210\]\/10, .text-\[\#141210\]\/15, .text-\[\#141210\]\/20, .text-\[\#141210\]\/25, .text-\[\#141210\]\/30, .text-\[\#141210\]\/35, .text-\[\#141210\]\/40, .text-\[\#141210\]\/45, .text-\[\#141210\]\/50, .text-\[\#141210\]\/55, .text-\[\#141210\]\/60, .text-\[\#141210\]\/65, .text-\[\#141210\]\/70, .text-\[\#141210\]\/75, .text-\[\#141210\]\/80, .text-\[\#141210\]\/85, .text-\[\#141210\]\/90, .text-\[\#141210\]\/95) { color: rgb(8 8 8 / var(--claro-a, 0.62)); }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/5, .text-\[\#141210\]\/5) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/10, .text-\[\#141210\]\/10) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/15, .text-\[\#141210\]\/15) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/20, .text-\[\#141210\]\/20) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/25, .text-\[\#141210\]\/25) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/30, .text-\[\#141210\]\/30) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/35, .text-\[\#141210\]\/35) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/40, .text-\[\#141210\]\/40) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/45, .text-\[\#141210\]\/45) { --claro-a: 0.45; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/50, .text-\[\#141210\]\/50) { --claro-a: 0.5; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/55, .text-\[\#141210\]\/55) { --claro-a: 0.55; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/60, .text-\[\#141210\]\/60) { --claro-a: 0.6; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/65, .text-\[\#141210\]\/65) { --claro-a: 0.65; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/70, .text-\[\#141210\]\/70) { --claro-a: 0.7; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/75, .text-\[\#141210\]\/75) { --claro-a: 0.75; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/80, .text-\[\#141210\]\/80) { --claro-a: 0.8; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/85, .text-\[\#141210\]\/85) { --claro-a: 0.85; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/90, .text-\[\#141210\]\/90) { --claro-a: 0.9; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-negro\/95, .text-\[\#141210\]\/95) { --claro-a: 0.95; }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/5 { background-color: rgb(255 255 255 / 0.05); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/10 { background-color: rgb(255 255 255 / 0.1); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/15 { background-color: rgb(255 255 255 / 0.15); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/20 { background-color: rgb(255 255 255 / 0.2); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/25 { background-color: rgb(255 255 255 / 0.25); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/30 { background-color: rgb(255 255 255 / 0.3); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/35 { background-color: rgb(255 255 255 / 0.35); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/40 { background-color: rgb(255 255 255 / 0.4); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/45 { background-color: rgb(255 255 255 / 0.45); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/50 { background-color: rgb(255 255 255 / 0.5); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/55 { background-color: rgb(255 255 255 / 0.55); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/60 { background-color: rgb(255 255 255 / 0.6); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/65 { background-color: rgb(255 255 255 / 0.65); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/70 { background-color: rgb(255 255 255 / 0.7); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/75 { background-color: rgb(255 255 255 / 0.75); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/80 { background-color: rgb(255 255 255 / 0.8); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/85 { background-color: rgb(255 255 255 / 0.85); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/90 { background-color: rgb(255 255 255 / 0.9); }
+html.oscuro :is(.siempre-claro, .paper) .bg-white\/95 { background-color: rgb(255 255 255 / 0.95); }
+html.oscuro :is(.siempre-claro, .paper) :is(.bg-black\/5, .bg-black\/10, .bg-black\/15) { background-color: rgb(0 0 0 / 0.06); }
+html.oscuro :is(.siempre-claro, .paper) :is(.border-black\/5, .border-black\/10, .border-black\/15, .border-black\/20, .border-black\/25, .border-black\/30, .border-black\/40, .border-negro\/5, .border-negro\/10, .border-negro\/15, .border-negro\/20, .border-negro\/25, .border-negro\/30, .border-negro\/40, .border-\[\#141210\]\/5, .border-\[\#141210\]\/10, .border-\[\#141210\]\/15, .border-\[\#141210\]\/20, .border-\[\#141210\]\/25, .border-\[\#141210\]\/30, .border-\[\#141210\]\/40) { border-color: rgb(20 18 16 / 0.28); }
+html.oscuro :is(.siempre-claro, .paper) :is(.ring-black\/5, .ring-black\/10, .ring-black\/15, .ring-black\/20, .ring-black\/30, .ring-black\/40, .ring-\[\#141210\]\/5, .ring-\[\#141210\]\/10, .ring-\[\#141210\]\/15, .ring-\[\#141210\]\/20, .ring-\[\#141210\]\/30, .ring-\[\#141210\]\/40) { --tw-ring-color: rgb(0 0 0 / 0.12); }
+html.oscuro .paper { color: var(--color-negro); color-scheme: light; }
+html.oscuro :is(.siempre-claro, .paper) :is(.text-green-600, .text-green-700, .text-green-800) { color: #15803d; }
+html.oscuro :is(.siempre-claro, .paper) .text-\[\#8a6d12\] { color: #8a6d12; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* El cambio de claro a oscuro desde Mi perfil, suave */
+  html.tema-cambiando, html.tema-cambiando * { transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease !important; }
+}
+
+/* Cajas de texto que se quedan blancas a propósito (notas para la IA en el editor de La Voz) */
+html.oscuro .\!bg-white\/95 { color-scheme: light; }
+html.oscuro .\!bg-white\/95::placeholder { color: rgb(8 8 8 / 0.42); }
