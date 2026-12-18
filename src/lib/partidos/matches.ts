@@ -80,7 +80,7 @@ export const OUTCOME_LABEL: Record<Outcome, { short: string; long: string }> = {
   L: { short: "D", long: "Derrota" },
 };
 export const OUTCOME_TONE: Record<Outcome, string> = {
-  W: "bg-green-600 text-white",
+  W: "bg-green-700 text-white",
   D: "bg-neutral-400 text-negro",
   L: "bg-rojo text-white",
 };

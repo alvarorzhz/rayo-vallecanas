@@ -41,7 +41,7 @@ export default async function MySalesPage({ searchParams }: { searchParams: Prom
               className="lift group flex items-center gap-3 overflow-hidden rounded-2xl bg-rojo p-4 text-white shadow-lg shadow-rojo/25">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15"><ShoppingCart size={20} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">Vender {c.kind === "raffle" ? "rifa" : "lotería"} · {euros(c.price_cents)}</span>
+                <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-amber-100">Vender {c.kind === "raffle" ? "rifa" : "lotería"} · {euros(c.price_cents)}</span>
                 <span className="sport block truncate text-xl leading-tight font-black">{c.name}</span>
               </span>
               <ChevronRight size={20} className="shrink-0 transition group-hover:translate-x-1" />
@@ -61,7 +61,7 @@ export default async function MySalesPage({ searchParams }: { searchParams: Prom
           </div>
           <div className="p-3">
             <dt className="text-[11px] font-bold uppercase tracking-wider text-negro/60">Por cobrar</dt>
-            <dd className={`sport text-2xl leading-tight font-black ${owed > 0 ? "text-rojo" : "text-negro/35"}`}>{euros(owed)}</dd>
+            <dd className={`sport text-2xl leading-tight font-black ${owed > 0 ? "text-rojo" : "text-negro/50"}`}>{euros(owed)}</dd>
           </div>
         </dl>
         {owed > 0 && <p className="border-t border-black/5 px-4 py-2 text-center text-xs text-negro/60">Cuando te paguen, entra en la venta y apunta el cobro.</p>}

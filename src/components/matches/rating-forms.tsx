@@ -10,7 +10,7 @@ export type RatePlayer = { id: string; name: string; number: number | null; goal
 export const TONE_CLASS = {
   low: "bg-rojo text-white",
   mid: "bg-neutral-200 text-negro",
-  good: "bg-green-600 text-white",
+  good: "bg-green-700 text-white",
   top: "bg-dorado text-negro",
 } as const;
 

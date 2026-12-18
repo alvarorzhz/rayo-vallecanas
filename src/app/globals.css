@@ -46,6 +46,11 @@
 
 /* Foco visible al navegar con teclado */
 :focus-visible { outline: 3px solid var(--color-dorado); outline-offset: 2px; }
+/* 5.0.3 · De día, el dorado claro casi no se ve sobre el fondo blanco: el foco va en dorado oscuro (más de 3:1).
+   De noche se queda el dorado de siempre (oscuro.css no lo toca) */
+html:not(.oscuro) :focus-visible { outline-color: #8a6d12; }
+/* 5.0.3 · Etiquetas rojas sobre rojo clarito (No voy, Falló, Lesionado…): de día, rojo algo más oscuro para leerse bien */
+html:not(.oscuro) .bg-rojo\/10.text-rojo, html:not(.oscuro) .bg-rojo\/10 .text-rojo { color: var(--color-rojo-oscuro); }
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;

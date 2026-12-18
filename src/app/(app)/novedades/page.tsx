@@ -36,7 +36,7 @@ export default async function NovedadesPage({ searchParams }: { searchParams: Pr
       {/* 4.62.0 · Buscador: formulario normal (GET ?q=), se busca en el servidor sin mandar el registro entero al móvil */}
       {/* 4.70.0 · Lupa en vez de barra fija */}
       <div className="mx-auto mb-5 flex max-w-2xl flex-wrap items-center gap-2">
-        <p className="flex-1 text-sm font-semibold text-negro/55">Versión actual <b className="text-negro">{CHANGELOG[0].version}</b></p>
+        <p className="flex-1 text-sm font-semibold text-negro/65">Versión actual <b className="text-negro">{CHANGELOG[0].version}</b></p>
         <SearchToggle action="/novedades" value={q} label="Buscar en las novedades" placeholder="Buscar: convocatoria, rifa…" clearHref="/novedades" />
       </div>
 

@@ -120,7 +120,7 @@ export const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.key, s.lab
 export const statusFromSlug = (s?: string | null) => STATUSES.find((x) => x.slug === s)?.key ?? null;
 export const STATUS_TONE: Record<SquadStatus, string> = {
   active: "bg-green-100 text-green-800",
-  injured: "bg-rojo/10 text-rojo",
+  injured: "bg-red-100 text-rojo-oscuro",
   away: "bg-amber-100 text-amber-800",
   left: "bg-black/10 text-negro/60",
 };

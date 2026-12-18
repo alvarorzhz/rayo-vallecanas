@@ -108,7 +108,7 @@ export default async function SponsorPage({ params }: { params: Promise<{ id: st
                   return (
                     <li key={i.id} className="p-3">
                       <div className="flex items-center gap-3">
-                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-black ${i.payment ? "bg-green-600 text-white" : late ? "bg-rojo text-white" : "bg-black/5 text-negro/70"}`}>
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-black ${i.payment ? "bg-green-700 text-white" : late ? "bg-rojo text-white" : "bg-black/5 text-negro/70"}`}>
                           {i.payment ? <Check size={16} /> : k + 1}
                         </span>
                         <div className="min-w-0 flex-1">
