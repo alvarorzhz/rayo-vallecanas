@@ -88,7 +88,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       {u.is_founder && <FounderBadge />}
                       <span className={`badge ${bandOf(def?.base ?? u.role)}`}>{def?.name ?? u.role}</span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-negro/40">Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-negro/60">Ficha nº {String(fileNo.get(u.id) ?? 0).padStart(3, "0")}</span>
                     </div>
                   </div>
                   {!u.active && <span className="ink-stamp shrink-0 text-xs text-rojo">Sin acceso</span>}

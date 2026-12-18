@@ -11,6 +11,20 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.0.3",
+    date: "2026-12-18",
+    title: "Se lee mejor, de día y de noche",
+    quiet: true,
+    changes: [
+      "Las etiquetas verdes (Victoria, Voy, Sí en las votaciones…) llevan un verde más oscuro y se leen mejor.",
+      "Las etiquetas rojas clarito (No voy, Lesionado, Falló…) y algunos textos grises pequeños (Con el apoyo de, Ficha nº, el pie de la pantalla de entrada) tienen más contraste.",
+      "Si usas la app con teclado, el recuadro que marca dónde estás se ve también de día (dorado oscuro).",
+      "En Mis ventas, el «Vender lotería» del botón rojo ya no se pierde.",
+      "En la vista de campo de la Plantilla, la posición de cada jugador se lee mejor.",
+      { staff: "Sin SQL. Revisión de accesibilidad y modo oscuro en local: recorrido de unas 110 pantallas (superadmin, jugador y públicas) en claro y en oscuro con axe-core (WCAG 2.1 AA) y un medidor de contraste propio que mezcla transparencias, más capturas de todas en oscuro, navegación con teclado, tutorial y ventanas. El modo oscuro no tenía fallos de contraste propios; lo encontrado era de los dos modos. Arreglos: bg-green-600/500 y bg-emerald-500 con texto blanco → 700 (3,2:1 → 5:1); globals.css: foco #8a6d12 en claro (el dorado daba 1,9:1 sobre blanco) y .bg-rojo/10.text-rojo en rojo oscuro de día (4,1 → 6:1); STATUS_TONE.injured opaco (sobre la cabecera negra de la ficha no se leía); grises /40–/55 → /60–/65; número de aviso ámbar con tinta negra; los dos gráficos de Finanzas con nombre distinto para el lector de pantalla. Sin cambios en oscuro.css." },
+    ],
+  },
+  {
     version: "5.0.2",
     date: "2026-12-18",
     title: "Repaso del modo oscuro y del día de partido",

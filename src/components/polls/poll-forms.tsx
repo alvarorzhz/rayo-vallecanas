@@ -33,7 +33,7 @@ export function VoteButtons({ action, mine, dark = false, compact = false }: { a
     });
   }
   const opts = [
-    { v: true, label: "Sí", emoji: "✅", on: "bg-emerald-500 text-white ring-emerald-300" },
+    { v: true, label: "Sí", emoji: "✅", on: "bg-emerald-700 text-white ring-emerald-300" },
     { v: false, label: "No", emoji: "❌", on: "bg-rojo text-white ring-red-300" },
   ];
   return (

@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 const STATUS = {
-  active: { label: "A la venta", cls: "bg-green-500 text-white" },
+  active: { label: "A la venta", cls: "bg-green-700 text-white" },
   closed: { label: "Ventas cerradas", cls: "bg-white text-negro" },
   drawn: { label: "Sorteada", cls: "bg-dorado text-negro" },
 } as const;

@@ -59,7 +59,7 @@ export function Pitch({ roster, hrefFor }: { roster: RosterEntry[]; hrefFor: (id
                         )}
                       </span>
                       <span className="mt-0.5 w-full truncate rounded bg-black/55 px-1 text-xs font-bold leading-5 text-white">{shirtName(r.player)}</span>
-                      <span className="sport text-[11px] font-black text-white/75">{r.position}</span>
+                      <span className="sport text-[11px] font-black text-white">{r.position}</span>
                     </Link>
                   );
                 })}

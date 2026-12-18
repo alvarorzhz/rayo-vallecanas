@@ -78,7 +78,7 @@ export function CallupWhatsapp({ matchId, action }: { matchId: string; action: (
                     </span>
                     {i.url ? (
                       <a href={i.url} target="_blank" rel="noopener" onClick={() => markSent(i.playerId)}
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${done ? "bg-green-50 text-green-800 ring-1 ring-green-600/30" : "bg-green-600 text-white hover:bg-green-700"}`}>
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${done ? "bg-green-50 text-green-800 ring-1 ring-green-600/30" : "bg-green-700 text-white hover:bg-green-800"}`}>
                         {done ? <><Check size={15} /> Enviado</> : <><MessageCircle size={15} /> Enviar</>}
                       </a>
                     ) : (
