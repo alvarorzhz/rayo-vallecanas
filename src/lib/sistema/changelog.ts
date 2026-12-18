@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.0.1",
+    date: "2026-12-18",
+    title: "Modo oscuro más pulido",
+    quiet: true,
+    changes: [
+      "Modo oscuro: los accesos con forma de entrada (Historia, Documentos, Estadísticas…) ahora parecen entradas de verdad de noche, con relieve y perforado dorado.",
+      "Modo oscuro: la pestaña o el filtro elegido se distingue mejor, con un filo dorado.",
+      { staff: "Sin SQL. Solo oscuro.css: .stub-ticket/.stub-head/.stub-label con degradados grafito, filo claro y perforado dorado; .tab-on.bg-negro en grafito con filo dorado (sirve para todas las pestañas y filtros de la app)." },
+    ],
+  },
+  {
     version: "5.0.0",
     date: "2026-12-18",
     title: "Modo oscuro",
