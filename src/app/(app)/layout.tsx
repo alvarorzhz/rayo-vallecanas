@@ -52,6 +52,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const today = s.can("matches") ? header.today : null;
   // 4.39.2 · Cuándo salió la última pieza, para el sello «¡Nuevo!» del acceso a La Voz
   const newsAt = newsOn ? header.newsAt : null;
+  // 4.71.0 · Escudo de la victoria: tras ganar, el escudo de la cabecera brilla hasta el siguiente partido
+  const win = s.can("matches") ? header.win : null;
   // Fichajes nuevos que aún no se le han presentado (la primera vez solo se pone la marca)
   const signings = s.can("squad") && s.signingsSeen ? await fetchNewSignings(await createClient(), s.signingsSeen, header.fresh) : [];
   const strip = today && {
@@ -66,7 +68,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-dvh">
       <a href="#contenido" className="sr-only z-50 rounded-xl bg-rojo px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Saltar al contenido</a>
-      <Sidebar items={items} name={s.profile.full_name} role={s.profile.role_label} version={APP_VERSION} avatar={s.profile.avatar_url} />
+      <Sidebar items={items} name={s.profile.full_name} role={s.profile.role_label} version={APP_VERSION} avatar={s.profile.avatar_url} win={win} />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* 4.39.1 · Tapa fija y opaca bajo la barra de estado del iPhone: con iOS 26 la zona de la hora se veía
             difuminada y clara al bajar, porque el sistema solo toma el color de un elemento fijo pegado arriba. */}
@@ -74,7 +76,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {/* z-30: por encima de los accesos de cada pestaña (relative z-20) y de lo que anima con transform. */}
         <header className="franja sticky top-0 z-30 flex items-center justify-between bg-negro px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white shadow-lg lg:hidden">
           <Link href="/" className="flex min-w-0 items-center gap-2">
-            <CrestEgg width={32} height={38} />
+            <CrestEgg width={32} height={38} win={win} />
             <span className="sport truncate text-xl font-black">
               Rayo <span className="text-dorado">Vallecañas</span>
             </span>

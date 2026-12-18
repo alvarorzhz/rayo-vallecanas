@@ -21,12 +21,16 @@ function isActive(path: string, href: string, also: string[] = [], not: string[]
   return href === "/" ? path === "/" : (under(href) && !not.some(under)) || also.some(under);
 }
 
-export function Sidebar({ items, name, role, version, avatar }: { items: NavItem[]; name: string; role: string; version?: string; avatar?: string | null }) {
+export function Sidebar({ items, name, role, version, avatar, win = null }: {
+  items: NavItem[]; name: string; role: string; version?: string; avatar?: string | null;
+  /** 4.71.0 · Última victoria: el escudo brilla (components/easter-eggs.tsx). */
+  win?: { id: string; label: string } | null;
+}) {
   const path = usePathname();
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-negro text-white lg:flex">
       <Link href="/" className="franja relative flex items-center gap-3 overflow-hidden border-b border-white/10 px-5 py-6">
-        <CrestEgg width={44} height={52} />
+        <CrestEgg width={44} height={52} win={win} />
         <div className="relative leading-none">
           <div className="sport text-2xl font-black">Rayo</div>
           <div className="sport text-sm font-bold tracking-[0.2em] text-dorado">Vallecañas</div>

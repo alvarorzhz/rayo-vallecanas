@@ -1,7 +1,7 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
-import { byKickoff, todayMadrid, type Match, type MatchRow, type Rival } from "@/lib/partidos/matches";
+import { CLUB_SHORT, byKickoff, outcomeOf, rivalShort, todayMadrid, type Match, type MatchRow, type Rival } from "@/lib/partidos/matches";
 import { sortCallups, type Callup, type CallupRow } from "@/lib/convocatorias/callups";
 import { shirtName, sortRoster, type Player, type SquadStatus } from "@/lib/plantilla/squad";
 import { datoAbsurdo, datoDonRayo, type Dato, type HistMatch, type Upcoming } from "@/lib/fiestas/absurdo";
@@ -162,6 +162,20 @@ export async function fetchTodayMatch(supabase: DB, day = todayMadrid()) {
     .eq("match_date", day).in("status", ["scheduled", "played"]).order("kickoff", { nullsFirst: false }).limit(2)
     .returns<(Pick<Match, "id" | "kickoff" | "status" | "is_home" | "goals_for" | "goals_against" | "match_date"> & { rival: Pick<Rival, "name" | "short_name"> })[]>();
   return (data ?? []).find((x) => x.status === "scheduled") ?? data?.[0] ?? null;
+}
+
+/**
+ * 4.71.0 · El último partido jugado (hasta hoy), si fue victoria: «Rayo 3-1 Rival». Lo usa el escudo de la cabecera,
+ * que brilla hasta el siguiente partido. Si falla la consulta, sin brillo (es un adorno).
+ */
+export async function fetchLastWin(supabase: DB, day = todayMadrid()): Promise<{ id: string; label: string } | null> {
+  const { data } = await supabase.from("matches").select("id, status, is_home, goals_for, goals_against, rival:rivals!inner(name, short_name)")
+    .eq("status", "played").lte("match_date", day).order("match_date", { ascending: false }).order("kickoff", { ascending: false, nullsFirst: false }).limit(1)
+    .returns<(Pick<Match, "id" | "status" | "is_home" | "goals_for" | "goals_against"> & { rival: Pick<Rival, "name" | "short_name"> })[]>();
+  const m = data?.[0];
+  if (!m || outcomeOf(m) !== "W") return null;
+  const rival = rivalShort(m.rival);
+  return { id: m.id, label: m.is_home ? `${CLUB_SHORT} ${m.goals_for}-${m.goals_against} ${rival}` : `${rival} ${m.goals_against}-${m.goals_for} ${CLUB_SHORT}` };
 }
 
 export async function fetchRivals(supabase: DB): Promise<Rival[]> {

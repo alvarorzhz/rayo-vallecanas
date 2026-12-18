@@ -29,6 +29,8 @@ import { Ball } from "@/components/squad/ball";
 import { LiveFeed, LiveScoreBox, LiveWaiter } from "@/components/matches/live-score";
 import type { LiveView } from "@/lib/partidos/live-queries";
 import { FlipScore } from "@/components/fx/flip-score";
+import { Floodlights } from "@/components/fx/floodlights";
+import { TvCaptions, TvWipe, type TvCaptionItem } from "@/components/fx/tv-caption";
 import { CleanSheet } from "@/components/fx/clean-sheet";
 import { DonRayo } from "@/components/news/don-rayo";
 import type { PressCues } from "@/lib/noticias/president";
@@ -105,8 +107,8 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
       /* Fondo: focos del estadio, líneas del campo y la franja del Rayo */
       <div aria-hidden className="absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.35),transparent_60%)]" />
-        <span className="md-light md-light-l" />
-        <span className="md-light md-light-r" />
+        {/* 4.71.0 · Los focos se encienden uno a uno la primera vez que se ve cada fase del partido */}
+        <Floodlights playKey={`focos:${m.id}:${phase}`} />
         <svg className="absolute inset-x-0 bottom-0 h-1/2 w-full opacity-[0.07]" viewBox="0 0 400 200" preserveAspectRatio="none">
           <g fill="none" stroke="#fff" strokeWidth="2">
             <line x1="0" y1="2" x2="400" y2="2" /><circle cx="200" cy="2" r="60" /><rect x="120" y="140" width="160" height="60" /><rect x="165" y="178" width="70" height="22" />
@@ -134,6 +136,8 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
           {team(a, "left")}
           <div className="relative flex shrink-0 flex-col items-center">
             <span aria-hidden className="md-impact" />
+            {/* 4.71.0 · Duelo de escudos: al chocar, cae un rayo entre los dos */}
+            {!done && phase !== "live" && !friendly && <RayoBolt />}
             {done ? (
               <div className="anim-score md-vs flex items-center gap-1.5 rounded-2xl bg-black/70 px-3 py-2 ring-1 ring-dorado/40 sm:px-5">
                 <FlipScore matchId={m.id} a={a.goals ?? 0} b={b.goals ?? 0} aClass={a.us && o === "W" ? "text-dorado" : ""} bClass={b.us && o === "W" ? "text-dorado" : ""}
@@ -212,6 +216,15 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
   );
 }
 
+/** 4.71.0 · El rayo del choque de escudos (globals.css .md-bolt): cae, destella y se apaga en medio segundo. */
+function RayoBolt() {
+  return (
+    <svg aria-hidden className="md-bolt" viewBox="0 0 60 120" width="60" height="120">
+      <path d="M36 0 L10 66 L28 66 L18 120 L52 46 L33 46 L46 0 Z" fill="#ffe38a" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /** El tiempo en Salamanca a la hora del partido: cielo, temperatura, lluvia y viento. */
 function WeatherChip({ w, time }: { w: MatchWeather; time: string | null }) {
   const { icon, text } = skyOf(w);
@@ -244,6 +257,9 @@ function WeatherChip({ w, time }: { w: MatchWeather; time: string | null }) {
   );
 }
 
+/** 4.71.0 · La etiqueta del rótulo según los goles de cada uno. */
+const MULTI: Record<number, string> = { 1: "Gol", 2: "Doblete", 3: "Triplete", 4: "Póker", 5: "Manita" };
+
 type Scorer = { goals: number; number: number | null; position: string; player: Player };
 
 /** Debajo de la portada: tu convocatoria, los convocados y la previa (o el resumen si ya se jugó). */
@@ -273,6 +289,10 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
       const k = g.scorer!.player_id;
       byScorer.set(k, { name: shirtName(g.scorer!.player), n: (byScorer.get(k)?.n ?? 0) + 1 });
     }
+    // 4.71.0 · Rótulo de tele: un rótulo por goleador (doblete, triplete…) y los regalos del rival
+    const own = report?.goals.filter((g) => !g.scorer && g.own_goal).length ?? 0;
+    const captions: TvCaptionItem[] = [...byScorer.entries()].map(([k, x]) => ({ key: k, tag: `⚽ ${MULTI[x.n] ?? `${x.n} goles`}`, name: x.name }));
+    if (own) captions.push({ key: "own", tag: "🎁 Regalo", name: "En propia puerta", extra: own > 1 ? `×${own}` : undefined });
     // 4.44.0 · Todo el post partido en una sola tarjeta: MVP, goles, tu partido y los hitos (que llegan aparte, en `hitos`)
     return (
       <section aria-label="El partido" className="card anim-rise mb-6 space-y-3">
@@ -286,14 +306,14 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
             <span className="shrink-0 text-sm font-bold text-rojo transition group-hover:translate-x-0.5">{mvp.my_vote ? "Cambiar" : "Votar"} →</span>
           </Link>
         ) : report?.mvp ? (
-          <div className="franja cromo-shine relative -mx-1 flex items-center gap-3 overflow-hidden rounded-xl bg-negro p-3 text-white">
+          <TvWipe playKey={`tv-mvp:${m.id}`} className="franja cromo-shine relative -mx-1 flex items-center gap-3 overflow-hidden rounded-xl bg-negro p-3 text-white">
             <span className="relative anim-trophy"><Jersey number={report.mvp.number} goalkeeper={lineOf(report.mvp.position) === "GK"} size={48} /></span>
             <div className="relative min-w-0">
               <p className="sport flex items-center gap-1 text-xs font-black tracking-widest text-dorado"><Star size={13} className="fill-dorado" /> MVP del partido</p>
               <p className="sport truncate text-2xl font-black leading-tight">{shirtName(report.mvp.player)}</p>
             </div>
             {gala && gala.entry.player_id === report.mvp.player_id && <span className="relative ml-auto"><MvpGala matchId={m.id} {...gala} stamp={mvp?.closes_at} dark /></span>}
-          </div>
+          </TvWipe>
         ) : (
           <div className="flex items-center gap-3 text-sm text-negro/70">
             <ClipboardCheck size={22} className="shrink-0 text-rojo" />
@@ -303,12 +323,8 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
         )}
         <div className="halfway pt-4">
           <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-negro/65"><Ball size={14} /> Goles del Rayo</h3>
-          {byScorer.size ? (
-            <ul className="flex flex-wrap gap-2">
-              {[...byScorer.values()].map((x) => (
-                <li key={x.name} className="badge bg-gris text-negro">⚽ {x.name}{x.n > 1 ? ` ×${x.n}` : ""}</li>
-              ))}
-            </ul>
+          {captions.length ? (
+            <TvCaptions playKey={`tv-goles:${m.id}`} items={captions} />
           ) : (
             <p className="text-sm text-negro/65">{(m.goals_for ?? 0) === 0 ? "Hoy no hubo goles nuestros." : "Los goleadores salen cuando se guarde el acta."}</p>
           )}

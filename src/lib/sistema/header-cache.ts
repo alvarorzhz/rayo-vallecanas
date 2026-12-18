@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidateTag, unstable_cache, updateTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchTodayMatch } from "@/lib/partidos/match-queries";
+import { fetchLastWin, fetchTodayMatch } from "@/lib/partidos/match-queries";
 import { fetchLatestNewsAt } from "@/lib/noticias/news-queries";
 import { todayMadrid } from "@/lib/partidos/matches";
 
@@ -24,33 +24,38 @@ export type HeaderData = {
   newsAt: string | null;
   /** Altas de jugadores de los últimos 30 días (id y fecha), para saber si hay fichajes sin presentar. */
   fresh: { id: string; created_at: string }[];
+  /** 4.71.0 · Si el último partido jugado fue victoria: el escudo de la cabecera brilla hasta el siguiente. */
+  win: { id: string; label: string } | null;
 };
+
+const EMPTY: HeaderData = { today: null, newsAt: null, fresh: [], win: null };
 
 async function load(day: string): Promise<HeaderData> {
   const admin = createAdminClient();
   const month = new Date(Date.now() - 30 * 864e5).toISOString();
-  const [today, newsAt, { data: fresh }] = await Promise.all([
+  const [today, newsAt, { data: fresh }, win] = await Promise.all([
     fetchTodayMatch(admin, day),
     fetchLatestNewsAt(admin),
     admin.from("players").select("id, created_at").gt("created_at", month).order("created_at", { ascending: false }).limit(30),
+    fetchLastWin(admin, day),
   ]);
-  return { today, newsAt, fresh: (fresh ?? []) as HeaderData["fresh"] };
+  return { today, newsAt, fresh: (fresh ?? []) as HeaderData["fresh"], win };
 }
 
 // El día (hora de Madrid) va en la clave: a medianoche se pide solo el partido del día nuevo
-const cached = unstable_cache(load, ["app-header-v1"], { revalidate: 120, tags: [HEADER_TAG] });
+const cached = unstable_cache(load, ["app-header-v2"], { revalidate: 120, tags: [HEADER_TAG] });
 
 export async function getHeaderData(): Promise<HeaderData> {
   // 4.70.1 · Al construir la app en Vercel, Next intenta preparar cada pantalla y el layout pedía la cabecera a la
   // base de datos de producción una vez por pantalla (~300 consultas por despliegue, a 3-5 s cada una porque llenaban
   // las 10 conexiones de Supabase). Esas pantallas dependen de la sesión y nunca se guardan hechas: no hace falta.
-  if (process.env.NEXT_PHASE === "phase-production-build") return { today: null, newsAt: null, fresh: [] };
+  if (process.env.NEXT_PHASE === "phase-production-build") return EMPTY;
   try {
     return await cached(todayMadrid());
   } catch (e) {
     // Si la caché falla (o falta la clave de servicio), la cabecera sale sin extras en vez de romper la pantalla
     console.error("Cabecera:", e instanceof Error ? e.message : e);
-    return { today: null, newsAt: null, fresh: [] };
+    return EMPTY;
   }
 }
 

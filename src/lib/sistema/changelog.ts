@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "4.71.0",
+    date: "2026-12-18",
+    title: "Más vida el día de partido",
+    changes: [
+      "Escudo de la victoria: después de ganar, el escudo de arriba brilla en dorado con una estrella hasta el siguiente partido.",
+      "Rótulo de tele: en el post partido de Inicio, los goleadores (con su doblete o triplete) y el MVP entran como en una retransmisión.",
+      "En la portada del partido, los focos del campo se encienden uno a uno la primera vez que la ves en cada fase (la semana, la víspera, el día…).",
+      "Duelo de escudos: en la previa, cuando chocan los dos escudos cae un rayo entre ellos.",
+      "Al abrir la app, las animaciones esperan a que se quite la pantalla del escudo: antes algunas se acababan debajo y no se veían.",
+      { staff: "Sin SQL. Escudo: fetchLastWin (partidos/match-queries.ts) en la caché de la cabecera (header-cache.ts, clave app-header-v2, se rehace al guardar un partido); CrestEgg lleva win (brillo fijo .crest-win + estrella; destello una vez por victoria y dispositivo, rv-once:win-crest:<id>), en la cabecera móvil y el menú lateral, solo con permiso de partidos. Rótulos: fx/tv-caption.tsx (TvCaptions por goleador, «Regalo» para los goles en propia puerta del rival; TvWipe en el bloque del MVP), una vez por partido (tv-goles / tv-mvp). No hay minutos porque el acta no los guarda. Focos: fx/floodlights.tsx sustituye a los dos haces de matchday.tsx y añade dos filas de focos; se encienden una vez por partido y fase (focos:<id>:<fase>). Rayo: RayoBolt en el choque de .md-impact, solo antes del partido y no en amistosos. Al abrir la app, las animaciones de una vez (usePlayOnce en fx/play.ts, con afterSplash) y la entrada de la portada del partido (globals.css, body:has(#splash…)) esperan a que se quite la pantalla del escudo: antes se acababan debajo. Todo quieto con «reducir movimiento»." },
+    ],
+  },
+  {
     version: "4.70.5",
     date: "2026-12-15",
     title: "Repaso de las versiones de estos días",
