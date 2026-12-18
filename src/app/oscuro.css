@@ -187,6 +187,16 @@ html.oscuro :is(.siempre-claro, .paper) :is(.bg-black\/5, .bg-black\/10, .bg-bla
 html.oscuro :is(.siempre-claro, .paper) :is(.border-black\/5, .border-black\/10, .border-black\/15, .border-black\/20, .border-black\/25, .border-black\/30, .border-black\/40, .border-negro\/5, .border-negro\/10, .border-negro\/15, .border-negro\/20, .border-negro\/25, .border-negro\/30, .border-negro\/40, .border-\[\#141210\]\/5, .border-\[\#141210\]\/10, .border-\[\#141210\]\/15, .border-\[\#141210\]\/20, .border-\[\#141210\]\/25, .border-\[\#141210\]\/30, .border-\[\#141210\]\/40) { border-color: rgb(20 18 16 / 0.28); }
 html.oscuro :is(.siempre-claro, .paper) :is(.ring-black\/5, .ring-black\/10, .ring-black\/15, .ring-black\/20, .ring-black\/30, .ring-black\/40, .ring-\[\#141210\]\/5, .ring-\[\#141210\]\/10, .ring-\[\#141210\]\/15, .ring-\[\#141210\]\/20, .ring-\[\#141210\]\/30, .ring-\[\#141210\]\/40) { --tw-ring-color: rgb(0 0 0 / 0.12); }
 html.oscuro .paper { color: var(--color-negro); color-scheme: light; }
+
+/* 5.0.2 · Portada de los amistosos (.pretemporada, globals.css): sigue clara de noche, así que sus etiquetas de estado
+   (Aplazado, Pendiente, Suspendido, Finalizado) vuelven a sus colores de día; si no, quedaban claras sobre claro. */
+html.oscuro .pretemporada .bg-amber-100 { background-color: #fef3c7; }
+html.oscuro .pretemporada .text-amber-800 { color: #92400e; }
+html.oscuro .pretemporada .bg-sky-100 { background-color: #e0f2fe; }
+html.oscuro .pretemporada .text-sky-800 { color: #075985; }
+html.oscuro .pretemporada .bg-rojo\/10 { background-color: rgb(210 13 23 / 0.1); }
+html.oscuro .pretemporada .bg-black\/10 { background-color: rgb(0 0 0 / 0.1); }
+html.oscuro .pretemporada :is(.text-negro, .text-negro\/70) { color: rgb(8 8 8 / 0.75); }
 html.oscuro :is(.siempre-claro, .paper) :is(.text-green-600, .text-green-700, .text-green-800) { color: #15803d; }
 html.oscuro :is(.siempre-claro, .paper) .text-\[\#8a6d12\] { color: #8a6d12; }
 
