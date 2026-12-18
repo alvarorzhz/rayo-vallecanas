@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { NightLoader, Nightcap, useMadrugada } from "@/components/night-clock";
 import { CON_DATOS, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas/fiestas";
 import { fiestaSaludo } from "@/app/(app)/fiesta-actions";
+import { usePlayOnce } from "@/components/fx/play";
 import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFiesta } from "@/components/fiesta-eggs";
 
 /*
@@ -24,8 +25,14 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefe
 const tourOpen = () => !!document.getElementById("rv-tour");
 
 /** Escudo de la cabecera que cuenta los toques. Va dentro del enlace a Inicio. */
-export function CrestEgg({ width, height, className = "" }: { width: number; height: number; className?: string }) {
+export function CrestEgg({ width, height, className = "", win = null }: {
+  width: number; height: number; className?: string;
+  /** 4.71.0 · El último partido fue victoria: el escudo brilla en dorado con una estrella hasta el siguiente partido. */
+  win?: { id: string; label: string } | null;
+}) {
   const taps = useRef({ n: 0, last: 0 });
+  // El destello que lo recorre sale una vez por victoria y dispositivo; después queda el brillo quieto
+  const shine = usePlayOnce(win ? `win-crest:${win.id}` : null, !!win);
   const [tap, setTap] = useState(0);
   const fiesta = useFiesta();
   const noche = useMadrugada();
@@ -45,10 +52,18 @@ export function CrestEgg({ width, height, className = "" }: { width: number; hei
   }
 
   return (
-    <span className={`relative inline-block shrink-0 ${className}`} style={{ width, height, touchAction: "manipulation" }} onClick={onClick}>
+    <span className={`relative inline-block shrink-0 ${win ? "crest-win" : ""} ${shine ? "crest-win-play" : ""} ${className}`} style={{ width, height, touchAction: "manipulation" }} onClick={onClick}
+      title={win ? `Victoria: ${win.label}` : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img key={tap} src="/escudo.png" alt="" width={width} height={height} draggable={false}
         className={`relative select-none drop-shadow-lg ${tap ? "egg-tap" : ""}`} />
+      {win && (
+        <>
+          <span aria-hidden className="crest-win-shine" style={{ WebkitMaskImage: "url(/escudo.png)", maskImage: "url(/escudo.png)" }} />
+          <span aria-hidden className="crest-win-star">★</span>
+          <span className="sr-only">Última victoria: {win.label}</span>
+        </>
+      )}
       {fiesta?.adornos.includes("gorro") && <SantaHat size={width * 0.78} />}
       {fiesta?.adornos.includes("purpurina") && <Glitter />}
       {fiesta && <CrestAdornos adornos={fiesta.adornos} width={width} year={fiesta.year} />}
