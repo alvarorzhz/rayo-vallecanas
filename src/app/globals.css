@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./oscuro.css";
 
 @theme {
   --color-rojo: #D20D17;

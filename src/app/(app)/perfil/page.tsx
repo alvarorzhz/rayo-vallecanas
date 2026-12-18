@@ -13,6 +13,7 @@ import { MyFeeCard } from "@/components/squad/my-fee";
 import { ChangePassword } from "@/components/change-password";
 import { CalendarSubscribe } from "@/components/calendar-subscribe";
 import { FounderBadge } from "@/components/founder-badge";
+import { TemaPicker } from "@/components/tema";
 
 export const metadata = { title: "Mi perfil" };
 
@@ -65,6 +66,11 @@ export default async function ProfilePage() {
             <CalendarSubscribe />
           </section>
         )}
+        {/* 5.0.0 · Modo oscuro */}
+        <section id="aspecto" className="card scroll-mt-20">
+          <h2 className="mb-3 font-bold">Aspecto</h2>
+          <TemaPicker tema={s.tema} at={s.temaAt} />
+        </section>
         <section className="card">
           <h2 className="mb-3 font-bold">Avisos (notificaciones)</h2>
           <PushSettings isManager={s.can("lottery_admin", "update")} notifySales={p.notify_sales} />

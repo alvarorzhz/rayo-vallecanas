@@ -18,6 +18,7 @@ import { Splash } from "@/components/splash";
 import { ConfirmHost } from "@/components/confirm-dialog";
 import { EARLY_ERROR_SCRIPT, STUCK_SCRIPT } from "@/lib/auditoria/error-log";
 import { SITE_URL, googleVerification } from "@/lib/comun/site";
+import { TEMA_SCRIPT } from "@/lib/sistema/tema";
 
 export const metadata: Metadata = {
   // 4.52.0 · Base de las direcciones únicas e imágenes. Por defecto nada se indexa: solo La Voz pública lo abre
@@ -41,10 +42,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${body.variable} ${display.variable} ${newsHead.variable} ${newsBody.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`${body.variable} ${display.variable} ${newsHead.variable} ${newsBody.variable}`}>
       <head>
         {/* 4.49.1 · Las fotos (perfil, fichas) vienen de Supabase: abre la conexión mientras llega la página */}
         {process.env.NEXT_PUBLIC_SUPABASE_URL && <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} />}
+        {/* 5.0.0 · Modo oscuro desde el primer instante (lo guardado en el móvil; la cuenta lo pone al día después) */}
+        <script dangerouslySetInnerHTML={{ __html: TEMA_SCRIPT }} />
         {/* 4.19.0 · Apunta los fallos desde el primer momento (también el repintado de React al arrancar) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_SCRIPT }} />
         {/* 4.30.4 · Si la app no arranca en 15 s, lo apunta y ofrece reintentar o repararla */}

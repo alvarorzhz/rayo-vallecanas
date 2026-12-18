@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.0.0",
+    date: "2026-12-18",
+    title: "Modo oscuro",
+    changes: [
+      "Llega el modo oscuro: la app en negro «noche de partido», con tarjetas grafito, rojo y dorado. Más cómodo de noche y en el vestuario.",
+      "Se elige en Mi perfil → Aspecto: Automático (se pone oscura o clara a la vez que tu móvil), Claro u Oscuro. Se guarda en tu cuenta y se aplica en todos tus dispositivos.",
+      "La Voz del Rayo sigue saliendo en papel de periódico, y los cromos y la rifa pública mantienen sus colores.",
+      "De noche, los logos de los patrocinadores van sobre una placa clara para que se vean bien.",
+      { staff: "Sin SQL. La preferencia va en user_metadata.tema de Supabase Auth (como el tutorial y las novedades): saveTemaAction en account-actions.ts, Session.tema en session.ts. TEMA_SCRIPT (sistema/tema.ts) en el <head> pone html.oscuro antes de pintar a partir de localStorage rv-tema y prefers-color-scheme; TemaSync en el layout de (app) alinea el dispositivo con la cuenta; manda lo más reciente (user_metadata.tema_at frente a localStorage rv-tema-at), para que una pantalla guardada de la apertura rápida no deshaga lo recién elegido. En otro dispositivo se nota al renovarse su sesión (como mucho una hora). Colores en src/app/oscuro.css (sin capa para ganar a Tailwind); .paper y .siempre-claro recuperan los de día. Públicas (rifa, noticias, convocatoria, privacidad) siempre claras. Revisado con un recorrido automático por las pantallas de superadmin, gestor y jugador." },
+    ],
+  },
+  {
     version: "4.71.0",
     date: "2026-12-18",
     title: "Más vida el día de partido",

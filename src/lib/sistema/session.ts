@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAppSettings, viewAsKey } from "@/lib/sistema/app-settings-server";
 import { normalizeSettings, type AppModule, type AppSettings } from "@/lib/sistema/app-settings";
 import { ROLE_LABEL, allows, fetchProfileDefs } from "@/lib/sistema/roles";
+import { isTema, type Tema } from "@/lib/sistema/tema";
 
 export type Module = "lottery_admin" | "lottery_sell" | "users" | "audit" | "finances" | "squad" | "squad_private" | "matches" | "sponsors" | "material" | "news";
 const MODULES: Module[] = ["lottery_admin", "lottery_sell", "users", "audit", "finances", "squad", "squad_private", "matches", "sponsors", "material", "news"];
@@ -17,6 +18,10 @@ export type Session = {
   tutorialSeen: number;
   /** 4.52.2 · Última versión cuyas novedades vio (en su cuenta, vale para todos sus dispositivos). */
   novedadesSeen: string | null;
+  /** 5.0.0 · Modo oscuro elegido en Mi perfil (en su cuenta; «auto» = como el móvil). */
+  tema: Tema;
+  /** Cuándo se guardó el modo en la cuenta (ms, 0 si nunca). */
+  temaAt: number;
   /** Alta del último fichaje que ya se le presentó (null: aún no se ha estrenado la presentación). */
   signingsSeen: string | null;
   profile: { id: string; full_name: string; role: string; custom_role_id: string | null; role_label: string; email: string | null; phone: string | null; avatar_url: string | null; notify_sales: boolean };
@@ -90,7 +95,7 @@ export const getSession = cache(async (): Promise<Session> => {
   for (const r of permRows) {
     perms[r.module] = { read: r.can_read, create: r.can_create, update: r.can_update, delete: r.can_delete };
   }
-  const meta = (claims.user_metadata ?? {}) as { tutorial?: number; fichajes?: string; novedades?: string };
+  const meta = (claims.user_metadata ?? {}) as { tutorial?: number; fichajes?: string; novedades?: string; tema?: string; tema_at?: number };
   let shown = {
     id: profile.id, full_name: profile.full_name, role: profile.role, custom_role_id: profile.custom_role_id, email: profile.email,
     phone: profile.phone, avatar_url: profile.avatar_url, notify_sales: profile.notify_sales,
@@ -111,6 +116,8 @@ export const getSession = cache(async (): Promise<Session> => {
     user,
     tutorialSeen: Number(meta.tutorial) || 0,
     novedadesSeen: typeof meta.novedades === "string" ? meta.novedades : null,
+    tema: isTema(meta.tema) ? meta.tema : "auto",
+    temaAt: typeof meta.tema_at === "number" ? meta.tema_at : 0,
     signingsSeen: typeof meta.fichajes === "string" ? meta.fichajes : null,
     profile: shown,
     perms,
