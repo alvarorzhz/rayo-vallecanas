@@ -26,10 +26,11 @@ export function FriendlyBackdrop() {
   );
 }
 
-/** Sello «Amistoso», ligeramente girado, como el de un acta. */
+/** Sello «Amistoso», ligeramente girado, como el de un acta. 5.0.2 · Tinta fija (no text-negro): la portada del
+ * amistoso sigue clara en el modo oscuro y text-negro se vuelve claro de noche (el sello no se leía). */
 export function FriendlyStamp({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-block -rotate-6 rounded-md border-2 border-negro/70 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-negro/80 ${className}`}>
+    <span className={`inline-block -rotate-6 rounded-md border-2 border-[#0b0b0b]/70 px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.2em] text-[#0b0b0b]/80 ${className}`}>
       Amistoso
     </span>
   );

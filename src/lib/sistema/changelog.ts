@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.0.2",
+    date: "2026-12-18",
+    title: "Repaso del modo oscuro y del día de partido",
+    quiet: true,
+    changes: [
+      "Modo oscuro: en la portada de los amistosos ya se leen el sello «Amistoso» y la etiqueta de «Aplazado», que de noche salían claros sobre claro.",
+      "Protección de datos se ve siempre en claro, también si llegas a ella desde el pie de la app; al volver atrás, la app recupera el modo oscuro.",
+      { staff: "Sin SQL. Estabilización de 4.71.0, 5.0.0 y 5.0.1 probada en local: pruebas automáticas (lógica, base de datos y app entera), recorrido de todas las pantallas de jugador, gestor y superadmin siguiendo sus enlaces, en claro y en oscuro, sin fallos de JavaScript ni de servidor, con un repaso de contraste de los textos en oscuro; selector de Aspecto (varios toques seguidos, otro dispositivo, la sesión sigue viva) y animaciones del día de partido (escudo de la victoria, focos y rayo esperan a que se quite el escudo de carga). Arreglos: matches/friendly.tsx (sello con tinta fija), oscuro.css (etiquetas de estado de .pretemporada con sus colores de día) y components/tema-ruta.tsx en el layout raíz, que vuelve a aplicar el modo al cambiar de pantalla sin recargar (TEMA_SCRIPT solo corría al abrir). Nueva prueba e2e del modo automático y Protección de datos." },
+    ],
+  },
+  {
     version: "5.0.1",
     date: "2026-12-18",
     title: "Modo oscuro más pulido",

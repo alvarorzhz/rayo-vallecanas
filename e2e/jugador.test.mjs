@@ -37,6 +37,27 @@ describe("jugador", () => {
     const done = s.page.getByRole("link", { name: /Has dicho\s*Voy/i }).first();
     assert.ok(await done.isVisible(), "la respuesta «Voy» no se ha guardado");
   });
+
+  // 5.0.2 · En Automático con el móvil en oscuro, la app va en oscuro; Protección de datos (pública) siempre en claro,
+  // también si se llega desde la app sin recargar, y al volver atrás la app vuelve a oscuro.
+  test("modo oscuro automático: la app en oscuro y Protección de datos en claro", async () => {
+    const dark = () => s.page.evaluate(() => document.documentElement.classList.contains("oscuro"));
+    await s.page.emulateMedia({ colorScheme: "dark" });
+    try {
+      await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
+      assert.ok(await dark(), "con el móvil en oscuro, la app no se pone oscura");
+      await s.page.evaluate(() => { window.__sinRecargar = true; });
+      await s.page.locator('a[href="/privacidad"]').first().click();
+      await s.page.waitForURL(/\/privacidad$/);
+      await eventually(async () => !(await dark()), "Protección de datos sale en oscuro");
+      assert.ok(await s.page.evaluate(() => window.__sinRecargar === true), "se ha recargado la página: la prueba no vale");
+      await s.page.goBack();
+      await s.page.waitForURL((u) => u.pathname === "/");
+      await eventually(dark, "al volver a la app no vuelve el oscuro");
+    } finally {
+      await s.page.emulateMedia({ colorScheme: "light" });
+    }
+  });
 });
 
 describe("jugador · contesta, vota y puntúa", () => {

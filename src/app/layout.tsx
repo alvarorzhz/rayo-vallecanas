@@ -19,6 +19,7 @@ import { ConfirmHost } from "@/components/confirm-dialog";
 import { EARLY_ERROR_SCRIPT, STUCK_SCRIPT } from "@/lib/auditoria/error-log";
 import { SITE_URL, googleVerification } from "@/lib/comun/site";
 import { TEMA_SCRIPT } from "@/lib/sistema/tema";
+import { TemaRuta } from "@/components/tema-ruta";
 
 export const metadata: Metadata = {
   // 4.52.0 · Base de las direcciones únicas e imágenes. Por defecto nada se indexa: solo La Voz pública lo abre
@@ -58,6 +59,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <RegisterSW />
         <ConfirmHost />
+        {/* 5.0.2 · El modo (claro u oscuro) también al cambiar de pantalla sin recargar */}
+        <TemaRuta />
       </body>
     </html>
   );
