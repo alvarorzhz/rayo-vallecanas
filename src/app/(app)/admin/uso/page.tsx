@@ -31,7 +31,7 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number]["key"];
 const GROUP_TONE: Record<UsageGroup, string> = {
-  Inicio: "bg-rojo", Partidos: "bg-rojo", Plantilla: "bg-dorado", "La Voz": "bg-negro", Sorteos: "bg-dorado", Finanzas: "bg-green-700", Gestión: "bg-negro/60", Otros: "bg-negro/40",
+  Inicio: "bg-rojo", Partidos: "bg-rojo", Plantilla: "bg-dorado", "La Voz": "barra bg-negro", Sorteos: "bg-dorado", Finanzas: "bg-green-700", Gestión: "barra bg-negro/60", Otros: "barra bg-negro/40",
 };
 
 type Activity = { user_id: string; last_seen_at: string; device: string | null; installed: boolean | null };
@@ -272,7 +272,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                               <span className="shrink-0 tabular-nums text-xs text-negro/65">{c ? <><b className="text-negro">{c}</b> de {members.length}</> : "Nadie aún"}</span>
                             </div>
                             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/5" role="img" aria-label={readersLabel(c, members.length)}>
-                              <div className="h-full rounded-full bg-negro" style={{ width: `${members.length ? (c / members.length) * 100 : 0}%` }} />
+                              <div className="barra h-full rounded-full bg-negro" style={{ width: `${members.length ? (c / members.length) * 100 : 0}%` }} />
                             </div>
                           </Link>
                         </li>

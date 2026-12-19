@@ -38,7 +38,7 @@ function OptionBars({ p, dark = false, final = false }: { p: Poll; dark?: boolea
               <span className="shrink-0">{o.count} <span className="font-normal opacity-70">({o.pct} %)</span></span>
             </div>
             <div className={`h-2.5 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-gris"}`} role="img" aria-label={`${o.label}: ${o.pct} %`}>
-              {o.count > 0 && <span className={`block h-full rounded-full transition-all ${win ? "bg-dorado" : dark ? "bg-white/60" : "bg-negro/45"}`} style={{ width: `${o.pct}%` }} />}
+              {o.count > 0 && <span className={`block h-full rounded-full transition-all ${win ? "bg-dorado" : dark ? "bg-white/60" : "barra bg-negro/45"}`} style={{ width: `${o.pct}%` }} />}
             </div>
           </li>
         );

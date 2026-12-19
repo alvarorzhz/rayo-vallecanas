@@ -125,7 +125,7 @@ export function MvpSection({ m, board, pool, canEdit, canClose = false, gala = n
                     <span className="shrink-0 text-xs font-bold text-negro/65">{votesLabel(r.votes)}</span>
                   </span>
                   <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-gris">
-                    <span className={`block h-full rounded-full ${r.id === board.winner_id ? "bg-dorado" : "bg-negro/30"}`} style={{ width: `${Math.round((r.votes / top) * 100)}%` }} />
+                    <span className={`block h-full rounded-full ${r.id === board.winner_id ? "bg-dorado" : "barra bg-negro/30"}`} style={{ width: `${Math.round((r.votes / top) * 100)}%` }} />
                   </span>
                 </span>
               </li>

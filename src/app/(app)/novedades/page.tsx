@@ -67,7 +67,7 @@ export default async function NovedadesPage({ searchParams }: { searchParams: Pr
         {recent.map((r, i) => (
           <li key={r.version} className="relative">
             {/* Punto de la línea del tiempo: rojo y latiendo en la versión actual */}
-            <span aria-hidden className={`absolute -left-6 top-5 h-4 w-4 rounded-full ring-4 ring-gris sm:-left-8 ${i === 0 ? "bg-rojo" : "bg-negro/25"}`}>
+            <span aria-hidden className={`absolute -left-6 top-5 h-4 w-4 rounded-full ring-4 ring-gris sm:-left-8 ${i === 0 ? "bg-rojo" : "barra bg-negro/25"}`}>
               {i === 0 && <span className="absolute inset-0 animate-ping rounded-full bg-rojo/60" />}
             </span>
             <div className={`card reveal ${i === 0 ? "ring-2 ring-rojo/30" : ""}`}>

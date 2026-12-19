@@ -63,7 +63,7 @@ export function WeeksCard({ weeks }: { weeks: WeekStat[] }) {
               aria-label={`${w.habituales} repiten, ${w.vuelven} vuelven, ${w.nuevos} nuevas`}>
               <div className="bg-rojo" style={{ width: `${(w.habituales / max) * 100}%` }} />
               <div className="bg-dorado" style={{ width: `${(w.vuelven / max) * 100}%` }} />
-              <div className="bg-negro" style={{ width: `${(w.nuevos / max) * 100}%` }} />
+              <div className="barra bg-negro" style={{ width: `${(w.nuevos / max) * 100}%` }} />
             </div>
             <p className="mt-0.5 text-xs text-negro/60">
               {w.habituales} repiten · {w.vuelven} vuelven · {w.nuevos} {w.nuevos === 1 ? "nueva" : "nuevas"}
@@ -75,7 +75,7 @@ export function WeeksCard({ weeks }: { weeks: WeekStat[] }) {
       <p className="mt-3 flex flex-wrap gap-3 text-xs text-negro/60">
         <span className="inline-flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-rojo" /> Repiten</span>
         <span className="inline-flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-dorado" /> Vuelven</span>
-        <span className="inline-flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-negro" /> Nuevas</span>
+        <span className="inline-flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-negro barra" /> Nuevas</span>
       </p>
     </section>
   );
@@ -153,7 +153,7 @@ export function MatchdayCard({ stats, matches }: { stats: DayKindStat[]; matches
               <span className="font-semibold">{DAY_KIND_LABEL[s.kind]} <span className="text-xs font-normal text-negro/60">· {plural(s.days, "día", "días")}</span></span>
               <span className="shrink-0 tabular-nums text-xs text-negro/65"><b className="text-negro">{s.avgPeople.toLocaleString("es-ES", { maximumFractionDigits: 1 })}</b> personas al día</span>
             </div>
-            <Bar value={s.avgPeople} max={max} tone={s.kind === "partido" ? "bg-rojo" : s.kind === "resto" ? "bg-negro/40" : "bg-dorado"} />
+            <Bar value={s.avgPeople} max={max} tone={s.kind === "partido" ? "bg-rojo" : s.kind === "resto" ? "barra bg-negro/40" : "bg-dorado"} />
             {s.top.length > 0 && <p className="mt-1 text-xs text-negro/60">Lo que más: {s.top.map((t) => t.label).join(" · ")}</p>}
           </li>
         ))}
@@ -181,7 +181,7 @@ export function HoursCard({ grid, days }: { grid: { grid: number[][]; max: numbe
             <span key={`d${wd}`} className="font-semibold leading-4 text-negro/70">{WEEKDAYS[wd]}</span>,
             ...row.map((v, h) => (
               <span key={`${wd}-${h}`} title={`${WEEKDAYS[wd]} ${h}:00 · ${v}`} className="h-4 rounded-sm"
-                style={{ background: v ? `rgb(200 16 46 / ${0.12 + 0.88 * (v / grid.max)})` : "rgb(0 0 0 / 0.04)" }} />
+                style={{ background: v ? `rgb(200 16 46 / ${0.12 + 0.88 * (v / grid.max)})` : "rgb(128 128 128 / 0.1)" }} />
             )),
           ])}
         </div>
