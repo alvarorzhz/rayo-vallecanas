@@ -36,6 +36,8 @@ import { MatchOdds } from "@/components/matches/league-forecast";
 import { RankDuel } from "@/components/matches/league-table";
 import { deleteMatch, saveResult, setMatchStatus } from "../actions";
 import { BoardMessage } from "@/components/board-message";
+import { LockerRoomCard } from "@/components/matches/locker-room";
+import { canSetLocker, showLocker } from "@/lib/partidos/locker-room";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -91,6 +93,12 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
   const canEdit = s.can("matches", "update");
   const link = mapsLink(m);
   const today = todayMadrid();
+  // 5.2.0 · El vestuario: el día del partido (o antes, si un gestor ya lo apuntó)
+  const lockerShown = showLocker(m, m.match_date === today);
+  const myReply = callups.find((c) => c.player_id === myPlayerId)?.reply ?? null;
+  const lockerBy = lockerShown && m.locker_room && m.locker_room_by
+    ? (await supabase.from("member_directory").select("full_name").eq("id", m.locker_room_by).maybeSingle()).data?.full_name?.split(" ")[0] ?? null
+    : null;
   const canScore = canEdit && m.status !== "cancelled" && (m.status === "played" || m.match_date <= today);
 
   return (
@@ -117,6 +125,10 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
             {!played && link && <a href={link} target="_blank" rel="noopener" className="btn-primary w-full justify-center sm:w-auto"><MapPin size={16} /> Cómo llegar a {m.venue ?? "el campo"}</a>}
             {m.notes && (
               <p className="flex gap-2 rounded-xl bg-white p-3 text-sm shadow-sm ring-1 ring-black/5"><StickyNote size={16} className="mt-0.5 shrink-0 text-dorado" /> <span className="whitespace-pre-line">{m.notes}</span></p>
+            )}
+            {lockerShown && (
+              <LockerRoomCard matchId={m.id} room={m.locker_room ?? null} by={lockerBy}
+                canSet={canSetLocker({ canEdit, reply: myReply, status: m.status, published: !!m.callup_published_at, isToday: m.match_date === today })} />
             )}
           </div>
 

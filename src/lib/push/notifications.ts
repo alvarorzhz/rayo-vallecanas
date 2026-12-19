@@ -49,6 +49,7 @@ export const NOTICE_CATALOG: NoticeKind[] = [
   { area: "matches", title: "⏰ Mañana hay partido: ¿vas?", when: "Cada mañana a las 9:00 (10:00 en verano), la víspera del partido.", who: "Los convocados que no han contestado.", how: "auto" },
   { area: "matches", title: "⚽ ¡Hoy jugamos!", when: "La mañana del partido, con la hora y el sitio de quedada.", who: "Los convocados que van o dudan.", how: "auto" },
   { area: "matches", title: "⚽ Hoy jugamos: ¿vas?", when: "La mañana del partido, con la hora y el sitio de quedada. Con botones «Voy» y «No voy».", who: "Los convocados que aún no han contestado.", how: "auto" },
+  { area: "matches", title: "🚪 Vestuario 3 en La Aldehuela", when: "Cuando alguien apunta el vestuario en el partido (los que van, el mismo día; o un gestor), y otra vez si lo cambian.", who: "Los convocados que van (menos quien lo apunta).", how: "auto" },
 
   { area: "matches", title: "🔒 Cápsula del tiempo", when: "Al crear la cápsula de una temporada, si se deja marcado «Avisar al equipo».", who: "Todo el equipo (menos quien la crea).", how: "opt" },
   { area: "matches", title: "⏳ La cápsula del tiempo se cierra pronto", when: "Tres días antes de que se cierre la cápsula para escribir (una sola vez).", who: "Los que aún no han escrito nada.", how: "auto" },
