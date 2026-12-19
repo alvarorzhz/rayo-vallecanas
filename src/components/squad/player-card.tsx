@@ -58,7 +58,8 @@ export function FutCard({ entry, size = "sm", form = false, suspended }: { entry
   const ink = hot ? "text-white" : "text-negro";
   const rule = hot ? "bg-dorado/50" : "bg-negro/25";
   return (
-    <div className={`relative w-full ${entry.status === "left" ? "grayscale" : ""}`} style={{ aspectRatio: "0.72" }}>
+    // siempre-claro: el cromo lleva su propio color (oro, plata o «En forma»); de noche sus letras no pasan a claras
+    <div className={`siempre-claro relative w-full ${entry.status === "left" ? "grayscale" : ""}`} style={{ aspectRatio: "0.72" }}>
       {/* Borde exterior oscuro y cara metálica */}
       <div className={`absolute inset-0 ${hot ? "bg-dorado" : "bg-negro"}`} style={{ clipPath: SHAPE }} />
       <div className={`absolute inset-[3px] ${face} ${silver ? "" : "cromo-shine"}`} style={{ clipPath: SHAPE }}>
