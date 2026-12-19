@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { Bell, Check, ChevronLeft, Minus, Plus, Star } from "lucide-react";
+import { Bell, Check, ChevronLeft, Minus, Plus, Star, X } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { Crest } from "@/components/matches/crest";
 import { CLUB_SHORT, rivalShort, type Rival } from "@/lib/partidos/matches";
@@ -77,6 +77,22 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
       ? { ...a, goalkeeper: true, started: a.started || !Object.values(prev).some((x) => x.started), conceded: ga }
       : { ...a, goalkeeper: false, conceded: 0 }])));
   }
+  // 5.1.0 · Hubo cambio de portero: se añade otro y se reparten los encajados (lo que falte, al nuevo)
+  function addKeeper(id: string) {
+    setApps((prev) => {
+      const sum = Object.entries(prev).filter(([k, a]) => a.goalkeeper && k !== id).reduce((n, [, a]) => n + a.conceded, 0);
+      return { ...prev, [id]: { ...prev[id], goalkeeper: true, conceded: Math.max(0, ga - sum) } };
+    });
+  }
+  function dropKeeper(id: string) {
+    setApps((prev) => {
+      const next = { ...prev, [id]: { ...prev[id], goalkeeper: false, conceded: 0 } };
+      // Si queda uno solo, lo encajado es todo suyo
+      const left = Object.entries(next).filter(([, a]) => a.goalkeeper);
+      if (left.length === 1) next[left[0][0]] = { ...left[0][1], conceded: ga };
+      return next;
+    });
+  }
 
   function submit() {
     setError(null);
@@ -138,20 +154,24 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
       {step === 3 && (
         <section className="space-y-4">
           <div className="space-y-2">
-            <h2 className="sport text-2xl font-black uppercase">🧤 Portero</h2>
+            <h2 className="sport text-2xl font-black uppercase">🧤 {gks.length > 1 ? "Porteros" : "Portero"}</h2>
             {gks.length === 0 && <Note>Nadie marcado de portero: toca abajo al que se puso los guantes.</Note>}
+            {gks.length > 1 && <p className="text-sm text-negro/65">Pon a cada uno los goles que le metieron mientras estuvo en la portería.</p>}
             {gks.map((p) => (
               <div key={p.id} className="card flex items-center gap-3 py-2.5">
                 <Jersey number={p.number} goalkeeper size={34} />
                 <span className="min-w-0 flex-1 truncate font-bold">{p.name}</span>
                 <span className="text-xs font-bold uppercase text-negro/60">Encajó</span>
                 <Stepper small value={apps[p.id].conceded} onChange={(n) => patch(p.id, { conceded: n })} label={`Goles encajados por ${p.name}`} />
+                {gks.length > 1 && (
+                  <button type="button" onClick={() => dropKeeper(p.id)} aria-label={`${p.name} no fue de portero`} className="rounded-full p-1.5 text-negro/60 hover:bg-rojo/10 hover:text-rojo"><X size={16} /></button>
+                )}
               </div>
             ))}
             {gks.length > 1 && gks.reduce((n, p) => n + apps[p.id].conceded, 0) !== ga && (
               <p className="text-sm text-amber-800">Los porteros suman {gks.reduce((n, p) => n + apps[p.id].conceded, 0)} encajados y el marcador dice {ga}.</p>
             )}
-            <KeeperPicker played={played} apps={apps} onPick={makeKeeper} />
+            <KeeperPicker played={played} apps={apps} onPick={makeKeeper} onAdd={addKeeper} />
           </div>
           <div className="space-y-2">
             <h2 className="sport text-2xl font-black uppercase">🟨 Tarjetas</h2>
@@ -204,7 +224,7 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
           </label>
           {error && <p role="alert" className="rounded-xl bg-rojo/10 px-3 py-2 text-sm font-semibold text-rojo">{error}</p>}
           {score.from === "match" && (
-            <p className="text-center text-sm text-negro/60">¿Algo raro (cambios de portero, titulares…)? <Link href={`/partidos/${matchId}/acta`} className="font-bold text-rojo hover:underline">Abrir el acta completa</Link></p>
+            <p className="text-center text-sm text-negro/60">¿Algo raro (titulares, asistencias…)? <Link href={`/partidos/${matchId}/acta`} className="font-bold text-rojo hover:underline">Abrir el acta completa</Link></p>
           )}
         </section>
       )}
@@ -384,14 +404,32 @@ function GoalsStep({ gf, goals, setGoals, played, byId }: {
   );
 }
 
-function KeeperPicker({ played, apps, onPick }: { played: ExpressPlayer[]; apps: Record<string, DraftApp>; onPick: (id: string) => void }) {
-  const [open, setOpen] = useState(!played.some((p) => apps[p.id].goalkeeper));
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="text-sm font-bold text-rojo hover:underline">Cambiar portero</button>;
+/**
+ * Elegir portero. «Cambiar portero»: el elegido pasa a ser el único. 5.1.0 · «Hubo cambio de portero»:
+ * se añade otro (un jugador de campo que se puso los guantes, o el portero que volvió a la portería).
+ */
+function KeeperPicker({ played, apps, onPick, onAdd }: { played: ExpressPlayer[]; apps: Record<string, DraftApp>; onPick: (id: string) => void; onAdd: (id: string) => void }) {
+  const any = played.some((p) => apps[p.id].goalkeeper);
+  const [mode, setMode] = useState<"pick" | "add" | null>(any ? null : "pick");
+  if (!mode) {
+    return (
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <button type="button" onClick={() => setMode("add")} className="text-sm font-bold text-rojo hover:underline">🔁 Hubo cambio de portero</button>
+        <button type="button" onClick={() => setMode("pick")} className="text-sm font-bold text-negro/60 hover:text-rojo hover:underline">Cambiar portero</button>
+      </div>
+    );
+  }
+  const list = mode === "add" ? played.filter((p) => !apps[p.id].goalkeeper) : played;
   return (
-    <ul className="grid grid-cols-3 gap-1.5">
-      {played.map((p) => (
-        <li key={p.id}><Chip compact p={p} on={apps[p.id].goalkeeper} keeper={apps[p.id].goalkeeper} onClick={() => { onPick(p.id); setOpen(false); }} label={`Portero: ${p.name}`} /></li>
-      ))}
-    </ul>
+    <div className="space-y-1.5">
+      {mode === "add" && <p className="text-sm font-semibold">¿Quién se puso también de portero?</p>}
+      <ul className="grid grid-cols-3 gap-1.5">
+        {list.map((p) => (
+          <li key={p.id}><Chip compact p={p} on={apps[p.id].goalkeeper} keeper={apps[p.id].goalkeeper}
+            onClick={() => { (mode === "add" ? onAdd : onPick)(p.id); setMode(null); }} label={`${mode === "add" ? "También de portero" : "Portero"}: ${p.name}`} /></li>
+        ))}
+      </ul>
+      {any && <button type="button" onClick={() => setMode(null)} className="text-sm font-bold text-negro/60 hover:underline">Cancelar</button>}
+    </div>
   );
 }

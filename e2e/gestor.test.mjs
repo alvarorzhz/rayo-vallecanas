@@ -148,6 +148,55 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
+  test("5.1.0 · cambio de portero en el directo: cada gol del rival va al que estaba en la portería", { skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(0), status: "scheduled", competition: "cup" });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
+    const dani = players.find((p) => p.nickname === "Dani").id;
+    const javi = players.find((p) => p.nickname === "Javi").id;
+    // Dani empieza en la portería (puesto 1 de la alineación); Javi juega de campo
+    await db.from("match_callups").insert([{ match_id: m.id, player_id: dani, reply: "yes", slot: 1 }, { match_id: m.id, player_id: javi, reply: "yes", slot: 2 }]);
+
+    const page = s.page;
+    const shot = (name) => process.env.E2E_SHOTS && page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png`, fullPage: true });
+    await page.goto(`${BASE}/partidos/${m.id}/directo`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Empieza el partido" }).click();
+    const keeperBox = page.getByRole("region", { name: "Portero" });
+    await keeperBox.getByText("Dani", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Gol del rival", exact: true }).click();
+    await eventuallyCount(db, m.id, 1);
+    await shot("01-directo-portero");
+    await keeperBox.getByRole("button", { name: "Cambio de portero" }).click();
+    const sheet = page.getByRole("dialog", { name: "🧤 ¿Quién se pone de portero?" });
+    await shot("02-quien-se-pone");
+    await sheet.getByRole("button", { name: /Javi/ }).click();
+    await keeperBox.getByText("Javi", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Gol del rival", exact: true }).click();
+    await eventuallyCount(db, m.id, 2);
+    await page.getByRole("button", { name: "Gol del rival", exact: true }).click();
+    await eventuallyCount(db, m.id, 3);
+    await page.reload({ waitUntil: "networkidle" });
+    assert.ok(await page.getByText("Javi se pone de portero").first().isVisible(), "no sale el cambio de portero en lo que va pasando");
+    await shot("03-directo-tras-el-cambio");
+
+    await page.getByRole("button", { name: "Final del partido" }).click();
+    await page.getByRole("checkbox", { name: /Avisar al equipo/ }).uncheck();
+    await page.getByRole("button", { name: "Terminar" }).click();
+    await page.waitForURL((u) => u.pathname.endsWith("/acta-express"), { timeout: 20_000 });
+    await page.getByRole("button", { name: "Paso 4: Portero y tarjetas" }).click();
+    await shot("04-acta-express-porteros");
+    await page.getByRole("button", { name: "Paso 5: Resumen" }).click();
+    await page.getByRole("checkbox", { name: /Avisar al equipo/ }).uncheck();
+    await page.getByRole("button", { name: "Guardar acta" }).click();
+    await page.waitForURL((u) => u.searchParams.get("acta") === "1", { timeout: 20_000 });
+
+    const { data: apps } = await db.from("match_appearances").select("player_id, goalkeeper, conceded").eq("match_id", m.id);
+    const by = Object.fromEntries(apps.map((a) => [a.player_id, a]));
+    assert.deepEqual([by[dani]?.goalkeeper, by[dani]?.conceded], [true, 1]);
+    assert.deepEqual([by[javi]?.goalkeeper, by[javi]?.conceded], [true, 2]);
+    noJsErrors(s);
+  });
+
   test("rellena el acta de un partido y suma en el cromo de los jugadores", { skip }, async () => {
     // De copa: los amistosos no suman en el cromo
     const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 2, goals_against: 1 });
@@ -212,3 +261,13 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 });
+
+/** Espera a que el directo tenga `n` momentos apuntados (cada toque se guarda en el servidor). */
+async function eventuallyCount(db, matchId, n) {
+  for (let i = 0; i < 40; i++) {
+    const { count } = await db.from("match_live_events").select("id", { count: "exact", head: true }).eq("match_id", matchId);
+    if (count >= n) return;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  assert.fail(`no se apuntaron ${n} momentos en el directo`);
+}
