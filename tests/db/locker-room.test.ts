@@ -1,7 +1,7 @@
 /**
  * 5.2.0 · El vestuario del partido: quién lo puede apuntar y cuándo.
  */
-import { describe, test } from "node:test";
+import { after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { admin, as, ok, rejects } from "./helpers.ts";
 
@@ -11,6 +11,11 @@ async function playerOf(email: string) {
 }
 
 const madridToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+
+// Los partidos de hoy se borran al acabar: si se quedan, Inicio enseña el día de partido y no la convocatoria
+// que esperan las pruebas e2e (que corren después contra la misma base de datos).
+const created: string[] = [];
+after(async () => { if (created.length) ok(await admin.from("matches").delete().in("id", created)); });
 
 /** Partido con Dani convocado y diciendo «Voy» y Javi convocado sin contestar. */
 async function match(p: { today?: boolean; status?: string } = {}) {
@@ -25,6 +30,7 @@ async function match(p: { today?: boolean; status?: string } = {}) {
     { match_id: m.id, player_id: await playerOf("dani@rayo.test"), reply: "yes" },
     { match_id: m.id, player_id: await playerOf("javi@rayo.test"), reply: "pending" },
   ]));
+  created.push(m.id);
   return m.id;
 }
 const lockerOf = async (id: string) =>
