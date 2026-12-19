@@ -91,7 +91,8 @@ export function playerSummary(playerId: string, data: { matches: SumMatch[]; app
     reds: mine.filter((a) => a.red).length,
     gkApps: gk.length,
     conceded: gk.reduce((n, a) => n + a.conceded, 0),
-    cleanSheets: gk.filter((a) => a.conceded === 0).length,
+    // 5.1.0 · Igual que en el cromo: el equipo no encajó (aunque fuera de portero solo un rato)
+    cleanSheets: gk.filter((a) => byId.get(a.match_id)!.goals_against === 0).length,
     called: callups.length,
     said_yes: callups.filter((c) => c.reply === "yes").length,
     wins: mine.filter((a) => outcome(byId.get(a.match_id)!) === "W").length,

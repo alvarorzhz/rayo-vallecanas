@@ -36,14 +36,15 @@ export function fitGoals(goals: ReportDraft["goals"], goalsFor: number): ReportD
  *   Titulares y asistencias se conservan.
  * · Tarjetas: la más grave de las dos. Portero y encajados: los de la liga, si los da.
  * · Goles: los ya apuntados se quedan; los goleadores de la liga que falten van a los huecos sin autor.
+ * · 5.1.0 · ownKeepers: se apuntó en el directo quién estuvo en la portería; eso manda sobre la liga.
  */
-export function mergeLeague(draft: ReportDraft, league: ReportDraft | null, goalsFor: number): ReportDraft {
+export function mergeLeague(draft: ReportDraft, league: ReportDraft | null, goalsFor: number, ownKeepers = false): ReportDraft {
   if (!league || !Object.keys(league.apps).length) return { apps: { ...draft.apps }, goals: fitGoals(draft.goals, goalsFor) };
   const referenced = new Set<string>();
   for (const g of draft.goals) for (const id of [g.scorer, g.assist]) if (id && id !== "own") referenced.add(id);
-  for (const [id, a] of Object.entries(draft.apps)) if (a.yellows || a.red) referenced.add(id);
+  for (const [id, a] of Object.entries(draft.apps)) if (a.yellows || a.red || (ownKeepers && a.goalkeeper)) referenced.add(id);
 
-  const leagueGk = Object.values(league.apps).some((a) => a.goalkeeper);
+  const leagueGk = !ownKeepers && Object.values(league.apps).some((a) => a.goalkeeper);
   const apps: Record<string, DraftApp> = {};
   for (const id of new Set([...Object.keys(league.apps), ...[...referenced].filter((id) => draft.apps[id])])) {
     const ours = draft.apps[id];
@@ -92,7 +93,7 @@ export function buildExpressDraft(o: {
   let draft: ReportDraft = { apps: fromCallups, goals: [] };
   if (o.live.length) draft = draftFromLive(o.live, draft.apps, pool, o.goalsAgainst);
   const league = o.league && Object.keys(o.league.apps).length ? o.league : null;
-  draft = mergeLeague(draft, league, o.goalsFor);
+  draft = mergeLeague(draft, league, o.goalsFor, o.live.some((e) => e.kind === "keeper"));
   draft = presetKeeper(draft, o.positions, o.goalsAgainst);
   return { draft, sources: { callups: Object.keys(fromCallups).length, live: o.live.length > 0, league: !!league } };
 }
