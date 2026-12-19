@@ -158,17 +158,14 @@ describe("gestor", () => {
     await db.from("match_callups").insert([{ match_id: m.id, player_id: dani, reply: "yes", slot: 1 }, { match_id: m.id, player_id: javi, reply: "yes", slot: 2 }]);
 
     const page = s.page;
-    const shot = (name) => process.env.E2E_SHOTS && page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png`, fullPage: true });
     await page.goto(`${BASE}/partidos/${m.id}/directo`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Empieza el partido" }).click();
     const keeperBox = page.getByRole("region", { name: "Portero" });
     await keeperBox.getByText("Dani", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Gol del rival", exact: true }).click();
     await eventuallyCount(db, m.id, 1);
-    await shot("01-directo-portero");
     await keeperBox.getByRole("button", { name: "Cambio de portero" }).click();
     const sheet = page.getByRole("dialog", { name: "🧤 ¿Quién se pone de portero?" });
-    await shot("02-quien-se-pone");
     await sheet.getByRole("button", { name: /Javi/ }).click();
     await keeperBox.getByText("Javi", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Gol del rival", exact: true }).click();
@@ -177,14 +174,12 @@ describe("gestor", () => {
     await eventuallyCount(db, m.id, 3);
     await page.reload({ waitUntil: "networkidle" });
     assert.ok(await page.getByText("Javi se pone de portero").first().isVisible(), "no sale el cambio de portero en lo que va pasando");
-    await shot("03-directo-tras-el-cambio");
 
     await page.getByRole("button", { name: "Final del partido" }).click();
     await page.getByRole("checkbox", { name: /Avisar al equipo/ }).uncheck();
     await page.getByRole("button", { name: "Terminar" }).click();
     await page.waitForURL((u) => u.pathname.endsWith("/acta-express"), { timeout: 20_000 });
     await page.getByRole("button", { name: "Paso 4: Portero y tarjetas" }).click();
-    await shot("04-acta-express-porteros");
     await page.getByRole("button", { name: "Paso 5: Resumen" }).click();
     await page.getByRole("checkbox", { name: /Avisar al equipo/ }).uncheck();
     await page.getByRole("button", { name: "Guardar acta" }).click();

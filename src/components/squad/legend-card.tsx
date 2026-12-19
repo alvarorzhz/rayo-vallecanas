@@ -152,7 +152,7 @@ export function LegendCard({ href, legend, className, style, children }: {
 /** Cara Leyenda: negro y oro holográfico, media 99 en todo. */
 function LegendFace({ d }: { d: LegendData }) {
   return (
-    <div className="relative w-full" style={{ aspectRatio: "0.72" }}>
+    <div className="siempre-claro relative w-full" style={{ aspectRatio: "0.72" }}>
       <div className="absolute inset-0 bg-[linear-gradient(160deg,#fff3c4,#D5AF32_45%,#7a5a08)]" style={{ clipPath: SHAPE }} />
       <div className="absolute inset-[3px] overflow-hidden bg-[radial-gradient(circle_at_50%_25%,#3a2c06_0%,#141005_55%,#080808_100%)]" style={{ clipPath: SHAPE }}>
         {/* Rayos de fondo */}

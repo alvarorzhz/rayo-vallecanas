@@ -254,7 +254,7 @@ function Balance({ rec, rank, last }: { rec: Rec; rank: { pos: number; total: nu
 function LeaderCromo({ r }: { r: Row }) {
   const gk = lineOf(r.position) === "GK";
   return (
-    <div className="relative w-[6.5rem] shrink-0 rounded-xl bg-[linear-gradient(145deg,#f6dc7a,#D5AF32_40%,#8f6f12)] p-[3px] shadow-[0_10px_20px_-12px_rgba(0,0,0,0.7)]" style={{ aspectRatio: "0.74" }}>
+    <div className="siempre-claro relative w-[6.5rem] shrink-0 rounded-xl bg-[linear-gradient(145deg,#f6dc7a,#D5AF32_40%,#8f6f12)] p-[3px] shadow-[0_10px_20px_-12px_rgba(0,0,0,0.7)]" style={{ aspectRatio: "0.74" }}>
       <div className="cromo-shine relative h-full overflow-hidden rounded-[10px] bg-[linear-gradient(160deg,#fbeaa6_0%,#e3c255_38%,#b8901f_100%)]">
         <span aria-hidden className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0_74%,rgba(210,13,23,0.9)_74%_84%,rgba(8,8,8,0.85)_84%_86%,transparent_86%)] [mask-image:linear-gradient(to_bottom,black_0%,black_40%,transparent_60%)]" />
         <span className="sport absolute left-1.5 top-1 z-10 text-2xl font-black italic leading-none text-negro">{r.number ?? ""}</span>
