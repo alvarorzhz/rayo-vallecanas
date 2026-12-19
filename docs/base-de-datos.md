@@ -176,6 +176,7 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 | Función | Qué hace | Ojo |
 |---|---|---|
 | `callup_reply(partido, respuesta, nota)` | El jugador responde a **su** convocatoria. | La respuesta desde el aviso del móvil pasa por el servidor con un token firmado. |
+| `set_locker_room(partido, vestuario)` | Apunta, corrige o borra el vestuario del partido (`matches.locker_room`, 5.2.0). Devuelve si ha cambiado algo; la app avisa entonces a los que van. | Gestores cualquier día con el partido pendiente; jugadores solo con «Voy» y el día del partido (Madrid). |
 | `mvp_open`, `mvp_vote`, `mvp_finish`, `mvp_pick`, `mvp_board` | Votación del MVP: abrir, votar (secreto), cerrar con desempate (votos → nota → goles → gestor), elegir a mano. | `mvp_finish` lo llama el cron de las 23:15. |
 | `save_match_report`, `delete_match_report` | Guardar o borrar el acta del partido de una sola vez (apariciones, goles y quién la guardó), con los permisos de quien lo hace (4.32.5). | — |
 | `rating_set`, `rating_board`, `rating_season` | Notas 1–10 de cada partido y medias. | Solo se ve la nota del podio al cerrar. |

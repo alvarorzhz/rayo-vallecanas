@@ -37,6 +37,8 @@ import { clubYears } from "@/lib/fiestas/anniversary";
 import { ClubAnniversary } from "@/components/fx/club-anniversary";
 import { BirthdayCard, type BirthdayToday } from "@/components/squad/birthday-card";
 import { kickoffDate, todayMadrid } from "@/lib/partidos/matches";
+import { canSetLocker, showLocker } from "@/lib/partidos/locker-room";
+import { LockerRoomCard } from "@/components/matches/locker-room";
 import { actaPending } from "@/lib/partidos/acta-express";
 import { after } from "next/server";
 import { goalTitle, type SeasonGoal } from "@/lib/temporada/season-goals";
@@ -329,6 +331,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <>
           <MatchdayHero m={md.m} phase={md.phase} greeting={greeting} form={recentForm} next={afterMatch ? matchday?.next ?? null : null} weather={md.weather}
             live={md.live} canLive={s.can("matches", "update")} />
+          {/* 5.2.0 · El vestuario, a la vista el día del partido */}
+          {(md.phase === "eve" || md.phase === "day" || md.phase === "live") && showLocker(md.m, md.m.match_date === today) && (
+            <LockerRoomCard matchId={md.m.id} room={md.m.locker_room ?? null} className="mb-6"
+              canSet={canSetLocker({ canEdit: s.can("matches", "update"), reply: md.callups.find((c) => c.player_id === md.myPlayerId)?.reply ?? null, status: md.m.status, published: !!md.m.callup_published_at, isToday: md.m.match_date === today })} />
+          )}
           {teToca}
           <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
             recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}

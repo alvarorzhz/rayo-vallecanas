@@ -47,6 +47,10 @@ export type Match = {
   // Acta en vivo (v4.12.0)
   live_started_at?: string | null;
   live_second_at?: string | null;
+  // Vestuario (v5.2.0)
+  locker_room?: string | null;
+  locker_room_by?: string | null;
+  locker_room_at?: string | null;
   created_at: string;
   updated_at: string;
 };

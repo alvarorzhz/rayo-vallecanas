@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.2.0",
+    date: "2026-12-19",
+    title: "Vestuario apuntado, equipo avisado",
+    changes: [
+      "El día del partido, en Inicio y en la ficha del partido sale la caja «Vestuario». El primero que llega al campo apunta el vestuario que nos han dado y a los que van les salta un aviso: «🚪 Vestuario 3 en La Aldehuela».",
+      "Lo puede apuntar cualquiera que haya dicho «Voy», solo ese día. Si se cambia de vestuario, se corrige y vuelve a avisar.",
+      { staff: "Con SQL: 20261219000430_locker_room.sql (matches.locker_room, locker_room_by, locker_room_at + set_locker_room(), security definer: gestores con matches.update cualquier día con el partido pendiente; jugadores con «Voy», convocatoria publicada y el día del partido en Madrid). El aviso va a los «Voy» menos a quien lo apunta (tag vestuario-<partido>, sale en Gestión → Avisos). Los gestores pueden apuntarlo antes del día; borrarlo no avisa." },
+    ],
+  },
+  {
     version: "5.0.3",
     date: "2026-12-18",
     title: "Se lee mejor, de día y de noche",
