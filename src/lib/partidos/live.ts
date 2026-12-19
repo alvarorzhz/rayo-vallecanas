@@ -4,7 +4,8 @@
  */
 import type { DraftApp, ReportDraft } from "./reports.ts";
 
-export type LiveKind = "goal" | "goal_against" | "yellow" | "red";
+/** keeper (5.1.0): «se pone de portero» desde ese momento (cambio de portero en pleno partido). */
+export type LiveKind = "goal" | "goal_against" | "yellow" | "red" | "keeper";
 
 export type LiveEvent = {
   id: string;
@@ -95,14 +96,69 @@ export function draftFromLive(events: LiveEvent[], base: Record<string, DraftApp
     }
     if (e.kind === "red") a.red = true;
   }
-  // Lo encajado va al portero (si solo hay uno)
-  const gks = Object.values(apps).filter((a) => a.goalkeeper);
-  if (gks.length === 1) gks[0].conceded = goalsAgainst;
+  const swaps = list.filter((e) => e.kind === "keeper" && e.player_id && apps[e.player_id]);
+  if (swaps.length) {
+    // 5.1.0 · Hubo cambio de portero: cada gol del rival va al que estaba en la portería en ese momento
+    const spell = keeperSpells(list, firstKeeper(base, pool));
+    for (const [id, a] of Object.entries(apps)) {
+      if (spell.keepers.includes(id)) {
+        a.goalkeeper = true;
+        a.conceded = spell.conceded.get(id) ?? 0;
+      } else if (a.goalkeeper) {
+        // Marcado de portero por la convocatoria pero en el directo nunca estuvo en la portería
+        a.goalkeeper = false;
+        a.conceded = 0;
+      }
+    }
+    // Si el marcador guardado tiene más goles del rival que los apuntados, la diferencia al último portero
+    const counted = [...spell.conceded.values()].reduce((n, x) => n + x, 0);
+    const last = spell.keepers.at(-1);
+    if (last && goalsAgainst > counted) apps[last].conceded += goalsAgainst - counted;
+  } else {
+    // Lo encajado va al portero (si solo hay uno)
+    const gks = Object.values(apps).filter((a) => a.goalkeeper);
+    if (gks.length === 1) gks[0].conceded = goalsAgainst;
+  }
   const goals = list.filter((e) => e.kind === "goal").map((e) => ({
     scorer: e.own_goal ? "own" : e.player_id && apps[e.player_id] ? e.player_id : "",
     assist: e.assist_id && apps[e.assist_id] && e.assist_id !== e.player_id ? e.assist_id : "",
   }));
   return { apps, goals };
+}
+
+/** El portero con el que se empezó según la convocatoria (el único marcado de portero), o null. */
+export function firstKeeper(base: Record<string, DraftApp>, pool?: Set<string>): string | null {
+  const ids = Object.entries(base).filter(([id, a]) => a.goalkeeper && (!pool || pool.has(id))).map(([id]) => id);
+  return ids.length === 1 ? ids[0] : null;
+}
+
+/**
+ * 5.1.0 · Quién estuvo en la portería: el de partida y cada «se pone de portero» en orden.
+ * keepers: todos los que se pusieron, en orden de aparición. conceded: goles del rival de cada uno.
+ * unassigned: goles del rival apuntados sin saber quién estaba en la portería (los de antes del primer
+ * «se pone de portero» van a ese primero; solo quedan aquí si no se apuntó ninguno).
+ */
+export function keeperSpells(events: Pick<LiveEvent, "kind" | "player_id" | "created_at">[], start: string | null) {
+  let current = start;
+  const keepers: string[] = current ? [current] : [];
+  const conceded = new Map<string, number>(current ? [[current, 0]] : []);
+  let unassigned = 0;
+  for (const e of [...events].sort(byTime)) {
+    if (e.kind === "keeper" && e.player_id) {
+      // Sin portero conocido hasta ahora: los goles de antes son del primero que se apunta
+      if (!current && unassigned) {
+        conceded.set(e.player_id, (conceded.get(e.player_id) ?? 0) + unassigned);
+        unassigned = 0;
+      }
+      current = e.player_id;
+      if (!keepers.includes(current)) keepers.push(current);
+      if (!conceded.has(current)) conceded.set(current, 0);
+    } else if (e.kind === "goal_against") {
+      if (current) conceded.set(current, (conceded.get(current) ?? 0) + 1);
+      else unassigned++;
+    }
+  }
+  return { current, keepers, conceded, unassigned };
 }
 
 /** Texto de cada momento del directo, para la lista y para Inicio. */
@@ -114,7 +170,8 @@ export function eventText(e: Pick<LiveEvent, "kind" | "own_goal">, name: (id: st
     return `${who ?? "Gol del Rayo"}${as ? ` (asist. ${as})` : ""}`;
   }
   if (e.kind === "goal_against") return "Gol del rival";
+  if (e.kind === "keeper") return who ? `${who} se pone de portero` : "Cambio de portero";
   return who ?? "";
 }
 
-export const KIND_ICON: Record<LiveKind, string> = { goal: "⚽", goal_against: "🥅", yellow: "🟨", red: "🟥" };
+export const KIND_ICON: Record<LiveKind, string> = { goal: "⚽", goal_against: "🥅", yellow: "🟨", red: "🟥", keeper: "🧤" };

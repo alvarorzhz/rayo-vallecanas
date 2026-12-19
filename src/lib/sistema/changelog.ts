@@ -11,7 +11,7 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
-    version: "5.0.5",
+    version: "5.1.1",
     date: "2026-12-19",
     title: "Portadas con más vida en La Voz",
     changes: [
@@ -21,6 +21,18 @@ export const CHANGELOG: Release[] = [
       "Comunicados y entrevistas sin foto también varían: papel de periódico, rayos dorados, rojo con la franja o la red de la portería.",
       "Cada noticia tiene siempre la misma portada, dentro de la app y en la web pública.",
       { staff: "Sin SQL. src/lib/noticias/news-art.ts elige el fondo con un hash del tipo + titular (en la web pública el id es el slug, por eso no se usa el id); StoryArt en components/news/story.tsx; CSS «Portadas por defecto de La Voz» al final de globals.css: solo transform/opacity, una vez, quieto con «reducir movimiento» y en pausa mientras está la pantalla del escudo. Si se cambia el titular, puede cambiar el fondo." },
+    ],
+  },
+  {
+    version: "5.1.0",
+    date: "2026-12-19",
+    title: "Cambios de portero en el partido",
+    changes: [
+      "Acta en vivo: nuevo recuadro 🧤 «En la portería» con el botón «Cambio de portero». Si un jugador de campo se pone los guantes (o el portero sale a jugar), lo apuntas y cada gol del rival se le cuenta al que estaba en la portería en ese momento.",
+      "En Inicio, el directo enseña «🧤 Fulano se pone de portero».",
+      "Acta express: «🔁 Hubo cambio de portero» para añadir otro portero y repartir los goles encajados entre los dos.",
+      "La portería a cero cuenta para todos los que se pusieron de portero en un partido en el que no nos marcaron, también en el resumen de temporada y en los hitos del partido.",
+      { staff: "Con SQL: 20261219000420_live_keeper.sql (kind 'keeper' en match_live_events y clean_sheets de squad_members_full sin «titular»). draftFromLive reparte lo encajado con keeperSpells (portero de partida = puesto 1 de la alineación) y, con cambios apuntados en el directo, el acta express no deja que la liga los pise." },
     ],
   },
   {

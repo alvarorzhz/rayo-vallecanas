@@ -51,3 +51,9 @@ test("asistente, portero y convocatorias", () => {
   assert.equal(p.badge.title, "El Muro");
   assert.equal(playerSummary("nadie", data).badge.line, "Esta vez le tocó animar desde la banda");
 });
+
+test("5.1.0 · portería a cero solo si el equipo no encajó, aunque fuera de portero un rato", () => {
+  const d = { ...data, apps: [...data.apps, app("1", "javi2", { goalkeeper: true, conceded: 0 }), app("3", "javi2", { goalkeeper: true, conceded: 0 })] };
+  // Partido 1 (3-1): no encajó en su rato pero el equipo sí → no cuenta; partido 3 (4-0) → sí
+  assert.equal(playerSummary("javi2", d).cleanSheets, 1);
+});

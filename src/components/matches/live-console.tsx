@@ -29,13 +29,13 @@ export function cardNote(kind: "yellow" | "red", p: Pick<LivePlayer, "inCycle" |
 type Sheet =
   | { kind: "goal"; step: "scorer" }
   | { kind: "goal"; step: "assist"; scorer: string }
-  | { kind: "yellow" | "red"; step: "player" };
+  | { kind: "yellow" | "red" | "keeper"; step: "player" };
 
 /**
  * El acta en vivo desde la banda: botones grandes para apuntar goles, asistencias y tarjetas.
  * Todo lo apuntado sale al momento en Inicio y, al pitido final, rellena el acta.
  */
-export function LiveConsole({ matchId, home, rival, view, players }: { matchId: string; home: boolean; rival: Rival; view: LiveView; players: LivePlayer[] }) {
+export function LiveConsole({ matchId, home, rival, view, players, keeper }: { matchId: string; home: boolean; rival: Rival; view: LiveView; players: LivePlayer[]; keeper: string | null }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<LiveState>();
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -62,6 +62,7 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
     run(() => addLiveEvent(matchId, { kind, ...extra }));
   };
 
+  const inGoal = keeper ? players.find((p) => p.id === keeper) ?? null : null;
   const us = { name: CLUB_SHORT, goals: view.gf, us: true };
   const them = { name: rivalShort(rival), goals: view.ga, us: false };
   const [a, b] = home ? [us, them] : [them, us];
@@ -107,6 +108,21 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
             <BigButton tone="bg-amber-400 text-negro" disabled={pending} onClick={() => setSheet({ kind: "yellow", step: "player" })} icon="🟨" label="Amarilla" />
             <BigButton tone="bg-white text-rojo ring-2 ring-rojo" disabled={pending} onClick={() => setSheet({ kind: "red", step: "player" })} icon="🟥" label="Roja" />
           </section>
+          {/* 5.1.0 · Quién está en la portería: los goles del rival se le apuntan a él */}
+          <section className="card flex items-center gap-3 py-3" aria-label="Portero">
+            <span aria-hidden className="text-2xl leading-none">🧤</span>
+            {inGoal ? (
+              <>
+                <Jersey number={inGoal.number} goalkeeper size={30} />
+                <span className="min-w-0 flex-1 text-sm"><span className="block text-xs font-bold uppercase tracking-wider text-negro/60">En la portería</span><b className="block truncate text-base">{inGoal.name}</b></span>
+              </>
+            ) : (
+              <span className="min-w-0 flex-1 text-sm font-semibold text-negro/70">¿Quién está en la portería? Apúntalo y los goles del rival se le cuentan a él.</span>
+            )}
+            <button type="button" disabled={pending} onClick={() => setSheet({ kind: "keeper", step: "player" })} className="btn-ghost shrink-0 text-sm">
+              {inGoal ? "Cambio de portero" : "Elegir"}
+            </button>
+          </section>
           <div className="flex flex-wrap gap-2">
             {!view.second && (
               <button type="button" disabled={pending} onClick={() => run(() => startHalf(matchId, 2))} className="btn-ghost flex-1"><Play size={16} className="text-rojo" /> Empieza la 2ª parte</button>
@@ -147,8 +163,8 @@ export function LiveConsole({ matchId, home, rival, view, players }: { matchId: 
 
       {sheet && (
         <PlayerSheet
-          title={sheet.kind === "goal" ? (sheet.step === "scorer" ? "⚽ ¿Quién ha marcado?" : "🎯 ¿Quién ha dado la asistencia?") : sheet.kind === "yellow" ? "🟨 Amarilla a…" : "🟥 Roja a…"}
-          players={sheet.step === "assist" ? players.filter((p) => p.id !== sheet.scorer) : players}
+          title={sheet.kind === "goal" ? (sheet.step === "scorer" ? "⚽ ¿Quién ha marcado?" : "🎯 ¿Quién ha dado la asistencia?") : sheet.kind === "yellow" ? "🟨 Amarilla a…" : sheet.kind === "keeper" ? "🧤 ¿Quién se pone de portero?" : "🟥 Roja a…"}
+          players={sheet.step === "assist" ? players.filter((p) => p.id !== sheet.scorer) : sheet.kind === "keeper" ? players.filter((p) => p.id !== keeper) : players}
           onClose={() => setSheet(null)}
           onPick={(id) => {
             if (sheet.kind === "goal" && sheet.step === "scorer") setSheet({ kind: "goal", step: "assist", scorer: id });

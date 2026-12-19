@@ -53,8 +53,8 @@ export async function fetchHitos(supabase: DB, m: MatchRow, report: ReportView |
   for (const a of report?.appearances ?? []) {
     const t = get(a.player_id, shirtName(a.player));
     t.app = true;
-    // Igual que en las estadísticas: portería a cero si fue de portero, de titular, y no encajamos
-    t.clean = a.goalkeeper && a.started && m.goals_against === 0;
+    // Igual que en las estadísticas (5.1.0): portería a cero para todos los que se pusieron de portero si no encajamos
+    t.clean = a.goalkeeper && m.goals_against === 0;
   }
   for (const g of report?.goals ?? []) {
     if (g.scorer) get(g.scorer.player_id, shirtName(g.scorer.player)).goals++;
