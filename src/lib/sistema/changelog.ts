@@ -21,6 +21,17 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.0.4",
+    date: "2026-12-19",
+    title: "Cromos que se leen de noche",
+    quiet: true,
+    changes: [
+      "En modo oscuro, el nombre, el dorsal y las cifras de los cromos de la Plantilla vuelven a verse en negro sobre el oro, como de día.",
+      "Lo mismo en la cara Leyenda, en los cromos de Estadísticas y en el sobre del MVP.",
+      { staff: "Sin SQL. oscuro.css pasaba text-negro/border-negro a claro dentro de los cromos (FutCard), que tienen su propio color; ahora llevan .siempre-claro: FutCard (Plantilla, ficha, fichajes, gala MVP, Wrapped), LegendFace, cromo del cuadro de honor de Estadísticas y sobre de la gala MVP." },
+    ],
+  },
+  {
     version: "5.0.3",
     date: "2026-12-18",
     title: "Se lee mejor, de día y de noche",
