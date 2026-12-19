@@ -317,7 +317,7 @@ function Leader({ title, what, icon, list, unit, line, share, ss }: {
                 <Jersey number={x.row.number} goalkeeper={lineOf(x.row.position) === "GK"} size={24} />
                 <span className="w-24 min-w-0 truncate font-bold">{shirtName(x.row.player)}</span>
                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
-                  <span className="anim-fill block h-full rounded-full bg-negro" style={{ width: `${Math.max(6, Math.round((x.value / top.value) * 100))}%` }} />
+                  <span className="anim-fill barra block h-full rounded-full bg-negro" style={{ width: `${Math.max(6, Math.round((x.value / top.value) * 100))}%` }} />
                 </span>
                 <span className="sport w-7 text-right text-xl font-black italic tabular-nums text-rojo">{x.value}</span>
               </Link>

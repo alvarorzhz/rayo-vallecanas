@@ -7,7 +7,7 @@ export function Jersey({ number, goalkeeper = false, size = 56, dim = false }: {
   const text = goalkeeper ? "#080808" : "#FFFFFF";
   const id = `j${goalkeeper ? "g" : "f"}`;
   return (
-    <svg viewBox="0 0 64 60" width={size} height={(size * 60) / 64} aria-hidden className={dim ? "opacity-50 grayscale" : ""}>
+    <svg viewBox="0 0 64 60" width={size} height={(size * 60) / 64} aria-hidden className={`jersey ${dim ? "opacity-50 grayscale" : ""}`}>
       <defs>
         <clipPath id={`${id}-clip`}>
           <path d="M20 2 L26 6 Q32 9 38 6 L44 2 L62 12 L56 26 L50 23 L50 58 L14 58 L14 23 L8 26 L2 12 Z" />

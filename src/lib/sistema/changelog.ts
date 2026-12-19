@@ -11,6 +11,20 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.2.1",
+    date: "2026-12-19",
+    title: "Modo oscuro más fino",
+    changes: [
+      "En modo oscuro se leen bien los gráficos de Finanzas: las cifras de los ejes, los meses y la línea del saldo ya no se pierden en negro.",
+      "Las barras de Estadísticas, Uso, votaciones y MVP se ven en claro, y la barra de césped de los sorteos y objetivos tiene su calle y su portería a la vista.",
+      "Las camisetas pequeñas de la plantilla llevan un filo claro para que se vea la silueta de noche, y los dibujos de las pantallas vacías se ven enteros.",
+      "Los logos de los patrocinadores al pie de Inicio salen en blanco discreto sobre la noche, sin placas grises.",
+      "Detalles: números vendidos de la rifa en rojo apagado, el autorrelleno del email y la contraseña sin recuadro claro y el texto seleccionado en dorado.",
+      { staff: "Sin SQL. Solo CSS al final de src/app/oscuro.css (fill-negro/*, stroke-negro, text-black/* de charts.tsx; .pitch-track/.pitch-goal; .empty-art [stroke=\"#080808\"]; .jersey > path[fill=none]; .logo-patro.grayscale con invert + screen; .vendido; violetas de auditoría; :-webkit-autofill; ::selection) y clase nueva .barra en las barras bg-negro/NN (estadísticas, uso, votaciones, MVP, novedades) para pintarlas en tinta de noche. Revisadas unas 90 pantallas por perfil con medidor de contraste que ya mira también SVG." },
+    ],
+    quiet: true,
+  },
+  {
     version: "5.2.0",
     date: "2026-12-19",
     title: "Vestuario apuntado, equipo avisado",
