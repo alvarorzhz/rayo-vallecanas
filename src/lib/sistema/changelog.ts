@@ -21,6 +21,19 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.1.1",
+    date: "2026-12-19",
+    title: "Portadas con más vida en La Voz",
+    changes: [
+      "Cuando una noticia de La Voz no lleva foto, su portada ya no es siempre igual: el marcador sale sobre la noche de los focos, el césped con sus líneas, la franja del Rayo, la pizarra del entrenador o el rojo de la grada.",
+      "Arriba se lee cómo acabó («Final · Victoria», «Empate», «Derrota») o la jornada en la previa.",
+      "Al abrirla, los escudos entran por los lados, el resultado cae de golpe y cruza un flash de cámara. Los focos se encienden con su parpadeo y las líneas del campo se dibujan solas.",
+      "Comunicados y entrevistas sin foto también varían: papel de periódico, rayos dorados, rojo con la franja o la red de la portería.",
+      "Cada noticia tiene siempre la misma portada, dentro de la app y en la web pública.",
+      { staff: "Sin SQL. src/lib/noticias/news-art.ts elige el fondo con un hash del tipo + titular (en la web pública el id es el slug, por eso no se usa el id); StoryArt en components/news/story.tsx; CSS «Portadas por defecto de La Voz» al final de globals.css: solo transform/opacity, una vez, quieto con «reducir movimiento» y en pausa mientras está la pantalla del escudo. Si se cambia el titular, puede cambiar el fondo." },
+    ],
+  },
+  {
     version: "5.1.0",
     date: "2026-12-19",
     title: "Cambios de portero en el partido",
