@@ -1785,3 +1785,96 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 }
 /* 4.71.0 · Con la pantalla del escudo puesta, la entrada de la portada del partido espera (antes se acababa debajo) */
 body:has(#splash:not(.splash-out):not(.splash-gone)) .matchday :is(.md-title, .md-in-left, .md-in-right, .md-vs, .md-impact, .md-clash, .md-bolt) { animation-play-state: paused; }
+
+/* --- 5.3.0 · Portadas por defecto de La Voz (pieza sin foto): varios fondos y entrada animada.
+   El fondo lo elige src/lib/noticias/news-art.ts (fijo para cada noticia). Solo transform/opacity y una vez. */
+.va { isolation: isolate; background: #080808; }
+.va-bg, .va-bg::before, .va-bg::after { position: absolute; inset: 0; pointer-events: none; }
+.va-bg { z-index: -1; overflow: hidden; }
+.va-bg::before, .va-bg::after { content: ""; }
+.va-chalk { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / 0.32); stroke-width: 2; stroke-linecap: round; }
+.va-label { box-shadow: 3px 0 0 var(--color-rojo); }
+.va-score { display: inline-block; transform: rotate(var(--va-tilt, 0deg)); text-shadow: 0 3px 14px rgb(0 0 0 / 0.45); }
+/* El brillo que cruza una vez, como el flash de una cámara de prensa */
+.va::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 48%, transparent 60%); }
+
+/* Focos: noche de partido, dos haces de luz desde las esquinas */
+.va-focos .va-bg { background: radial-gradient(ellipse at center, rgb(213 175 50 / 0.2), transparent 65%); }
+.va-focos .va-bg::before, .va-focos .va-bg::after { background: linear-gradient(to bottom, rgb(255 244 210 / 0.26), transparent 80%); transform-origin: top; }
+.va-focos .va-bg::before { clip-path: polygon(0 0, 10% 0, 52% 100%, 22% 100%); }
+.va-focos .va-bg::after { clip-path: polygon(90% 0, 100% 0, 78% 100%, 48% 100%); }
+
+/* Césped: franjas de cortacésped y las líneas del campo en tiza */
+.va-cesped .va-bg { background: repeating-linear-gradient(90deg, #1d6b33 0 10%, #237a3b 10% 20%); }
+.va-cesped .va-bg::after { background: radial-gradient(ellipse at center, transparent 30%, rgb(0 0 0 / 0.5)); }
+
+/* Franja: la camiseta del Rayo, la banda roja con su filo dorado */
+.va-franja .va-bg { background: radial-gradient(ellipse at 30% 50%, rgb(255 255 255 / 0.06), transparent 60%), #0b0b0b; }
+.va-franja .va-bg::before { inset: -30% -10%; background: linear-gradient(115deg, transparent 0 56%, var(--color-rojo) 56% 72%, var(--color-dorado) 72% 74.5%, transparent 74.5%); }
+.va-franja .va-bg::after { background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 60%); }
+
+/* Pizarra del entrenador: tiza sobre verde oscuro, con la jugada dibujada */
+.va-pizarra .va-bg { background: radial-gradient(ellipse at 40% 30%, #2a3d33, #15211b 75%); }
+.va-pizarra .va-chalk { stroke: rgb(255 255 255 / 0.4); stroke-width: 2.5; }
+.va-pizarra .va-arrow { stroke-dasharray: 5 6; }
+.va-pizarra .va-bg::after { background: radial-gradient(ellipse at center, transparent 40%, rgb(0 0 0 / 0.45)); }
+
+/* Grada: rojo con trama de puntos, como un cartel de papel prensa */
+.va-grada .va-bg { background: radial-gradient(ellipse at 50% 30%, #e0141f, #8f0a11 80%); }
+.va-grada .va-bg::before { background-image: radial-gradient(rgb(0 0 0 / 0.28) 1.1px, transparent 1.6px); background-size: 7px 7px; }
+.va-grada .va-bg::after { background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 55%); }
+.va-grada .va-vs { color: #fff; }
+
+/* Sin marcador: el escudo sobre papel, rayos dorados, rojo o la red de la portería */
+.va-papel { background: #efe8d6; }
+.va-papel .va-bg { background-image: radial-gradient(rgb(20 18 16 / 0.09) 1px, transparent 1.4px); background-size: 8px 8px; }
+.va-papel .va-bg::after { background: radial-gradient(ellipse at center, transparent 45%, rgb(120 90 20 / 0.14)); }
+.va-rayos .va-bg::before { inset: -60%; background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(213 175 50 / 0.2) 0 7deg, transparent 7deg 20deg); }
+.va-rayos .va-bg::after { background: radial-gradient(circle at center, transparent 20%, #080808 75%); }
+.va-rojo .va-bg { background: radial-gradient(ellipse at 50% 35%, #e0141f, #9a0b12 80%); }
+.va-rojo .va-bg::before { inset: -30% -10%; background: linear-gradient(115deg, transparent 0 60%, rgb(8 8 8 / 0.5) 60% 74%, var(--color-dorado) 74% 76%, transparent 76%); }
+.va-rojo .va-seal { border-color: #fff; color: #fff; }
+.va-red { background: #0e1410; }
+.va-red .va-bg::before { inset: -8%; background:
+  repeating-linear-gradient(45deg, transparent 0 13px, rgb(255 255 255 / 0.2) 13px 14px),
+  repeating-linear-gradient(-45deg, transparent 0 13px, rgb(255 255 255 / 0.2) 13px 14px); }
+.va-red .va-bg::after { background: radial-gradient(ellipse at center, rgb(213 175 50 / 0.16), transparent 45%), radial-gradient(ellipse at center, transparent 40%, rgb(0 0 0 / 0.6)); }
+.va-red .va-seal, .va-rayos .va-seal { background: rgb(8 8 8 / 0.6); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .va::after { animation: va-flash 0.9s ease-out 0.55s both; }
+  .va-l { animation: va-in-l 0.6s var(--ease-out) 0.1s both; }
+  .va-r { animation: va-in-r 0.6s var(--ease-out) 0.1s both; }
+  .va-score { animation: va-score 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both; }
+  .va-label, .va-name { animation: va-label 0.5s var(--ease-out) 0.5s both; }
+  .va-escudo { animation: va-escudo 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both; }
+  .va-seal { animation: va-seal 0.45s var(--ease-out) 0.55s both; }
+  .va-focos .va-bg::before { animation: va-foco 0.9s steps(1, end) both; }
+  .va-focos .va-bg::after { animation: va-foco 0.9s steps(1, end) 0.15s both; }
+  .va-cesped .va-bg { animation: va-cesped 1s var(--ease-out) both; }
+  .va-chalk { stroke-dasharray: 700; animation: va-chalk 1.1s ease-out 0.15s both; }
+  .va-pizarra .va-arrow { animation: va-arrow 1s ease-out 0.3s both; }
+  .va-franja .va-bg::before, .va-rojo .va-bg::before { animation: va-band 0.7s var(--ease-out) both; }
+  .va-grada .va-bg::before, .va-papel .va-bg { animation: va-dots 0.8s ease-out both; }
+  .va-rayos .va-bg::before { animation: va-rays 1.2s var(--ease-out) both; }
+  .va-red .va-bg::before { animation: va-net 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both; }
+}
+@keyframes va-flash { from { opacity: 1; transform: translateX(-100%); } to { opacity: 1; transform: translateX(100%); } }
+@keyframes va-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes va-in-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes va-score { from { opacity: 0; transform: rotate(var(--va-tilt, 0deg)) scale(0.55); } to { opacity: 1; transform: rotate(var(--va-tilt, 0deg)) scale(1); } }
+@keyframes va-label { from { opacity: 0; transform: translateX(-100%); } to { opacity: 1; transform: none; } }
+@keyframes va-escudo { from { opacity: 0; transform: scale(1.35) rotate(-6deg); } to { opacity: 0.95; transform: none; } }
+@keyframes va-seal { from { opacity: 0; transform: rotate(-6deg) scale(1.6); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+/* Los focos se encienden con un parpadeo, como los de verdad */
+@keyframes va-foco { 0% { opacity: 0; } 20% { opacity: 1; } 32% { opacity: 0.2; } 45% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes va-cesped { from { transform: translateX(-10%) scaleX(1.2); } to { transform: none; } }
+@keyframes va-chalk { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+@keyframes va-arrow { from { opacity: 0; } to { opacity: 1; } }
+@keyframes va-band { from { transform: translateX(-60%); } to { transform: none; } }
+@keyframes va-dots { from { opacity: 0; } to { opacity: 1; } }
+@keyframes va-rays { from { transform: rotate(-25deg) scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+/* El balón entra en la red: se abomba y vuelve */
+@keyframes va-net { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+body:has(#splash:not(.splash-out):not(.splash-gone)) .va :is(.va-l, .va-r, .va-score, .va-label, .va-name, .va-escudo, .va-seal) { animation-play-state: paused; }

@@ -5,12 +5,16 @@ import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
 import { shirtName } from "@/lib/plantilla/squad";
 import type { ArticleCard } from "@/lib/noticias/news-queries";
 import { madridFormat } from "@/lib/comun/dates";
+import { CREST_ART, MATCH_ART, artLabel, artTilt, pickArt, type MatchArt } from "@/lib/noticias/news-art";
 
 const when = madridFormat({ day: "numeric", month: "short" });
 export const newsDate = (s: string | null) => (s ? when.format(new Date(s)).replace(".", "") : "");
 
 /** Antetítulo: el que se escribió o, si no, el tipo de pieza. */
 export const kickerOf = (a: ArticleCard) => a.kicker?.trim() || KIND_LABEL[a.kind];
+
+/** 5.3.0 · El fondo sale del titular: la misma noticia se ve igual dentro de la app y en la web pública (allí el id es el slug). */
+const artKey = (a: ArticleCard) => `${a.kind}:${a.title}`;
 
 /** Imagen de la pieza: la foto de portada o, si no hay, una portada hecha con los datos (marcador, jugador o sello). */
 export function StoryArt({ a, tall = false }: { a: ArticleCard; tall?: boolean }) {
@@ -28,17 +32,21 @@ export function StoryArt({ a, tall = false }: { a: ArticleCard; tall?: boolean }
     const left = m.is_home ? { us: true } : { rival: m.rival };
     const right = m.is_home ? { rival: m.rival } : { us: true };
     const score = played ? (m.is_home ? `${m.goals_for}-${m.goals_against}` : `${m.goals_against}-${m.goals_for}`) : "vs";
+    // 5.3.0 · Cada noticia sale con uno de varios fondos (siempre el mismo para ella) y el marcador entra animado
+    const art = pickArt(artKey(a), MATCH_ART);
+    const label = artLabel(a.kind, m);
     return (
-      <div className={`franja relative flex items-center justify-center gap-3 overflow-hidden bg-negro text-white sm:gap-6 ${ratio}`}>
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(213,175,50,0.18),transparent_65%)]" />
-        <div className="relative flex flex-col items-center gap-1.5">
+      <div className={`va va-${art} relative flex items-center justify-center gap-3 overflow-hidden text-white sm:gap-6 ${tall ? "va-tall" : ""} ${ratio}`}>
+        <MatchBackdrop art={art} />
+        {tall && label && <span className="va-label sport absolute left-0 top-2.5 bg-negro/85 py-0.5 pl-2.5 pr-3 text-[10px] font-black uppercase italic tracking-[0.14em] text-dorado sm:top-3 sm:text-xs">{label}</span>}
+        <div className="va-l relative flex flex-col items-center gap-1.5">
           <Crest {...left} size={tall ? 72 : 44} />
-          <span className="sport text-xs font-bold tracking-widest text-white/70">{"us" in left ? CLUB_SHORT : rivalShort(m.rival)}</span>
+          <span className="sport text-xs font-bold tracking-widest text-white/80">{"us" in left ? CLUB_SHORT : rivalShort(m.rival)}</span>
         </div>
-        <span className={`sport relative whitespace-nowrap font-black tabular-nums ${tall ? "text-6xl sm:text-7xl" : "text-4xl"} ${played ? "text-white" : "text-dorado"}`}>{score}</span>
-        <div className="relative flex flex-col items-center gap-1.5">
+        <span style={{ "--va-tilt": `${artTilt(artKey(a))}deg` } as React.CSSProperties} className={`va-score sport relative whitespace-nowrap font-black tabular-nums ${tall ? "text-6xl sm:text-7xl" : "text-4xl"} ${played ? "text-white" : "va-vs text-dorado"}`}>{score}</span>
+        <div className="va-r relative flex flex-col items-center gap-1.5">
           <Crest {...right} size={tall ? 72 : 44} />
-          <span className="sport text-xs font-bold tracking-widest text-white/70">{"us" in right ? CLUB_SHORT : rivalShort(m.rival)}</span>
+          <span className="sport text-xs font-bold tracking-widest text-white/80">{"us" in right ? CLUB_SHORT : rivalShort(m.rival)}</span>
         </div>
       </div>
     );
@@ -65,14 +73,48 @@ export function StoryArt({ a, tall = false }: { a: ArticleCard; tall?: boolean }
         <img src={a.player.photo_url} alt={shirtName(a.player)} className="h-full w-full object-cover object-top" />
       </div>
     );
+  // 5.3.0 · Sin foto ni marcador: el escudo sobre uno de varios fondos (papel, rayos, rojo o red de portería)
+  const crestArt = pickArt(artKey(a), CREST_ART);
+  const dark = crestArt !== "papel";
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden bg-[#efe8d6] ${ratio}`}>
+    <div className={`va va-${crestArt} relative flex items-center justify-center overflow-hidden ${ratio}`}>
+      <div aria-hidden className="va-bg" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/escudo.png" alt="" width={84} height={100} className={`${tall ? "w-20 sm:w-24" : "w-14"} opacity-90 drop-shadow-lg`} />
-      {a.kind === "comunicado" && <span className="news-seal absolute bottom-3 right-3 rounded-md px-2 py-0.5 text-xs">Oficial</span>}
-      {a.kind === "entrevista" && a.player && <span className="sport absolute bottom-3 left-3 text-lg font-black text-negro/80">{shirtName(a.player)}</span>}
+      <img src="/escudo.png" alt="" width={84} height={100} className={`va-escudo relative ${tall ? "w-20 sm:w-24" : "w-14"} opacity-95 drop-shadow-lg`} />
+      {a.kind === "comunicado" && <span className="news-seal va-seal absolute bottom-3 right-3 rounded-md px-2 py-0.5 text-xs">Oficial</span>}
+      {a.kind === "entrevista" && a.player && <span className={`va-name sport absolute bottom-3 left-3 text-lg font-black ${dark ? "text-white/90" : "text-negro/80"}`}>{shirtName(a.player)}</span>}
     </div>
   );
+}
+
+/** 5.3.0 · Fondo del marcador. Lo que se mueve va en CSS (globals.css, «Portadas por defecto de La Voz»). */
+function MatchBackdrop({ art }: { art: MatchArt }) {
+  if (art === "cesped")
+    return (
+      <div aria-hidden className="va-bg">
+        <svg className="va-chalk" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+          <rect x="8" y="10" width="304" height="180" />
+          <line x1="160" y1="10" x2="160" y2="190" />
+          <circle cx="160" cy="100" r="34" />
+          <rect x="8" y="58" width="34" height="84" />
+          <rect x="278" y="58" width="34" height="84" />
+        </svg>
+      </div>
+    );
+  if (art === "pizarra")
+    return (
+      <div aria-hidden className="va-bg">
+        <svg className="va-chalk" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+          <path d="M28 40 l12 12 m0 -12 l-12 12" />
+          <path d="M40 150 l12 12 m0 -12 l-12 12" />
+          <circle cx="272" cy="52" r="8" />
+          <circle cx="284" cy="150" r="8" />
+          <path className="va-arrow" d="M58 60 C 120 20, 200 30, 258 58" />
+          <path className="va-arrow" d="M60 150 C 130 182, 210 176, 270 150" />
+        </svg>
+      </div>
+    );
+  return <div aria-hidden className="va-bg" />;
 }
 
 function Meta({ a, read = false }: { a: ArticleCard; read?: boolean }) {
