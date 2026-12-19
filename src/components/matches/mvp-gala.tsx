@@ -80,7 +80,7 @@ function GalaShow({ entry, votes, picked, rival, me, onClose }: Props & { onClos
             <div aria-hidden className={`gala-flap absolute inset-x-0 top-0 h-24 origin-top ${opened ? "gala-flap-open" : ""}`}
               style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }} />
             {/* Frente del sobre (tapa el cromo hasta que sube) */}
-            <div aria-hidden className="absolute inset-0 z-20 rounded-md bg-[linear-gradient(160deg,#fbeaa6_0%,#e3c255_40%,#b8901f_100%)] shadow-2xl"
+            <div aria-hidden className="siempre-claro absolute inset-0 z-20 rounded-md bg-[linear-gradient(160deg,#fbeaa6_0%,#e3c255_40%,#b8901f_100%)] shadow-2xl"
               style={{ clipPath: "polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%)" }}>
               <span className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0_60%,rgba(210,13,23,0.85)_60%_70%,rgba(8,8,8,0.8)_70%_72%,transparent_72%)]" />
               <span className="sport absolute bottom-3 left-4 text-sm font-black tracking-[0.25em] text-negro/80">MVP</span>
