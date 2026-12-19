@@ -118,3 +118,19 @@ test("tarjetas con un toque", () => {
   for (let i = 0; i < 4; i++) { c = nextCard(c); seen.push({ ...c }); }
   assert.deepEqual(seen, [{ yellows: 1, red: false }, { yellows: 2, red: true }, { yellows: 0, red: true }, { yellows: 0, red: false }]);
 });
+
+test("5.1.0 · cambio de portero en el directo: manda sobre la liga y reparte lo encajado", () => {
+  const { draft } = buildExpressDraft({
+    callups: [{ player_id: "por", reply: "yes", slot: 1 }, { player_id: "a", reply: "yes", slot: 2 }, { player_id: "b", reply: "yes", slot: null }],
+    live: [ev("goal_against"), ev("keeper", "b"), ev("goal_against"), ev("goal_against")],
+    // La liga solo da un portero con los 3 encajados
+    league: { apps: { por: app({ goalkeeper: true, conceded: 3 }), a: app(), c: app() }, goals: [] },
+    positions, goalsFor: 0, goalsAgainst: 3,
+  });
+  assert.equal(draft.apps.por.goalkeeper, true);
+  assert.equal(draft.apps.por.conceded, 1);
+  assert.equal(draft.apps.b.goalkeeper, true);
+  assert.equal(draft.apps.b.conceded, 2);
+  assert.equal(draft.apps.a.goalkeeper, false);
+  assert.ok(draft.apps.c); // la lista de quién jugó sigue siendo la de la liga
+});

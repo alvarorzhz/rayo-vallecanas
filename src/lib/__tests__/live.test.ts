@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clockLabel, clockText, draftFromLive, liveClock, liveOver, liveOverAt, liveScore, type LiveEvent } from "../partidos/live.ts";
+import { clockLabel, clockText, draftFromLive, eventText, keeperSpells, liveClock, liveOver, liveOverAt, liveScore, type LiveEvent } from "../partidos/live.ts";
 
 let t = 0;
 const ev = (kind: LiveEvent["kind"], player_id: string | null = null, extra: Partial<LiveEvent> = {}): LiveEvent => ({
@@ -67,4 +67,57 @@ test("un jugador que ya no está en la plantilla no entra", () => {
   const d = draftFromLive([ev("goal", "x")], {}, new Set(["a"]), 0);
   assert.deepEqual(d.apps, {});
   assert.deepEqual(d.goals, [{ scorer: "", assist: "" }]);
+});
+
+test("5.1.0 · cambio de portero: cada gol del rival va al que estaba en la portería", () => {
+  const pool = new Set(["gk", "a", "b"]);
+  const base = { gk: app({ started: true, goalkeeper: true }), a: app({ started: true }), b: app() };
+  const events = [ev("goal_against"), ev("keeper", "a"), ev("goal_against"), ev("goal_against"), ev("goal", "gk")];
+  const d = draftFromLive(events, base, pool, 3);
+  assert.equal(d.apps.gk.goalkeeper, true);
+  assert.equal(d.apps.gk.conceded, 1);
+  assert.equal(d.apps.a.goalkeeper, true);
+  assert.equal(d.apps.a.conceded, 2);
+  assert.equal(d.apps.b.goalkeeper, false);
+  // El portero de siempre que acaba de campo sigue contando como portero en ese partido (lo fue un rato) y marca
+  assert.deepEqual(d.goals, [{ scorer: "gk", assist: "" }]);
+});
+
+test("5.1.0 · vuelve el portero de partida: sus goles se suman en sus dos ratos", () => {
+  const pool = new Set(["gk", "a"]);
+  const base = { gk: app({ started: true, goalkeeper: true }), a: app({ started: true }) };
+  const events = [ev("goal_against"), ev("keeper", "a"), ev("goal_against"), ev("keeper", "gk"), ev("goal_against")];
+  const d = draftFromLive(events, base, pool, 3);
+  assert.equal(d.apps.gk.conceded, 2);
+  assert.equal(d.apps.a.conceded, 1);
+});
+
+test("5.1.0 · sin portero en la convocatoria: los goles de antes van al primero que se apunta", () => {
+  const s = keeperSpells([ev("goal_against"), ev("keeper", "x"), ev("goal_against"), ev("keeper", "y")], null);
+  assert.deepEqual(s.keepers, ["x", "y"]);
+  assert.equal(s.conceded.get("x"), 2);
+  assert.equal(s.conceded.get("y"), 0);
+  assert.equal(s.current, "y");
+  assert.equal(s.unassigned, 0);
+  assert.equal(keeperSpells([ev("goal_against")], null).unassigned, 1);
+});
+
+test("5.1.0 · el marcado de portero que nunca estuvo en la portería deja de serlo; el marcador manda", () => {
+  const pool = new Set(["gk", "a"]);
+  const base = { gk: app({ started: true, goalkeeper: true }), a: app({ started: true }) };
+  // Ya antes del primer gol, «a» está en la portería; el marcador guardado tiene un gol más de los apuntados
+  const swapFirst = [ev("keeper", "a"), ev("goal_against")];
+  const d = draftFromLive(swapFirst, base, pool, 2);
+  assert.equal(d.apps.gk.goalkeeper, true); // empezó él (convocatoria) aunque no encajara
+  assert.equal(d.apps.gk.conceded, 0);
+  assert.equal(d.apps.a.conceded, 2);
+  // Si la convocatoria no dice quién empezó, solo cuentan los apuntados
+  const d2 = draftFromLive(swapFirst, { gk: app({ goalkeeper: true }), x: app({ goalkeeper: true }), a: app() }, new Set(["gk", "x", "a"]), 1);
+  assert.equal(d2.apps.gk.goalkeeper, false);
+  assert.equal(d2.apps.x.goalkeeper, false);
+  assert.equal(d2.apps.a.conceded, 1);
+});
+
+test("5.1.0 · texto del cambio de portero", () => {
+  assert.equal(eventText({ kind: "keeper", own_goal: false }, (id) => (id === "a" ? "Rubén" : null), { player_id: "a", assist_id: null }), "Rubén se pone de portero");
 });

@@ -14,7 +14,7 @@ import { fetchLiveEvents } from "@/lib/partidos/live-queries";
 export type LiveState = { error?: string; ok?: string } | undefined;
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const KINDS: LiveKind[] = ["goal", "goal_against", "yellow", "red"];
+const KINDS: LiveKind[] = ["goal", "goal_against", "yellow", "red", "keeper"];
 const errMsg = (e: unknown) => {
   const m = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: string }).message) : String(e);
   if (/row-level security|42501/.test(m)) return "No tienes permiso para hacer esto";
@@ -53,7 +53,7 @@ export async function startHalf(matchId: string, half: 1 | 2): Promise<LiveState
   return { ok: half === 1 ? "¡Arranca el partido!" : "Segunda parte" };
 }
 
-/** Apunta un gol, un gol del rival o una tarjeta, con el minuto de ese momento. */
+/** Apunta un gol, un gol del rival, una tarjeta o un cambio de portero, con el minuto de ese momento. */
 export async function addLiveEvent(matchId: string, input: { kind: LiveKind; player_id?: string | null; assist_id?: string | null; own_goal?: boolean }): Promise<LiveState> {
   try {
     const { supabase, m } = await ready(matchId);
@@ -62,6 +62,7 @@ export async function addLiveEvent(matchId: string, input: { kind: LiveKind; pla
     const player = input.kind === "goal_against" || input.own_goal ? null : input.player_id && UUID.test(input.player_id) ? input.player_id : null;
     const assist = input.kind === "goal" && !input.own_goal && input.assist_id && UUID.test(input.assist_id) && input.assist_id !== player ? input.assist_id : null;
     if ((input.kind === "yellow" || input.kind === "red") && !player) throw new Error("Elige a quién le han sacado la tarjeta");
+    if (input.kind === "keeper" && !player) throw new Error("Elige quién se pone de portero");
     const clock = liveClock(m);
     const { error } = await supabase.from("match_live_events").insert({
       match_id: matchId, kind: input.kind, player_id: player, assist_id: assist, own_goal: input.kind === "goal" && !!input.own_goal,
