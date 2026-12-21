@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.7.1",
+    date: "2026-12-21",
+    title: "Pedir ayuda sin saber tu email",
+    quiet: true,
+    changes: [
+      "Si no te acuerdas de tu email, ya puedes avisar a un gestor desde «¿Has olvidado la contraseña?»: basta con escribir tu nombre.",
+      "Si el aviso no se puede mandar, ahora te lo dice para que escribas a un gestor.",
+      { staff: "Al tocar el aviso se abre la ficha de esa persona. Si el nombre no está claro o no es de nadie, os lo dice y se abre Usuarios: comprobad quién es antes de darle acceso. Antes, con un email mal escrito, la app decía «Hecho» y no os llegaba nada." },
+      { staff: "Sin SQL. Topes en src/lib/push/access-help.ts (con pruebas): un aviso cada 30 minutos por persona, 5 intentos por hora desde la misma conexión y 8 avisos por hora en total. Quien pide ayuda ya no se excluye de los avisados." },
+    ],
+  },
+  {
     version: "5.7.0",
     date: "2026-12-21",
     title: "Votar en la gala, más fácil",

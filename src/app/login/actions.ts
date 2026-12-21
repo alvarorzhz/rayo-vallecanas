@@ -7,6 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
 import { siteUrl } from "@/lib/loteria/receipt";
 import { logAccess, sessionIdFromToken } from "@/lib/auditoria/access-log";
+import { logDbError, must } from "@/lib/comun/db-result";
+import { cleanName, findPerson, HELP_DETAIL, HELP_WINDOW_MS, helpDetail, helpPush, helpVerdict, MAX_TOTAL, NOT_SENT } from "@/lib/push/access-help";
 
 /** email: el que se escribió, para que no se borre del formulario al fallar (React lo vacía tras cada envío). */
 export type FormState = { error?: string; ok?: string; email?: string } | undefined;
@@ -60,43 +62,56 @@ export async function requestReset(_: FormState, formData: FormData): Promise<Fo
   return { ok: "Si el email es de alguien del club, te llegará un correo con un enlace para crear tu contraseña. Mira también en «Spam». Si en unos minutos no te llega, pulsa «Avisar a un gestor»." };
 }
 
-const HELP_DETAIL = "Pidió ayuda a un gestor (contraseña olvidada)";
-
 /**
  * 4.30.4 · «Avisar a un gestor»: les llega un aviso al móvil con su nombre y, al tocarlo, se abre su ficha
- * para crearle una contraseña provisional. Como mucho un aviso cada 30 minutos por persona.
- * La respuesta es siempre la misma, exista o no la cuenta.
+ * para crearle una contraseña provisional.
+ * 5.7.1 · Se pide el nombre y el email es opcional: antes, sin email no se podía avisar y, con uno mal escrito, decía
+ * «Hecho» sin avisar a nadie. Topes y textos en src/lib/push/access-help.ts. La respuesta no dice si existe la cuenta.
  */
 export async function requestHelp(_: FormState, formData: FormData): Promise<FormState> {
+  const name = cleanName(String(formData.get("name") ?? ""));
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!email || !email.includes("@")) return { error: "Escribe el email con el que entras en la app" };
-  const done: FormState = { ok: "Hecho. Si el email es de alguien del club, los gestores ya tienen el aviso y te mandarán una contraseña provisional por WhatsApp. También puedes escribir a cualquiera de ellos." };
+  if (!name) return { error: "Escribe tu nombre para que los gestores sepan quién eres" };
+  const failed: FormState = { error: "No hemos podido mandar el aviso. Escribe directamente a cualquier gestor del club y te dará una contraseña provisional." };
   try {
     const admin = createAdminClient();
-    const { data: who } = await admin.from("profiles").select("id, full_name, active").ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`)).maybeSingle();
-    if (!who) {
-      await logAccess({ event: "login_failed", email, detail: `${HELP_DETAIL}: email desconocido` });
-      return done;
+    const [profiles, players] = await Promise.all([
+      admin.from("profiles").select("id, full_name, email, active").is("removed_at", null).or("email.is.null,email.not.like.*@externos.invalid"),
+      admin.from("players").select("user_id, nickname").not("user_id", "is", null),
+    ]);
+    const nick = new Map((must(players, "leer los apodos").data ?? []).map((p) => [p.user_id as string, p.nickname as string | null]));
+    const people = (must(profiles, "leer los usuarios").data ?? []).map((p) => ({ ...p, nickname: nick.get(p.id) ?? null }));
+    const byEmail = email ? people.find((p) => p.email?.toLowerCase() === email) ?? null : null;
+    const byName = findPerson(name, people);
+    const who = byEmail ?? byName.one;
+
+    // Primero se apunta y luego se cuentan los anteriores: aunque lleguen muchos a la vez, los topes se cumplen
+    const entry = await logAccess({ event: "login_failed", userId: who?.id, email: email || null, detail: helpDetail(name) });
+    if (!entry) return failed;
+    const now = Date.now();
+    const since = new Date(now - HELP_WINDOW_MS).toISOString();
+    const earlier = () => admin.from("access_log").select("user_id, detail, created_at", { count: "exact" })
+      .eq("event", "login_failed").like("detail", `${HELP_DETAIL}%`).gte("created_at", since).lt("id", entry.id);
+    const [fromIp, sent] = await Promise.all([
+      entry.ip ? earlier().eq("ip", entry.ip).limit(1) : null,
+      earlier().not("detail", "like", `%${NOT_SENT}`).order("id", { ascending: false }).limit(MAX_TOTAL),
+    ]);
+    if (fromIp) must(fromIp, "contar los avisos de esa conexión");
+    const verdict = helpVerdict({ triesFromIp: fromIp?.count ?? 0, sent: must(sent, "contar los avisos").data ?? [], userId: who?.id ?? null, name, now });
+
+    let reached = 0;
+    if (verdict === "send") {
+      const { data: ids } = await admin.rpc("users_with_perm", { p_module: "users", p_action: "update" });
+      reached = await sendPush((ids ?? []) as string[], helpPush({ name, who, by: byEmail ? "email" : "name", several: byName.several, emailUnknown: !!email && !byEmail }));
     }
-    const since = new Date(Date.now() - 30 * 60_000).toISOString();
-    const { count } = await admin.from("access_log").select("id", { count: "exact", head: true })
-      .eq("event", "login_failed").eq("user_id", who.id).like("detail", `${HELP_DETAIL}%`).gte("created_at", since);
-    await logAccess({ event: "login_failed", userId: who.id, email, detail: HELP_DETAIL });
-    if (count) return done;
-    const { data: ids } = await admin.rpc("users_with_perm", { p_module: "users", p_action: "update" });
-    const managers = ((ids ?? []) as string[]).filter((id) => id !== who.id);
-    await sendPush(managers, {
-      title: `🔑 ${who.full_name} no puede entrar`,
-      body: who.active
-        ? "Ha olvidado su contraseña. Toca para crearle una provisional y mandársela por WhatsApp."
-        : "Ha pedido ayuda para entrar, pero tiene el acceso deshabilitado.",
-      url: `/admin/usuarios/${who.id}`,
-      tag: `ayuda-acceso-${who.id}`,
-    });
-  } catch {
-    // El aviso es una ayuda: si falla, la persona puede escribir a un gestor
+    if (!reached) logDbError(await admin.from("access_log").update({ detail: helpDetail(name) + NOT_SENT }).eq("id", entry.id), "accesos (aviso no enviado)");
+    if (verdict === "busy") return { error: "Ya se han mandado varios avisos seguidos. Espera un rato o escribe directamente a cualquier gestor del club." };
+    if (verdict === "send" && !reached) return failed;
+    return { ok: "Hecho. Los gestores ya tienen el aviso: si eres del club, te mandarán una contraseña provisional por WhatsApp. También puedes escribir a cualquiera de ellos." };
+  } catch (e) {
+    console.error("[acceso] avisar a un gestor:", e);
+    return failed;
   }
-  return done;
 }
 
 /** 4.30.4 · Fallos al guardar una contraseña nueva, en castellano. */
