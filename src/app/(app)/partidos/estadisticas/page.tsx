@@ -180,7 +180,7 @@ function Balance({ rec, rank, last }: { rec: Rec; rank: { pos: number; total: nu
   const parts = [
     { n: rec.W, label: plural(rec.W, "ganado", "ganados"), dot: "bg-green-600" },
     { n: rec.D, label: plural(rec.D, "empatado", "empatados"), dot: "bg-neutral-400" },
-    { n: rec.L, label: plural(rec.L, "perdido", "perdidos"), dot: "bg-rojo" },
+    { n: rec.L, label: plural(rec.L, "perdido", "perdidos"), dot: "rojo-fijo bg-rojo" },
   ];
   return (
     <section aria-label="Balance del equipo" className="relative mb-4 overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_top,#242424,#080808_65%)] p-4 text-white shadow-[0_18px_40px_-22px_rgba(0,0,0,0.8)] sm:p-5">
@@ -206,7 +206,7 @@ function Balance({ rec, rank, last }: { rec: Rec; rank: { pos: number; total: nu
           aria-label={`${rec.W} ganados, ${rec.D} empatados y ${rec.L} perdidos`}>
           {rec.W > 0 && <span className="anim-fill bg-green-600" style={{ flex: rec.W }} />}
           {rec.D > 0 && <span className="anim-fill bg-neutral-400" style={{ flex: rec.D, animationDelay: "120ms" }} />}
-          {rec.L > 0 && <span className="anim-fill bg-rojo" style={{ flex: rec.L, animationDelay: "240ms" }} />}
+          {rec.L > 0 && <span className="anim-fill rojo-fijo bg-rojo" style={{ flex: rec.L, animationDelay: "240ms" }} />}
         </div>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {parts.map((p) => (
@@ -363,7 +363,7 @@ function Mini({ title, what, icon, list, foot, fmt, tone, ss }: {
 
 /** Tarjeta del árbitro dibujada. */
 const RefCard = ({ red = false }: { red?: boolean }) => (
-  <span aria-hidden className={`inline-block h-[18px] w-[13px] -rotate-6 rounded-[2px] shadow-sm ring-1 ring-black/10 ${red ? "bg-rojo" : "bg-yellow-400"}`} />
+  <span aria-hidden className={`inline-block h-[18px] w-[13px] -rotate-6 rounded-[2px] shadow-sm ring-1 ring-black/10 ${red ? "rojo-fijo bg-rojo" : "bg-yellow-400"}`} />
 );
 
 function Cards({ list, ss }: { list: Ranked<Row>[]; ss: string }) {
@@ -408,7 +408,7 @@ function Seasons({ history, season }: { history: { season: string; r: Rec; best:
                 <div className="my-1 flex h-2 gap-0.5 overflow-hidden rounded-full bg-black/[0.06]">
                   {h.r.W > 0 && <span className="bg-green-600" style={{ flex: h.r.W }} />}
                   {h.r.D > 0 && <span className="bg-neutral-400" style={{ flex: h.r.D }} />}
-                  {h.r.L > 0 && <span className="bg-rojo" style={{ flex: h.r.L }} />}
+                  {h.r.L > 0 && <span className="rojo-fijo bg-rojo" style={{ flex: h.r.L }} />}
                 </div>
                 <div className="truncate">
                   Mayor victoria: {h.best ? <Link href={`/partidos/${h.best.id}`} className="font-bold hover:text-rojo">{h.best.goals_for}-{h.best.goals_against} contra {h.best.rival.name}</Link> : "todavía ninguna"}

@@ -19,10 +19,10 @@ type Suspended = Record<string, { left: number; reason: string | null }>;
 
 /** Etiqueta del ciclo de amarillas junto al jugador: solo si está a una o le toca sanción. */
 function CardChip({ d, s }: { d?: Discipline; s?: Suspended[string] }) {
-  if (s) return <span title={s.reason ?? "Sanción del comité"} className="badge shrink-0 bg-rojo text-white">⛔ Sancionado</span>;
+  if (s) return <span title={s.reason ?? "Sanción del comité"} className="badge shrink-0 rojo-fijo bg-rojo text-white">⛔ Sancionado</span>;
   if (!d || d.status === "ok") return null;
   return d.status === "banned"
-    ? <span title={d.reason ?? ""} className="badge shrink-0 bg-rojo text-white">⛔ Sanción</span>
+    ? <span title={d.reason ?? ""} className="badge shrink-0 rojo-fijo bg-rojo text-white">⛔ Sanción</span>
     : <span title={d.reason ?? ""} className="badge shrink-0 bg-amber-100 text-amber-900"><span aria-hidden className="mr-1 inline-block h-3 w-2 rounded-[2px] bg-amber-400 align-[-1px]" />{d.inCycle}/{CYCLE}</span>;
 }
 

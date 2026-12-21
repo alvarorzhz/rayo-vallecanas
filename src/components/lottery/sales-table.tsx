@@ -51,7 +51,7 @@ export function SalesTable({ rows, showSeller = true, unit = "part." }: { rows: 
       <ul className="stagger space-y-2 md:hidden">
         {rows.map((r) => {
           const owed = r.total_cents - r.paid_cents;
-          const stub = r.payment_status === "paid" ? "bg-green-700" : r.payment_status === "cancelled" ? "bg-black/30" : r.payment_status === "partial" ? "bg-amber-500" : "bg-rojo";
+          const stub = r.payment_status === "paid" ? "bg-green-700" : r.payment_status === "cancelled" ? "bg-black/30" : r.payment_status === "partial" ? "bg-amber-500" : "rojo-fijo bg-rojo";
           return (
             <li key={r.id}>
               <Link href={`/loteria/venta/${r.id}`} className="flex items-stretch overflow-hidden rounded-xl bg-white ring-1 ring-black/[0.07] transition active:scale-[0.99] active:bg-gris">

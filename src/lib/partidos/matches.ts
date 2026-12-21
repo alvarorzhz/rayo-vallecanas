@@ -87,7 +87,7 @@ export const OUTCOME_LABEL: Record<Outcome, { short: string; long: string }> = {
 export const OUTCOME_TONE: Record<Outcome, string> = {
   W: "bg-green-700 text-white",
   D: "bg-neutral-400 text-negro",
-  L: "bg-rojo text-white",
+  L: "rojo-fijo bg-rojo text-white",
 };
 
 export function outcomeOf(m: Pick<Match, "status" | "goals_for" | "goals_against">): Outcome | null {

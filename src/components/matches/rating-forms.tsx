@@ -8,7 +8,7 @@ type S = { error?: string; ok?: string } | undefined;
 export type RatePlayer = { id: string; name: string; number: number | null; goalkeeper: boolean; me: boolean };
 
 export const TONE_CLASS = {
-  low: "bg-rojo text-white",
+  low: "rojo-fijo bg-rojo text-white",
   mid: "bg-neutral-200 text-negro",
   good: "bg-green-700 text-white",
   top: "bg-dorado text-negro",

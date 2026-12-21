@@ -9,7 +9,7 @@ function OddsBar({ win, draw, loss }: { win: number; draw: number; loss: number 
     <div className="flex h-2.5 overflow-hidden rounded-full bg-black/10" aria-hidden>
       <span className="bg-green-600" style={{ width: `${win * 100}%` }} />
       <span className="bg-dorado" style={{ width: `${draw * 100}%` }} />
-      <span className="bg-rojo" style={{ width: `${loss * 100}%` }} />
+      <span className="rojo-fijo bg-rojo" style={{ width: `${loss * 100}%` }} />
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function ForecastLine({ f }: { f: Forecast }) {
   const zones = [
     { key: "up", label: `Ascenso · los ${f.upN} primeros`, p: f.pUp, sure: f.upSure, gone: f.upGone, bar: "bg-green-600" },
     ...(f.teams - f.upN - f.downN > 0 ? [{ key: "mid", label: "En medio", p: f.pMid, sure: false, gone: false, bar: "bg-dorado" }] : []),
-    ...(f.downN ? [{ key: "down", label: `Descenso · los ${f.downN} últimos`, p: f.pDown, sure: f.downSure, gone: f.downGone, bar: "bg-rojo" }] : []),
+    ...(f.downN ? [{ key: "down", label: `Descenso · los ${f.downN} últimos`, p: f.pDown, sure: f.downSure, gone: f.downGone, bar: "rojo-fijo bg-rojo" }] : []),
   ];
   return (
     <details className="group mt-3 rounded-2xl bg-white shadow-sm ring-1 ring-black/5 open:ring-dorado/60">
@@ -86,7 +86,7 @@ export function ForecastLine({ f }: { f: Forecast }) {
           <ol className="mt-1.5 flex h-12 items-end gap-0.5" aria-label="Probabilidad de acabar en cada puesto">
             {f.posDist.map((p, i) => (
               <li key={i} className="flex h-full flex-1 flex-col items-center justify-end" title={`${ord(i + 1)}: ${pct(p)}`}>
-                <span className={`block w-full rounded-t ${i + 1 === f.likelyPos ? "bg-rojo" : i < f.upN ? "bg-green-600/60" : i >= f.teams - f.downN ? "bg-rojo/30" : "bg-dorado/60"}`}
+                <span className={`block w-full rounded-t ${i + 1 === f.likelyPos ? "bg-rojo" : i < f.upN ? "bg-green-600/60" : i >= f.teams - f.downN ? "rojo-fijo bg-rojo/30" : "bg-dorado/60"}`}
                   style={{ height: `${maxPos ? Math.max(p > 0 ? 6 : 2, (p / maxPos) * 100) : 2}%` }} />
               </li>
             ))}

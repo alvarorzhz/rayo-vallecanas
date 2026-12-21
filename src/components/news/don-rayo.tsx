@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { voiceOver } from "@/components/fx/music";
 import { ENV_FPS, PRESIDENT, splitSentences, type PressCues } from "@/lib/noticias/president";
 
 /**
@@ -93,6 +94,11 @@ export function DonRayo({ text, audioUrl, cues, score, children, birthday, previ
   };
 
   useEffect(() => () => stopAll(), []);
+  // Si hay música de fondo, se calla mientras habla
+  useEffect(() => {
+    voiceOver(uid, playing && !muted);
+    return () => voiceOver(uid, false);
+  }, [uid, playing, muted]);
 
   const playPhoneVoice = () => {
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;

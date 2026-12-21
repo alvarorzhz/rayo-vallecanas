@@ -31,7 +31,7 @@ export function AppStrips({ settings, isSuper, viewingAs }: { settings: AppSetti
       )}
       {banner && (
         <div role={banner.tone === "urgent" ? "alert" : "status"} data-testid="app-banner"
-          className={`flex items-start gap-2 px-4 py-2 text-sm font-semibold ${banner.tone === "urgent" ? "bg-rojo text-white" : "bg-dorado/25 text-negro ring-1 ring-inset ring-dorado/40"}`}>
+          className={`flex items-start gap-2 px-4 py-2 text-sm font-semibold ${banner.tone === "urgent" ? "rojo-fijo bg-rojo text-white" : "bg-dorado/25 text-negro ring-1 ring-inset ring-dorado/40"}`}>
           {banner.tone === "urgent" ? <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden /> : <Megaphone size={16} className="mt-0.5 shrink-0 text-rojo" aria-hidden />}
           <span className="min-w-0 flex-1 break-words">{banner.text}</span>
         </div>

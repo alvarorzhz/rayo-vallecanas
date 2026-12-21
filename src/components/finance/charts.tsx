@@ -37,7 +37,7 @@ export function MonthlyBars({ data }: { data: MonthPoint[] }) {
     <div className="relative">
       <div className="mb-2 flex flex-wrap gap-4 text-xs text-negro/70">
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-green-600" /> Ingresos (hacia arriba)</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-rojo" /> Gastos (hacia abajo)</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm rojo-fijo bg-rojo" /> Gastos (hacia abajo)</span>
       </div>
       <div className="-mx-1 overflow-x-auto px-1" tabIndex={0} role="region" aria-label="Ingresos y gastos por mes (desliza para ver más)">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[600px]" role="img" aria-label="Ingresos y gastos por mes" onMouseLeave={() => setHover(null)}>
@@ -58,7 +58,7 @@ export function MonthlyBars({ data }: { data: MonthPoint[] }) {
                 <path d={barUp(cx - bw / 2, zero - 1, bw, Math.max(2, y(d.income)))} className="fill-green-600" />
               )}
               {d.expense > 0 && (
-                <path d={barDown(cx - bw / 2, zero + 1, bw, Math.max(2, y(d.expense)))} className="fill-rojo" />
+                <path d={barDown(cx - bw / 2, zero + 1, bw, Math.max(2, y(d.expense)))} className="rojo-fijo fill-rojo" />
               )}
               <text x={cx} y={H - 8} textAnchor="middle" className="fill-negro/50 text-[11px] uppercase">{d.label}</text>
               <rect x={L + step * i} y={T} width={step} height={plotH} fill="transparent"
@@ -109,7 +109,7 @@ export function BalanceLine({ data }: { data: MonthPoint[] }) {
         {h && <line x1={x(h.i)} x2={x(h.i)} y1={T} y2={H - B} stroke="currentColor" className="text-black/20" strokeDasharray="3 3" />}
         {pts.map((p) => (
           <circle key={p.i} cx={x(p.i)} cy={y(p.balance)} r={hover === p.i ? 5 : 3.5} strokeWidth={2}
-            className={`stroke-white ${p.balance < 0 ? "fill-rojo" : "fill-dorado"}`} />
+            className={`stroke-white ${p.balance < 0 ? "rojo-fijo fill-rojo" : "fill-dorado"}`} />
         ))}
         {data.map((d, i) => (
           <g key={d.label}>

@@ -1,6 +1,7 @@
 "use client";
 import type { Line } from "@/lib/partidos/commentator";
 import type { BomboVoice, ClipKey } from "@/lib/loteria/bombo-voice";
+import { voiceOver } from "@/components/fx/music";
 import { audioContext, crowdCheer, locutorOn, narrate, stopLocutor, voicesReady } from "@/components/matches/locutor";
 
 /**
@@ -72,10 +73,11 @@ export function bomboSpeaker(voice: Loaded | null): BomboSpeaker {
         playing = nodes;
         const last = nodes.at(-1);
         if (!last) return Promise.resolve();
-        return new Promise((resolve) => {
+        voiceOver("bombo", true); // la música de fondo, si la hay, se calla
+        return new Promise<void>((resolve) => {
           const cap = setTimeout(resolve, (t - ctx.currentTime) * 1000 + 600); // por si el navegador no avisa
           last.onended = () => { clearTimeout(cap); resolve(); };
-        });
+        }).finally(() => voiceOver("bombo", false));
       },
       stop() {
         playing.forEach((n) => { try { n.stop(); } catch { /* ya parado */ } });

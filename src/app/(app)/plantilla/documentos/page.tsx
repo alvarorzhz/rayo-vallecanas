@@ -11,7 +11,7 @@ import { Jersey } from "@/components/squad/jersey";
 
 export const metadata = { title: "Documentos de la plantilla" };
 
-const TONE = { expired: "bg-rojo text-white", soon: "bg-amber-100 text-amber-800", ok: "bg-green-100 text-green-800" } as const;
+const TONE = { expired: "rojo-fijo bg-rojo text-white", soon: "bg-amber-100 text-amber-800", ok: "bg-green-100 text-green-800" } as const;
 
 export default async function DocsPage({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
   const sp = await searchParams;

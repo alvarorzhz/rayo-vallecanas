@@ -102,7 +102,7 @@ export default async function HealthPage() {
                   {list.length > 1 && (
                     <p className="mt-1.5 flex items-center gap-1" aria-label="Últimas veces">
                       {list.slice(0, 14).reverse().map((r) => (
-                        <span key={r.started_at} title={`${fecha(r.started_at, true)} · ${r.ok ? "bien" : "falló"}`} className={`h-2.5 w-2.5 rounded-full ${r.ok ? "bg-green-600" : "bg-rojo"}`} />
+                        <span key={r.started_at} title={`${fecha(r.started_at, true)} · ${r.ok ? "bien" : "falló"}`} className={`h-2.5 w-2.5 rounded-full ${r.ok ? "bg-green-600" : "rojo-fijo bg-rojo"}`} />
                       ))}
                     </p>
                   )}

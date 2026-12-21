@@ -15,7 +15,7 @@ const BLOCK = 500;
 const TONE: Record<string, string> = {
   available: "bg-white ring-1 ring-black/10 text-negro/70",
   reserved: "bg-dorado/30 text-negro",
-  sold: "bg-rojo text-white",
+  sold: "rojo-fijo bg-rojo text-white",
   voided: "bg-black/20 text-negro/60 line-through",
 };
 

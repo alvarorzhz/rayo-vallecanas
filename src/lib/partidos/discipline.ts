@@ -55,5 +55,5 @@ export function discipline(rows: CardRow[], leagueYellows: number | null, lastMa
 export const DISCIPLINE_TONE: Record<DisciplineStatus, string> = {
   ok: "bg-gris text-negro",
   warn: "bg-amber-100 text-amber-900",
-  banned: "bg-rojo text-white",
+  banned: "rojo-fijo bg-rojo text-white",
 };

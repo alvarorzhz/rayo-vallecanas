@@ -37,7 +37,7 @@ const SHAPE = "polygon(12% 0, 88% 0, 100% 7%, 100% 89%, 50% 100%, 0 89%, 0 7%)";
 export function SuspendedCard({ left, lg = false }: { left: number; lg?: boolean }) {
   return (
     <span title={`Sancionado: ${left === 1 ? "le queda 1 partido" : `le quedan ${left} partidos`}`} aria-label="Sancionado"
-      className={`sport flex items-center justify-center rounded-[3px] bg-rojo font-black leading-none text-white shadow ring-1 ring-white/80 rotate-6 ${lg ? "h-8 w-6 text-sm" : "h-5 w-3.5 text-[11px]"}`}>
+      className={`sport flex items-center justify-center rounded-[3px] rojo-fijo bg-rojo font-black leading-none text-white shadow ring-1 ring-white/80 rotate-6 ${lg ? "h-8 w-6 text-sm" : "h-5 w-3.5 text-[11px]"}`}>
       {left}
     </span>
   );

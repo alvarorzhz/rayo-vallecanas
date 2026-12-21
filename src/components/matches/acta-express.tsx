@@ -266,7 +266,7 @@ function Stepper({ value, onChange, label, small = false }: { value: number; onC
 function Chip({ p, on, onClick, label, tag, keeper, tone = "black", compact = false }: {
   p: ExpressPlayer; on: boolean; onClick: () => void; label?: string; tag?: string; keeper?: boolean; tone?: "black" | "red" | "yellow"; compact?: boolean;
 }) {
-  const ring = !on ? "bg-black/[0.06] text-negro/50 ring-1 ring-black/10" : tone === "red" ? "bg-rojo/5 ring-[3px] ring-rojo" : tone === "yellow" ? "bg-amber-50 ring-[3px] ring-amber-400" : "bg-white ring-2 ring-negro";
+  const ring = !on ? "bg-black/[0.06] text-negro/50 ring-1 ring-black/10" : tone === "red" ? "rojo-fijo bg-rojo/5 ring-[3px] ring-rojo" : tone === "yellow" ? "bg-amber-50 ring-[3px] ring-amber-400" : "bg-white ring-2 ring-negro";
   return (
     <button type="button" onClick={onClick} aria-pressed={on} aria-label={label}
       className={`relative flex w-full items-center gap-2 rounded-2xl text-left font-bold transition active:scale-95 ${compact ? "p-1.5 text-[13px]" : "p-2 text-sm"} ${ring}`}>

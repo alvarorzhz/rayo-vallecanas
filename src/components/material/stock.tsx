@@ -17,7 +17,7 @@ export function StockBar({ t, className = "h-2" }: { t: Tally; className?: strin
 /** Leyenda corta debajo de la barra: «5 nuevas · 3 usadas · 1 rota». */
 export function StockLegend({ t, female = true }: { t: Tally; female?: boolean }) {
   const word = { new: female ? "nueva" : "nuevo", used: female ? "usada" : "usado", broken: female ? "rota" : "roto" } as const;
-  const dot = { new: "bg-green-600", used: "bg-dorado", broken: "bg-rojo" } as const;
+  const dot = { new: "bg-green-600", used: "bg-dorado", broken: "rojo-fijo bg-rojo" } as const;
   return (
     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-negro/70">
       {CONDITIONS.filter((c) => t[c] > 0).map((c) => (

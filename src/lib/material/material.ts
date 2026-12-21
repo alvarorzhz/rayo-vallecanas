@@ -53,7 +53,7 @@ export const CATEGORY_HINT: Record<MaterialCategory, string> = {
 export const CONDITIONS: Condition[] = ["new", "used", "broken"];
 export const CONDITION_LABEL: Record<Condition, string> = { new: "Nuevo", used: "Usado", broken: "Roto" };
 /** Colores de cada estado (fondo de la barra y de la etiqueta). */
-export const CONDITION_BAR: Record<Condition, string> = { new: "bg-green-600", used: "bg-dorado", broken: "bg-rojo" };
+export const CONDITION_BAR: Record<Condition, string> = { new: "bg-green-600", used: "bg-dorado", broken: "rojo-fijo bg-rojo" };
 export const CONDITION_TONE: Record<Condition, string> = {
   new: "bg-green-100 text-green-800",
   used: "bg-amber-100 text-amber-900",

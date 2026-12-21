@@ -351,7 +351,7 @@ async function UsageView({ view, days, today, fromDay, fromTs }: { view: Exclude
             {errors.slice(0, 40).map((e) => (
               <li key={e.sig} className="py-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className={`badge ${e.kind === "pantalla" ? "bg-rojo text-white" : e.kind === "js" ? "bg-dorado/25 text-negro" : "bg-black/5 text-negro/70"}`}>{ERROR_KIND_LABEL[e.kind]}</span>
+                  <span className={`badge ${e.kind === "pantalla" ? "rojo-fijo bg-rojo text-white" : e.kind === "js" ? "bg-dorado/25 text-negro" : "bg-black/5 text-negro/70"}`}>{ERROR_KIND_LABEL[e.kind]}</span>
                   <code className="rounded bg-black/5 px-1.5 py-0.5 text-xs">{e.path}</code>
                 </div>
                 <p className="mt-1 break-words font-mono text-xs text-negro/80">{e.message}</p>

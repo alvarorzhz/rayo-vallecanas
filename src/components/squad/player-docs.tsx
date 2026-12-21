@@ -10,7 +10,7 @@ import type { ActionState } from "@/app/(app)/plantilla/actions";
 import { askConfirm } from "@/components/confirm-dialog";
 
 const EXPIRY = {
-  expired: { label: "Caducado", tone: "bg-rojo text-white" },
+  expired: { label: "Caducado", tone: "rojo-fijo bg-rojo text-white" },
   soon: { label: "Caduca pronto", tone: "bg-amber-100 text-amber-800" },
   ok: { label: "En regla", tone: "bg-green-100 text-green-800" },
 } as const;
