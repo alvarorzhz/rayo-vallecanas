@@ -32,7 +32,7 @@ function VoteCard({ c, on, onPick }: { c: Candidate; on: boolean; onPick: () => 
 
 /**
  * 5.4.0 · Votar los Rayos de Oro: un premio por pantalla. Cada toque se guarda solo (y se puede cambiar hasta el
- * cierre); la frase, al salir de la caja o pasar de premio. Empieza por el primero que falte.
+ * cierre); la frase, al parar de escribir, salir de la caja o pasar de premio. Empieza por el primero que falte.
  * 5.7.0 · Los jugadores, en cromos por líneas; abajo, siempre a la vista, a quién llevas y «Siguiente».
  */
 export function RayosVoter({ year, lines, goals, votes, until }: { year: number; lines: { label: string; players: Candidate[] }[]; goals: GoalOption[]; votes: MyVote[]; until: string }) {
@@ -62,10 +62,12 @@ export function RayosVoter({ year, lines, goals, votes, until }: { year: number;
   const queue = useRef<Promise<void>>(Promise.resolve());
   const top = useRef<HTMLDivElement>(null);
   const why = useRef<HTMLTextAreaElement>(null);
+  const typing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const same = (a?: Pick, b?: Pick) => !!a && !!b && a.player === b.player && a.match === b.match && a.nth === b.nth && a.reason.trim() === b.reason.trim();
   // De uno en uno y en orden: dos toques seguidos no se pisan
   const save = (key: AwardKey, p: Pick) => {
+    clearTimeout(typing.current); // lo que se guarda ahora ya lleva la última frase
     setState((s) => ({ ...s, [key]: "saving" }));
     setError(null);
     queue.current = queue.current.then(async () => {
@@ -185,7 +187,15 @@ export function RayosVoter({ year, lines, goals, votes, until }: { year: number;
                 <span className="block text-sm font-semibold">¿Por qué? <span className="font-normal text-negro/70">(si quieres)</span></span>
                 <span className="mb-2 block text-xs text-negro/70">Puede leerse en la gala, sin decir quién la escribió.</span>
                 <textarea ref={why} rows={2} maxLength={MAX_REASON} value={mine.reason} className="input w-full"
-                  onChange={(e) => { const reason = e.target.value; touch(award.key); setPicks((x) => ({ ...x, [award.key]: { ...mine, reason } })); }} onBlur={flush} />
+                  onBlur={flush}
+                  onChange={(e) => {
+                    const p = { ...mine, reason: e.target.value };
+                    touch(award.key);
+                    setPicks((x) => ({ ...x, [award.key]: p }));
+                    // 5.7.2 · También se guarda sola al parar de escribir: con «atrás» del móvil no hay «salir de la caja»
+                    clearTimeout(typing.current);
+                    typing.current = setTimeout(() => save(award.key, p), 800);
+                  }} />
                 <span className="mt-1 block text-right text-xs tabular-nums text-negro/60">{mine.reason.length}/{MAX_REASON}</span>
               </label>
             )}

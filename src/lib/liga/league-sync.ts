@@ -449,12 +449,13 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
     matches: ours.length, played: ours.filter((r) => r.status === "played").length, finished,
     status: issues.length ? "partial" : "ok", issues, kept,
   };
+  // 5.7.2 · Si un día falta un partido en el calendario de la liga, se recuerda lo último que dijo de él (al cambiar de liga se vacía)
   // Se conservan la última revisión semanal, el último aviso enviado y la liga siguiente ya encontrada
   // y la lista de jugadores nuevos por revisar (si esta vez no se ha podido leer la plantilla, se queda la anterior)
   const keep = Object.fromEntries(Object.entries(cfg.last_summary ?? {}).filter(([k]) => ["health", "alert", "next", "newcomers", "ignoredPlayers"].includes(k)));
   const name = league.competitionName?.slice(0, 160) ?? cfg.competition_name;
   const teamName = league.teams.find((t) => t.id === cfg.team)?.name.slice(0, 120) ?? cfg.team_name;
-  logDbError(await admin.from("league_sync").update({ last_synced_at: summary.at, last_summary: { ...keep, ...summary, seen, ...(newcomers ? { newcomers } : {}) }, competition_name: name, team_name: teamName }).eq("id", 1), "liga (resumen)");
+  logDbError(await admin.from("league_sync").update({ last_synced_at: summary.at, last_summary: { ...keep, ...summary, seen: { ...before, ...seen }, ...(newcomers ? { newcomers } : {}) }, competition_name: name, team_name: teamName }).eq("id", 1), "liga (resumen)");
   // Histórico: esta competición queda apuntada con su temporada
   const hist = await admin.from("league_competitions").upsert({
     competition: cfg.competition, name, team: cfg.team, team_name: teamName, season: finance_season(ours[0].date), finished, last_synced_at: summary.at,

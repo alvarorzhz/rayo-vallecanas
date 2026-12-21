@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rehearsalShow } from "../temporada/gala-rehearsal.ts";
 import type { RosterEntry } from "../plantilla/squad.ts";
-import { AWARDS, buildGalaPrompt, fallbackLines, galaStage, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf } from "../temporada/rayos-oro.ts";
+import { AWARDS, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf } from "../temporada/rayos-oro.ts";
 
 const e = { closes_at: "2026-12-30T23:00:00Z", opens_at: "2026-12-31T12:00:00Z" };
 
@@ -98,4 +98,12 @@ test("ensayo de la gala: los siete premios, un empate, finalistas distintos y na
     assert.ok(a.after);
   }
   assert.equal(g.numbers.length, 8);
+});
+
+test("5.7.2 · el recordatorio dice «mañana» o «hoy» según el día en que sale", () => {
+  const closes = "2026-12-31T00:00:00+01:00";
+  assert.equal(closesText(closes, new Date("2026-12-29T08:15:00Z")), "mañana a las 23:59");
+  assert.equal(closesText(closes, new Date("2026-12-29T23:30:00Z")), "hoy a las 23:59"); // ya es día 30 en Madrid
+  assert.equal(closesText(closes, new Date("2026-12-30T12:00:00Z")), "hoy a las 23:59");
+  assert.equal(closesText(closes, new Date("2026-12-27T12:00:00Z")), "el 30 de diciembre a las 23:59");
 });

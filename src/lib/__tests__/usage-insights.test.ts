@@ -108,6 +108,9 @@ test("avisos: tipo por etiqueta y aperturas solo de los avisos que ya se cuentan
   assert.equal(pushGroup("convocatoria-abc"), "Convocatorias");
   assert.equal(pushGroup("mvp-gala-abc"), "Gala del MVP");
   assert.equal(pushGroup("mvp-abc"), "MVP y notas");
+  assert.equal(pushGroup("vestuario-abc"), "Partidos");
+  assert.equal(pushGroup("marcador-abc"), "Liga");
+  assert.equal(pushGroup("ayuda-acceso-abc"), "Acceso a la app");
   assert.equal(pushGroup(null), "Otros");
   const logs = [
     { id: 1, title: "Convocatoria", tag: "convocatoria-1", created_at: "2026-12-15T10:00:00Z", people: 10, reached: 8 },

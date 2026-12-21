@@ -229,6 +229,25 @@ describe("sincronización con la liga", () => {
     }
   });
 
+  test("5.7.2 · si un día falta un partido en el calendario, lo corregido a mano se sigue respetando al volver", async () => {
+    const good = calendar;
+    const target = ours.find((r) => r.status !== "played")!;
+    const venue = async () => (ok(await admin.from("matches").select("venue").eq("ext_id", `futormes:${target.extId}`).single()) as { venue: string | null }).venue;
+    const original = await venue();
+    try {
+      await syncLeague();
+      ok(await admin.from("matches").update({ venue: "Campo corregido a mano" }).eq("ext_id", `futormes:${target.extId}`));
+      calendar = keepOnly(good, ours.filter((r) => r.extId !== target.extId).map((r) => r.extId));
+      await syncLeague();
+      calendar = good;
+      await syncLeague();
+      assert.equal(await venue(), "Campo corregido a mano");
+    } finally {
+      calendar = good;
+      ok(await admin.from("matches").update({ venue: original }).eq("ext_id", `futormes:${target.extId}`));
+    }
+  });
+
   test("si la web enseña muchos menos partidos de los guardados, no toca nada y avisa", async () => {
     const before = await ourMatches();
     const old = calendar;
