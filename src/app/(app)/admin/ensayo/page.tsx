@@ -5,13 +5,17 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import { seasonOf } from "@/lib/comun/season";
 import { PageHeader } from "@/components/ui";
+import { madridDay } from "@/lib/comun/dates";
+import { GalaRehearsal } from "@/components/admin/ensayo-gala";
 import { BomboRehearsal, MatchRehearsal, PushRehearsal } from "@/components/admin/ensayo";
 
 export const metadata = { title: "Modo ensayo" };
+// La voz de Don Rayo puede tardar (rehearseGalaVoice)
+export const maxDuration = 180;
 
 /**
  * 4.61.0 · Gestión → Control → Ensayo (solo superadministrador): probar avisos, el bombo de la rifa,
- * la gala del MVP y la pantalla de ¡GOOOL! sin que le llegue a nadie más ni se guarde nada.
+ * la gala del MVP, la de los Rayos de Oro (5.7.0) y la pantalla de ¡GOOOL! sin que le llegue a nadie más ni se guarde nada.
  */
 export default async function RehearsalPage() {
   const s = await getSession();
@@ -25,6 +29,7 @@ export default async function RehearsalPage() {
         <FlaskConical size={14} /> Ensayo: solo lo ves tú
       </p>
       <div className="grid gap-5 lg:grid-cols-2">
+        <div className="lg:col-span-2"><GalaRehearsal roster={roster} me={s.user.id} year={Number(madridDay().slice(0, 4))} /></div>
         <PushRehearsal />
         <BomboRehearsal />
         <div className="lg:col-span-2"><MatchRehearsal roster={roster} me={s.user.id} /></div>

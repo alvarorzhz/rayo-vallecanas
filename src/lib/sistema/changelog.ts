@@ -11,7 +11,7 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
-    version: "5.6.1",
+    version: "5.7.1",
     date: "2026-12-21",
     title: "Pedir ayuda sin saber tu email",
     quiet: true,
@@ -20,6 +20,18 @@ export const CHANGELOG: Release[] = [
       "Si el aviso no se puede mandar, ahora te lo dice para que escribas a un gestor.",
       { staff: "Al tocar el aviso se abre la ficha de esa persona. Si el nombre no está claro o no es de nadie, os lo dice y se abre Usuarios: comprobad quién es antes de darle acceso. Antes, con un email mal escrito, la app decía «Hecho» y no os llegaba nada." },
       { staff: "Sin SQL. Topes en src/lib/push/access-help.ts (con pruebas): un aviso cada 30 minutos por persona, 5 intentos por hora desde la misma conexión y 8 avisos por hora en total. Quien pide ayuda ya no se excluye de los avisados." },
+    ],
+  },
+  {
+    version: "5.7.0",
+    date: "2026-12-21",
+    title: "Votar en la gala, más fácil",
+    changes: [
+      "Rayos de Oro: ahora eliges a los compañeros en cromos con su foto y su dorsal, repartidos por porteros, defensas, centrocampistas y delanteros. A quién llevas elegido y el botón de «Siguiente» están siempre a la vista. Lo que ya habías votado sigue ahí.",
+      "Arriba pone cuántos han votado ya. A quién ha votado cada uno sigue siendo secreto.",
+      { staff: "El superadministrador ve en Rayos de Oro quién ha terminado de votar, quién va a medias y quién no ha empezado, nunca a quién ha votado." },
+      { staff: "Gestión → Control → Ensayo: la gala Rayos de Oro entera, con ganadores al azar y frases y cifras inventadas (no lee los votos). Se puede probar también con la voz de Don Rayo; gasta dos grabaciones del cupo gratis del día y no guarda nada." },
+      { staff: "Sin SQL. La participación se cuenta en el servidor con turnoutOf() (src/lib/temporada/rayos-oro.ts); el ensayo sale de src/lib/temporada/gala-rehearsal.ts." },
     ],
   },
   {

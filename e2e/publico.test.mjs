@@ -37,7 +37,7 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
-  // 5.6.1 · Quien no se acuerda de su email también puede pedir ayuda, y la pantalla no dice si tiene cuenta
+  // 5.7.1 · Quien no se acuerda de su email también puede pedir ayuda, y la pantalla no dice si tiene cuenta
   test("recuperar acceso: avisa a los gestores solo con el nombre", { skip: !db && "sin Supabase local" }, async () => {
     // Los topes por hora cuentan los avisos de otras pasadas de esta prueba
     await db.from("access_log").delete().like("detail", "Pidió ayuda a un gestor%");

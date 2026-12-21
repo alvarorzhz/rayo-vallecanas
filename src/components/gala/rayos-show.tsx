@@ -159,9 +159,9 @@ function Numbers({ g, app }: { g: GalaShowData; app: boolean }) {
 
 /**
  * 5.4.0 · La gala Rayos de Oro: telón, Don Rayo, un sobre por premio, los premios de las cifras, el Rayo de Oro,
- * el discurso y el palmarés. Se avanza tocando (o con las flechas); a la izquierda se vuelve atrás.
+ * el discurso y el palmarés. En el modo ensayo (5.7.0) se abre encima, con su cartel y sin compartir. Se avanza tocando (o con las flechas); a la izquierda se vuelve atrás.
  */
-export function RayosShow({ g, closeHref }: { g: GalaShowData; closeHref: string }) {
+export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: GalaShowData; closeHref?: string; onClose?: () => void; rehearsal?: boolean }) {
   const router = useRouter();
   const steps = useMemo<Step[]>(() => {
     const out: Step[] = [{ kind: "curtain" }, { kind: "welcome" }];
@@ -194,7 +194,7 @@ export function RayosShow({ g, closeHref }: { g: GalaShowData; closeHref: string
     else if (steps[to].kind === "closing") play(g.closing);
     else stop();
   }, [steps, idx, play, stop, g]);
-  const close = useCallback(() => { stop(); router.push(closeHref); }, [router, closeHref, stop]);
+  const close = useCallback(() => { stop(); if (onClose) onClose(); else if (closeHref) router.push(closeHref); }, [router, closeHref, onClose, stop]);
 
   useEffect(() => { stage.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
@@ -273,7 +273,7 @@ export function RayosShow({ g, closeHref }: { g: GalaShowData; closeHref: string
             <Palmares g={g} />
             <p className="sport text-center text-2xl font-black">¡Feliz {g.year + 1}, Vallecañas!</p>
             <div className="flex w-full flex-wrap justify-center gap-2" onClick={hold}>
-              <ShareImageButton url={`/api/gala/${g.year}/imagen`} name={`rayos-de-oro-${g.year}`} title={`Rayos de Oro ${g.year}`} label="Compartir palmarés" className="ro-btn ro-btn-gold" />
+              {!rehearsal && <ShareImageButton url={`/api/gala/${g.year}/imagen`} name={`rayos-de-oro-${g.year}`} title={`Rayos de Oro ${g.year}`} label="Compartir palmarés" className="ro-btn ro-btn-gold" />}
               <button type="button" onClick={() => goTo(0)} className="ro-btn"><RotateCcw size={15} /> Ver otra vez</button>
               <button type="button" onClick={close} className="ro-btn">Salir</button>
             </div>
@@ -282,7 +282,7 @@ export function RayosShow({ g, closeHref }: { g: GalaShowData; closeHref: string
         )}
       </div>
 
-      <p className="relative z-20 min-h-8 px-4 pb-[calc(env(safe-area-inset-bottom)+0.8rem)] pt-1 text-center text-sm font-semibold text-white/80">{hint}</p>
+      <p className="relative z-20 min-h-8 px-4 pb-[calc(env(safe-area-inset-bottom)+0.8rem)] pt-1 text-center text-sm font-semibold text-white/80">{rehearsal && <b className="mr-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">Ensayo</b>}{hint}</p>
     </div>
   );
 }

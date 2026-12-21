@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Pencil, Search } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, MessageSquareText, Pencil, Search } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { voteGala } from "@/app/(app)/votaciones/rayos-de-oro/actions";
 import { matchesWords, searchWords } from "@/lib/comun/search";
@@ -17,11 +17,26 @@ const fromServer = (votes: MyVote[]): Partial<Record<AwardKey, Pick>> =>
 /** El primer premio sin votar; con todo votado, el resumen. */
 const firstMissing = (votes: MyVote[]) => { const i = AWARDS.findIndex((a) => !votes.some((v) => v.award === a.key)); return i < 0 ? AWARDS.length : i; };
 
+/** Un jugador para votar: cromo con dorsal, foto y nombre. Uno mismo sale apagado: no vale votarse. */
+function VoteCard({ c, on, onPick }: { c: Candidate; on: boolean; onPick: () => void }) {
+  return (
+    <button type="button" disabled={c.me} aria-pressed={on} onClick={onPick}
+      className={`relative flex w-full flex-col items-center gap-1.5 rounded-xl px-1 pb-2 pt-3 text-negro transition active:scale-95 disabled:opacity-40 ${on ? "siempre-claro bg-[linear-gradient(160deg,#fbeaa6_0%,#e3c255_40%,#b8901f_100%)] ring-[3px] ring-rojo" : "bg-gris ring-1 ring-black/10"}`}>
+      {c.number != null && <span aria-hidden className="sport absolute left-2 top-1.5 text-xl font-black leading-none">{c.number}</span>}
+      {on && <span aria-hidden className="absolute -right-1.5 -top-1.5 grid h-7 w-7 place-items-center rounded-full bg-rojo text-white ring-2 ring-white"><Check size={16} strokeWidth={3} /></span>}
+      <Avatar name={c.name} url={c.photo} size={68} />
+      <span className="sport line-clamp-2 w-full break-words text-center text-[17px] font-black leading-none">{c.me ? "Tú" : c.name}</span>
+    </button>
+  );
+}
+
 /**
  * 5.4.0 · Votar los Rayos de Oro: un premio por pantalla. Cada toque se guarda solo (y se puede cambiar hasta el
  * cierre); la frase, al salir de la caja o pasar de premio. Empieza por el primero que falte.
+ * 5.7.0 · Los jugadores, en cromos por líneas; abajo, siempre a la vista, a quién llevas y «Siguiente».
  */
-export function RayosVoter({ year, candidates, goals, votes, until }: { year: number; candidates: Candidate[]; goals: GoalOption[]; votes: MyVote[]; until: string }) {
+export function RayosVoter({ year, lines, goals, votes, until }: { year: number; lines: { label: string; players: Candidate[] }[]; goals: GoalOption[]; votes: MyVote[]; until: string }) {
+  const candidates = lines.flatMap((l) => l.players);
   const [picks, setPicks] = useState(() => fromServer(votes));
   // Lo último que confirmó el servidor: si algo falla, se vuelve a esto
   const [kept, setKept] = useState(picks);
@@ -46,6 +61,7 @@ export function RayosVoter({ year, candidates, goals, votes, until }: { year: nu
   const [all, setAll] = useState(false);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const top = useRef<HTMLDivElement>(null);
+  const why = useRef<HTMLTextAreaElement>(null);
 
   const same = (a?: Pick, b?: Pick) => !!a && !!b && a.player === b.player && a.match === b.match && a.nth === b.nth && a.reason.trim() === b.reason.trim();
   // De uno en uno y en orden: dos toques seguidos no se pisan
@@ -154,29 +170,21 @@ export function RayosVoter({ year, candidates, goals, votes, until }: { year: nu
                 </div>
               ) : <p className="mt-4 rounded-xl bg-gris p-3 text-sm text-negro/70">Todavía no hay goles apuntados en las actas de {year}.</p>
             ) : (
-              <ul className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6">
-                {candidates.map((c) => {
-                  const on = mine?.player === c.id;
-                  return (
-                    <li key={c.id}>
-                      <button type="button" disabled={c.me} aria-pressed={on} onClick={() => choose(c.id)} className="flex w-full flex-col items-center gap-1 rounded-xl py-1 disabled:opacity-40">
-                        <span className={`relative rounded-full transition ${on ? "scale-105 ring-4 ring-rojo" : ""}`}>
-                          <Avatar name={c.name} url={c.photo} size={58} />
-                          {on && <span aria-hidden className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-rojo text-white ring-2 ring-white"><Check size={14} strokeWidth={3} /></span>}
-                        </span>
-                        <span className={`w-full truncate text-center text-[13px] leading-tight ${on ? "font-black text-rojo" : "font-semibold"}`}>{c.me ? "Tú" : c.name}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+              lines.map((l) => (
+                <section key={l.label} className="mt-4">
+                  <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-negro/70">{l.label}<span aria-hidden className="h-px flex-1 bg-black/10" /></h3>
+                  <ul className="mt-2 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+                    {l.players.map((c) => <li key={c.id}><VoteCard c={c} on={mine?.player === c.id} onPick={() => choose(c.id)} /></li>)}
+                  </ul>
+                </section>
+              ))
             )}
 
             {mine && (
               <label className="mt-4 block rounded-xl border border-dashed border-black/25 p-3">
                 <span className="block text-sm font-semibold">¿Por qué? <span className="font-normal text-negro/70">(si quieres)</span></span>
                 <span className="mb-2 block text-xs text-negro/70">Puede leerse en la gala, sin decir quién la escribió.</span>
-                <textarea rows={2} maxLength={MAX_REASON} value={mine.reason} className="input w-full"
+                <textarea ref={why} rows={2} maxLength={MAX_REASON} value={mine.reason} className="input w-full"
                   onChange={(e) => { const reason = e.target.value; touch(award.key); setPicks((x) => ({ ...x, [award.key]: { ...mine, reason } })); }} onBlur={flush} />
                 <span className="mt-1 block text-right text-xs tabular-nums text-negro/60">{mine.reason.length}/{MAX_REASON}</span>
               </label>
@@ -184,9 +192,14 @@ export function RayosVoter({ year, candidates, goals, votes, until }: { year: nu
             <p role="status" className={`mt-2 min-h-5 text-sm font-semibold ${st === "error" ? "text-rojo" : "text-negro/70"}`}>
               {st === "saving" ? "Guardando…" : st === "error" ? error : mine && same(kept[award.key], mine) ? "✓ Voto guardado" : ""}
             </p>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} className="btn-ghost disabled:invisible"><ChevronLeft size={16} /> Anterior</button>
-              <button type="button" onClick={() => goTo(step + 1)} className={mine ? "btn-primary" : "btn-ghost"}>{step === AWARDS.length - 1 ? "Terminar" : mine ? "Siguiente" : "Saltar"} <ChevronRight size={16} /></button>
+            <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-20 -mx-2 mt-2 flex items-center gap-2 rounded-2xl bg-negro p-2 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:bottom-4">
+              <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Premio anterior" className="grid h-11 w-9 shrink-0 place-items-center rounded-xl disabled:opacity-30"><ChevronLeft size={20} /></button>
+              <span className="min-w-0 flex-1 leading-tight">
+                {mine ? <><span className="block text-xs text-white/75">Tu voto</span><b className="block truncate text-base text-dorado">{nameOf(mine)}</b></> : <span className="text-white/75">Toca al que se lo merece</span>}
+              </span>
+              {mine && <button type="button" aria-label={mine.reason ? "Cambiar la frase" : "Añadir una frase"} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl ring-1 ring-white/30"
+                onClick={() => { why.current?.focus({ preventScroll: true }); why.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }}><MessageSquareText size={19} className={mine.reason ? "text-dorado" : ""} /></button>}
+              <button type="button" onClick={() => goTo(step + 1)} className={`flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-3.5 font-black ${mine ? "bg-rojo" : "ring-1 ring-white/30"}`}>{step === AWARDS.length - 1 ? "Terminar" : mine ? "Siguiente" : "Saltar"} <ChevronRight size={17} /></button>
             </div>
           </>
         ) : (
