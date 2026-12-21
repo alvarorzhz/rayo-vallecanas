@@ -70,6 +70,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["time_capsules", "Cápsula del tiempo"],
   ["capsule_predictions", "Cápsula · predicciones"],
   ["capsule_messages", "Cápsula · mensajes"],
+  ["gala_editions", "Rayos de Oro · galas"],
 ];
 
 /**
@@ -78,5 +79,8 @@ export const BACKUP_TABLES: [string, string][] = [
  */
 export const BACKUP_SEALED = ["capsule_predictions", "capsule_messages"];
 
-/** Tablas que NO se copian a propósito: claves privadas del servidor y los dispositivos de los avisos. */
-export const BACKUP_SKIPPED = ["app_secrets", "push_subscriptions"];
+/**
+ * Tablas que NO se copian a propósito: claves privadas del servidor, los dispositivos de los avisos y (5.4.0) los
+ * votos de los Rayos de Oro con el guion de la gala: el voto y las frases son anónimos también para quien abre el Excel.
+ */
+export const BACKUP_SKIPPED = ["app_secrets", "push_subscriptions", "gala_votes", "gala_scripts"];

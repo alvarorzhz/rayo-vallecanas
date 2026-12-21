@@ -212,7 +212,7 @@ export function DonRayoTeaser({ seconds }: { seconds: number | null }) {
   );
 }
 
-function MiniFace() {
+export function MiniFace() {
   return (
     <svg viewBox="150 50 220 260" className="h-11 w-11 translate-y-1" aria-hidden>
       <path d="M168 150 C168 80 210 52 260 52 C310 52 352 80 352 150 L352 205 C352 268 310 304 260 304 C210 304 168 268 168 205 Z" fill="#f0bd96" />

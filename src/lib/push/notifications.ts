@@ -57,6 +57,11 @@ export const NOTICE_CATALOG: NoticeKind[] = [
   { area: "matches", title: "⏳ La cápsula del tiempo se cierra pronto", when: "Tres días antes de que se cierre la cápsula para escribir (una sola vez).", who: "Los que aún no han escrito nada.", how: "auto" },
   { area: "matches", title: "🔓 ¡Se abre la cápsula del tiempo!", when: "Cuando se abre la cápsula: el día de la gala, después del último partido de la temporada (una sola vez).", who: "Todo el equipo.", how: "auto" },
 
+  { area: "polls", title: "🏆 Rayos de Oro: ¡a votar!", when: "Al abrirse la votación de la gala de fin de año (una sola vez, de día).", who: "Todo el equipo.", how: "auto" },
+  { area: "polls", title: "⏳ Te faltan Rayos de Oro por votar", when: "La mañana del día antes de que se cierre la votación (una sola vez).", who: "Los que aún no han votado todos los premios.", how: "auto" },
+  { area: "polls", title: "🧐 Repasa las frases de la gala", when: "La mañana de la gala, con la votación ya cerrada.", who: "Los superadministradores.", how: "auto" },
+  { area: "polls", title: "🎬 ¡Empieza la gala!", when: "Cuando se abre la gala de los Rayos de Oro (una sola vez).", who: "Todo el equipo.", how: "auto" },
+
   { area: "squad", title: "🎂 Hoy cumple…", when: "La mañana del cumpleaños de un jugador de la plantilla (con su fecha de nacimiento en la ficha), a las 9:00 (10:00 en verano). Una vez al año.", who: "Todo el equipo menos el que cumple.", how: "auto" },
   { area: "squad", title: "🎂 ¡Feliz cumpleaños!", when: "La misma mañana de su cumpleaños.", who: "El jugador que cumple años.", how: "auto" },
   { area: "squad", title: "🎂 Mañana cumple…", when: "La víspera del cumpleaños, a la misma hora. Si ese día hay partido, lo dice («¿quién lleva la tarta?»). Una vez al año.", who: "Todo el equipo menos el que cumple.", how: "auto" },

@@ -55,7 +55,9 @@ export default function PrivacyPage() {
           <p><b>Partidos:</b> tus respuestas a las convocatorias, los goles, asistencias, tarjetas y minutos que se apuntan en el acta
             (también en directo, si se lleva el acta en vivo), tu resultado en la porra, tus votos al MVP y las notas que pones a tus
             compañeros. El voto del MVP y las notas son secretos: nadie ve quién votó a quién ni quién puso cada nota, solo el ganador
-            y la nota media. Con todo ello se calculan las estadísticas, los logros y el resumen de temporada de cada jugador.</p>
+            y la nota media. En la gala de fin de año (Rayos de Oro) se dice quién participa más en la app y quién pone de media las
+            notas más altas y las más bajas, con esa media, pero nunca qué nota puso a nadie. Tus votos y frases de la gala son secretos:
+            la frase puede leerse, sin tu nombre. Con todo ello se calculan las estadísticas, los logros y el resumen de temporada de cada jugador.</p>
           <p><b>Cumpleaños:</b> el día de tu cumpleaños el equipo ve una tarjeta para felicitarte y recibe un aviso (y la víspera, otro
             que avisa de que mañana es tu cumple). Solo se enseñan el día y el mes, nunca el año ni tu edad. Guardamos quién te ha
             felicitado y las dedicatorias que te escriben: las dedicatorias las ve el equipo ese día, y la lista de quién te ha

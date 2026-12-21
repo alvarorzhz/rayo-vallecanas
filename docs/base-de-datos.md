@@ -120,6 +120,9 @@ erDiagram
   polls ||--o{ poll_votes : "cascade"
   time_capsules ||--o{ capsule_predictions : "season (cascade)"
   time_capsules ||--o{ capsule_messages : "season (cascade)"
+  gala_editions ||--o{ gala_votes : "year (cascade)"
+  gala_editions ||--o| gala_scripts : "year (cascade)"
+  players ||--o{ gala_votes : "cascade"
   material_items ||--o{ material_lots : "cascade"
   players ||--o{ material_lots : "holder_player_id (set null)"
   players ||--o{ birthday_wishes : "cascade"
@@ -127,6 +130,9 @@ erDiagram
 ```
 
 - `capsule_predictions` y `capsule_messages` están **bajo llave** hasta que se abre la cápsula: ni RLS ni la copia de seguridad las enseñan antes.
+- `gala_editions` (5.4.0): una gala «Rayos de Oro» por año, con el cierre de la votación, la hora de la gala y qué avisos se han mandado. Para la del año siguiente basta con insertar su fila.
+- `gala_votes` (5.4.0): un voto por persona y premio, con frase opcional. **Secreto**: cada uno solo lee los suyos; se escribe con `gala_vote()`. `gala_results()` da finalistas y ganadores sin recuento y solo con la gala abierta; `gala_reasons()` enseña al superadministrador las frases sin autor ni candidato. El golazo se guarda como partido + goleador + «su gol número N», porque los ids de `match_goals` cambian al volver a guardar un acta. No va en las copias. `gala_people()` da, con la misma llave, quién participa más y quién pone las notas medias más alta y más baja (mínimo 3 partidos puntuados), sin enseñar ninguna nota suelta.
+- `gala_scripts` (5.4.0): lo que dice Don Rayo, su voz y los premios de las cifras, congelados al cerrar la votación. No se puede leer antes de la gala y no va en las copias.
 - `usage_hourly` (4.69.0): cuántas pantallas se abren cada hora (hora de Madrid) de cada día, **sin persona**, para el mapa de horas de *Gestión → Uso → Cuándo*. La rellena `track_usage()` junto con `usage_daily` (los botones `b_…` no cuentan); se guarda un año.
 - `push_opens` (4.69.0): quién ha tocado cada aviso (`log_id` → `push_log`, una fila por aviso y persona). La escribe `push_opened()`, que llama el service worker por `/api/avisos/abierto`; se borra con el aviso (90 días). `push_log.reached` dice a cuántas personas llegó (las que tienen avisos activados): solo los avisos con `reached` entran en el porcentaje. Solo los lee el superadministrador.
 - `news_reads` (4.68.0): quién ha leído cada artículo en la app, una fila por artículo y persona (primera y última lectura). Solo la lee el superadministrador (cifra «Leído por X de Y» en el artículo y *Gestión → Uso*); solo escribe `mark_news_read()`, y solo para artículos publicados. La web pública no cuenta.

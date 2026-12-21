@@ -110,7 +110,7 @@ export function useShareImage(url: string, name: string, title: string) {
 
   // En un portal: dentro de la portada animada «fixed» no cubriría la pantalla
   const modal = ready && createPortal(
-    <div className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-black/70 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={title} onClick={() => setReady(null)}>
+    <div className="fixed inset-0 z-[80] flex animate-fade-in items-end justify-center bg-black/70 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={title} onClick={() => setReady(null)}>
       <div className="w-full max-w-sm animate-pop space-y-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex rounded-full bg-white/15 p-1" role="tablist" aria-label="Formato">
