@@ -2,6 +2,8 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
 import { sortRoster, type FeeOverride, type FeePayment, type FeePlan, type Membership, type Player, type RosterEntry } from "@/lib/plantilla/squad";
+import { ribbons, type Ribbon } from "@/lib/plantilla/ribbons";
+import { logDbError } from "@/lib/comun/db-result";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
 
@@ -102,4 +104,26 @@ export async function fetchMyFee(userId: string, season = seasonOf()) {
   // Fuera de la plantilla y sin pagos: no hay nada que enseñar
   if (!member && !paid) return null;
   return { season, plan: fees.plan, override, paid, payments: fees.payments };
+}
+
+/**
+ * 5.3.0 · Cintas de los 10, 50 y 100 partidos: todos los partidos oficiales de las actas (sin amistosos),
+ * de todas las temporadas. Son pocas filas (una por jugador y partido).
+ */
+export async function fetchRibbons(supabase: DB): Promise<Map<string, Ribbon>> {
+  type Row = { player_id: string; match_id: string; match: { match_date: string; kickoff: string | null } | null };
+  const [res, cards] = await Promise.all([
+    supabase.from("match_appearances")
+      .select("player_id, match_id, match:matches!inner(match_date, kickoff, status, competition)")
+      .eq("match.status", "played").neq("match.competition", "friendly").limit(20000).returns<Row[]>(),
+    // Lo que enseña el cromo de cada temporada (incluye lo de la web de la liga de antes de las actas)
+    supabase.from("squad_members_full").select("player_id, apps").limit(5000).returns<{ player_id: string; apps: number | null }[]>(),
+  ]);
+  logDbError(res, "cintas de partidos");
+  logDbError(cards, "cintas de partidos (cromos)");
+  const totals = new Map<string, number>();
+  for (const c of cards.data ?? []) totals.set(c.player_id, (totals.get(c.player_id) ?? 0) + (c.apps ?? 0));
+  return ribbons((res.data ?? []).filter((r) => r.match).map((r) => ({
+    playerId: r.player_id, matchId: r.match_id, at: `${r.match!.match_date} ${r.match!.kickoff?.slice(0, 5) ?? "12:00"}`,
+  })), totals);
 }

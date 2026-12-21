@@ -5,7 +5,7 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
 import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
-import { fetchFees } from "@/lib/plantilla/squad-queries";
+import { fetchFees, fetchRibbons } from "@/lib/plantilla/squad-queries";
 import {
   ARMBAND_LABEL, FEE_STATUS_LABEL, FEE_STATUS_TONE, FOOT_LABEL, LINE_LABEL, STATUS_LABEL, STATUS_TONE,
   ageOf, feeOf, feeStatus, fullName, lineOf, ratio, seasonFromSlug, seasonSlug, shirtName, sumStats,
@@ -18,7 +18,8 @@ import { REPLY_LABEL, REPLY_TONE, callupRecord, type Callup } from "@/lib/convoc
 import { Avatar } from "@/components/avatar";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { Jersey } from "@/components/squad/jersey";
-import { Armband, FutCard, PositionChip } from "@/components/squad/player-card";
+import { Armband, FutCard, PositionChip, RibbonMedal } from "@/components/squad/player-card";
+import { ribbonText } from "@/lib/plantilla/ribbons";
 import { FounderBadge } from "@/components/founder-badge";
 import { CreateAccessForm, DeletePlayerForm, LinkUserForm, MyContactForm, RetireForm } from "@/components/squad/squad-forms";
 import { PlayerDocs } from "@/components/squad/player-docs";
@@ -79,7 +80,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   type HeldLot = Pick<MaterialLot, "id" | "item_id" | "qty" | "condition" | "size" | "number" | "lent_on"> & { item: HeldItem | HeldItem[] | null };
   // 4.21.1 · Todo lo demás se pide a la vez (antes iba de una en una: ~9 viajes seguidos a la base de datos)
   type GoalRow = { match_id: string; scorer_id: string | null; assist_id: string | null };
-  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes, suspMap, founderRes] = await Promise.all([
+  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes, suspMap, founderRes, ribbonMap] = await Promise.all([
     canPrivate ? supabase.from("player_private").select("*").eq("player_id", id).maybeSingle<PlayerPrivate>() : Promise.resolve({ data: null }),
     showDocs
       ? supabase.from("player_documents").select("*").eq("player_id", id).order("created_at", { ascending: false }).returns<PlayerDocument[]>()
@@ -116,7 +117,10 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
     fetchSuspensions(supabase, [id]),
     // 4.61.0 · ¿Es el impulsor del club? (su insignia, debajo del nombre)
     player.user_id ? supabase.rpc("club_founder") : Promise.resolve({ data: null }),
+    // 5.3.0 · Cinta de los 10, 50 y 100 partidos (hasta que otros tres compañeros llegan después)
+    fetchRibbons(supabase),
   ]);
+  const ribbon = ribbonMap.get(id) ?? null;
   const isFounder = !!player.user_id && founderRes.data === player.user_id;
   const held = (materialRes.data ?? []).map((l) => ({ ...l, item: Array.isArray(l.item) ? l.item[0] ?? null : l.item }))
     .sort((a, b) => (a.item?.name ?? "").localeCompare(b.item?.name ?? "", "es"));
@@ -183,7 +187,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
           <div className="anim-deal group w-52 shrink-0 drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)] sm:w-60" style={{ animationDelay: "120ms" }}>
             {member ? (
-              <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} />
+              <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} ribbon={ribbon?.step} />
             ) : player.photo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={player.photo_url} alt="" className="aspect-square w-full rounded-3xl object-cover ring-4 ring-dorado" />
@@ -209,6 +213,15 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
             </h1>
             <p className="mt-2 text-white/70">{fullName(player)}</p>
             {isFounder && <FounderBadge full className="mt-3" />}
+            {ribbon && (
+              <div className="anim-rise mx-auto mt-3 flex max-w-md items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left ring-1 ring-dorado/50 sm:mx-0">
+                <RibbonMedal step={ribbon.step} lg />
+                <div className="min-w-0">
+                  <p className="sport text-lg font-black leading-tight text-dorado">{ribbonText(ribbon).title}</p>
+                  <p className="text-xs text-white/75">{ribbonText(ribbon).detail}</p>
+                </div>
+              </div>
+            )}
             {/* Perfil del jugador */}
             <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-4 gap-y-3 text-left sm:grid-cols-3">
               {[

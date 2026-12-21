@@ -6,7 +6,7 @@ import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPush } from "@/lib/push/push";
-import { buildPrompt, buildQuestionsPrompt, interviewNotes, interviewToBody, kindOf, mergeAnswers, newsSlug, parseAiReply, parseQuestions, readDraft, readQuestions, KIND_LABEL, NEWS_NAME, teaser, type InterviewQA, type SponsorFacts } from "@/lib/noticias/news";
+import { buildPrompt, buildQuestionsPrompt, pickAngle, interviewNotes, interviewToBody, kindOf, mergeAnswers, newsSlug, parseAiReply, parseQuestions, readDraft, readQuestions, KIND_LABEL, NEWS_NAME, teaser, type InterviewQA, type SponsorFacts } from "@/lib/noticias/news";
 import { fetchInterview, fetchInterviewById, fetchMatchSheet, fetchPlayerFacts, sponsorCards } from "@/lib/noticias/news-queries";
 import { askGemini, speakWithGemini } from "@/lib/noticias/gemini";
 import { fetchDatoDonRayo } from "@/lib/partidos/match-queries";
@@ -158,7 +158,7 @@ async function promptOf(input: AiInput): Promise<{ prompt?: string; error?: stri
     const iv = await fetchInterview(supabase, input.articleId);
     if (iv && iv.player_id === input.playerId) notes = [notes.trim(), interviewNotes(iv.questions)].filter(Boolean).join("\n\n");
   }
-  return { prompt: buildPrompt({ kind, match: sheet?.facts, player, sponsor, notes }) };
+  return { prompt: buildPrompt({ kind, match: sheet?.facts, player, sponsor, notes, angle: pickAngle(kind) }) };
 }
 
 /** Prompt para copiar en una IA con los datos de la app y las notas de quien escribe. */

@@ -108,3 +108,14 @@ test("recuento de reacciones: cuántas, quién y la mía", async () => {
   assert.equal(t.mine, "😂");
   assert.equal(t.counts["🔥"], 0);
 });
+
+test("5.3.0 · la crónica pide creatividad y lleva el enfoque elegido; el comunicado no", async () => {
+  const { pickAngle, ANGLES } = await import("../noticias/news.ts");
+  const angle = pickAngle("cronica", () => 0.99);
+  assert.equal(angle, ANGLES.cronica!.at(-1));
+  assert.equal(pickAngle("comunicado"), null);
+  const p = buildPrompt({ kind: "cronica", angle: "Cuéntala desde la grada." });
+  assert.match(p, /Enfoque de esta crónica: Cuéntala desde la grada\./);
+  assert.match(p, /Sé creativo/);
+  assert.doesNotMatch(buildPrompt({ kind: "comunicado", notes: "x" }), /Sé creativo|Enfoque/);
+});
