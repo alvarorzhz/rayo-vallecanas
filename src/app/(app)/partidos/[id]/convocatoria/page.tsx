@@ -6,7 +6,7 @@ import { fetchRoster } from "@/lib/plantilla/squad-queries";
 import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import { SERVES } from "@/lib/partidos/suspensions";
-import { hhmm, longDay } from "@/lib/partidos/matches";
+import { hhmm, kickoffPending, longDay } from "@/lib/partidos/matches";
 import { PageHeader } from "@/components/ui";
 import { CallupEditor, DeleteCallupButton } from "@/components/matches/callup-forms";
 import { deleteCallup, saveCallup } from "../../callup-actions";
@@ -35,7 +35,7 @@ export default async function CallupPage({ params }: { params: Promise<{ id: str
     <>
       <PageHeader
         title={m.callup_published_at ? "Editar convocatoria" : "Preparar convocatoria"}
-        subtitle={<><span className="inline-block first-letter:uppercase">{longDay(m.match_date)}</span>{m.kickoff ? ` · ${hhmm(m.kickoff)}` : ""} · {m.is_home ? "En casa" : "Fuera"} contra {m.rival.name}</>}
+        subtitle={<><span className="inline-block first-letter:uppercase">{longDay(m.match_date)}</span>{m.kickoff ? ` · ${hhmm(m.kickoff)}` : kickoffPending(m) ? " · Hora por confirmar" : ""} · {m.is_home ? "En casa" : "Fuera"} contra {m.rival.name}</>}
         back={{ href: `/partidos/${m.id}`, label: "Partido" }}
       />
       <CallupEditor action={saveCallup.bind(null, m.id)} match={m} roster={pool} initial={callups.map((c) => ({ player_id: c.player_id, slot: c.slot }))}

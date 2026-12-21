@@ -16,7 +16,7 @@ import type { GalaInfo } from "@/components/matches/mvp-section";
 import { timeLeft } from "@/lib/votaciones/polls";
 import { skyOf, weatherTip, type MatchWeather } from "@/lib/partidos/weather";
 import { Crest } from "@/components/matches/crest";
-import { FormStrip, MatchLine } from "@/components/matches/match-bits";
+import { FormStrip, KickoffPending, MatchLine } from "@/components/matches/match-bits";
 import { MeetLine, callupOpen } from "@/components/matches/callup-section";
 import { LineupPitch } from "@/components/matches/lineup-pitch";
 import { ShareImageButton } from "@/components/matches/share-image";
@@ -82,6 +82,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
     title,
     m.is_home ? `${m.rival.name} visita nuestro campo` : `Visitamos a ${m.rival.name}`,
     done ? `${a.name} ${a.goals} - ${b.goals} ${b.name}` : time ? `Pitido inicial ${time}` : longDay(m.match_date),
+    ahead && !time ? "Hora por confirmar" : null,
     phase === "week" && when ? when : null,
     run ? `Racha: ${run}` : null,
     next ? `Siguiente: ${next.rival.name}` : null,
@@ -156,7 +157,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
 
         <div className="mt-5 flex flex-col items-center gap-3">
           {ahead && m.kickoff && <MatchdayCountdown to={kickoffDate(m).toISOString()} />}
-          {ahead && !m.kickoff && <p className="text-sm text-white/70">{phase === "week" && when ? `${when} · ` : ""}Hora por confirmar</p>}
+          {ahead && !m.kickoff && <KickoffPending m={m} />}
           {(phase === "live" || phase === "day") && !live && !over && <LiveWaiter matchId={m.id} refreshAt={overAt?.toISOString() ?? null} />}
           {phase === "live" && (live ? <LiveFeed matchId={m.id} initial={live} kickoff={m.kickoff ? kickoffDate(m).toISOString() : null} /> : over ? (
             <WaitingResult />

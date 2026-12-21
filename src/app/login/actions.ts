@@ -65,7 +65,7 @@ export async function requestReset(_: FormState, formData: FormData): Promise<Fo
 /**
  * 4.30.4 · «Avisar a un gestor»: les llega un aviso al móvil con su nombre y, al tocarlo, se abre su ficha
  * para crearle una contraseña provisional.
- * 5.5.1 · Se pide el nombre y el email es opcional: antes, sin email no se podía avisar y, con uno mal escrito, decía
+ * 5.6.1 · Se pide el nombre y el email es opcional: antes, sin email no se podía avisar y, con uno mal escrito, decía
  * «Hecho» sin avisar a nadie. Topes y textos en src/lib/push/access-help.ts. La respuesta no dice si existe la cuenta.
  */
 export async function requestHelp(_: FormState, formData: FormData): Promise<FormState> {

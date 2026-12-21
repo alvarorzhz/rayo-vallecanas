@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { CalendarClock, MapPin } from "lucide-react";
+import { CalendarClock, Clock, MapPin } from "lucide-react";
 import {
   COMPETITION_LABEL, MATCH_STATUS_LABEL, MATCH_STATUS_TONE, OUTCOME_LABEL, OUTCOME_TONE,
-  hhmm, kickoffDate, longDay, outcomeOf, relativeDay, rivalShort, shortDay, sides, CLUB_SHORT,
+  daysUntil, hhmm, kickoffDate, kickoffPending, longDay, outcomeOf, relativeDay, rivalShort, shortDay, sides, CLUB_SHORT,
   type MatchRow,
 } from "@/lib/partidos/matches";
 import { Crest } from "@/components/matches/crest";
@@ -62,6 +62,28 @@ function StatusBadge({ m }: { m: MatchRow }) {
   return <span className={`badge ${MATCH_STATUS_TONE[m.status]}`}>{MATCH_STATUS_LABEL[m.status]}</span>;
 }
 
+/**
+ * 5.6.0 · En lugar de la cuenta atrás cuando el partido aún no tiene hora: los días que faltan (eso sí se sabe) y el
+ * hueco de la hora, con borde discontinuo y sin segundos corriendo.
+ */
+export function KickoffPending({ m }: { m: Pick<MatchRow, "match_date"> }) {
+  const days = daysUntil(m.match_date);
+  return (
+    <div className="flex items-stretch justify-center gap-1.5">
+      {days > 0 && (
+        <div className="min-w-14 rounded-lg bg-black/60 px-2 py-1.5 text-center ring-1 ring-white/10">
+          <div className="sport text-2xl font-black leading-none tabular-nums text-dorado">{days}</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-white/70">{days === 1 ? "día" : "días"}</div>
+        </div>
+      )}
+      <div className="flex items-center gap-2 rounded-lg border border-dashed border-white/40 px-3 py-1.5">
+        <Clock size={18} aria-hidden className="shrink-0 text-dorado" />
+        <span className="sport text-lg font-black leading-none text-white">Hora por confirmar</span>
+      </div>
+    </div>
+  );
+}
+
 /** Videomarcador: escudos, nombres, marcador o cuenta atrás. */
 export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m: MatchRow; countdown?: boolean; compact?: boolean; ranks?: MatchRanks | null }) {
   const [a, b] = sides(m, m.rival);
@@ -112,7 +134,8 @@ export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m:
           <span className="ticket-chip"><CalendarClock size={15} className="text-dorado" /> <span className="first-letter:uppercase">{longDay(m.match_date)}</span>{relativeDay(m.match_date) && <b className="text-white">· {relativeDay(m.match_date)}</b>}</span>
           {m.venue && <span className="inline-flex items-center gap-1.5"><MapPin size={15} className="text-dorado" /> {m.venue}</span>}
         </p>
-        {countdown && m.status === "scheduled" && kickoffDate(m).getTime() > Date.now() && <Countdown to={kickoffDate(m).toISOString()} />}
+        {countdown && kickoffPending(m) && <KickoffPending m={m} />}
+        {countdown && m.status === "scheduled" && m.kickoff && kickoffDate(m).getTime() > Date.now() && <Countdown to={kickoffDate(m).toISOString()} />}
       </div>
     </div>
   );
@@ -152,7 +175,9 @@ export function MatchLine({ m, rank }: { m: MatchRow; rank?: Rank | null }) {
           </span>
           <OutcomeDot m={m} size="sm" />
         </div>
-      ) : off ? null : (
+      ) : off ? null : kickoffPending(m) ? (
+        <span className="shrink-0 rounded-lg border border-dashed border-negro/25 px-2 py-1 text-center text-[11px] font-bold uppercase leading-tight tracking-wide text-negro/65">Sin<br />hora</span>
+      ) : (
         <span className="sport shrink-0 rounded-lg bg-gris px-2.5 py-1 text-lg font-black tabular-nums text-negro/80">{time ?? "—"}</span>
       )}
     </Link>

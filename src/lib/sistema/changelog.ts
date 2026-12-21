@@ -11,7 +11,7 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
-    version: "5.5.1",
+    version: "5.6.1",
     date: "2026-12-21",
     title: "Pedir ayuda sin saber tu email",
     quiet: true,
@@ -20,6 +20,17 @@ export const CHANGELOG: Release[] = [
       "Si el aviso no se puede mandar, ahora te lo dice para que escribas a un gestor.",
       { staff: "Al tocar el aviso se abre la ficha de esa persona. Si el nombre no está claro o no es de nadie, os lo dice y se abre Usuarios: comprobad quién es antes de darle acceso. Antes, con un email mal escrito, la app decía «Hecho» y no os llegaba nada." },
       { staff: "Sin SQL. Topes en src/lib/push/access-help.ts (con pruebas): un aviso cada 30 minutos por persona, 5 intentos por hora desde la misma conexión y 8 avisos por hora en total. Quien pide ayuda ya no se excluye de los avisados." },
+    ],
+  },
+  {
+    version: "5.6.0",
+    date: "2026-12-21",
+    title: "Partidos sin hora",
+    changes: [
+      "Cuando un partido todavía no tiene hora, su ficha lo dice bien claro: los días que faltan y «Hora por confirmar». Se acabó la cuenta atrás con segundos hacia una hora que nadie había puesto.",
+      "En el calendario de Partidos, esos partidos llevan la etiqueta «Sin hora», y en Inicio salen igual que en la ficha.",
+      "La porra de un partido sin hora avisa de que puedes cambiarla hasta la víspera.",
+      { staff: "Sin SQL. En cuanto pongáis la hora (o la publique la liga) vuelve la cuenta atrás. La porra ya se cerraba al empezar el día si no había hora; solo cambia el texto. kickoffPending() y daysUntil() en src/lib/partidos/matches.ts; KickoffPending en match-bits.tsx. kickoffDate() sigue dando el mediodía sin hora, solo para cálculos por dentro." },
     ],
   },
   {

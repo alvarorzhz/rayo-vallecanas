@@ -1,7 +1,7 @@
 import { normalizeSearch } from "../comun/search.ts";
 
 /**
- * 5.5.1 · «Avisar a un gestor» en Recuperar acceso: basta con decir quién eres, sin saber el email.
+ * 5.6.1 · «Avisar a un gestor» en Recuperar acceso: basta con decir quién eres, sin saber el email.
  * Es una pantalla sin sesión, así que lo que se escribe no es de fiar: el nombre se limpia antes de salir en un aviso,
  * hay topes por persona, por conexión y en total, y la respuesta no dice si esa persona tiene cuenta.
  */
