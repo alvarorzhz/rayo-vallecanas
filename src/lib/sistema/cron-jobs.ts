@@ -24,6 +24,7 @@ export const CRON_JOBS: CronJob[] = [
   { key: "cumple", label: "Cumpleaños", what: "Felicita a los que cumplen años (con Don Rayo)", when: "Cada día a las 8:30", path: "/api/cron/cumple", maxGapHours: 26 },
   { key: "fichajes", label: "Fichajes de la liga", what: "Avisa si aparecen jugadores nuevos del equipo en la web de la liga", when: "Cada día a las 10:00", path: "/api/cron/fichajes", maxGapHours: 26 },
   { key: "capsula", label: "Cápsula del tiempo", what: "Abre la cápsula cuando se juega el último partido", when: "Cada día a las 0:40", path: "/api/cron/capsula", maxGapHours: 26 },
+  { key: "gala", label: "Gala Rayos de Oro", what: "En la gala de fin de año: recuerda votar, prepara a Don Rayo y avisa cuando se abre", when: "Cada día a las 9:15 y a las 13:00", path: "/api/cron/gala?turno=manual", maxGapHours: 26 },
   { key: "liga", label: "Lectura de la liga", what: "Comprueba que la web de la liga se sigue leyendo bien", when: "Los lunes a las 8:00", path: "/api/cron/liga", maxGapHours: 8 * 24 },
   { key: "copia", label: "Copia de seguridad", what: "Hace la copia de los lunes y limpia la auditoría antigua", when: "Los lunes a las 4:00", path: "/api/cron/copia", maxGapHours: 8 * 24 },
 ];
@@ -58,7 +59,7 @@ const DETAIL_LABEL: Record<string, string> = {
   waiting: "partidos por mirar", results: "resultados", sync: "sincronización", announced: "anunciados", error: "error",
   issues: "problemas", finished: "liga terminada", purge: "limpieza", tables: "tablas", rows: "filas", files: "archivos",
   size: "tamaño", name: "archivo", where: "dónde", opened: "abiertas", delivered: "entregadas",
-  madrid_hour: "hora en Madrid", due: "votaciones por recordar", reminded: "recordadas",
+  madrid_hour: "hora en Madrid", due: "votaciones por recordar", script: "guion de Don Rayo", review: "frases por revisar", reminded: "recordadas",
 };
 const DETAIL_VALUE: Record<string, string> = {
   "true": "sí", "false": "no", "nada-que-mirar": "nada que mirar", "sin-liga": "sin liga configurada", sincronizado: "sincronizado", ok: "bien",

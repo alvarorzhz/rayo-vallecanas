@@ -45,6 +45,7 @@ test("cada dirección cuenta a su pantalla", () => {
     "/partidos/abc-123/acta-express": "acta_express",
     "/partidos/capsula": "capsula",
     "/partidos/capsula/gala": "capsula",
+    "/votaciones/rayos-de-oro/gala": "rayos_oro",
     "/partidos/objetivos": "objetivos",
     "/partidos/resumen": "resumen",
     "/partidos/resumen/historias": "wrapped",

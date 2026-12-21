@@ -1878,3 +1878,27 @@ body:has(#splash:not(.splash-out):not(.splash-gone)) .matchday :is(.md-title, .m
 /* El balón entra en la red: se abomba y vuelve */
 @keyframes va-net { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
 body:has(#splash:not(.splash-out):not(.splash-gone)) .va :is(.va-l, .va-r, .va-score, .va-label, .va-name, .va-escudo, .va-seal) { animation-play-state: paused; }
+
+/* ── 5.4.0 · Gala «Rayos de Oro» ── */
+.ro-card { background: radial-gradient(120% 120% at 15% 0%, #4a3806 0%, #0b0b0b 62%); }
+.ro-cup { filter: drop-shadow(0 0 14px rgba(213, 175, 50, 0.6)); }
+.ro-gold { background: linear-gradient(180deg, #fff3c4, var(--color-dorado) 60%, #b08c1c); -webkit-background-clip: text; background-clip: text; color: transparent; padding-inline: 0.12em; }
+/* Una pantalla de la gala: centrada si cabe y, si no, se desplaza */
+.ro-page { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-block: 1rem; }
+.ro-round { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 999px; background: rgb(0 0 0 / 0.5); color: rgb(255 255 255 / 0.9); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); }
+.ro-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px; background: rgb(0 0 0 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); color: #fff; font-size: 14px; font-weight: 800; }
+.ro-btn-gold { background: var(--color-dorado); box-shadow: none; color: #111; }
+.ro-curtain { position: absolute; top: 0; bottom: 0; width: 51%; z-index: 10; pointer-events: none; background: repeating-linear-gradient(90deg, #7a070c 0 14px, #b5121a 22px 30px, #8a0a10 40px 46px); box-shadow: inset 0 -80px 120px rgb(0 0 0 / 0.55); transition: transform 2.2s cubic-bezier(0.6, 0, 0.2, 1); }
+.ro-curtain-l { left: 0; }
+.ro-curtain-r { right: 0; }
+.ro-curtain-l.ro-curtain-open { transform: translateX(-93%); }
+.ro-curtain-r.ro-curtain-open { transform: translateX(93%); }
+.ro-valance { position: absolute; inset: 0 0 auto; z-index: 12; height: calc(env(safe-area-inset-top) + 3.9rem); pointer-events: none; background: repeating-linear-gradient(90deg, #5d0509 0 20px, #930c13 32px 40px, #5d0509 52px); border-bottom: 3px solid var(--color-dorado); box-shadow: 0 8px 20px rgb(0 0 0 / 0.5); }
+.ro-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.ro-wave i { width: 3px; height: 100%; border-radius: 2px; background: var(--color-dorado); transform-origin: bottom; animation: ro-wave 0.7s ease-in-out infinite alternate; }
+@keyframes ro-wave { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ro-curtain { transition: none; }
+  .ro-wave i { animation: none; }
+  .fc-up, .fc-kicker { animation: none; }
+}

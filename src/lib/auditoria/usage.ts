@@ -56,6 +56,7 @@ export const USAGE_AREAS: UsageArea[] = [
   { key: "mandos", label: "Mandos de la app", group: "Gestión", staff: true },
   { key: "ensayo", label: "Ensayo", group: "Gestión", staff: true },
   { key: "votaciones", label: "Votaciones", group: "Otros" },
+  { key: "rayos_oro", label: "Gala Rayos de Oro", group: "Otros" },
   { key: "perfil", label: "Mi perfil", group: "Otros" },
   { key: "novedades", label: "Novedades", group: "Otros" },
 ];
@@ -64,6 +65,7 @@ export const AREA_BY_KEY = new Map(USAGE_AREAS.map((a) => [a.key, a]));
 
 const SUB: Record<string, Record<string, string>> = {
   partidos: { estadisticas: "estadisticas", porra: "porra", liga: "liga", rivales: "rivales", resumen: "resumen", nuevo: "partido_editar", objetivos: "objetivos", capsula: "capsula" },
+  votaciones: { "rayos-de-oro": "rayos_oro" },
   plantilla: { cuotas: "cuotas", documentos: "documentos", historia: "historia", "nueva-temporada": "temporada", nuevo: "jugador_editar" },
   "la-voz": { nueva: "redaccion", entrevista: "entrevista" },
   finanzas: { movimientos: "movimientos", informes: "informes", nuevo: "movimientos", ajustes: "finanzas", patrocinadores: "patrocinadores" },
@@ -105,6 +107,7 @@ export function usageArea(pathname: string): string | null {
       if (!second) return "mesa";
       return SUB.admin[second] ?? null;
     case "votaciones":
+      return (second && SUB.votaciones[second]) || "votaciones";
     case "perfil":
     case "novedades":
       return top;

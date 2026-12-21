@@ -162,11 +162,13 @@ export function buildPreviaPressPrompt(m: MatchFacts, x: PreviaExtras, club = "R
 }
 
 /** El guion para la voz de Gemini: quién habla, cómo y, al final, lo que dice. */
-export function speechScript(text: string, scene: "press" | "birthday" | "previa" = "press"): string {
+export function speechScript(text: string, scene: "press" | "birthday" | "previa" | "gala" = "press"): string {
   return [
     `# PERFIL DE AUDIO: ${PRESIDENT}, presidente de un club de fútbol 7 de barrio, setenta años.`,
     scene === "birthday"
       ? "## ESCENA: vestuario del club con globos, grabando una felicitación de cumpleaños con el móvil."
+      : scene === "gala"
+        ? "## ESCENA: gala de fin de año del club, con telón, focos y el público en silencio; es el maestro de ceremonias."
       : scene === "previa"
         ? "## ESCENA: sala de prensa antes del partido, flashes de cámaras y ganas de pelea."
         : "## ESCENA: sala de prensa justo después del partido, flashes de cámaras.",

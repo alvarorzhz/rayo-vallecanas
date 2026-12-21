@@ -45,6 +45,9 @@ import { goalTitle, type SeasonGoal } from "@/lib/temporada/season-goals";
 import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
 import { capsuleTick, fetchCapsuleHome } from "@/lib/temporada/capsule-server";
 import { untilLabel } from "@/lib/temporada/capsule";
+import { fetchGalaHome, galaTick, galaTickDue } from "@/lib/temporada/rayos-oro-server";
+import { justOpened } from "@/lib/temporada/rayos-oro";
+import { RayosCard } from "@/components/gala/home-card";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
 import { madridDay } from "@/lib/comun/dates";
 import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/fiestas/absurdo-cumple";
@@ -74,6 +77,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   // 4.26.0 · Cápsula del tiempo: la gala recién abierta o la invitación a escribir
   const capsuleP = canMatches && !s.off("capsule") ? fetchCapsuleHome(supabase, s.user.id).catch(() => null) : Promise.resolve(null);
+  // 5.4.0 · Gala Rayos de Oro: votar, esperar o ver la gala (hasta una semana después)
+  const rayosP = canMatches && canSquad && !s.off("polls") ? fetchGalaHome(supabase, s.user.id).catch(() => null) : Promise.resolve(null);
   // 4.57.0 · ¿Parón? Temporada dada por terminada, partidos oficiales de esta temporada (los amistosos no cuentan) y si la liga actual ha acabado
   const offInfoP = canMatches
     ? Promise.all([
@@ -205,6 +210,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Entre ligas, el acceso al Wrapped dura todo el hueco (no solo 3 semanas)
   const ended = summer ? null : endedRaw ?? (off?.kind === "league" && offInfo?.[2] ? { competition: offInfo[2].competition, name: competitionShort(offInfo[2].name) } : null);
   const draws = await drawsP;
+  const rayos = await rayosP;
+  if (rayos && galaTickDue(rayos.edition, rayos.stage)) after(() => galaTick());
+  const rayosFirst = !!rayos && justOpened(rayos.edition);
+  const rayosCard = rayos && <RayosCard h={rayos} />;
   // Revisa si se ha cumplido algún objetivo (por detrás, sin frenar Inicio)
   if (canMatches) after(() => checkSeasonGoals());
   // Si se acaba de abrir la cápsula, avisa al equipo (por detrás; solo una vez)
@@ -323,6 +332,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <div className="mb-4 rounded-xl bg-dorado/15 p-3 text-sm font-medium text-negro/80 ring-1 ring-dorado/40">Ese apartado está apagado de momento. Volverá cuando lo encienda un superadministrador.</div>
       )}
 
+      {/* 5.4.0 · Con el telón abierto, la gala va la primera; mientras se vota, bajo el partido */}
+      {rayosFirst && rayosCard}
+
       {/* 0 · Modo periódico: la noticia destacada abre Inicio (salvo la víspera y el día del partido) */}
       {front && !matchFirst && front}
 
@@ -366,6 +378,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </section>
       )}
       {!md && !matchday?.next && teToca}
+
+      {!rayosFirst && rayosCard}
 
       {/* 4.51.0 · Número ganador de la rifa (48 h) */}
       {draws.map((r) => <RaffleWinnerCard key={r.id} r={r} />)}
