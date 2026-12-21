@@ -29,6 +29,7 @@ Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas ig
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261221000450_live_break.sql` | 5.5.0 | El descanso en el acta en vivo: columna `matches.live_break_at` (para el minutero, Inicio pone «Descanso» y sale el aviso con el marcador) | Columna nueva | Pendiente |
 | `20261219000430_locker_room.sql` | 5.2.0 | El vestuario del partido: columnas `matches.locker_room` (hasta 30 letras), `locker_room_by` y `locker_room_at`, y `set_locker_room()` (security definer): lo apunta, corrige o borra un gestor cualquier día con el partido pendiente, o un jugador con «Voy» el día del partido (hora de Madrid); devuelve si ha cambiado algo, para avisar solo entonces | Columnas + función nueva | 2026-12-19 |
 | `20261219000420_live_keeper.sql` | 5.1.0 | Cambios de portero: `match_live_events.kind` admite `keeper` («se pone de portero», con jugador obligatorio: `match_live_events_keeper_player`); `squad_members_full` da portería a cero a todos los que fueron de portero en un partido sin goles en contra (antes solo al titular) | Solo restricción y vista | 2026-12-19 |
 | `20261214000410_finance_search.sql` | 4.70.0 | Buscador de Movimientos sin tildes: `finance_search(finance_movements)`, campo calculado de PostgREST con concepto, persona, observaciones y categoría pasados por `search_text()` (no es columna: no sale en `select *`, la auditoría ni las copias; security invoker). El importe lo filtra la app con `amount_cents` | Función nueva | 2026-12-14 |

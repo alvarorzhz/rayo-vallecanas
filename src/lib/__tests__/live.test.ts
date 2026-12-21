@@ -121,3 +121,11 @@ test("5.1.0 · el marcado de portero que nunca estuvo en la portería deja de se
 test("5.1.0 · texto del cambio de portero", () => {
   assert.equal(eventText({ kind: "keeper", own_goal: false }, (id) => (id === "a" ? "Rubén" : null), { player_id: "a", assist_id: null }), "Rubén se pone de portero");
 });
+
+test("5.5.0 · en el descanso el minutero se para y pone «Descanso»; la 2ª parte vuelve a contar", () => {
+  const m = { live_started_at: "2026-12-20T10:00:00Z", live_break_at: "2026-12-20T10:27:30Z" };
+  const c = liveClock(m, new Date("2026-12-20T10:36:00Z"))!;
+  assert.deepEqual(c, { half: 1, minute: 28, rest: true });
+  assert.equal(clockText(c), "Descanso");
+  assert.equal(clockText(liveClock({ ...m, live_second_at: "2026-12-20T10:37:00Z" }, new Date("2026-12-20T10:40:00Z"))!), "2ª parte · 4'");
+});

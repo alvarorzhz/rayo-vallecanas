@@ -130,7 +130,7 @@ export function LiveFeed({ matchId, initial, kickoff = null }: { matchId: string
     const t = setInterval(() => setNow(new Date()), 20_000);
     return () => clearInterval(t);
   }, []);
-  const clock = now ? liveClock({ live_started_at: v.started, live_second_at: v.second }, now) : null;
+  const clock = now ? liveClock({ live_started_at: v.started, live_break_at: v.rest, live_second_at: v.second }, now) : null;
   // 4.37.1 · Pasado el tiempo del partido, deja de estar «en directo»: ha acabado y se espera el acta.
   // Si la portada estaba abierta al cruzar esa hora, se pone al día para cambiar también el título.
   const overAt = liveOverAt({ kickoff, started: v.started, second: v.second });
