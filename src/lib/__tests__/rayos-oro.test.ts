@@ -98,4 +98,7 @@ test("ensayo de la gala: los siete premios, un empate, finalistas distintos y na
     assert.ok(a.after);
   }
   assert.equal(g.numbers.length, 8);
+  const won = new Set(g.awards.flatMap((a) => a.nominees.filter((n) => n.winner).map((n) => n.name)).concat(g.numbers.map((n) => n.names)));
+  assert.deepEqual(new Set([...won, ...g.mentions.map((m) => m.name)]).size, roster.length, "alguien se va de vacío");
+  assert.ok(g.mentions.every((m) => !won.has(m.name)));
 });

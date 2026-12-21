@@ -1,6 +1,7 @@
 import type { GalaShowData } from "./rayos-oro-server.ts";
 import { shirtName, type RosterEntry } from "../plantilla/squad.ts";
-import { AWARDS, fallbackLines, joinNames, type AwardKey } from "./rayos-oro.ts";
+import { mentionsFor, type MentionMatch } from "./gala-mentions.ts";
+import { AWARDS, fallbackLines, type AwardKey } from "./rayos-oro.ts";
 
 const REASONS: Partial<Record<AwardKey, string>> = {
   golazo: "Aún la están buscando los del otro equipo",
@@ -24,9 +25,9 @@ const NUMBERS: { label: string; emoji: string; value: string; app: boolean }[] =
 
 /**
  * 5.7.0 · Una gala de mentira para el modo ensayo: ganadores al azar, frases y cifras inventadas. No lee ningún voto ni
- * los premios de verdad, para no destripar la gala. La revelación sale empatada, para ver también un premio compartido.
+ * los premios de verdad, para no destripar la gala. Las menciones (5.8.0) sí llevan los méritos de verdad de quien hoy no gana nada. La revelación sale empatada, para ver también un premio compartido.
  */
-export function rehearsalShow(year: number, roster: RosterEntry[], userId: string, random: () => number = Math.random): GalaShowData | null {
+export function rehearsalShow(year: number, roster: RosterEntry[], userId: string, matches: MentionMatch[] = [], random: () => number = Math.random): GalaShowData | null {
   if (roster.length < 3) return null;
   const pick = (n: number) => {
     const left = [...roster];
@@ -34,6 +35,9 @@ export function rehearsalShow(year: number, roster: RosterEntry[], userId: strin
   };
   const chosen = AWARDS.map((a) => ({ a, three: pick(3), wins: a.key === "revelacion" ? 2 : 1 }));
   const lines = fallbackLines(year, Object.fromEntries(chosen.map(({ a, three, wins }) => [a.key, three.slice(0, wins).map((r) => shirtName(r.player))])));
+  const numbers = NUMBERS.map((n) => ({ n, r: pick(1)[0] }));
+  const winners = [...chosen.flatMap(({ three, wins }) => three.slice(0, wins)), ...numbers.map((x) => x.r)].map((r) => r.player_id);
+  const byId = new Map(roster.map((r) => [r.player_id, r]));
   return {
     year,
     welcome: { text: lines.welcome, audioUrl: null, cues: null },
@@ -45,6 +49,10 @@ export function rehearsalShow(year: number, roster: RosterEntry[], userId: strin
         detail: a.key === "golazo" ? "Contra Rival de prueba (2-1)" : null, reason: i < wins ? REASONS[a.key] ?? null : null,
       })).sort((x, y) => x.name.localeCompare(y.name, "es")),
     })),
-    numbers: NUMBERS.map((n) => ({ ...n, names: joinNames(pick(1).map((r) => shirtName(r.player))) })),
+    numbers: numbers.map(({ n, r }) => ({ ...n, names: shirtName(r.player) })),
+    mentions: mentionsFor(roster.map((r) => ({ ...r, id: r.player_id })), winners, matches).map((m) => {
+      const r = byId.get(m.player)!;
+      return { key: m.player, emoji: m.emoji, label: m.label, fact: m.fact, line: m.line, name: shirtName(r.player), photo: r.player.photo_url ?? null, number: r.number, me: r.player.user_id === userId };
+    }),
   };
 }

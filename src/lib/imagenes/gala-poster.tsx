@@ -12,6 +12,8 @@ export type GalaPosterData = {
   rows: { label: string; names: string }[];
   /** Los premios de las cifras, en dos columnas. */
   numbers: { label: string; names: string }[];
+  /** 5.8.0 · Nombres de las menciones de oro. */
+  mentions: string[];
 };
 
 const fit = (s: string, max: number) => (s.length > max ? s.slice(0, max - 1).trimEnd() + "…" : s);
@@ -21,7 +23,9 @@ export async function drawGalaPoster(d: GalaPosterData, format: Format) {
   const story = format === "story";
   // Pueden salir hasta 8 premios de cifras (4 filas): cuantas más filas, más pequeño el cromo, para que nada pise el pie.
   const lines = Math.ceil(d.numbers.length / 2);
-  const cardW = story ? (lines > 3 ? 270 : lines > 2 ? 330 : 380) : lines > 3 ? 160 : lines > 2 ? 215 : 250;
+  // Las menciones ocupan hasta dos renglones más: se los dejan el cromo y el aire entre premios.
+  const tight = d.mentions.length > 0;
+  const cardW = (tight ? (story ? -50 : -25) : 0) + (story ? (lines > 3 ? 270 : lines > 2 ? 330 : 380) : lines > 3 ? 160 : lines > 2 ? 215 : 250);
   const tree = (
     <div style={{ display: "flex", flexDirection: "column", width: W, height: H, background: "#070707", color: "white", fontFamily: "Text", position: "relative" }}>
       <Backdrop w={W} h={H} glow={ORO} glowY={story ? 0.32 : 0.36} />
@@ -42,7 +46,7 @@ export async function drawGalaPoster(d: GalaPosterData, format: Format) {
       ) : null}
       <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center", padding: "0 70px" }}>
         {d.rows.map((r, i) => (
-          <div key={r.label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: `${story ? 13 : 6}px 6px`, borderTop: i ? "2px solid rgba(255,255,255,0.13)" : "none" }}>
+          <div key={r.label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: `${story ? (tight ? 8 : 13) : tight ? 3 : 6}px 6px`, borderTop: i ? "2px solid rgba(255,255,255,0.13)" : "none" }}>
             <span style={{ display: "flex", fontSize: story ? 31 : 26, color: "rgba(255,255,255,0.8)" }}>{r.label}</span>
             <span style={{ display: "flex", fontFamily: "Display", fontSize: (r.names.length > 22 ? 0.78 : 1) * (story ? 46 : 38), lineHeight: 1.1, color: ORO_CLARO }}>{fit(r.names, 34)}</span>
           </div>
@@ -55,6 +59,12 @@ export async function drawGalaPoster(d: GalaPosterData, format: Format) {
                 <span style={{ display: "flex", fontFamily: "Display", fontSize: (n.names.length > 24 ? 0.75 : 1) * (story ? 38 : 30), lineHeight: 1.1, color: ORO_CLARO }}>{fit(n.names, 36)}</span>
               </div>
             ))}
+          </div>
+        )}
+        {d.mentions.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: story ? 22 : 10 }}>
+            <span style={{ fontSize: story ? 21 : 17, letterSpacing: 4, color: ORO }}>MENCIONES DE ORO</span>
+            <span style={{ display: "flex", textAlign: "center", fontSize: story ? 24 : 20, lineHeight: 1.25, color: "rgba(255,255,255,0.85)" }}>{fit(d.mentions.join(" · "), 200)}</span>
           </div>
         )}
       </div>

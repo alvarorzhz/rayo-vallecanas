@@ -13,6 +13,8 @@ import {
   type AwardKey, type Edition, type GalaLines, type GalaStage, type GoalRow, type NumberAward, type PeopleRow, type Turnout,
 } from "@/lib/temporada/rayos-oro";
 
+import { mentionsFor, type Mention, type MentionMatch } from "@/lib/temporada/gala-mentions";
+
 type DB = Awaited<ReturnType<typeof createClient>>;
 const BUCKET = "news-press";
 const URL_VOTE = "/votaciones/rayos-de-oro";
@@ -102,12 +104,43 @@ export async function fetchGoals(supabase: Pick<DB, "from">, year: number, userI
 // ───────────────────────── La gala ─────────────────────────
 
 type ResultRow = { award: AwardKey; player_id: string; match_id: string | null; nth: number | null; winner: boolean; reason: string | null };
-type ScriptRow = { year: number; lines: Partial<GalaLines>; numbers: NumberAward[]; welcome_url: string | null; welcome_cues: unknown; closing_url: string | null; closing_cues: unknown; tried_at: string };
+type ScriptRow = { year: number; lines: Partial<GalaLines> & { mentions?: Mention[] }; numbers: NumberAward[]; welcome_url: string | null; welcome_cues: unknown; closing_url: string | null; closing_cues: unknown; tried_at: string };
 
 export type Speech = { text: string; audioUrl: string | null; cues: PressCues | null };
 export type Nominee = { key: string; name: string; photo: string | null; number: number | null; entry: RosterEntry | null; winner: boolean; me: boolean; detail: string | null; reason: string | null };
 export type GalaAward = { key: AwardKey; label: string; emoji: string; before: string; after: string; nominees: Nominee[] };
-export type GalaShowData = { year: number; welcome: Speech; closing: Speech; awards: GalaAward[]; numbers: { label: string; emoji: string; names: string; value: string; app: boolean }[] };
+export type MentionCard = Omit<Mention, "player"> & { key: string; name: string; photo: string | null; number: number | null; me: boolean };
+export type GalaShowData = {
+  year: number; welcome: Speech; closing: Speech; awards: GalaAward[]; numbers: { label: string; emoji: string; names: string; value: string; app: boolean }[];
+  /** 5.8.0 · Quien no se lleva premio, con su mención de oro. */
+  mentions: MentionCard[];
+};
+
+/** Los partidos con acta de la temporada (sin amistosos), para sacar el mérito de cada uno. */
+export async function fetchMentionMatches(supabase: Pick<DB, "from">, season: string): Promise<MentionMatch[]> {
+  const res = await supabase.from("matches")
+    .select("id, goals_for, goals_against, rival:rivals!inner(name), match_appearances(player_id, goalkeeper), match_goals(scorer_id, own_goal), match_callups(player_id, reply)")
+    .eq("season", season).eq("status", "played").neq("competition", "friendly").order("match_date");
+  if (logDbError(res, "gala (menciones)")) return [];
+  type Row = { id: string; goals_for: number | null; goals_against: number | null; rival: { name: string };
+    match_appearances: { player_id: string; goalkeeper: boolean }[]; match_goals: { scorer_id: string | null; own_goal: boolean }[]; match_callups: { player_id: string; reply: string }[] };
+  return (res.data as unknown as Row[]).filter((m) => m.match_appearances.length).map((m) => ({
+    id: m.id, gf: m.goals_for ?? 0, ga: m.goals_against ?? 0, rival: m.rival.name,
+    players: m.match_appearances.map((a) => a.player_id), keepers: m.match_appearances.filter((a) => a.goalkeeper).map((a) => a.player_id),
+    scorers: m.match_goals.flatMap((g) => (g.scorer_id && !g.own_goal ? [g.scorer_id] : [])),
+    asked: m.match_callups.map((c) => c.player_id), replied: m.match_callups.filter((c) => c.reply !== "pending").map((c) => c.player_id),
+  }));
+}
+const mentionPlayers = (roster: RosterEntry[]) => roster.filter((r) => r.status !== "left").map((r) => ({ ...r, id: r.player_id }));
+/** Los que no han ganado ni un premio votado ni uno de las cifras. */
+async function readMentions(supabase: Pick<DB, "from">, e: Edition, roster: RosterEntry[], rows: ResultRow[], numbers: NumberAward[]): Promise<Mention[]> {
+  const winners = [...rows.filter((r) => r.winner).map((r) => r.player_id), ...numbers.flatMap((n) => n.players)];
+  return mentionsFor(mentionPlayers(roster), winners, await fetchMentionMatches(supabase, e.season));
+}
+const mentionCard = (m: Mention, r: RosterEntry | undefined, userId: string): MentionCard[] => (r ? [{
+  key: m.player, emoji: m.emoji, label: m.label, fact: m.fact, line: m.line,
+  name: shirtName(r.player), photo: r.player.photo_url ?? null, number: r.number, me: !!r.player.user_id && r.player.user_id === userId,
+}] : []);
 
 /** Los premios de las cifras: los del campo (Plantilla) y los de la app. */
 async function readNumbers(supabase: Pick<DB, "rpc">, year: number, roster: RosterEntry[]): Promise<NumberAward[]> {
@@ -150,6 +183,7 @@ export async function fetchGalaShow(supabase: DB, e: Edition, userId: string): P
   const fb = fallbackLines(e.year, winners);
   const lines: GalaLines = { welcome: script?.lines?.welcome ?? fb.welcome, closing: script?.lines?.closing ?? fb.closing, winners: { ...fb.winners, ...script?.lines?.winners } };
   const numbers = script?.numbers?.length ? script.numbers : await readNumbers(supabase, e.year, roster);
+  const mentions = script?.lines?.mentions ?? await readMentions(supabase, e, roster, rows, numbers);
   const speech = (text: string, url: string | null | undefined, cues: unknown): Speech => {
     const c = url ? readCues(cues, splitSentences(text).length) : null;
     return { text, audioUrl: c ? url! : null, cues: c };
@@ -174,6 +208,7 @@ export async function fetchGalaShow(supabase: DB, e: Edition, userId: string): P
         }),
       }];
     }),
+    mentions: mentions.flatMap((m) => mentionCard(m, byPlayer.get(m.player), userId)),
     numbers: numbers.map((n) => ({ label: n.label, emoji: n.emoji, value: n.value, app: !!n.app, names: numberNames(n, nameOf) })),
   };
 }
@@ -236,7 +271,8 @@ export async function ensureGalaScript(e: Edition): Promise<"ok" | "sin-voz" | "
       const r = await askGemini(buildGalaPrompt(e.year, winners, { golazo: g?.assist ? `a pase de ${g.assist}` : null, numbers: numbers.map((n) => `${n.label}: ${numberNames(n, nameOf)}, ${n.value}`) }), { maxTokens: 3000 });
       lines = (r.text ? parseGalaLines(r.text, fb) : null) ?? fb;
     }
-    must(await admin.from("gala_scripts").update({ lines, numbers }).eq("year", e.year), "guardar el guion de la gala");
+    const mentions = await readMentions(db, e, roster, rows, numbers);
+    must(await admin.from("gala_scripts").update({ lines: { ...lines, mentions }, numbers }).eq("year", e.year), "guardar el guion de la gala");
     row = await read();
   }
   if (!row || !geminiConfigured()) return "sin-voz";

@@ -439,7 +439,16 @@ describe("superadministrador · mantenimiento y altas", () => {
     const gala = s.page.locator("#rv-gala");
     await gala.waitFor();
     // Telón, bienvenida, siete sobres (cerrado y abierto), cifras, app, discurso y palmarés
-    for (let i = 0; i < 30 && !(await gala.getByRole("button", { name: "Salir" }).isVisible()); i++) await s.page.keyboard.press("ArrowRight");
+    // … y las menciones de oro, si los ganadores al azar dejan a alguien sin premio
+    let after = null;
+    for (let i = 0; i < 40 && !(await gala.getByRole("button", { name: "Salir" }).isVisible()); i++) {
+      await s.page.keyboard.press("ArrowRight");
+      if (after === null && await gala.getByRole("heading", { name: "Menciones de oro" }).isVisible()) after = await gala.locator("li").count();
+    }
+    if (after !== null) {
+      assert.ok(after > 0, "la pantalla de menciones está vacía");
+      assert.ok(await gala.getByText("🎖️ Menciones de oro").isVisible(), "el palmarés no trae las menciones");
+    }
     assert.ok(await gala.getByText("El que más participa en la app").isVisible(), "el palmarés no trae los premios de la app");
     assert.equal(await gala.getByRole("button", { name: /Compartir/ }).count(), 0, "en el ensayo no se comparte");
     await gala.getByRole("button", { name: "Salir" }).click();

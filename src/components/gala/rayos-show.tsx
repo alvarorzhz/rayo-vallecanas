@@ -12,7 +12,9 @@ import { useSpeech } from "@/components/gala/use-speech";
 import { PRESIDENT, splitSentences } from "@/lib/noticias/president";
 import type { GalaAward, GalaShowData, Nominee } from "@/lib/temporada/rayos-oro-server";
 
-type Step = { kind: "curtain" | "welcome" | "numbers" | "app" | "closing" | "palmares" } | { kind: "sealed" | "open"; award: number };
+type Step = { kind: "curtain" | "welcome" | "numbers" | "app" | "closing" | "palmares" } | { kind: "sealed" | "open"; award: number } | { kind: "mentions"; from: number };
+/** Menciones de oro por pantalla: con más no caben en un móvil pequeño. */
+const PER_PAGE = 3;
 
 /** Lo que dice Don Rayo, con su cara y, mientras habla, las barras de la voz. */
 function DonSays({ children, title = PRESIDENT, talking = false, className = "" }: { children: React.ReactNode; title?: string; talking?: boolean; className?: string }) {
@@ -41,7 +43,7 @@ function SpeechBox({ text, line, talking, title }: { text: string; line: number;
 }
 
 /** Mini cromo de la gala: dorsal, foto y nombre (en pequeño, las cifras del cromo de verdad no se leen). */
-function MiniCard({ n, big = false }: { n: Nominee; big?: boolean }) {
+function MiniCard({ n, big = false }: { n: Pick<Nominee, "name" | "photo" | "number">; big?: boolean }) {
   return (
     <div className="siempre-claro relative flex w-full flex-col items-center justify-end gap-2 rounded-xl bg-[linear-gradient(160deg,#fbeaa6_0%,#e3c255_40%,#b8901f_100%)] px-1 pb-2.5 text-negro shadow-[0_8px_18px_rgba(0,0,0,0.55)] ring-2 ring-negro" style={{ aspectRatio: "0.74" }}>
       {n.number != null && <span className={`sport absolute left-2 top-1 font-black leading-none ${big ? "text-3xl" : "text-xl"}`}>{n.number}</span>}
@@ -157,9 +159,33 @@ function Numbers({ g, app }: { g: GalaShowData; app: boolean }) {
   );
 }
 
+/** 5.8.0 · Las menciones de oro, de tres en tres: cada jugador sin premio, con su mérito y lo que le dice Don Rayo. */
+function Mentions({ g, from }: { g: GalaShowData; from: number }) {
+  return (
+    <div className="ro-page gap-3">
+      <div className="text-center">
+        <p className="fc-kicker text-xs font-bold uppercase tracking-[0.3em] text-dorado">Hoy no se va nadie de vacío</p>
+        <h2 id="ro-title" className="ro-gold sport text-4xl font-black uppercase italic leading-none">Menciones de oro</h2>
+      </div>
+      <ul className="w-full space-y-2.5">
+        {g.mentions.slice(from, from + PER_PAGE).map((m, i) => (
+          <li key={m.key} className={`cap-pick flex items-center gap-3 rounded-2xl bg-black/50 p-2.5 ${m.me ? "ring-2 ring-dorado" : "ring-1 ring-dorado/40"}`} style={{ animationDelay: `${0.2 + i * 0.35}s` }}>
+            <span className="w-[5.4rem] shrink-0"><MiniCard n={m} /></span>
+            <span className="min-w-0 flex-1 text-left">
+              <b className="sport block text-xl leading-none text-dorado">{m.emoji} {m.label}</b>
+              <span className="mt-1 block text-[13px] font-semibold leading-tight text-white/90">{m.fact}{m.me ? " · ¡Eres tú!" : ""}</span>
+              <span className="mt-1 block text-sm italic leading-snug text-[#f3e2a8]">«{m.line}»</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * 5.4.0 · La gala Rayos de Oro: telón, Don Rayo, un sobre por premio, los premios de las cifras, el Rayo de Oro,
- * el discurso y el palmarés. En el modo ensayo (5.7.0) se abre encima, con su cartel y sin compartir. Se avanza tocando (o con las flechas); a la izquierda se vuelve atrás.
+ * las menciones, el discurso y el palmarés. En el modo ensayo (5.7.0) se abre encima, con su cartel y sin compartir. Se avanza tocando (o con las flechas); a la izquierda se vuelve atrás.
  */
 export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: GalaShowData; closeHref?: string; onClose?: () => void; rehearsal?: boolean }) {
   const router = useRouter();
@@ -175,6 +201,8 @@ export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: Gal
       out.push({ kind: "sealed", award: i }, { kind: "open", award: i });
     });
     if (!g.awards.some((a) => a.key === "rayo_oro")) out.push(...counted);
+    // Después del gordo: antes, quien faltara en las menciones sería el Rayo de Oro
+    for (let from = 0; from < g.mentions.length; from += PER_PAGE) out.push({ kind: "mentions", from });
     out.push({ kind: "closing" }, { kind: "palmares" });
     return out;
   }, [g]);
@@ -256,6 +284,7 @@ export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: Gal
         {s.kind === "sealed" && <Sealed a={award!} n={s.award + 1} total={g.awards.length} />}
         {s.kind === "open" && <Winner a={award!} />}
         {(s.kind === "numbers" || s.kind === "app") && <Numbers g={g} app={s.kind === "app"} />}
+        {s.kind === "mentions" && <Mentions g={g} from={s.from} />}
         {s.kind === "closing" && (
           <div className="ro-page gap-5 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
