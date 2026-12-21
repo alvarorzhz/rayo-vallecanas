@@ -80,7 +80,7 @@ export const NOTICE_CATALOG: NoticeKind[] = [
   { area: "league", title: "🏆 Hay liga nueva en futormes", when: "Al acabar la liga, cuando la app encuentra al Rayo en otra competición (una sola vez por competición).", who: "Quien puede editar Partidos.", how: "auto" },
   { area: "fees", title: "💶 Cuota del Rayo", when: "Con «Recordar a los que deben» en Finanzas → Cuotas (como mucho una vez al día). Dice a cada uno lo que le falta.", who: "Solo los jugadores que deben cuota esta temporada.", how: "manual" },
 
-  { area: "access", title: "🔑 … no puede entrar", when: "Cuando alguien pulsa «Avisar a un gestor» en «¿Has olvidado la contraseña?» (como mucho una vez cada 30 minutos por persona). Al tocarlo se abre su ficha para crearle una contraseña provisional.", who: "Quien puede editar usuarios.", how: "auto" },
+  { area: "access", title: "🔑 … no puede entrar", when: "Cuando alguien pulsa «Avisar a un gestor» en «¿Has olvidado la contraseña?» y escribe su nombre (como mucho una vez cada 30 minutos por persona y 8 avisos por hora entre todos). Al tocarlo se abre su ficha para crearle una contraseña provisional; si no se sabe quién es, se abre Usuarios.", who: "Quien puede editar usuarios.", how: "auto" },
   { area: "backup", title: "⚠️ La copia de seguridad ha fallado", when: "Si falla la copia automática de los lunes.", who: "Los superadministradores.", how: "auto" },
 
   { area: "league", title: "Problema con la liga", when: "Si la importación de la liga falla o se queda a medias (como mucho uno al día por el mismo problema).", who: "Quien puede editar Partidos.", how: "auto" },

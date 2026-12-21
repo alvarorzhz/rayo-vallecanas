@@ -1,8 +1,9 @@
 // Sin iniciar sesión: la entrada, las páginas públicas y las que piden entrar.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PEOPLE, anonymous, withBrowser } from "./helpers.mjs";
+import { BASE, PEOPLE, anonymous, eventually, profileIds, serviceDb, withBrowser } from "./helpers.mjs";
 
+const db = serviceDb();
 withBrowser();
 
 describe("sin iniciar sesión", () => {
@@ -32,6 +33,26 @@ describe("sin iniciar sesión", () => {
     await page.getByText("Email o contraseña incorrectos").waitFor({ timeout: 15_000 });
     assert.equal(new URL(page.url()).pathname, "/login");
     assert.equal(await page.inputValue("#email"), PEOPLE.dani, "se borra el email escrito");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  // 5.5.1 · Quien no se acuerda de su email también puede pedir ayuda, y la pantalla no dice si tiene cuenta
+  test("recuperar acceso: avisa a los gestores solo con el nombre", { skip: !db && "sin Supabase local" }, async () => {
+    // Los topes por hora cuentan los avisos de otras pasadas de esta prueba
+    await db.from("access_log").delete().like("detail", "Pidió ayuda a un gestor%");
+    const { data: last } = await db.from("push_log").select("id").order("id", { ascending: false }).limit(1).maybeSingle();
+    const { [PEOPLE.dani]: dani } = await profileIds(db, [PEOPLE.dani]);
+    const { ctx, page, errors } = await anonymous();
+    await page.goto(`${BASE}/auth/recuperar`, { waitUntil: "networkidle" });
+    const ask = async (name) => {
+      await page.fill("#name", name);
+      await page.getByRole("button", { name: "Avisar a un gestor" }).click();
+      return eventually(async () => (await db.from("push_log").select("title, url").gt("id", last?.id ?? 0).order("id", { ascending: false }).limit(1).maybeSingle()).data, `no sale el aviso de ${name}`);
+    };
+    assert.deepEqual(await ask("dani garcia"), { title: "🔑 Dani García no puede entrar", url: `/admin/usuarios/${dani}` });
+    await page.getByText(/Los gestores ya tienen el aviso|No hemos podido mandar el aviso/).waitFor({ timeout: 15_000 });
+    assert.equal(await page.inputValue("#name"), "dani garcia", "se borra el nombre escrito");
     assert.deepEqual(errors, []);
     await ctx.close();
   });

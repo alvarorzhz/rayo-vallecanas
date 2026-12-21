@@ -70,7 +70,7 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 
 ### Gestión
 Cuatro cajones: **Equipo**, **Avisos**, **Material** y **Control**.
-- **Usuarios**: altas con contraseña provisional, deshabilitar accesos, bajas que borran los datos personales («Antiguo miembro»), y buscador sin tildes. Quien no puede entrar pulsa «Avisar a un gestor» en la pantalla de entrada.
+- **Usuarios**: altas con contraseña provisional, deshabilitar accesos, bajas que borran los datos personales («Antiguo miembro»), y buscador sin tildes. Quien no puede entrar escribe su nombre y pulsa «Avisar a un gestor» en «¿Has olvidado la contraseña?» (no hace falta saber el email).
 - **Perfiles y permisos**: superadministrador, gestor y jugador, más **perfiles a medida** y excepciones por persona (ver, crear, editar, borrar en cada módulo). A un gestor solo lo cambia el superadministrador, y nadie se cambia a sí mismo el perfil.
 - **Impulsor del club**: Alvaro lleva la insignia y nadie (ni él) le puede quitar el superadministrador, el acceso ni darle de baja (`profiles.is_founder`, solo desde el SQL Editor).
 - **Avisos**: mensajes push al equipo, **votaciones** de sí/no o de 2 a 6 opciones (también «en directo», con voto desde el aviso si hay dos opciones) y registro de todo lo enviado.
