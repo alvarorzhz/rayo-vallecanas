@@ -147,7 +147,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                         <span className="shrink-0 tabular-nums"><b>{euros(cents)}</b> <span className="text-negro/65">· {total ? Math.round((cents / total) * 100) : 0}%</span></span>
                       </div>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/10">
-                        <div className={`h-full rounded-full ${k === "income" ? "bg-green-600" : "bg-rojo"}`} style={{ width: `${total ? (cents / total) * 100 : 0}%` }} />
+                        <div className={`h-full rounded-full ${k === "income" ? "bg-green-600" : "rojo-fijo bg-rojo"}`} style={{ width: `${total ? (cents / total) * 100 : 0}%` }} />
                       </div>
                     </li>
                   ))}

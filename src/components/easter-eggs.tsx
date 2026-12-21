@@ -1,16 +1,17 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Volume2, VolumeX, X } from "lucide-react";
 import { NightLoader, Nightcap, useMadrugada } from "@/components/night-clock";
 import { CON_DATOS, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas/fiestas";
 import { fiestaSaludo } from "@/app/(app)/fiesta-actions";
 import { usePlayOnce } from "@/components/fx/play";
+import { createMusic, preloadMusic, type Music } from "@/components/fx/music";
 import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFiesta } from "@/components/fiesta-eggs";
 
 /*
  * Sorpresas escondidas. No salen en Novedades a propósito.
  * - 7 toques seguidos al escudo de la cabecera (uno por jugador de fútbol 7): cruza un rayo,
- *   suena la grada y la app entra un rato en «modo noche de final» (negro y dorado).
+ *   suena la grada y la app entra un rato en «modo noche de final» (negro y dorado), con su música (fx/music.ts).
  * - En los días señalados (lib/fiestas/fiestas.ts) el escudo se viste y sale un saludo al entrar; algunos, con datos
  *   del club (fiesta-actions.ts). Bromas de Inocentes y la rana de Salamanca en fiesta-eggs.tsx.
  * - De madrugada (1:00-5:59) el escudo se pone gorro de dormir y el árbitro te saca amarilla (night-egg.tsx).
@@ -20,6 +21,10 @@ const EVENT = "rv-rayo";
 const FINAL_KEY = "rv-final-hasta";
 const FINAL_MS = 5 * 60 * 1000;
 const TOQUES = 7;
+/** Música de la noche de final: se recuerda en este dispositivo si se silenció. */
+const MUSIC_KEY = "rv-final-musica";
+const MUSIC_VOLUME = 0.7;
+const musicWanted = () => { try { return localStorage.getItem(MUSIC_KEY) !== "off"; } catch { return true; } };
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tourOpen = () => !!document.getElementById("rv-tour");
@@ -45,6 +50,7 @@ export function CrestEgg({ width, height, className = "", win = null }: {
     // A partir del segundo toque seguido ya no se navega: se están contando toques
     if (t.n >= 2) e.preventDefault();
     setTap((x) => x + 1);
+    if (t.n === 4 && musicWanted()) preloadMusic("final").catch(() => {}); // ya va en serio: que la música llegue a tiempo
     if (t.n >= TOQUES) {
       t.n = 0;
       window.dispatchEvent(new Event(EVENT));
@@ -187,9 +193,35 @@ export function EasterEggs() {
   const [bolt, setBolt] = useState(0);
   const [until, setUntil] = useState<number | null>(null);
   const [left, setLeft] = useState(0);
+  const music = useRef<Music | null>(null);
+  const [sound, setSound] = useState(false);
   const fiesta = useFiesta();
   const [greet, setGreet] = useState<(Texto & { f: Fiesta; number?: string | null }) | null>(null);
   const [joke, setJoke] = useState(false);
+
+  function startMusic() {
+    music.current ??= createMusic("final", { volume: MUSIC_VOLUME, fadeIn: 2.5 });
+    music.current.start();
+    music.current.fade(MUSIC_VOLUME, 2.5); // por si ya estaba apagándose
+    setSound(true);
+  }
+  function stopMusic(seconds?: number) {
+    music.current?.stop(seconds);
+    setSound(false);
+  }
+  function toggleMusic() {
+    try { localStorage.setItem(MUSIC_KEY, sound ? "off" : "on"); } catch {}
+    if (sound) stopMusic();
+    else startMusic();
+  }
+  useEffect(() => () => music.current?.stop(0.2), []);
+  // Tras recargar, el móvil no deja sonar nada hasta el primer toque
+  useEffect(() => {
+    if (!until || sound || !musicWanted()) return;
+    const first = (e: MouseEvent) => { if (!(e.target as Element | null)?.closest?.("#rv-final-aviso")) startMusic(); };
+    document.addEventListener("click", first, { once: true, capture: true });
+    return () => document.removeEventListener("click", first, true);
+  }, [until, sound]);
 
   // Modo final guardado en esta pestaña (sobrevive a recargar)
   useEffect(() => {
@@ -208,6 +240,7 @@ export function EasterEggs() {
         sessionStorage.setItem(FINAL_KEY, String(u));
       } catch {}
       playCrowd();
+      if (musicWanted()) startMusic(); // seguimos dentro del séptimo toque: el móvil deja sonar
       try {
         navigator.vibrate?.([40, 60, 40, 60, 120]);
       } catch {}
@@ -230,13 +263,21 @@ export function EasterEggs() {
     const html = document.documentElement;
     if (!until) {
       html.classList.remove("rv-final");
+      stopMusic();
       return;
     }
     html.classList.add("rv-final");
+    let level = MUSIC_VOLUME;
     const tick = () => {
       const l = until - Date.now();
-      if (l <= 0) stopFinal();
-      else setLeft(l);
+      if (l <= 0) return stopFinal();
+      setLeft(l);
+      // Los últimos segundos se va apagando; y en una gala, manda la gala
+      if (l < 4000) music.current?.fade(0, l / 1000);
+      else {
+        const v = document.getElementById("rv-gala") ? 0 : MUSIC_VOLUME;
+        if (v !== level) music.current?.fade((level = v), 1);
+      }
     };
     tick();
     const t = setInterval(tick, 1000);
@@ -334,10 +375,13 @@ export function EasterEggs() {
       {until && (
         <>
           <div aria-hidden className="egg-final-bg pointer-events-none fixed inset-0 -z-10" />
-          <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] right-3 z-40 flex items-center gap-2 rounded-full bg-negro py-1.5 pl-3 pr-1.5 text-xs font-bold text-dorado shadow-xl ring-1 ring-dorado/60 lg:bottom-4">
+          <div id="rv-final-aviso" role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] right-3 z-40 flex items-center gap-2 rounded-full bg-negro py-1 pl-3 pr-1 text-xs font-bold text-dorado shadow-xl ring-1 ring-dorado/60 lg:bottom-4">
             <span aria-hidden>🏆</span>
             <span className="sport tracking-wide">Noche de final · {mm}:{ss}</span>
-            <button onClick={stopFinal} aria-label="Salir del modo noche de final" className="rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white"><X size={14} /></button>
+            <span className="flex">
+              <button type="button" onClick={toggleMusic} aria-label={sound ? "Silenciar la música" : "Poner la música"} className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white">{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
+              <button type="button" onClick={stopFinal} aria-label="Salir del modo noche de final" className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white"><X size={16} /></button>
+            </span>
           </div>
         </>
       )}

@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.9.1",
+    date: "2026-12-21",
+    title: "Retoques de color",
+    quiet: true,
+    changes: [
+      "Pequeños arreglos para que todo se lea bien.",
+    ],
+  },
+  {
     version: "5.9.0",
     date: "2026-12-21",
     title: "Un regalo en el vestuario",

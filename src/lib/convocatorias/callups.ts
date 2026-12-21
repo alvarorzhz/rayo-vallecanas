@@ -25,7 +25,7 @@ export type CallupRow = Callup & {
 export const REPLIES: { key: Exclude<Reply, "pending">; label: string; emoji: string; tone: string; on: string }[] = [
   { key: "yes", label: "Voy", emoji: "✅", tone: "bg-green-100 text-green-800", on: "bg-green-700 text-white ring-green-700" },
   { key: "maybe", label: "Duda", emoji: "🤔", tone: "bg-amber-100 text-amber-800", on: "bg-amber-500 text-negro ring-amber-600" },
-  { key: "no", label: "No voy", emoji: "❌", tone: "bg-rojo/10 text-rojo", on: "bg-rojo text-white ring-rojo" },
+  { key: "no", label: "No voy", emoji: "❌", tone: "bg-rojo/10 text-rojo", on: "rojo-fijo bg-rojo text-white ring-rojo" },
 ];
 export const REPLY_LABEL: Record<Reply, string> = { pending: "Sin responder", yes: "Va", maybe: "Duda", no: "No va" };
 export const REPLY_TONE: Record<Reply, string> = {

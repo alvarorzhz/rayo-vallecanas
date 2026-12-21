@@ -16,13 +16,13 @@ export function CardCycle({ d, isMe }: { d: Discipline; isMe: boolean }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-negro/65">
           Ciclo de amarillas · liga
-          {d.status === "banned" && <span className="rounded bg-rojo px-1.5 py-0.5 text-white">Sanción</span>}
+          {d.status === "banned" && <span className="rounded rojo-fijo bg-rojo px-1.5 py-0.5 text-white">Sanción</span>}
           {d.status === "warn" && <span className="rounded bg-amber-400 px-1.5 py-0.5 text-negro">A una</span>}
         </p>
         <div className="flex items-center gap-1" aria-hidden>
           {Array.from({ length: CYCLE }, (_, i) => (
             <span key={i} style={{ animationDelay: `${i * 90}ms` }}
-              className={`anim-card-show inline-block h-5 w-3.5 rounded-[3px] shadow-sm ${i < lit ? (d.status === "banned" ? "bg-rojo" : "bg-amber-400") : "bg-black/[0.08]"}`} />
+              className={`anim-card-show inline-block h-5 w-3.5 rounded-[3px] shadow-sm ${i < lit ? (d.status === "banned" ? "rojo-fijo bg-rojo" : "bg-amber-400") : "bg-black/[0.08]"}`} />
           ))}
           <span className="sport ml-1.5 text-lg font-black tabular-nums leading-none">{lit}/{CYCLE}</span>
         </div>

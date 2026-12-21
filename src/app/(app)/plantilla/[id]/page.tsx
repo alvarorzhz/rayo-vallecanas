@@ -250,7 +250,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       </section>
 
       {susp.active && (
-        <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl bg-rojo p-4 text-white shadow-lg">
+        <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl rojo-fijo bg-rojo p-4 text-white shadow-lg">
           <span aria-hidden className="text-2xl leading-none">⛔</span>
           <div className="min-w-0">
             <p className="sport text-xl font-black leading-tight">
@@ -283,7 +283,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           </div>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-semibold ring-1 ring-black/5"><span className="anim-card-show inline-block h-3.5 w-2.5 rounded-sm bg-amber-400" /> {member.yellows} {member.yellows === 1 ? "amarilla" : "amarillas"}</span>
-            <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-semibold ring-1 ring-black/5"><span className="anim-card-show inline-block h-3.5 w-2.5 rounded-sm bg-rojo" style={{ animationDelay: "150ms" }} /> {member.reds} {member.reds === 1 ? "roja" : "rojas"}</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-semibold ring-1 ring-black/5"><span className="anim-card-show inline-block h-3.5 w-2.5 rounded-sm rojo-fijo bg-rojo" style={{ animationDelay: "150ms" }} /> {member.reds} {member.reds === 1 ? "roja" : "rojas"}</span>
             {line !== "GK" && member.apps > 0 && <span className="rounded-full bg-white px-3 py-1 font-semibold ring-1 ring-black/5">{member.goals + member.assists} goles + asistencias</span>}
           </div>
           {cycle && <CardCycle d={cycle} isMe={isMe} />}
@@ -529,7 +529,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           {/* Situación (4.38.1): sanciones, baja y eliminar ficha en un solo apartado */}
           {((isManager && member) || canSuspend || susp.all.length > 0 || s.can("squad", "delete")) && (
             <FoldCard title={<>Situación{member ? ` en ${member.season}` : ""}</>}
-              meta={susp.active && <span className="badge bg-rojo text-white">⛔ Sancionado</span>}>
+              meta={susp.active && <span className="badge rojo-fijo bg-rojo text-white">⛔ Sancionado</span>}>
               <div className="space-y-5">
                 {(canSuspend || susp.all.length > 0) && (
                   <div>

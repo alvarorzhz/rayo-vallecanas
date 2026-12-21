@@ -14,7 +14,7 @@ function ResultBar({ p, dark = false }: { p: Poll; dark?: boolean }) {
     <div className="space-y-1.5">
       <div className={`flex h-3 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-gris"}`} role="img" aria-label={`Sí ${r.yesPct} %, no ${r.noPct} %`}>
         {r.votes > 0 && <span className="bg-emerald-500 transition-all" style={{ width: `${r.yesPct}%` }} />}
-        {r.votes > 0 && <span className="bg-rojo transition-all" style={{ width: `${r.noPct}%` }} />}
+        {r.votes > 0 && <span className="rojo-fijo bg-rojo transition-all" style={{ width: `${r.noPct}%` }} />}
       </div>
       <div className={`flex justify-between text-sm font-bold ${dark ? "text-white" : ""}`}>
         <span>✅ Sí · {p.yes} <span className="font-normal opacity-70">({r.yesPct} %)</span></span>

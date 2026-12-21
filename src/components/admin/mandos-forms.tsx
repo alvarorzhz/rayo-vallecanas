@@ -74,7 +74,7 @@ export function BannerForm({ text, tone, until, expired }: { text: string; tone:
       <fieldset className="flex flex-wrap gap-2">
         <legend className="label">Tipo</legend>
         {([["info", "Información"], ["urgent", "Urgente"]] as const).map(([v, l]) => (
-          <label key={v} className={`cursor-pointer rounded-xl px-3 py-1.5 text-sm font-bold ring-1 ${t === v ? (v === "urgent" ? "bg-rojo text-white ring-rojo" : "bg-dorado/30 ring-dorado") : "bg-white ring-black/10"}`}>
+          <label key={v} className={`cursor-pointer rounded-xl px-3 py-1.5 text-sm font-bold ring-1 ${t === v ? (v === "urgent" ? "rojo-fijo bg-rojo text-white ring-rojo" : "bg-dorado/30 ring-dorado") : "bg-white ring-black/10"}`}>
             <input type="radio" name="tone" value={v} checked={t === v} onChange={() => setT(v)} className="sr-only" /> {l}
           </label>
         ))}
@@ -84,7 +84,7 @@ export function BannerForm({ text, tone, until, expired }: { text: string; tone:
         <input id="b-until" name="until" type="datetime-local" defaultValue={until} className="input" />
       </div>
       {draft.trim() && (
-        <div aria-hidden className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${t === "urgent" ? "bg-rojo text-white" : "bg-dorado/25 ring-1 ring-dorado/40"}`}>
+        <div aria-hidden className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${t === "urgent" ? "rojo-fijo bg-rojo text-white" : "bg-dorado/25 ring-1 ring-dorado/40"}`}>
           {t === "urgent" ? <TriangleAlert size={16} className="mt-0.5 shrink-0" /> : <Megaphone size={16} className="mt-0.5 shrink-0 text-rojo" />}
           <span className="min-w-0 break-words">{draft.replace(/\s+/g, " ").trim()}</span>
         </div>

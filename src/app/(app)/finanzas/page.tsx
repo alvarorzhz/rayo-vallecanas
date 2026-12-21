@@ -134,7 +134,7 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
                       <li key={name}>
                         <div className="flex justify-between gap-2"><span className="truncate">{name}</span><b className="tabular-nums">{euros(cents)}</b></div>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/10">
-                          <div className={`anim-fill h-full rounded-full ${k === "income" ? "bg-green-600" : "bg-rojo"}`} style={{ width: `${total ? Math.round((cents / total) * 100) : 0}%` }} />
+                          <div className={`anim-fill h-full rounded-full ${k === "income" ? "bg-green-600" : "rojo-fijo bg-rojo"}`} style={{ width: `${total ? Math.round((cents / total) * 100) : 0}%` }} />
                         </div>
                       </li>
                     );

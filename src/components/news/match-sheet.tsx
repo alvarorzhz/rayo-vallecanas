@@ -24,7 +24,7 @@ export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(213,175,50,0.2),transparent_70%)]" />
         <p className="relative flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
           <span>{f.competition}{f.round ? ` · ${f.round}` : ""}</span>
-          {result && <span className={`rounded px-1.5 py-0.5 text-[11px] ${win ? "bg-dorado text-negro" : draw ? "bg-white/15 text-white" : "bg-rojo text-white"}`}>{result}</span>}
+          {result && <span className={`rounded px-1.5 py-0.5 text-[11px] ${win ? "bg-dorado text-negro" : draw ? "bg-white/15 text-white" : "rojo-fijo bg-rojo text-white"}`}>{result}</span>}
         </p>
         <div className="relative mt-3 flex items-center justify-center gap-3">
           <div className="flex w-16 flex-col items-center gap-1"><Crest {...lh} size={44} /><span className="sport text-[11px] font-bold tracking-widest text-white/75">{"us" in lh ? CLUB_SHORT : rivalShort(m.rival)}</span></div>
@@ -66,7 +66,7 @@ export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?
         {(yellows.length > 0 || reds.length > 0) && (
           <p className="flex flex-wrap gap-x-3 gap-y-1">
             {yellows.map((c) => <span key={c.name}><span aria-label="amarilla" className="mr-1 inline-block h-3 w-2 rounded-[1px] bg-yellow-400 align-[-1px]" />{c.name}{c.yellows > 1 ? " (2)" : ""}</span>)}
-            {reds.map((c) => <span key={c.name}><span aria-label="roja" className="mr-1 inline-block h-3 w-2 rounded-[1px] bg-rojo align-[-1px]" />{c.name}</span>)}
+            {reds.map((c) => <span key={c.name}><span aria-label="roja" className="mr-1 inline-block h-3 w-2 rounded-[1px] rojo-fijo bg-rojo align-[-1px]" />{c.name}</span>)}
           </p>
         )}
         {f.usRank && (

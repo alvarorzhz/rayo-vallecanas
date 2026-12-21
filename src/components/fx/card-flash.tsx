@@ -14,7 +14,7 @@ export function CardFlash({ info, onDone }: { info: CardFlashInfo; onDone: () =>
     <div role="status" aria-live="polite" className="card-flash fixed inset-x-0 bottom-0 z-[85] flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-10"
       onClick={onDone} onAnimationEnd={(e) => { if (e.animationName === "cf-out") onDone(); }}>
       <div className="flex items-center gap-3 rounded-2xl bg-negro py-3 pl-3 pr-4 text-white shadow-2xl ring-1 ring-white/10">
-        <span aria-hidden className={`card-flash-card block h-16 w-11 shrink-0 rounded-md shadow-lg ${red ? "bg-rojo" : "bg-amber-400"}`} />
+        <span aria-hidden className={`card-flash-card block h-16 w-11 shrink-0 rounded-md shadow-lg ${red ? "rojo-fijo bg-rojo" : "bg-amber-400"}`} />
         <div className="min-w-0">
           <p className="sport text-xl font-black uppercase leading-none">{red ? "Roja" : "Amarilla"}</p>
           <p className="mt-1 flex items-center gap-1.5 font-bold"><Jersey number={info.number} goalkeeper={info.gk} size={22} /> <span className="truncate">{info.name}</span></p>

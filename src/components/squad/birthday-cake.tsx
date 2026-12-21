@@ -1,4 +1,5 @@
 "use client";
+import { voiceOver } from "@/components/fx/music";
 import { useEffect, useState } from "react";
 import { Confetti } from "@/components/matches/matchday-fx";
 
@@ -131,6 +132,7 @@ function stadiumSong() {
     cg.gain.exponentialRampToValueAtTime(0.0001, t0 + secs);
     src.connect(band).connect(cg).connect(ctx.destination);
     src.start(t0);
-    setTimeout(() => { void ctx.close().catch(() => {}); }, (secs + 1) * 1000);
+    voiceOver("cumple", true); // la música de fondo, si la hay, se calla
+    setTimeout(() => { voiceOver("cumple", false); void ctx.close().catch(() => {}); }, (secs + 1) * 1000);
   } catch { /* sin sonido */ }
 }

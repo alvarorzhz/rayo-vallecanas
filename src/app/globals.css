@@ -539,12 +539,19 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 @keyframes egg-spark { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateX(0); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(min(42vw, 220px)) scale(0.4); } }
 html.egg-shake body { animation: md-shake 0.4s ease-in-out; }
 
-/* Modo noche de final: el rojo pasa a dorado y el fondo brilla */
+/* Modo noche de final: el rojo de la marca pasa a dorado y el fondo brilla.
+   5.9.1 · Dorado algo más oscuro (el blanco encima se lee, 4,7:1) y cada tema con su fondo: crema de día, negro de noche.
+   El rojo que SIGNIFICA algo (derrota, gastos, tarjeta roja, «No voy», errores…) sigue rojo: lleva la clase .rojo-fijo */
 html.rv-final {
-  --color-rojo: #A97F12;
-  --color-rojo-oscuro: #8A6609;
+  --color-rojo: #916C0C;
+  --color-rojo-oscuro: #765706;
   --color-gris: #EFE6CB;
 }
+html.rv-final :is(.rojo-fijo, [role="alert"], .bg-rojo\/10.text-rojo, .vendido, .cond-broken) { --color-rojo: #D20D17; --color-rojo-oscuro: #A80A12; }
+/* Los textos en rojo casi siempre dicen algo (se debe, falta, caducado): se quedan rojos, un punto más oscuros sobre la crema */
+html.rv-final:not(.oscuro) .text-rojo { color: #B00B14; }
+html.rv-final .btn-primary { box-shadow: 0 8px 18px -8px rgb(145 108 12 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.22); }
+html.rv-final nav .bg-rojo { box-shadow: 0 6px 18px -4px rgb(213 175 50 / 0.6); }
 .egg-final-bg {
   background:
     radial-gradient(circle at 15% 20%, rgba(213, 175, 50, 0.35) 0 2px, transparent 3px) 0 0 / 90px 90px,
@@ -552,6 +559,13 @@ html.rv-final {
     radial-gradient(ellipse at 50% -10%, rgba(213, 175, 50, 0.45), transparent 60%),
     linear-gradient(180deg, #f6eed6, #e9dcb4);
   animation: egg-glitter 14s linear infinite;
+}
+html.oscuro .egg-final-bg {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(213, 175, 50, 0.3) 0 2px, transparent 3px) 0 0 / 90px 90px,
+    radial-gradient(circle at 70% 60%, rgba(213, 175, 50, 0.22) 0 1.5px, transparent 2.5px) 0 0 / 130px 130px,
+    radial-gradient(ellipse at 50% -10%, rgba(213, 175, 50, 0.32), transparent 60%),
+    linear-gradient(180deg, #15120a, #0a0906);
 }
 @keyframes egg-glitter { to { background-position: 0 180px, 0 -260px, 0 0, 0 0; } }
 

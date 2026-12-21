@@ -32,7 +32,7 @@ export async function PostMatchBoard({ m, report, className = "mb-6", hitos = tr
 
 function JornadaCard({ j }: { j: Jornada }) {
   const Arrow = j.move > 0 ? ArrowUp : j.move < 0 ? ArrowDown : Minus;
-  const tone = j.move > 0 ? "bg-green-600" : j.move < 0 ? "bg-rojo" : "bg-negro/70";
+  const tone = j.move > 0 ? "bg-green-600" : j.move < 0 ? "rojo-fijo bg-rojo" : "bg-negro/70";
   const d = j.pUp ? deltaLabel(j.pUp.delta) : null;
   return (
     <section className="card anim-rise space-y-3" aria-label="La jornada">

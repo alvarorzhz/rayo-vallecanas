@@ -128,7 +128,7 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
                               {/* 4.48.0 · Las tarjetas dicen lo que son, no solo el color (auditoría UX/UI, hallazgo 9) */}
                               <CardSwatch cls="bg-amber-400" /> Amarilla{a.yellows > 1 ? " ×2" : ""}
                             </Toggle>
-                            <Toggle on={a.red} tone="bg-rojo text-white ring-rojo" label="Roja" onClick={() => setApp(p.player_id, { red: !a.red })}><CardSwatch cls="bg-rojo" /> Roja</Toggle>
+                            <Toggle on={a.red} tone="rojo-fijo bg-rojo text-white ring-rojo" label="Roja" onClick={() => setApp(p.player_id, { red: !a.red })}><CardSwatch cls="rojo-fijo bg-rojo" /> Roja</Toggle>
                           </div>
                         )}
                       </li>
