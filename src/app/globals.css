@@ -540,7 +540,7 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 html.egg-shake body { animation: md-shake 0.4s ease-in-out; }
 
 /* Modo noche de final: el rojo de la marca pasa a dorado y el fondo brilla.
-   5.8.1 · Dorado algo más oscuro (el blanco encima se lee, 4,7:1) y cada tema con su fondo: crema de día, negro de noche.
+   5.9.1 · Dorado algo más oscuro (el blanco encima se lee, 4,7:1) y cada tema con su fondo: crema de día, negro de noche.
    El rojo que SIGNIFICA algo (derrota, gastos, tarjeta roja, «No voy», errores…) sigue rojo: lleva la clase .rojo-fijo */
 html.rv-final {
   --color-rojo: #916C0C;

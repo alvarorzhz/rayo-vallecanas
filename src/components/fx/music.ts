@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 5.8.1 · Música de fondo de la app (Web Audio): una pista en bucle sin corte, con fundidos, que se calla sola mientras
+ * 5.9.1 · Música de fondo de la app (Web Audio): una pista en bucle sin corte, con fundidos, que se calla sola mientras
  * habla alguien (locutor, Don Rayo…). Las piezas son originales nuestras y las graba scripts/musica-final.mjs.
  *
  *   const m = createMusic("final");

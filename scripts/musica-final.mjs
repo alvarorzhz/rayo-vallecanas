@@ -1,4 +1,4 @@
-// 5.8.1 · Compone y graba la música de la «noche de final» (public/musica/*.mp3).
+// 5.9.1 · Compone y graba la música de la «noche de final» (public/musica/*.mp3).
 //
 // Es una pieza ORIGINAL del Rayo, con aire de gran final (cuerdas en arpegio, coro y metales). No usa ni copia el himno
 // de la Champions: ni su grabación ni su melodía, que tienen derechos. Los instrumentos son los de FluidR3 GM (licencia MIT).
