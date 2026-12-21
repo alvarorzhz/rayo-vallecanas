@@ -16,7 +16,7 @@ export async function PorraInline({ m }: { m: MatchRow }) {
   const [s, supabase] = await Promise.all([getSession(), createClient()]);
   if (s.off("porra")) return null;
   const board = await fetchPorra(supabase, m, s.user.id);
-  return <PorraBox dark action={savePorra.bind(null, m.id)} mine={board.mine} rival={m.rival} isHome={m.is_home} count={board.count} />;
+  return <PorraBox dark action={savePorra.bind(null, m.id)} mine={board.mine} rival={m.rival} isHome={m.is_home} count={board.count} noTime={!m.kickoff} />;
 }
 
 /** Tarjeta suelta de la porra, para quien no va convocado (Inicio). Solo mientras está abierta. */
@@ -30,7 +30,7 @@ export async function PorraCard({ m, withMatch = false }: { m: MatchRow; withMat
       {withMatch && (
         <p className="text-sm font-bold"><Link href={`/partidos/${m.id}#porra`} className="hover:text-rojo">La porra del {m.is_home ? "Rayo – " + rivalShort(m.rival) : rivalShort(m.rival) + " – Rayo"} →</Link></p>
       )}
-      <PorraBox action={savePorra.bind(null, m.id)} mine={board.mine} rival={m.rival} isHome={m.is_home} count={board.count} />
+      <PorraBox action={savePorra.bind(null, m.id)} mine={board.mine} rival={m.rival} isHome={m.is_home} count={board.count} noTime={!m.kickoff} />
     </section>
   );
 }
@@ -49,7 +49,7 @@ export async function PorraSection({ m, inlineShown }: { m: MatchRow; inlineShow
     return (
       <section className="card space-y-3">
         <h2 className="flex items-center gap-2"><Target size={18} className="text-rojo" /> La porra</h2>
-        <PorraBox action={savePorra.bind(null, m.id)} mine={board.mine} rival={m.rival} isHome={m.is_home} count={board.count} />
+        <PorraBox action={savePorra.bind(null, m.id)} mine={board.mine} rival={m.rival} isHome={m.is_home} count={board.count} noTime={!m.kickoff} />
       </section>
     );
   }

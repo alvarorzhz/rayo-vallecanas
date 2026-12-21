@@ -25,9 +25,11 @@ function Stepper({ value, onChange, label, dark, disabled }: { value: number; on
  * La porra: el resultado que crees que va a salir. Va justo debajo de «Voy / No voy» (o suelta, para quien no
  * va convocado). Se guarda con un toque y se puede cambiar hasta el pitido inicial.
  */
-export function PorraBox({ action, mine, rival, isHome, count, dark = false }: {
+export function PorraBox({ action, mine, rival, isHome, count, dark = false, noTime = false }: {
   action: (gf: number | null, ga: number | null) => Promise<PorraState>;
   mine: Score; rival: Pick<Rival, "name" | "short_name" | "color" | "crest_url">; isHome: boolean; count: number; dark?: boolean;
+  /** 5.6.0 · Partido sin hora: la porra se cierra al empezar el día, no al pitido (porraClosesAt). */
+  noTime?: boolean;
 }) {
   const [gf, setGf] = useState(mine?.goals_for ?? 0);
   const [ga, setGa] = useState(mine?.goals_against ?? 0);
@@ -46,7 +48,7 @@ export function PorraBox({ action, mine, rival, isHome, count, dark = false }: {
     <div id="porra" className={`scroll-mt-24 rounded-2xl p-3 ${dark ? "bg-white/5 ring-1 ring-white/10" : "bg-gris/70"}`}>
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <p className={`sport text-sm font-black uppercase tracking-widest ${dark ? "text-dorado" : "text-rojo"}`}>🎯 Tu porra</p>
-        <p className={`text-xs ${muted}`}>{saved ? "Puedes cambiarla hasta el pitido" : others ? `${others} ya ${others === 1 ? "ha jugado" : "han jugado"}` : "¡Sé el primero!"}</p>
+        <p className={`text-xs ${muted}`}>{saved ? noTime ? "Puedes cambiarla hasta la víspera" : "Puedes cambiarla hasta el pitido" : others ? `${others} ya ${others === 1 ? "ha jugado" : "han jugado"}` : "¡Sé el primero!"}</p>
       </div>
       <div className="flex items-center justify-between gap-1">
         {[left, right].map((t, i) => (
