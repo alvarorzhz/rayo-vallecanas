@@ -15,6 +15,8 @@
     { "path": "/api/cron/mvp-recordatorio?turno=verano", "schedule": "0 21 * * *" },
     { "path": "/api/cron/mvp-recordatorio?turno=invierno", "schedule": "0 22 * * *" },
     { "path": "/api/cron/capsula", "schedule": "40 23 * * *" },
+    { "path": "/api/cron/gala?turno=manana", "schedule": "15 8 * * *" },
+    { "path": "/api/cron/gala?turno=gala", "schedule": "0 12 * * *" },
     { "path": "/api/cron/copia", "schedule": "0 3 * * 1" }
   ]
 }

@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.4.0",
+    date: "2026-12-21",
+    title: "Gala Rayos de Oro 2026",
+    changes: [
+      "¡Llegan los Rayos de Oro! Vota los siete premios del vestuario: golazo, fallo del año, rey del tercer tiempo, despertador de oro, compañero, revelación y el Rayo de Oro. Tienes hasta el 30 de diciembre a las 23:59 y puedes cambiar tus votos hasta entonces.",
+      "Los votos son secretos y no vale votarse a uno mismo. Si quieres, deja una frase con cada voto: puede leerse en la gala, sin decir quién la escribió.",
+      "El 31 a las 13:00 se abre el telón: Don Rayo presenta, se abren los sobres uno a uno y cierra el año con su discurso. Luego queda el palmarés, con imagen para compartir, y la gala se puede volver a ver.",
+      "También hay premios que no se votan: el máximo goleador, el que más veces ha sido MVP, el que más participa en la app y quién pone de media las mejores y las peores notas a los compañeros (sin decir nunca a quién).",
+      { staff: "El superadministrador revisa las frases en Rayos de Oro (sin ver quién la escribió ni a quién votó) y quita las que no deban salir. En la gala no se dice el número de votos; con empate, premio compartido. Los votos no van en la copia de seguridad, para que sigan siendo secretos." },
+      { staff: "Con SQL: 20261221000440_rayos_de_oro.sql (gala_editions, gala_votes, gala_scripts y sus funciones). Lógica en src/lib/temporada/rayos-oro.ts (con pruebas) y rayos-oro-server.ts. Tarea /api/cron/gala dos veces al día: avisos, guion de Don Rayo y voz (la IA recibe apodos y cifras, nunca votos ni frases)." },
+    ],
+  },
+  {
     version: "5.3.1",
     date: "2026-12-21",
     title: "Partidos que cambian de día",
