@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byKickoff, form, hhmm, kickoffDate, longDay, mapsLink, matchShareText, monthLabel, outcomeOf, record, relativeDay, rivalColor, rivalShort, shortDay, sides, streak, type Match, type MatchRow } from "../partidos/matches.ts";
+import { byKickoff, daysUntil, form, hhmm, kickoffDate, kickoffPending, longDay, mapsLink, matchShareText, monthLabel, outcomeOf, record, relativeDay, rivalColor, rivalShort, shortDay, sides, streak, type Match, type MatchRow } from "../partidos/matches.ts";
 
 const rival = { name: "Racing Puente", short_name: null, color: null };
 let n = 0;
@@ -98,4 +98,15 @@ test("el texto para WhatsApp cambia si el partido ya se ha jugado", () => {
   assert.match(next, /Rayo Vallecañas vs Racing Puente/);
   assert.match(next, /sábado, 14 de noviembre · 18:30/);
   assert.match(next, /📍 La Aldehuela C1/);
+});
+
+test("un partido por jugar sin hora se distingue, y solo cuenta días", () => {
+  const m = (kickoff: string | null, status: Match["status"] = "scheduled", match_date = "2027-01-10") => ({ kickoff, status, match_date });
+  assert.equal(kickoffPending(m(null), "2026-12-21"), true);
+  assert.equal(kickoffPending(m(null), "2027-01-10"), true);
+  assert.equal(kickoffPending(m("11:00:00"), "2026-12-21"), false);
+  assert.equal(kickoffPending(m(null), "2027-01-11"), false);
+  for (const s of ["played", "postponed", "cancelled"] as const) assert.equal(kickoffPending(m(null, s), "2026-12-21"), false);
+  assert.equal(daysUntil("2027-01-10", "2026-12-21"), 20);
+  assert.equal(daysUntil("2027-01-10", "2027-01-10"), 0);
 });

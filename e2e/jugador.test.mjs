@@ -60,6 +60,27 @@ describe("jugador", () => {
   });
 });
 
+// 5.6.0 · Sin hora puesta, la ficha lo dice y no cuenta horas ni segundos hacia un mediodía que nadie ha fijado
+describe("jugador · partido sin hora", () => {
+  const db = serviceDb();
+  test("la ficha dice «Hora por confirmar» y solo cuenta los días; con hora, vuelve la cuenta atrás", { skip: !db && "sin Supabase local" }, async () => {
+    const s = await signIn(PEOPLE.dani);
+    const m = await testMatch(db, { match_date: madridDayPlus(40), kickoff: null, is_home: true, status: "scheduled" });
+    try {
+      const timer = s.page.getByRole("timer");
+      await visit(s, `/partidos/${m.id}`);
+      assert.ok(await s.page.getByText("Hora por confirmar", { exact: true }).first().isVisible(), "la ficha no dice que falta la hora");
+      assert.equal(await timer.count(), 0, "hay una cuenta atrás sin hora puesta");
+      assert.ifError((await db.from("matches").update({ kickoff: "11:00" }).eq("id", m.id)).error);
+      await visit(s, `/partidos/${m.id}`);
+      assert.equal(await timer.count(), 1, "con hora no sale la cuenta atrás");
+    } finally {
+      await db.from("matches").delete().eq("id", m.id);
+      await s.ctx.close();
+    }
+  });
+});
+
 describe("jugador · contesta, vota y puntúa", () => {
   const db = serviceDb();
   const skip = !db && "sin Supabase local";

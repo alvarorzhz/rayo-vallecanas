@@ -86,7 +86,7 @@ export default async function PorraPage({ searchParams }: { searchParams: Promis
         )}
 
         <p className="flex items-start gap-2 text-xs text-negro/65"><Target size={14} className="mt-0.5 shrink-0 text-rojo" />
-          3 puntos por clavar el resultado y 1 por acertar quién gana o el empate. Se cierra al pitido inicial; a igualdad de puntos va antes quien más resultados ha clavado.</p>
+          3 puntos por clavar el resultado y 1 por acertar quién gana o el empate. Se cierra al pitido inicial (si el partido no tiene hora, la víspera a medianoche); a igualdad de puntos va antes quien más resultados ha clavado.</p>
       </div>
     </>
   );
