@@ -2,6 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { shirtName, type Player } from "@/lib/plantilla/squad";
 import type { Match } from "@/lib/partidos/matches";
+import { madridDay } from "@/lib/comun/dates";
 import { byTime, eventText, liveScore, type LiveEvent, type LiveKind } from "@/lib/partidos/live";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
@@ -16,6 +17,8 @@ export type LiveView = {
   events: { id: string; kind: LiveKind; half: 1 | 2 | null; minute: number | null; text: string; who?: LiveScorer | null }[];
   /** 4.20.0 · Nombre corto del rival (para «Gol de …» y el marcador de la pantalla ¡GOOOL!). */
   rival?: string;
+  /** 5.3.1 · Lo apuntado es de otro día y aún no hay pitido inicial: solo lo ve quien lleva el directo. */
+  old?: boolean;
 };
 
 /** 4.20.0 · Quién marca (para la pantalla ¡GOOOL!): nombre de camiseta, dorsal, foto y quién la dio. */
@@ -28,7 +31,7 @@ export async function fetchLiveEvents(supabase: DB, matchId: string): Promise<Li
 
 export async function fetchLiveView(
   supabase: DB,
-  m: Pick<Match, "id" | "status" | "goals_for" | "goals_against" | "live_started_at" | "live_second_at"> & { season?: string; rival?: { name: string; short_name?: string | null } },
+  m: Pick<Match, "id" | "status" | "goals_for" | "goals_against" | "match_date" | "live_started_at" | "live_second_at"> & { season?: string; rival?: { name: string; short_name?: string | null } },
 ): Promise<LiveView> {
   const events = await fetchLiveEvents(supabase, m.id);
   const ids = [...new Set(events.flatMap((e) => [e.player_id, e.assist_id]).filter((x): x is string => !!x))];
@@ -52,6 +55,8 @@ export async function fetchLiveView(
     started: m.live_started_at ?? null,
     second: m.live_second_at ?? null,
     played,
+    // 5.3.1 · Apuntado otro día (el partido se suspendió a medias y se ha movido): no se enseña hasta el nuevo pitido inicial
+    old: !played && !m.live_started_at && events.length > 0 && events.every((e) => madridDay(new Date(e.created_at)) < m.match_date),
     // Ya finalizado, manda el marcador guardado
     gf: played ? m.goals_for ?? score.gf : score.gf,
     ga: played ? m.goals_against ?? score.ga : score.ga,

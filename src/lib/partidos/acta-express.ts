@@ -122,6 +122,20 @@ export function actaPending(
   return !!over && over.getTime() <= now.getTime();
 }
 
+/**
+ * 5.3.1 · Quita a un portero (deja la portería, o no jugó): si queda uno solo, lo encajado es todo suyo.
+ * Con más de uno no se adivina: la pantalla avisa de que la suma no cuadra.
+ */
+export function withoutKeeper(apps: Record<string, DraftApp>, id: string, goalsAgainst: number, didPlay: boolean): Record<string, DraftApp> {
+  const wasKeeper = !!apps[id]?.goalkeeper;
+  const next = { ...apps };
+  if (didPlay) next[id] = { ...next[id], goalkeeper: false, conceded: 0 };
+  else delete next[id];
+  const left = Object.keys(next).filter((k) => next[k].goalkeeper);
+  if (wasKeeper && left.length === 1) next[left[0]] = { ...next[left[0]], conceded: goalsAgainst };
+  return next;
+}
+
 /** Tarjetas con un toque: nada → amarilla → doble amarilla (expulsado) → roja directa → nada. */
 export function nextCard(a: Pick<DraftApp, "yellows" | "red">): Pick<DraftApp, "yellows" | "red"> {
   if (!a.yellows && !a.red) return { yellows: 1, red: false };
