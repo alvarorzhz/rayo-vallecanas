@@ -23,6 +23,17 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.6.0",
+    date: "2026-12-21",
+    title: "Partidos sin hora",
+    changes: [
+      "Cuando un partido todavía no tiene hora, su ficha lo dice bien claro: los días que faltan y «Hora por confirmar». Se acabó la cuenta atrás con segundos hacia una hora que nadie había puesto.",
+      "En el calendario de Partidos, esos partidos llevan la etiqueta «Sin hora», y en Inicio salen igual que en la ficha.",
+      "La porra de un partido sin hora avisa de que puedes cambiarla hasta la víspera.",
+      { staff: "Sin SQL. En cuanto pongáis la hora (o la publique la liga) vuelve la cuenta atrás. La porra ya se cerraba al empezar el día si no había hora; solo cambia el texto. kickoffPending() y daysUntil() en src/lib/partidos/matches.ts; KickoffPending en match-bits.tsx. kickoffDate() sigue dando el mediodía sin hora, solo para cálculos por dentro." },
+    ],
+  },
+  {
     version: "5.5.0",
     date: "2026-12-21",
     title: "El marcador, en tu pantalla bloqueada",

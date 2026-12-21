@@ -9,7 +9,7 @@ import { fetchMvpBoard, fetchRatingBoard } from "@/lib/mvp/mvp-server";
 import { galaFresh } from "@/lib/mvp/mvp";
 import { fetchRosterEntry } from "@/lib/plantilla/squad-queries";
 import {
-  COMPETITION_LABEL, MATCH_STATUS_LABEL, hhmm, longDay, mapsLink, record, todayMadrid,
+  COMPETITION_LABEL, MATCH_STATUS_LABEL, hhmm, kickoffPending, longDay, mapsLink, record, todayMadrid,
   type MatchRow,
 } from "@/lib/partidos/matches";
 import { seasonSlug } from "@/lib/plantilla/squad";
@@ -105,7 +105,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
     <>
       <PageHeader
         title={`${m.is_home ? "Rayo Vallecañas vs" : ""} ${m.rival.name}${m.is_home ? "" : " vs Rayo Vallecañas"}`.trim()}
-        subtitle={<><span className="inline-block first-letter:uppercase">{longDay(m.match_date)}</span>{m.kickoff ? ` · ${hhmm(m.kickoff)}` : ""} · {COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""} · {MATCH_STATUS_LABEL[m.status]}</>}
+        subtitle={<><span className="inline-block first-letter:uppercase">{longDay(m.match_date)}</span>{m.kickoff ? ` · ${hhmm(m.kickoff)}` : kickoffPending(m, today) ? " · Hora por confirmar" : ""} · {COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""} · {MATCH_STATUS_LABEL[m.status]}</>}
         back={{ href: `/partidos?temporada=${seasonSlug(m.season)}`, label: "Partidos" }}
         actions={<>
           {canEdit && <Link href={`/partidos/${m.id}/editar`} className="btn-dark"><Pencil size={18} /> Editar</Link>}

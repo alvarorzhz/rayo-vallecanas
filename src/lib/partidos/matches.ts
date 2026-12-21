@@ -129,7 +129,10 @@ export function sides(m: Pick<Match, "is_home" | "goals_for" | "goals_against">,
 /** "18:30:00" -> "18:30" */
 export const hhmm = (t: string | null | undefined) => (t ? t.slice(0, 5) : null);
 
-/** Fecha y hora del partido como instante (hora de Madrid). */
+/**
+ * Fecha y hora del partido como instante (hora de Madrid). Sin hora puesta devuelve el mediodía, que solo vale para
+ * cálculos por dentro: antes de enseñarla o contar hacia ella, comprueba que `kickoff` existe (ver kickoffPending).
+ */
 export function kickoffDate(m: Pick<Match, "match_date" | "kickoff">): Date {
   const [y, mo, d] = m.match_date.split("-").map(Number);
   const [h, mi] = (m.kickoff ? m.kickoff.slice(0, 5) : "12:00").split(":").map(Number);
@@ -152,7 +155,7 @@ export const monthLabel = (s: string) => monthFmt.format(d(s));
 
 /** "Hoy", "Mañana", "En 5 días"… */
 export function relativeDay(date: string, today = todayMadrid()) {
-  const days = Math.round((d(date).getTime() - d(today).getTime()) / 86400000);
+  const days = daysUntil(date, today);
   if (days === 0) return "Hoy";
   if (days === 1) return "Mañana";
   if (days === -1) return "Ayer";
@@ -160,6 +163,13 @@ export function relativeDay(date: string, today = todayMadrid()) {
   if (days < -1 && days > -7) return `Hace ${-days} días`;
   return null;
 }
+
+/** 5.6.0 · Partido por jugar al que todavía no le han puesto hora. */
+export const kickoffPending = (m: Pick<Match, "status" | "kickoff" | "match_date">, today = todayMadrid()) =>
+  m.status === "scheduled" && !m.kickoff && m.match_date >= today;
+
+/** Días de calendario que faltan (0 = hoy), sin contar horas. */
+export const daysUntil = (date: string, today = todayMadrid()) => Math.round((d(date).getTime() - d(today).getTime()) / 86400000);
 
 /** Enlace de Google Maps: el que se haya pegado o una búsqueda con el nombre del campo. */
 export const mapsLink = (m: Pick<Match, "maps_url" | "venue">) =>
