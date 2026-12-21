@@ -8,6 +8,7 @@ import { Confetti } from "@/components/matches/matchday-fx";
 import { ShareImageButton } from "@/components/matches/share-image";
 import { MiniFace } from "@/components/news/don-rayo";
 import { Palmares } from "@/components/gala/palmares";
+import { createMusic, preloadMusic, type Music } from "@/components/fx/music";
 import { useSpeech } from "@/components/gala/use-speech";
 import { PRESIDENT, splitSentences } from "@/lib/noticias/president";
 import type { GalaAward, GalaShowData, Nominee } from "@/lib/temporada/rayos-oro-server";
@@ -15,6 +16,8 @@ import type { GalaAward, GalaShowData, Nominee } from "@/lib/temporada/rayos-oro
 type Step = { kind: "curtain" | "welcome" | "numbers" | "app" | "closing" | "palmares" } | { kind: "sealed" | "open"; award: number } | { kind: "mentions"; from: number };
 /** Menciones de oro por pantalla: con más no caben en un móvil pequeño. */
 const PER_PAGE = 3;
+/** 5.10.0 · Volumen de la música de fondo (0 a 1): que acompañe, sin tapar. */
+const MUSIC = 0.4;
 
 /** Lo que dice Don Rayo, con su cara y, mientras habla, las barras de la voz. */
 function DonSays({ children, title = PRESIDENT, talking = false, className = "" }: { children: React.ReactNode; title?: string; talking?: boolean; className?: string }) {
@@ -211,13 +214,22 @@ export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: Gal
   const stage = useRef<HTMLDivElement>(null);
   const { play, stop, line, talking } = useSpeech(muted);
   const s = steps[idx];
+  // 5.10.0 · Música suave de fondo. Se calla mientras habla Don Rayo y con el botón de sonido.
+  const music = useRef<Music | null>(null);
+  const quiet = muted || talking;
+  useEffect(() => { music.current?.fade(quiet ? 0 : MUSIC, quiet ? 0.5 : 2); }, [quiet, idx]);
+  useEffect(() => {
+    preloadMusic("suave").catch(() => {}); // si no hay red, la gala sigue sin música
+    return () => { music.current?.stop(1.2); music.current = null; };
+  }, []);
   const last = idx === steps.length - 1;
 
-  // La voz arranca aquí mismo, dentro del toque: el iPhone no deja sonar nada si no
+  // La voz y la música arrancan aquí mismo, dentro del toque: el iPhone no deja sonar nada si no
   const goTo = useCallback((i: number) => {
     const to = Math.max(0, Math.min(steps.length - 1, i));
     if (to === idx) return;
     setIdx(to);
+    if (!music.current) (music.current = createMusic("suave", { volume: MUSIC, duck: false })).start();
     if (steps[to].kind === "welcome") play(g.welcome);
     else if (steps[to].kind === "closing") play(g.closing);
     else stop();
@@ -261,7 +273,7 @@ export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: Gal
       <div className="relative z-30 flex items-center gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.7rem)]" onClick={hold}>
         <button type="button" onClick={() => goTo(idx - 1)} disabled={idx === 0} aria-label="Anterior" className="ro-round disabled:invisible"><ChevronLeft size={20} /></button>
         <span className="flex flex-1 gap-1" aria-hidden>{steps.map((_, i) => <span key={i} className="cap-bar"><i style={{ width: i <= idx ? "100%" : "0%" }} /></span>)}</span>
-        <button type="button" onClick={() => setMuted((m) => !m)} aria-pressed={muted} aria-label={muted ? "Poner la voz" : "Quitar la voz"} className="ro-round">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
+        <button type="button" onClick={() => setMuted((m) => !m)} aria-pressed={muted} aria-label={muted ? "Poner el sonido" : "Quitar el sonido"} className="ro-round">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
         <button type="button" onClick={close} aria-label="Cerrar la gala" className="ro-round"><X size={20} /></button>
       </div>
 
