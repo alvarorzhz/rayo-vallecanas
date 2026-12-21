@@ -19,17 +19,20 @@ const fit = (s: string, max: number) => (s.length > max ? s.slice(0, max - 1).tr
 export async function drawGalaPoster(d: GalaPosterData, format: Format) {
   const { w: W, h: H } = SIZES[format];
   const story = format === "story";
+  // Pueden salir hasta 8 premios de cifras (4 filas): cuantas más filas, más pequeño el cromo, para que nada pise el pie.
+  const lines = Math.ceil(d.numbers.length / 2);
+  const cardW = story ? (lines > 3 ? 270 : lines > 2 ? 330 : 380) : lines > 3 ? 160 : lines > 2 ? 215 : 250;
   const tree = (
     <div style={{ display: "flex", flexDirection: "column", width: W, height: H, background: "#070707", color: "white", fontFamily: "Text", position: "relative" }}>
       <Backdrop w={W} h={H} glow={ORO} glowY={story ? 0.32 : 0.36} />
       <PosterHeader crest={d.crest} competition="GALA" day="Premios de fin de año" story={story} />
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: story ? 56 : 14 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: story ? (lines > 2 ? 30 : 56) : 14 }}>
         <Kicker text="PALMARÉS" />
         <div style={{ display: "flex", fontFamily: "Display", fontSize: story ? 128 : 96, lineHeight: 1, letterSpacing: 3, color: ORO, transform: "skewX(-7deg)", marginTop: 4 }}>RAYOS DE ORO {d.year}</div>
       </div>
       {d.star ? (
-        <div style={{ display: "flex", justifyContent: "center", marginTop: story ? 50 : 20 }}>
-          <MvpCard mvp={d.star} crest={d.crest} w={story ? 380 : d.numbers.length > 4 ? 215 : 250} label="RAYO DE ORO" />
+        <div style={{ display: "flex", justifyContent: "center", marginTop: story ? (lines > 2 ? 34 : 50) : 20 }}>
+          <MvpCard mvp={d.star} crest={d.crest} w={cardW} label="RAYO DE ORO" />
         </div>
       ) : d.starNames ? (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: story ? 70 : 36, padding: "24px 40px", borderRadius: 26, border: `4px solid ${ORO}`, alignSelf: "center", maxWidth: W - 140, background: "rgba(213,175,50,0.14)" }}>
