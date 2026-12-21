@@ -212,7 +212,9 @@ self.addEventListener("push", (event) => {
     icon: data.icon || "/icons/icon-192.png",
     badge: data.badge || "/icons/badge-96.png",
     tag: data.tag,
-    data: { url: data.url || "/", reply: data.reply || null },
+    // 5.5.0 · Un aviso que sustituye a otro (el marcador, gol a gol) vuelve a sonar; si no, Android lo cambia en silencio
+    renotify: !!(data.tag && data.renotify),
+    data: { url: data.url || "/", reply: data.reply || null, pid: data.pid || null },
   };
   // Botones (Voy / No voy). Donde el sistema no los admite (Safari, iPhone) simplemente no salen
   // y tocar el aviso abre la app como siempre.

@@ -3,7 +3,7 @@
 // y lo que no puede tocar. Cada prueba prepara sus datos con la clave de servicio y los borra al acabar.
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PEOPLE, anonymous, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser } from "./helpers.mjs";
+import { BASE, PEOPLE, anonymous, confirmInApp, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser } from "./helpers.mjs";
 
 withBrowser();
 
@@ -199,6 +199,61 @@ describe("gestor", () => {
     await page.getByRole("button", { name: "Dani: jugó" }).click();
     await page.getByRole("button", { name: /^Paso 4/ }).click();
     assert.ok(await page.getByRole("group", { name: "Goles encajados por Javi" }).getByText("3", { exact: true }).isVisible(), "lo encajado no pasa entero a Javi");
+    noJsErrors(s);
+  });
+
+  test("5.5.0 · avisos con el marcador: gol, descanso (una vez), gol borrado y final", { skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(0), status: "scheduled", competition: "cup", is_home: true });
+    const tag = `partido-${m.id}`;
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id), () => db.from("push_log").delete().eq("tag", tag));
+    const { data: dani } = await db.from("players").select("id").eq("nickname", "Dani").single();
+    await db.from("match_callups").insert({ match_id: m.id, player_id: dani.id, reply: "yes" });
+    // Los avisos salen después de contestar a quien apunta: se espera a que estén en el registro
+    const notices = async (n) => {
+      for (let i = 0; i < 40; i++) {
+        const { data } = await db.from("push_log").select("title, body, people").eq("tag", tag).order("id");
+        if (data.length >= n) return data;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      assert.fail(`no salieron ${n} avisos`);
+    };
+    const page = s.page;
+    await page.goto(`${BASE}/partidos/${m.id}/directo`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Empieza el partido" }).click();
+    await page.getByRole("button", { name: "Gol del Rayo" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /Dani/ }).click();
+    await page.getByRole("button", { name: "Sin asistencia" }).click();
+    let list = await notices(1);
+    assert.match(list[0].title, /^⚽ ¡GOL! Rayo 1-0 /);
+    assert.match(list[0].body, /^Dani · 1ª parte · 1'$/);
+    const { count: team } = await db.from("profiles").select("id", { count: "exact", head: true }).eq("active", true);
+    assert.equal(list[0].people, team - 1, "tiene que llegar a todos menos a quien lleva el acta");
+
+    await page.getByRole("button", { name: "Gol del rival", exact: true }).click();
+    list = await notices(2);
+    assert.match(list[1].title, /^🥅 Rayo 1-1 /);
+
+    await page.getByRole("button", { name: "Descanso", exact: true }).click();
+    assert.match(await confirmInApp(page), /¿Descanso con Rayo 1-1/);
+    list = await notices(3);
+    assert.match(list[2].title, /^⏸️ Descanso: Rayo 1-1 /);
+    assert.equal(list[2].body, "Goles del Rayo: Dani");
+    await page.getByRole("button", { name: "Descanso", exact: true }).waitFor({ state: "detached" });
+    assert.ok(await page.getByText("Descanso", { exact: true }).isVisible(), "el minutero no pone «Descanso»");
+
+    await page.getByRole("button", { name: "Empieza la 2ª parte" }).click();
+    await page.getByText(/2ª parte · 1'/).waitFor();
+    await page.getByRole("button", { name: "Borrar: Gol del rival" }).click();
+    await confirmInApp(page);
+    list = await notices(4);
+    assert.match(list[3].title, /^✏️ Corregido: Rayo 1-0 /);
+
+    await page.getByRole("button", { name: "Final del partido" }).click();
+    await page.getByRole("button", { name: "Terminar" }).click();
+    await page.waitForURL((u) => u.pathname.endsWith("/acta-express"), { timeout: 20_000 });
+    list = await notices(5);
+    assert.match(list[4].title, /^✅ ¡Victoria! 1-0 /);
+    assert.equal(list.length, 5, "ha salido algún aviso de más");
     noJsErrors(s);
   });
 

@@ -46,6 +46,7 @@ export type Match = {
   report_by: string | null;
   // Acta en vivo (v4.12.0)
   live_started_at?: string | null;
+  live_break_at?: string | null; // descanso (v5.5.0)
   live_second_at?: string | null;
   // Vestuario (v5.2.0)
   locker_room?: string | null;

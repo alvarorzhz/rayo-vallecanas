@@ -44,7 +44,7 @@ async function notifyTeam(title: string, body: string, matchId: string, skip: st
   const s = await getSession();
   const admin = createAdminClient();
   const { data } = await admin.from("profiles").select("id").eq("active", true).neq("id", s.user.id);
-  await sendPush((data ?? []).map((p) => p.id as string).filter((id) => !skip.includes(id)), { title, body, url: `/partidos/${matchId}`, tag: `partido-${matchId}` });
+  await sendPush((data ?? []).map((p) => p.id as string).filter((id) => !skip.includes(id)), { title, body, url: `/partidos/${matchId}`, tag: `partido-${matchId}`, renotify: true });
 }
 
 /** 5.3.1 · Otro día: se vacían las respuestas y, si la convocatoria está publicada, se vuelve a preguntar a los convocados. */

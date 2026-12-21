@@ -22,6 +22,19 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.5.0",
+    date: "2026-12-21",
+    title: "El marcador, en tu pantalla bloqueada",
+    changes: [
+      "Si no puedes ir al partido, te enteras igual: con cada gol te llega un aviso con el marcador, quién ha marcado y el minuto. También en el descanso y al final.",
+      "No se te amontonan: en la pantalla bloqueada queda solo el último, con el marcador al día. Hace falta que alguien lleve el acta en vivo y que tengas los avisos activados en Mi perfil.",
+      "En el descanso, Inicio pone «Descanso» en vez de seguir contando minutos.",
+      { staff: "En el acta en vivo hay un botón nuevo, «Descanso»: para el minutero y avisa al equipo. Si borráis un gol apuntado por error, al equipo le llega el marcador corregido. Los avisos solo salen el día del partido, nunca al que lleva el acta." },
+      { staff: "Arreglado de paso: Gestión → Uso no contaba los avisos que se abren (el aviso no guardaba su número). Cuenta desde esta versión." },
+      { staff: "Con SQL: 20261221000450_live_break.sql (columna matches.live_break_at). Textos en src/lib/partidos/live-push.ts, envío en notifyLive() de live-actions.ts; misma etiqueta partido-<id> que el aviso del resultado, con renotify, y sendPush() admite ttl, topic y urgent." },
+    ],
+  },
+  {
     version: "5.4.0",
     date: "2026-12-21",
     title: "Gala Rayos de Oro 2026",

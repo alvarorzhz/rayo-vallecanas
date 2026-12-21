@@ -19,8 +19,8 @@ export type LiveEvent = {
   created_at: string;
 };
 
-/** extra: ya va pasado de lo que dura una parte (se enseña «35'+»). */
-export type LiveClock = { half: 1 | 2; minute: number; extra?: true };
+/** extra: ya va pasado de lo que dura una parte (se enseña «35'+»). rest (5.5.0): en el descanso, con el minutero parado. */
+export type LiveClock = { half: 1 | 2; minute: number; extra?: true; rest?: true };
 
 /** 4.37.1 · Fútbol 7: partes de 25-30 minutos. El minutero se para aquí y enseña «35'+» (con el añadido). */
 export const HALF_MAX = 35;
@@ -38,15 +38,17 @@ export function liveScore(events: Pick<LiveEvent, "kind">[]) {
 }
 
 /** Parte y minuto de juego (desde el pitido de cada parte), o null si aún no ha empezado. */
-export function liveClock(m: { live_started_at?: string | null; live_second_at?: string | null }, now: Date = new Date()): LiveClock | null {
+export function liveClock(m: { live_started_at?: string | null; live_break_at?: string | null; live_second_at?: string | null }, now: Date = new Date()): LiveClock | null {
   const from = m.live_second_at ?? m.live_started_at;
   if (!from) return null;
-  const minute = Math.max(0, Math.floor((now.getTime() - new Date(from).getTime()) / 60_000)) + 1;
-  return { half: m.live_second_at ? 2 : 1, minute: Math.min(minute, HALF_MAX), ...(minute > HALF_MAX ? { extra: true as const } : {}) };
+  const rest = !m.live_second_at && !!m.live_break_at;
+  const to = rest ? new Date(m.live_break_at!) : now;
+  const minute = Math.max(0, Math.floor((to.getTime() - new Date(from).getTime()) / 60_000)) + 1;
+  return { half: m.live_second_at ? 2 : 1, minute: Math.min(minute, HALF_MAX), ...(minute > HALF_MAX ? { extra: true as const } : {}), ...(rest ? { rest: true as const } : {}) };
 }
 
-/** «1ª parte · 13'» o «2ª parte · 35'+». */
-export const clockText = (c: LiveClock) => `${c.half === 2 ? "2ª parte" : "1ª parte"} · ${c.minute}'${c.extra ? "+" : ""}`;
+/** «1ª parte · 13'», «Descanso» o «2ª parte · 35'+». */
+export const clockText = (c: LiveClock) => c.rest ? "Descanso" : `${c.half === 2 ? "2ª parte" : "1ª parte"} · ${c.minute}'${c.extra ? "+" : ""}`;
 
 /**
  * 4.37.1 · Cuándo damos el partido por acabado aunque aún no haya resultado (esperando el acta de futormes

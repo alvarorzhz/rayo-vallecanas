@@ -404,7 +404,7 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
     for (const p of pushes.slice(0, 5)) {
       // 5.3.1 · Otro día: a los convocados se les vuelve a preguntar; al resto, el aviso de siempre
       const asked = p.moved ? await askAgain(admin, { id: p.id, match_date: p.moved }, p.body, opts.notifyExcept) : [];
-      await sendPush(ids.filter((id) => !asked.includes(id)), { title: p.title, body: p.body, url: `/partidos/${p.id}`, tag: `partido-${p.id}` });
+      await sendPush(ids.filter((id) => !asked.includes(id)), { title: p.title, body: p.body, url: `/partidos/${p.id}`, tag: `partido-${p.id}`, renotify: true });
     }
     // 4.66.0 · Quien lleva los partidos recibe, en lugar del aviso del resultado (misma etiqueta: lo sustituye),
     // el del acta express, que ya llega preparada con la convocatoria, el directo y la liga

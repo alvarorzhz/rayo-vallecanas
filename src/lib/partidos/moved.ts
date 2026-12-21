@@ -15,6 +15,6 @@ export function dayMoved(before: { match_date: string }, after: { match_date: st
 /** Lo que se vacía en el partido: el vestuario, el pitido inicial y la marca del recordatorio de la convocatoria. */
 export const MOVED_PATCH = {
   locker_room: null, locker_room_by: null, locker_room_at: null,
-  live_started_at: null, live_second_at: null,
+  live_started_at: null, live_break_at: null, live_second_at: null,
   callup_reminded_at: null,
 } as const;
