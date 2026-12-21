@@ -72,10 +72,10 @@ export function CrestEgg({ width, height, className = "", win = null }: {
   );
 }
 
-function SantaHat({ size }: { size: number }) {
+export function SantaHat({ size, left = "38%" }: { size: number; left?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 40 32" width={size} height={size * 0.8} className="pointer-events-none absolute"
-      style={{ left: "38%", top: -size * 0.42, transform: "rotate(18deg)" }}>
+      style={{ left, top: -size * 0.42, transform: "rotate(18deg)" }}>
       <path d="M4 25 C8 10 18 2 30 4 C34 5 37 9 38 14 L33 15 C32 11 29 9 26 10 C22 12 26 20 29 25 Z" fill="#D20D17" />
       <path d="M26 10 C22 12 26 20 29 25 L33 24 C30 19 28 14 30 11 Z" fill="#A80A12" />
       <rect x="1" y="23" width="31" height="7" rx="3.5" fill="#fff" />
@@ -382,6 +382,11 @@ export function EasterEggs() {
                   )}
                   {s.f === "inocentes" && (
                     <button onClick={() => setJoke(true)} className="mt-3 rounded-lg bg-rojo px-3 py-1.5 text-sm font-bold text-white hover:bg-rojo/90">Leer la noticia</button>
+                  )}
+                  {/* 5.9.0 · En Inicio, el saludo lleva a la felicitación con su cromo */}
+                  {s.f === "navidad" && document.getElementById("felicitacion") && (
+                    <button onClick={() => { document.getElementById("felicitacion")?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" }); setGreet(null); }}
+                      className="mt-3 rounded-lg bg-dorado px-3 py-1.5 text-sm font-bold text-negro hover:bg-dorado/90">🎁 Ver mi felicitación</button>
                   )}
                   {s.f === "gordo" && s.number && <SingButton number={s.number} />}
                 </div>

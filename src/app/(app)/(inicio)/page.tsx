@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { CalmLink as Link } from "@/components/calm-link";
 import { Suspense } from "react";
 import { Award, ShoppingCart, Ticket } from "lucide-react";
@@ -33,6 +34,8 @@ import { HomeFront, HomeLatest } from "@/components/news/home";
 import { competitionShort } from "@/lib/temporada/season-summary-queries";
 import { fetchLiveView } from "@/lib/partidos/live-queries";
 import { birthdays, whenLabel, type BirthdayRow } from "@/lib/plantilla/birthdays";
+import { fraseInicial, frasesNavidad, navidadDe } from "@/lib/fiestas/felicitacion";
+import { Felicitacion } from "@/components/home/felicitacion";
 import { clubYears } from "@/lib/fiestas/anniversary";
 import { ClubAnniversary } from "@/components/fx/club-anniversary";
 import { BirthdayCard, type BirthdayToday } from "@/components/squad/birthday-card";
@@ -61,8 +64,8 @@ import { offSeason } from "@/lib/temporada/off-season";
 import { SeasonLoading } from "@/components/home/season-loading";
 
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string; fiesta?: string }> }) {
+  const { error, fiesta } = await searchParams;
   const s = await getSession();
   const supabase = await createClient();
   // 4.31.0 · Los apartados apagados desde Gestión → Control → Mandos no salen en Inicio
@@ -315,6 +318,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const firstName = s.profile.full_name.split(" ")[0];
   const clubAnni = me && me.status !== "left" ? clubYears(me.player.joined_club_on, today) : null;
+  // 5.9.0 · Navidad: la felicitación con su cromo (24 y 25 de diciembre)
+  const navidad = me && me.status !== "left" ? navidadDe(new Date(), fiesta ?? (await cookies()).get("rv-fiesta")?.value) : null;
+  const frases = me && navidad ? frasesNavidad(lineOf(me.position), navidad) : [];
   const greeting = oracle?.nostradamus ? "¡Hola, Nostradamus! 🔮" : `¡Hola, ${firstName}! ⚡`;
   const recentForm = form(matchday?.recent ?? []);
   const sellNow = campaign && campaign.status === "active" && canSell;
@@ -331,6 +337,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {error === "apagado" && (
         <div className="mb-4 rounded-xl bg-dorado/15 p-3 text-sm font-medium text-negro/80 ring-1 ring-dorado/40">Ese apartado está apagado de momento. Volverá cuando lo encienda un superadministrador.</div>
       )}
+
+      {me && navidad && <Felicitacion entry={me} year={navidad} frases={frases} inicial={fraseInicial(me.player_id, navidad, frases.length)} />}
 
       {/* 5.4.0 · Con el telón abierto, la gala va la primera; mientras se vota, bajo el partido */}
       {rayosFirst && rayosCard}

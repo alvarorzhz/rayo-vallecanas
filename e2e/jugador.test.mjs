@@ -26,6 +26,26 @@ describe("jugador", () => {
 
   for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, () => visit(s, path));
 
+  test("Navidad: cambia la frase de su felicitación y prepara la imagen", async () => {
+    await s.page.goto(BASE + "/?fiesta=navidad", { waitUntil: "networkidle" });
+    const card = s.page.locator("#felicitacion");
+    const frase = card.locator('[aria-live="polite"]');
+    const antes = await frase.innerText();
+    await card.getByRole("button", { name: "Otra frase" }).click();
+    assert.notEqual(await frase.innerText(), antes, "la frase no cambia");
+    await card.getByRole("button", { name: "Ver y compartir" }).click();
+    const img = s.page.getByRole("dialog", { name: "Tu felicitación de Navidad" }).locator("img");
+    await img.waitFor({ state: "visible", timeout: 20_000 });
+    await eventually(async () => (await img.evaluate((el) => el.naturalWidth)) === 1080, "la imagen no se dibuja");
+    noJsErrors(s);
+    // Fuera de esos dos días (y sin forzarla) ni tarjeta ni imagen
+    await s.page.goto(BASE + "/?fiesta=off", { waitUntil: "networkidle" });
+    if (!["12-24", "12-25"].includes(madridDayPlus(0).slice(5))) {
+      assert.equal(await card.count(), 0, "la felicitación sale sin ser Navidad");
+      assert.equal((await s.page.request.get(`${BASE}/api/felicitacion/0`)).status(), 404);
+    }
+  });
+
   test("contesta «Voy» a la convocatoria desde Inicio y queda apuntado", async () => {
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
     const voy = s.page.getByRole("button", { name: /^\W*Voy$/i }).first();
