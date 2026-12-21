@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.7.0",
+    date: "2026-12-21",
+    title: "Votar en la gala, más fácil",
+    changes: [
+      "Rayos de Oro: ahora eliges a los compañeros en cromos con su foto y su dorsal, repartidos por porteros, defensas, centrocampistas y delanteros. A quién llevas elegido y el botón de «Siguiente» están siempre a la vista. Lo que ya habías votado sigue ahí.",
+      "Arriba pone cuántos han votado ya. A quién ha votado cada uno sigue siendo secreto.",
+      { staff: "El superadministrador ve en Rayos de Oro quién ha terminado de votar, quién va a medias y quién no ha empezado, nunca a quién ha votado." },
+      { staff: "Gestión → Control → Ensayo: la gala Rayos de Oro entera, con ganadores al azar y frases y cifras inventadas (no lee los votos). Se puede probar también con la voz de Don Rayo; gasta dos grabaciones del cupo gratis del día y no guarda nada." },
+      { staff: "Sin SQL. La participación se cuenta en el servidor con turnoutOf() (src/lib/temporada/rayos-oro.ts); el ensayo sale de src/lib/temporada/gala-rehearsal.ts." },
+    ],
+  },
+  {
     version: "5.5.0",
     date: "2026-12-21",
     title: "El marcador, en tu pantalla bloqueada",

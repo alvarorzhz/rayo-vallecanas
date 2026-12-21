@@ -1,6 +1,8 @@
 "use server";
 import { getSession } from "@/lib/sistema/session";
 import { sendPush } from "@/lib/push/push";
+import { geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
+import { pressCues, rateOf, speechScript, wavFile, type PressCues } from "@/lib/noticias/president";
 
 export type EnsayoState = { ok?: string; error?: string } | undefined;
 
@@ -19,4 +21,21 @@ export async function rehearsePush(_: EnsayoState, f: FormData): Promise<EnsayoS
   const devices = await sendPush([s.user.id], { title, body, url, tag: "prueba" });
   if (!devices) return { error: "No te ha llegado a ningún móvil: activa los avisos en Mi perfil desde el móvil donde quieras verlo" };
   return { ok: devices === 1 ? "Aviso enviado a tu móvil. A nadie más." : `Aviso enviado a tus ${devices} dispositivos. A nadie más.` };
+}
+
+export type GalaVoice = { ok: true; audio: string; cues: PressCues } | { ok: false; error: string };
+/** 5.7.0 · Ensayo de la gala: pone un texto en la voz de Don Rayo, como hará la tarea del 31, sin guardar nada. */
+export async function rehearseGalaVoice(text: string): Promise<GalaVoice> {
+  const s = await getSession();
+  if (s.realRole !== "superadmin") return { ok: false, error: "solo un superadministrador puede ensayar" };
+  const t = String(text ?? "").trim().slice(0, 900);
+  if (!t) return { ok: false, error: "no hay texto" };
+  if (!geminiConfigured()) return { ok: false, error: "falta la clave de Gemini" };
+  const v = await speakWithGemini(speechScript(t, "gala"), { budgetMs: 100_000 });
+  if (!v.pcm) return { ok: false, error: v.error ?? "sin respuesta" };
+  const rate = rateOf(v.mime);
+  const cues = pressCues(new Int16Array(v.pcm.buffer, v.pcm.byteOffset, Math.floor(v.pcm.byteLength / 2)), rate, t);
+  // Vercel no deja contestar con más de 4,5 MB (en base64 ocupa un tercio más)
+  if (cues.duration < 2 || v.pcm.byteLength > 3_200_000) return { ok: false, error: "la grabación ha salido mal" };
+  return { ok: true, audio: Buffer.from(wavFile(v.pcm, rate)).toString("base64"), cues };
 }

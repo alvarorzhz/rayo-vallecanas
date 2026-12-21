@@ -431,4 +431,21 @@ describe("superadministrador · mantenimiento y altas", () => {
       if (uid) await db.auth.admin.deleteUser(uid);
     }
   });
+
+  test("ensayo de la gala Rayos de Oro: del telón al palmarés, sin guardar nada", { timeout: 90_000 }, async () => {
+    const s = await signIn(PEOPLE.superadmin);
+    await visit(s, "/admin/ensayo");
+    await s.page.getByRole("button", { name: "Ensayar la gala" }).click();
+    const gala = s.page.locator("#rv-gala");
+    await gala.waitFor();
+    // Telón, bienvenida, siete sobres (cerrado y abierto), cifras, app, discurso y palmarés
+    for (let i = 0; i < 30 && !(await gala.getByRole("button", { name: "Salir" }).isVisible()); i++) await s.page.keyboard.press("ArrowRight");
+    assert.ok(await gala.getByText("El que más participa en la app").isVisible(), "el palmarés no trae los premios de la app");
+    assert.equal(await gala.getByRole("button", { name: /Compartir/ }).count(), 0, "en el ensayo no se comparte");
+    await gala.getByRole("button", { name: "Salir" }).click();
+    await gala.waitFor({ state: "detached" });
+    assert.equal(new URL(s.page.url()).pathname, "/admin/ensayo");
+    noJsErrors(s);
+    await s.ctx.close();
+  });
 });

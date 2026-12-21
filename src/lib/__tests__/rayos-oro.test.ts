@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { AWARDS, buildGalaPrompt, fallbackLines, galaStage, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards } from "../temporada/rayos-oro.ts";
+import { rehearsalShow } from "../temporada/gala-rehearsal.ts";
+import type { RosterEntry } from "../plantilla/squad.ts";
+import { AWARDS, buildGalaPrompt, fallbackLines, galaStage, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf } from "../temporada/rayos-oro.ts";
 
 const e = { closes_at: "2026-12-30T23:00:00Z", opens_at: "2026-12-31T12:00:00Z" };
 
@@ -76,4 +78,24 @@ test("premios de la app: con o sin ficha de jugador, compartidos si empatan", ()
     { label: "El que más participa en la app", emoji: "📱", players: ["a"], value: "42 veces", app: true },
     { label: "El que mejores notas pone", emoji: "🥰", players: ["b"], value: "8,3 de media", app: true, others: ["Marta"] },
   ]);
+});
+
+test("participación: terminado, a medias y sin empezar, sin contar a quien ya no está en activo", () => {
+  const votes = [...AWARDS.map(() => ({ user_id: "a" })), { user_id: "b" }, { user_id: "b" }, { user_id: "baja" }];
+  assert.deepEqual(turnoutOf([{ id: "c", full_name: "Zoe" }, { id: "b", full_name: "Berta" }, { id: "a", full_name: "Ana" }, { id: "d", full_name: null }], votes), {
+    total: 4, voters: 2, done: ["Ana"], partial: [{ name: "Berta", n: 2 }], none: ["Sin nombre", "Zoe"],
+  });
+});
+
+test("ensayo de la gala: los siete premios, un empate, finalistas distintos y nada sin plantilla", () => {
+  const roster = ["Ana", "Berta", "Carla", "Dora", "Eva"].map((n, i) => ({ player_id: n, number: i, position: "MC", player: { id: n, first_name: n, last_name: "", nickname: n, photo_url: null, user_id: n } })) as unknown as RosterEntry[];
+  assert.equal(rehearsalShow(2026, roster.slice(0, 2), "Ana"), null);
+  const g = rehearsalShow(2026, roster, "Ana")!;
+  assert.deepEqual(g.awards.map((a) => a.key), AWARDS.map((a) => a.key));
+  for (const a of g.awards) {
+    assert.equal(new Set(a.nominees.map((n) => n.key)).size, 3);
+    assert.equal(a.nominees.filter((n) => n.winner).length, a.key === "revelacion" ? 2 : 1);
+    assert.ok(a.after);
+  }
+  assert.equal(g.numbers.length, 8);
 });

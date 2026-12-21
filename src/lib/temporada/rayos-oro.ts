@@ -196,3 +196,14 @@ export function parseGalaLines(raw: string, fallback: GalaLines): GalaLines | nu
   }
   return { welcome: fallback.welcome, closing, winners };
 }
+
+/** 5.7.0 · Quién ha votado y cuántos premios lleva (nunca a quién). Solo cuenta a los usuarios en activo. */
+export type Turnout = { total: number; voters: number; done: string[]; partial: { name: string; n: number }[]; none: string[] };
+export function turnoutOf(people: { id: string; full_name: string | null }[], votes: { user_id: string }[]): Turnout {
+  const n = new Map<string, number>();
+  for (const v of votes) n.set(v.user_id, (n.get(v.user_id) ?? 0) + 1);
+  const rows = people.map((p) => ({ name: p.full_name?.trim() || "Sin nombre", n: n.get(p.id) ?? 0 })).sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const done = rows.filter((r) => r.n >= AWARDS.length).map((r) => r.name);
+  const partial = rows.filter((r) => r.n > 0 && r.n < AWARDS.length).sort((a, b) => b.n - a.n);
+  return { total: rows.length, voters: done.length + partial.length, done, partial, none: rows.filter((r) => r.n === 0).map((r) => r.name) };
+}

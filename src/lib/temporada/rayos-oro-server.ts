@@ -9,8 +9,8 @@ import { madridNow } from "@/lib/comun/dates";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/noticias/president";
 import {
-  AWARDS, buildGalaPrompt, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards,
-  type AwardKey, type Edition, type GalaLines, type GalaStage, type GoalRow, type NumberAward, type PeopleRow,
+  AWARDS, buildGalaPrompt, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf,
+  type AwardKey, type Edition, type GalaLines, type GalaStage, type GoalRow, type NumberAward, type PeopleRow, type Turnout,
 } from "@/lib/temporada/rayos-oro";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
@@ -38,6 +38,17 @@ export async function fetchMyVotes(supabase: DB, year: number, userId: string): 
 export async function fetchVoters(supabase: DB, year: number): Promise<number> {
   const { data } = await supabase.rpc("gala_voters", { p_year: year });
   return (data as number | null) ?? 0;
+}
+
+/** 5.7.0 · Participación. Con la clave de servicio porque cada uno solo lee sus votos: se pide quién, nunca a quién ni la frase. */
+export async function fetchTurnout(year: number): Promise<Turnout | null> {
+  const admin = createAdminClient();
+  const [people, votes] = await Promise.all([
+    admin.from("profiles").select("id, full_name").eq("active", true),
+    admin.from("gala_votes").select("user_id").eq("year", year).limit(5000),
+  ]);
+  if (logDbError(people, "gala: usuarios") || logDbError(votes, "gala: participación")) return null;
+  return turnoutOf(people.data ?? [], (votes.data ?? []) as { user_id: string }[]);
 }
 
 export type GalaHome = { edition: EditionRow; stage: GalaStage; mine: number; voters: number };
