@@ -23,6 +23,14 @@ export function Palmares({ g }: { g: GalaShowData }) {
           </div>
         ))}
       </dl>
+      {g.mentions.length > 0 && (
+        <div className="mt-2 rounded-2xl bg-black/50 px-3 py-2 ring-1 ring-white/10">
+          <p className="text-xs font-bold uppercase tracking-widest text-dorado">🎖️ Menciones de oro</p>
+          <ul className="mt-1 grid gap-x-3 gap-y-0.5 sm:grid-cols-2">
+            {g.mentions.map((m) => <li key={m.key} className="text-sm leading-tight text-white/85"><b className="text-[#f6dc84]">{m.name}</b> · {m.label}</li>)}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
