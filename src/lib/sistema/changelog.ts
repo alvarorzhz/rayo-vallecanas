@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.10.0",
+    date: "2026-12-22",
+    title: "La gala, con música",
+    changes: [
+      "Rayos de Oro: la gala lleva música de gran final, suave y de fondo. Se calla cuando habla Don Rayo y vuelve cuando termina. El botón de sonido apaga las dos cosas.",
+      { staff: "Ya se puede oír en Gestión → Control → Ensayo. En el iPhone, con el interruptor de silencio puesto la música no suena." },
+      { staff: "Sin SQL. Es la pieza original de la noche de final en su versión suave (createMusic(\"suave\") en src/components/fx/music.ts); solo se descarga al abrir la gala (1 MB)." },
+    ],
+  },
+  {
     version: "5.9.1",
     date: "2026-12-21",
     title: "Retoques de color",

@@ -434,10 +434,23 @@ describe("superadministrador · mantenimiento y altas", () => {
 
   test("ensayo de la gala Rayos de Oro: del telón al palmarés, sin guardar nada", { timeout: 90_000 }, async () => {
     const s = await signIn(PEOPLE.superadmin);
+    // 5.10.0 · Se apunta el volumen de la música para comprobar que suena y que se calla cuando toca
+    await s.page.addInitScript(() => {
+      const make = AudioContext.prototype.createGain;
+      AudioContext.prototype.createGain = function () { const g = make.call(this); window.__music ??= g; return g; };
+    });
+    const volume = (test) => s.page.waitForFunction((t) => (t === "suena" ? window.__music?.gain.value > 0.3 : window.__music?.gain.value === 0), test, { timeout: 15_000 });
     await visit(s, "/admin/ensayo");
     await s.page.getByRole("button", { name: "Ensayar la gala" }).click();
     const gala = s.page.locator("#rv-gala");
     await gala.waitFor();
+    await s.page.keyboard.press("ArrowRight");
+    await s.page.keyboard.press("ArrowRight");
+    await volume("suena");
+    await gala.getByRole("button", { name: "Quitar el sonido" }).click();
+    await volume("callada");
+    await gala.getByRole("button", { name: "Poner el sonido" }).click();
+    await volume("suena");
     // Telón, bienvenida, siete sobres (cerrado y abierto), cifras, app, discurso y palmarés
     // … y las menciones de oro, si los ganadores al azar dejan a alguien sin premio
     let after = null;
