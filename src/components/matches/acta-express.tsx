@@ -6,7 +6,7 @@ import { Jersey } from "@/components/squad/jersey";
 import { Crest } from "@/components/matches/crest";
 import { CLUB_SHORT, rivalShort, type Rival } from "@/lib/partidos/matches";
 import { emptyApp, type DraftApp, type ReportDraft } from "@/lib/partidos/reports";
-import { fitGoals, nextCard } from "@/lib/partidos/acta-express";
+import { fitGoals, nextCard, withoutKeeper } from "@/lib/partidos/acta-express";
 import { CYCLE } from "@/lib/partidos/discipline";
 import type { ReportState } from "@/app/(app)/partidos/report-actions";
 
@@ -62,9 +62,7 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
   }
   function togglePlayed(p: ExpressPlayer) {
     if (apps[p.id]) {
-      const next = { ...apps };
-      delete next[p.id];
-      setApps(next);
+      setApps((prev) => withoutKeeper(prev, p.id, ga, false));
       setGoals((gs) => gs.map((g) => ({ scorer: g.scorer === p.id ? "" : g.scorer, assist: g.assist === p.id ? "" : g.assist })));
     } else {
       const keeper = p.gk && !Object.values(apps).some((a) => a.goalkeeper);
@@ -85,13 +83,7 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
     });
   }
   function dropKeeper(id: string) {
-    setApps((prev) => {
-      const next = { ...prev, [id]: { ...prev[id], goalkeeper: false, conceded: 0 } };
-      // Si queda uno solo, lo encajado es todo suyo
-      const left = Object.entries(next).filter(([, a]) => a.goalkeeper);
-      if (left.length === 1) next[left[0][0]] = { ...left[0][1], conceded: ga };
-      return next;
-    });
+    setApps((prev) => withoutKeeper(prev, id, ga, true));
   }
 
   function submit() {
@@ -168,8 +160,8 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
                 )}
               </div>
             ))}
-            {gks.length > 1 && gks.reduce((n, p) => n + apps[p.id].conceded, 0) !== ga && (
-              <p className="text-sm text-amber-800">Los porteros suman {gks.reduce((n, p) => n + apps[p.id].conceded, 0)} encajados y el marcador dice {ga}.</p>
+            {gks.length > 0 && gks.reduce((n, p) => n + apps[p.id].conceded, 0) !== ga && (
+              <p className="text-sm text-amber-800">{gks.length > 1 ? "Los porteros suman" : "El portero lleva"} {gks.reduce((n, p) => n + apps[p.id].conceded, 0)} encajados y el marcador dice {ga}.</p>
             )}
             <KeeperPicker played={played} apps={apps} onPick={makeKeeper} onAdd={addKeeper} />
           </div>

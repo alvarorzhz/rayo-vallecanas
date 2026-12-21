@@ -112,6 +112,7 @@ export function MatchForm({ action, rivals, match, defaultDate }: { action: A; r
         </div>
         <div className="card space-y-3">
           <Notify label={match ? "Avisar al equipo si cambia la fecha, la hora o el campo" : "Avisar al equipo del nuevo partido"} defaultChecked={!match} />
+          {match?.callup_published_at && match.status !== "played" && <p className="text-xs text-negro/65">Si cambias el día, las respuestas a la convocatoria se vacían y se vuelve a preguntar a los convocados.</p>}
           <FormMessage state={state} />
           <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-base">{pending ? "Guardando…" : match ? "Guardar cambios" : "Añadir al calendario"}</button>
           {!match && <button type="submit" name="again" value="1" disabled={pending} className="btn-ghost w-full">Guardar y añadir otro</button>}
@@ -173,6 +174,7 @@ export function StatusForm({ action, match }: { action: A; match: Match }) {
               <div><label className="label" htmlFor="new_kickoff">Hora</label><input id="new_kickoff" name="new_kickoff" type="time" step={300} defaultValue={hhmm(match.kickoff) ?? ""} className="input" /></div>
             </div>
           )}
+          {mode === "date" && match.callup_published_at && <p className="text-sm text-negro/70">Si es otro día, las respuestas a la convocatoria se vacían y se vuelve a preguntar a los convocados.</p>}
           {(mode === "postponed" || mode === "cancelled") && (
             <div><label className="label" htmlFor="reason">Motivo (sale en el aviso)</label><input id="reason" name="reason" maxLength={140} placeholder="Ej.: campo impracticable por la lluvia" className="input" /></div>
           )}

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseCalendar, parseCompetitionMenu, parseCompetitionName, type LeagueRow } from "../liga/league-parse.ts";
 import {
-  LEAGUE_DATA, NoRetry, findOurTeam, inBatches, leagueFinished, mergeLeagueStats, previewOf, suspiciousRead, teamKey, withRetry, storedLeagueDone, nothingPending,
+  LEAGUE_DATA, NoRetry, findOurTeam, inBatches, leagueFinished, mergeLeagueStats, mergeMatch, previewOf, suspiciousRead, teamKey, withRetry, storedLeagueDone, nothingPending,
 } from "../liga/league-plan.ts";
 import { changesText, leagueOver, nextLeagueText } from "../liga/league-status.ts";
 
@@ -215,5 +215,41 @@ describe("4.28.0 · Apertura → Clausura con los partidos guardados", () => {
   test("al cambiar de liga: la anterior se cierra si no le queda nada", () => {
     assert.equal(nothingPending([{ status: "played" }, { status: "cancelled" }]), true);
     assert.equal(nothingPending([{ status: "played" }, { status: "scheduled" }]), false);
+  });
+});
+
+describe("5.3.1 · lo corregido a mano manda sobre la liga", () => {
+  const seen = { date: "2027-01-10", time: "11:00", venue: "La Aldehuela", home: true, round: "Jornada 11", status: "scheduled", gf: null, ga: null };
+  const old = { match_date: "2027-01-10", kickoff: "11:00:00", venue: "La Aldehuela", is_home: true, round: "Jornada 11", status: "scheduled", goals_for: null, goals_against: null, report_saved_at: null };
+
+  test("sin cambios en la liga, se respetan fecha, hora, campo y estado puestos a mano", () => {
+    const mine = { ...old, match_date: "2027-01-09", kickoff: "17:30:00", venue: "Otro campo", status: "postponed" };
+    assert.deepEqual(mergeMatch(mine, seen, seen), { patch: {}, mismatch: false });
+  });
+
+  test("si la liga cambia algo después, eso sí se trae (y solo eso)", () => {
+    const mine = { ...old, venue: "Otro campo", status: "postponed" };
+    assert.deepEqual(mergeMatch(mine, { ...seen, date: "2027-01-17", time: "12:00" }, seen).patch, { match_date: "2027-01-17", kickoff: "12:00", status: "scheduled" });
+    assert.deepEqual(mergeMatch(old, { ...seen, status: "postponed" }, seen).patch, { status: "postponed" });
+  });
+
+  test("sin lectura anterior, fecha y campo son los de la liga", () => {
+    assert.deepEqual(mergeMatch({ ...old, match_date: "2027-01-09", venue: null }, seen, undefined).patch, { match_date: "2027-01-10", venue: "La Aldehuela" });
+  });
+
+  test("marcador: el de la liga entra si no hay; el puesto a mano se queda y se avisa una vez", () => {
+    const now = { ...seen, status: "played", gf: 3, ga: 2 };
+    assert.deepEqual(mergeMatch(old, now, seen), { patch: { status: "played", goals_for: 3, goals_against: 2 }, mismatch: false });
+    const mine = { ...old, status: "played", goals_for: 3, goals_against: 1 };
+    assert.deepEqual(mergeMatch(mine, now, seen), { patch: {}, mismatch: true });
+    assert.deepEqual(mergeMatch(mine, now, now), { patch: {}, mismatch: false });
+  });
+
+  test("si la liga corrige un marcador que era suyo, se trae; con el acta guardada no se toca nada", () => {
+    const was = { ...seen, status: "played", gf: 3, ga: 2 };
+    const now = { ...was, ga: 1, venue: "Otro campo" };
+    const mine = { ...old, status: "played", goals_for: 3, goals_against: 2 };
+    assert.deepEqual(mergeMatch(mine, { ...was, ga: 1 }, was), { patch: { status: "played", goals_for: 3, goals_against: 1 }, mismatch: false });
+    assert.deepEqual(mergeMatch({ ...mine, report_saved_at: "2027-01-10T14:00:00Z" }, now, was), { patch: {}, mismatch: true });
   });
 });

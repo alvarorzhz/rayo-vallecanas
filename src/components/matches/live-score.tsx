@@ -193,7 +193,7 @@ export function LiveWaiter({ matchId, refreshAt = null }: { matchId: string; ref
         const r = await fetch(`/api/partidos/${matchId}/directo`, { cache: "no-store" });
         if (!r.ok) return;
         const v = (await r.json()) as LiveView;
-        if (v.started || v.events.length || v.played) {
+        if (v.started || (v.events.length && !v.old) || v.played) {
           done = true;
           try { if (!v.played) sessionStorage.setItem(`${WAIT_KEY}${matchId}`, "1"); } catch { /* sin almacenamiento */ }
           router.refresh();

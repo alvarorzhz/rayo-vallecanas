@@ -9,14 +9,16 @@ import {
   type LeaguePlayer, type LeagueRow, type SheetRow,
 } from "@/lib/liga/league-parse";
 import {
-  NoRetry, findOurTeam, inBatches, leagueFinished, mergeLeagueStats, previewOf, suspiciousRead, withRetry,
-  type LeaguePreview, type LeagueStats,
+  NoRetry, findOurTeam, inBatches, leagueFinished, mergeLeagueStats, mergeMatch, previewOf, suspiciousRead, withRetry,
+  type LeaguePreview, type LeagueStats, type SeenMatch,
 } from "@/lib/liga/league-plan";
 import { madridDay } from "@/lib/comun/dates";
 import { resultNotice } from "@/lib/liga/result-watch";
 import { alertLeagueProblem, recordLeagueFailure, type LeagueStatus } from "@/lib/liga/league-alerts";
 import { matchPlayer, mergeNewcomers, newcomersText, storedNewcomers, type Newcomer } from "@/lib/liga/newcomers";
 import { logDbError } from "@/lib/comun/db-result";
+import { dayMoved, MOVED_PATCH } from "@/lib/partidos/moved";
+import { askAgain, resetReplies } from "@/lib/convocatorias/callup-moved";
 
 // Los lectores de páginas viven en league-parse.ts (sin dependencias, con pruebas propias)
 export { competitionFromUrl } from "@/lib/liga/league-parse";
@@ -229,11 +231,14 @@ export type SyncSummary = {
   /** ok: todo leído · partial: guardado lo que se pudo leer, con incidencias · failed: no se guardó nada */
   status: LeagueStatus;
   issues: string[];
+  /** 5.3.1 · Partidos en los que la liga da otro marcador y se queda el nuestro */
+  kept: string[];
 };
 
 /**
  * Trae los partidos de nuestro equipo y los guarda. Los cambios que haga un gestor
- * a mano (observaciones, enlace de mapa, resultado puesto antes que la liga) no se pisan.
+ * a mano (observaciones, enlace de mapa, marcador, fecha, hora, campo o estado) no se pisan, salvo que la liga
+ * publique después una fecha, un campo o un estado nuevos (ver mergeMatch en league-plan.ts).
  * Si falla o queda a medias, se avisa a los gestores (menos a quien la lanzó, que lo ve en pantalla).
  */
 export async function syncLeague(opts: { notifyExcept?: string } = {}): Promise<SyncSummary> {
@@ -318,12 +323,17 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
   }
 
   // ---- Partidos
-  const { data: current } = await admin.from("matches").select("id, ext_id, match_date, kickoff, status, goals_for, goals_against, venue, report_saved_at")
+  const { data: current } = await admin.from("matches").select("id, ext_id, match_date, kickoff, status, goals_for, goals_against, venue, is_home, round, rival_id, report_saved_at, callup_published_at")
     .in("ext_id", ours.map((r) => `futormes:${r.extId}`));
   const prev = new Map((current ?? []).map((m) => [m.ext_id as string, m]));
   const firstImport = !current?.length;
   let matchesNew = 0, matchesUpdated = 0, results = 0;
-  const pushes: { title: string; body: string; id: string }[] = [];
+  const pushes: { title: string; body: string; id: string; moved?: string }[] = [];
+  // 5.3.1 · Lo que dijo la liga la última vez, para distinguir una novedad suya de una corrección nuestra
+  const before = (cfg.last_summary?.seen ?? {}) as Record<string, SeenMatch>;
+  const seen: Record<string, SeenMatch> = {};
+  const kept: string[] = [];
+  const mismatches: { id: string; body: string }[] = [];
   // 4.66.0 · Partidos que acaban de recibir resultado y aún no tienen acta: a los gestores, «Acta lista»
   const actaReady: { id: string; score: string }[] = [];
 
@@ -344,6 +354,8 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
     const score = r.status === "played" ? { goals_for: home ? r.goalsHome : r.goalsAway, goals_against: home ? r.goalsAway : r.goalsHome } : null;
     const ext = `futormes:${r.extId}`;
     const old = prev.get(ext);
+    const now: SeenMatch = { date: r.date, time: r.time, venue: base.venue, home, round: base.round, status: r.status, gf: score?.goals_for ?? null, ga: score?.goals_against ?? null };
+    seen[r.extId] = now;
     const vs = home ? `${CLUB_NAME} vs ${oppName}` : `${oppName} vs ${CLUB_NAME}`;
     if (!old) {
       const mapsQ = [r.venue, r.address].filter(Boolean).join(", ");
@@ -358,25 +370,30 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
       if (score) results++;
       continue;
     }
-    const patch: Record<string, unknown> = { ...base };
-    if (score) Object.assign(patch, { status: "played", ...score });
-    else if (r.status === "postponed" || r.status === "cancelled") patch.status = r.status;
-    else if (old.status === "postponed" || old.status === "cancelled") patch.status = "scheduled";
-    const changed =
-      old.match_date !== base.match_date || hhmm(old.kickoff) !== base.kickoff || (old.venue ?? null) !== base.venue ||
-      (patch.status && patch.status !== old.status) ||
-      (score && (old.goals_for !== score.goals_for || old.goals_against !== score.goals_against));
-    if (!changed) continue;
-    const { error } = await admin.from("matches").update(patch).eq("id", old.id);
+    const { patch, mismatch } = mergeMatch(old, now, before[r.extId]);
+    if (score && old.status === "played" && (old.goals_for !== score.goals_for || old.goals_against !== score.goals_against) && patch.goals_for === undefined) {
+      const mine = home ? `${old.goals_for}-${old.goals_against}` : `${old.goals_against}-${old.goals_for}`;
+      const theirs = home ? `${score.goals_for}-${score.goals_against}` : `${score.goals_against}-${score.goals_for}`;
+      kept.push(`${vs} (${mine}, la liga dice ${theirs})`);
+      if (mismatch) mismatches.push({ id: old.id, body: `${vs}: tenéis ${mine} y la liga dice ${theirs}. Se queda el vuestro; si está mal, corrígelo en el partido.` });
+    }
+    if (!old.report_saved_at && old.rival_id !== base.rival_id) patch.rival_id = base.rival_id;
+    if (!Object.keys(patch).length) continue;
+    const next = { match_date: String(patch.match_date ?? old.match_date), status: String(patch.status ?? old.status) };
+    const moved = dayMoved(old, next, madridDay());
+    const { error } = await admin.from("matches").update({ ...patch, competition: base.competition, league_competition: base.league_competition, ...(moved ? MOVED_PATCH : {}) }).eq("id", old.id);
     if (error) throw error;
+    if (moved) await resetReplies(admin, old.id);
     matchesUpdated++;
-    if (score && old.status !== "played") {
+    if (patch.status === "played" && old.status !== "played") {
       results++;
-      const [gf, ga] = [score.goals_for!, score.goals_against!];
+      const [gf, ga] = [score!.goals_for!, score!.goals_against!];
       pushes.push({ id: old.id, ...resultNotice({ gf, ga, home, club: CLUB_NAME, rival: oppName }) });
       if (!old.report_saved_at) actaReady.push({ id: old.id, score: home ? `${CLUB_SHORT} ${gf}-${ga} ${oppName}` : `${oppName} ${ga}-${gf} ${CLUB_SHORT}` });
-    } else if (!score && (old.match_date !== base.match_date || hhmm(old.kickoff) !== base.kickoff) && r.date >= madridDay()) {
-      pushes.push({ id: old.id, title: "🔁 Cambio en el partido", body: `${vs} · ahora el ${longDay(r.date)}${r.time ? ` a las ${r.time}` : ""}` });
+    } else if (!score && (patch.match_date !== undefined || patch.kickoff !== undefined) && next.match_date >= madridDay()) {
+      const at = patch.kickoff !== undefined ? r.time : hhmm(old.kickoff);
+      pushes.push({ id: old.id, title: "🔁 Cambio en el partido", body: `${vs} · ahora el ${longDay(next.match_date)}${at ? ` a las ${at}` : ""}`,
+        ...(moved && old.callup_published_at && next.status === "scheduled" ? { moved: next.match_date } : {}) });
     }
   }
 
@@ -384,7 +401,11 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
   if (!firstImport && pushes.length) {
     const { data: people } = await admin.from("profiles").select("id").eq("active", true);
     const ids = (people ?? []).map((p) => p.id).filter((id) => id !== opts.notifyExcept);
-    for (const p of pushes.slice(0, 5)) await sendPush(ids, { title: p.title, body: p.body, url: `/partidos/${p.id}`, tag: `partido-${p.id}` });
+    for (const p of pushes.slice(0, 5)) {
+      // 5.3.1 · Otro día: a los convocados se les vuelve a preguntar; al resto, el aviso de siempre
+      const asked = p.moved ? await askAgain(admin, { id: p.id, match_date: p.moved }, p.body, opts.notifyExcept) : [];
+      await sendPush(ids.filter((id) => !asked.includes(id)), { title: p.title, body: p.body, url: `/partidos/${p.id}`, tag: `partido-${p.id}` });
+    }
     // 4.66.0 · Quien lleva los partidos recibe, en lugar del aviso del resultado (misma etiqueta: lo sustituye),
     // el del acta express, que ya llega preparada con la convocatoria, el directo y la liga
     if (actaReady.length) {
@@ -394,6 +415,12 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
         await sendPush(to, { title: "📋 Acta express · 1 minuto", body: `${a.score}. El acta está casi hecha: revísala y guárdala para abrir el MVP.`, url: `/partidos/${a.id}/acta-express`, tag: `partido-${a.id}` });
       }
     }
+  }
+
+  if (mismatches.length) {
+    const { data: managers } = await admin.rpc("users_with_perm", { p_module: "matches", p_action: "update" });
+    const to = ((managers ?? []) as string[]).filter((id) => id !== opts.notifyExcept);
+    for (const x of mismatches.slice(0, 3)) await sendPush(to, { title: "⚖️ La liga da otro marcador", body: x.body, url: `/partidos/${x.id}`, tag: `marcador-${x.id}` });
   }
 
   // ---- Plantilla de la temporada (si falla, el calendario ya está guardado)
@@ -420,14 +447,14 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
   const summary: SyncSummary = {
     ...squad, rivalsNew, matchesNew, matchesUpdated, results, competition: league.competitionName, at: new Date().toISOString(),
     matches: ours.length, played: ours.filter((r) => r.status === "played").length, finished,
-    status: issues.length ? "partial" : "ok", issues,
+    status: issues.length ? "partial" : "ok", issues, kept,
   };
   // Se conservan la última revisión semanal, el último aviso enviado y la liga siguiente ya encontrada
   // y la lista de jugadores nuevos por revisar (si esta vez no se ha podido leer la plantilla, se queda la anterior)
   const keep = Object.fromEntries(Object.entries(cfg.last_summary ?? {}).filter(([k]) => ["health", "alert", "next", "newcomers", "ignoredPlayers"].includes(k)));
   const name = league.competitionName?.slice(0, 160) ?? cfg.competition_name;
   const teamName = league.teams.find((t) => t.id === cfg.team)?.name.slice(0, 120) ?? cfg.team_name;
-  logDbError(await admin.from("league_sync").update({ last_synced_at: summary.at, last_summary: { ...keep, ...summary, ...(newcomers ? { newcomers } : {}) }, competition_name: name, team_name: teamName }).eq("id", 1), "liga (resumen)");
+  logDbError(await admin.from("league_sync").update({ last_synced_at: summary.at, last_summary: { ...keep, ...summary, seen, ...(newcomers ? { newcomers } : {}) }, competition_name: name, team_name: teamName }).eq("id", 1), "liga (resumen)");
   // Histórico: esta competición queda apuntada con su temporada
   const hist = await admin.from("league_competitions").upsert({
     competition: cfg.competition, name, team: cfg.team, team_name: teamName, season: finance_season(ours[0].date), finished, last_synced_at: summary.at,

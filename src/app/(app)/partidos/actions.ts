@@ -9,6 +9,9 @@ import { sendPush } from "@/lib/push/push";
 import { resultNotice } from "@/lib/liga/result-watch";
 import { COMPETITIONS, CLUB_NAME, hhmm, longDay, type MatchRow, type MatchStatus } from "@/lib/partidos/matches";
 import { logDbError, must } from "@/lib/comun/db-result";
+import { dayMoved, MOVED_PATCH } from "@/lib/partidos/moved";
+import { askAgain, resetReplies } from "@/lib/convocatorias/callup-moved";
+import { madridDay } from "@/lib/comun/dates";
 import { crestPath, prepareCrest } from "@/lib/liga/crest-image";
 
 export type MatchState = { error?: string; ok?: string } | undefined;
@@ -37,11 +40,19 @@ function refresh(id?: string) {
 }
 
 /** Avisa a todo el equipo (menos a quien hace el cambio). */
-async function notifyTeam(title: string, body: string, matchId: string) {
+async function notifyTeam(title: string, body: string, matchId: string, skip: string[] = []) {
   const s = await getSession();
   const admin = createAdminClient();
   const { data } = await admin.from("profiles").select("id").eq("active", true).neq("id", s.user.id);
-  await sendPush((data ?? []).map((p) => p.id), { title, body, url: `/partidos/${matchId}`, tag: `partido-${matchId}` });
+  await sendPush((data ?? []).map((p) => p.id as string).filter((id) => !skip.includes(id)), { title, body, url: `/partidos/${matchId}`, tag: `partido-${matchId}` });
+}
+
+/** 5.3.1 · Otro día: se vacían las respuestas y, si la convocatoria está publicada, se vuelve a preguntar a los convocados. */
+async function afterMove(supabase: Awaited<ReturnType<typeof createClient>>, m: MatchRow) {
+  await resetReplies(supabase, m.id);
+  if (!m.callup_published_at || m.status !== "scheduled") return [];
+  const s = await getSession();
+  return askAgain(supabase, m, `${vsText(m)} · ahora el ${whenText(m)}`, s.user.id);
 }
 
 const vsText = (m: Pick<MatchRow, "is_home"> & { rival: { name: string } }) => (m.is_home ? `${CLUB_NAME} vs ${m.rival.name}` : `${m.rival.name} vs ${CLUB_NAME}`);
@@ -110,12 +121,15 @@ export async function updateMatch(id: string, _: MatchState, f: FormData): Promi
     const { data: before } = await supabase.from("matches").select("match_date, kickoff, venue, status").eq("id", id).single();
     const rival_id = await rivalFrom(supabase, f);
     const row = matchFromForm(f);
-    const { data, error } = await supabase.from("matches").update({ ...row, rival_id }).eq("id", id).select("id, is_home, match_date, kickoff, rival:rivals(name)").single();
+    const otherDay = !!before && dayMoved(before, { match_date: row.match_date, status: before.status }, madridDay());
+    const { data, error } = await supabase.from("matches").update({ ...row, rival_id, ...(otherDay ? MOVED_PATCH : {}) }).eq("id", id)
+      .select("id, is_home, match_date, kickoff, status, callup_published_at, rival:rivals(name)").single();
     if (error) throw error;
+    const asked = otherDay ? await afterMove(supabase, data as unknown as MatchRow) : [];
     const moved = before && (before.match_date !== row.match_date || hhmm(before.kickoff) !== row.kickoff || (before.venue ?? null) !== row.venue);
     if (moved && before.status === "scheduled" && f.get("notify") === "on") {
       const m = data as unknown as MatchRow;
-      await notifyTeam("🔁 Cambio en el partido", `${vsText(m)} · ahora el ${whenText(m)}${row.venue ? ` en ${row.venue}` : ""}`, id);
+      await notifyTeam("🔁 Cambio en el partido", `${vsText(m)} · ahora el ${whenText(m)}${row.venue ? ` en ${row.venue}` : ""}`, id, asked);
     }
   } catch (e) {
     return { error: errMsg(e) };
@@ -166,14 +180,18 @@ export async function setMatchStatus(id: string, _: MatchState, f: FormData): Pr
     }
     // Al volver a pendiente se quita el marcador
     if (patch.status === "scheduled") Object.assign(patch, { goals_for: null, goals_against: null });
-    const { data, error } = await supabase.from("matches").update(patch).eq("id", id).select("id, is_home, match_date, kickoff, rival:rivals(name)").single();
+    const { data: before } = await supabase.from("matches").select("match_date").eq("id", id).single();
+    const otherDay = !!before && !!nd && dayMoved(before, { match_date: nd, status: "scheduled" }, madridDay());
+    const { data, error } = await supabase.from("matches").update({ ...patch, ...(otherDay ? MOVED_PATCH : {}) }).eq("id", id)
+      .select("id, is_home, match_date, kickoff, status, callup_published_at, rival:rivals(name)").single();
     if (error) throw error;
+    const asked = otherDay ? await afterMove(supabase, data as unknown as MatchRow) : [];
     if (f.get("notify") === "on") {
       const m = data as unknown as MatchRow;
       const reason = opt(f, "reason", 140);
       if (status === "postponed" && !nd) await notifyTeam("⏸️ Partido aplazado", `${vsText(m)}${reason ? ` · ${reason}` : ""}. Os avisaremos de la nueva fecha.`, id);
       else if (status === "cancelled") await notifyTeam("⛔ Partido suspendido", `${vsText(m)}${reason ? ` · ${reason}` : ""}`, id);
-      else if (nd) await notifyTeam("📅 Nueva fecha del partido", `${vsText(m)} · ${whenText(m)}`, id);
+      else if (nd) await notifyTeam("📅 Nueva fecha del partido", `${vsText(m)} · ${whenText(m)}`, id, asked);
     }
   } catch (e) {
     return { error: errMsg(e) };
@@ -354,6 +372,7 @@ export async function runLeagueSync(): Promise<LeagueState> {
       r.rivalsNew && `${r.rivalsNew} ${r.rivalsNew === 1 ? "rival nuevo" : "rivales nuevos"}`,
     ].filter(Boolean);
     // Los jugadores que faltan no se añaden solos: se revisan en Plantilla
+    const kept = r.kept.length ? ` Se ${r.kept.length === 1 ? "queda vuestro marcador" : "quedan vuestros marcadores"}: ${r.kept.slice(0, 3).join(" · ")}.` : "";
     const review = r.newcomers ? ` ${r.newcomers === 1 ? "Hay 1 jugador nuevo" : `Hay ${r.newcomers} jugadores nuevos`} en la liga: revísalos en Plantilla.` : "";
     revalidatePath("/plantilla", "layout");
     revalidatePath("/partidos/liga");
@@ -361,7 +380,7 @@ export async function runLeagueSync(): Promise<LeagueState> {
       const done = bits.length ? `Guardado: ${bits.join(", ")}.` : "Lo que se ha podido leer está al día.";
       return { error: `Sincronización incompleta. ${done} ${r.issues.length === 1 ? "Incidencia" : `${r.issues.length} incidencias`}: ${r.issues.slice(0, 3).join(" · ")}${r.issues.length > 3 ? " · …" : ""} Queda apuntado en Partidos → Liga.${review}` };
     }
-    return { ok: (bits.length ? `¡Listo! ${bits.join(", ")}.` : "Todo al día: no había cambios en la liga.") + review };
+    return { ok: (bits.length ? `¡Listo! ${bits.join(", ")}.` : "Todo al día: no había cambios en la liga.") + kept + review };
   } catch (e) {
     return { error: errMsg(e) };
   }

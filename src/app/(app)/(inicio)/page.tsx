@@ -167,7 +167,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         const gala = galaEntry && mvp?.winner_id
           ? { entry: galaEntry, me: s.user.id, rival: `${focus.m.is_home ? "vs" : "en"} ${focus.m.rival.name}`, auto: true, votes: mvp.tally?.[mvp.winner_id] ?? 0, picked: mvp.picked }
           : null;
-        const live = lv && (lv.started || lv.events.length) ? lv : null;
+        const live = lv && (lv.started || (lv.events.length && !lv.old)) ? lv : null;
         return { ...focus, callups, myPlayerId, ...preview, report, weather, mvp, gala, live, press };
       })()
     : null);
