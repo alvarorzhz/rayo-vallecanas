@@ -10,6 +10,8 @@ type DB = Awaited<ReturnType<typeof createClient>>;
 /** Lo que ve Inicio (y quien lleva el directo) del partido en juego. */
 export type LiveView = {
   started: string | null;
+  /** 5.5.0 · Cuándo se pitó el descanso. */
+  rest: string | null;
   second: string | null;
   played: boolean;
   gf: number;
@@ -31,7 +33,7 @@ export async function fetchLiveEvents(supabase: DB, matchId: string): Promise<Li
 
 export async function fetchLiveView(
   supabase: DB,
-  m: Pick<Match, "id" | "status" | "goals_for" | "goals_against" | "match_date" | "live_started_at" | "live_second_at"> & { season?: string; rival?: { name: string; short_name?: string | null } },
+  m: Pick<Match, "id" | "status" | "goals_for" | "goals_against" | "match_date" | "live_started_at" | "live_break_at" | "live_second_at"> & { season?: string; rival?: { name: string; short_name?: string | null } },
 ): Promise<LiveView> {
   const events = await fetchLiveEvents(supabase, m.id);
   const ids = [...new Set(events.flatMap((e) => [e.player_id, e.assist_id]).filter((x): x is string => !!x))];
@@ -53,6 +55,7 @@ export async function fetchLiveView(
   const played = m.status === "played";
   return {
     started: m.live_started_at ?? null,
+    rest: m.live_break_at ?? null,
     second: m.live_second_at ?? null,
     played,
     // 5.3.1 · Apuntado otro día (el partido se suspendió a medias y se ha movido): no se enseña hasta el nuevo pitido inicial

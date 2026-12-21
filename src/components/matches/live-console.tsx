@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { Flag, Play, RotateCcw, Trash2, X } from "lucide-react";
+import { Flag, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { Crest } from "@/components/matches/crest";
-import { addLiveEvent, deleteLiveEvent, finishLive, resetLive, startHalf, type LiveState } from "@/app/(app)/partidos/live-actions";
+import { addLiveEvent, deleteLiveEvent, finishLive, halfTime, resetLive, startHalf, type LiveState } from "@/app/(app)/partidos/live-actions";
 import { clockLabel, clockText, KIND_ICON, liveClock, type LiveKind } from "@/lib/partidos/live";
 import type { LiveView } from "@/lib/partidos/live-queries";
 import { CLUB_SHORT, rivalShort, type Rival } from "@/lib/partidos/matches";
@@ -49,7 +49,7 @@ export function LiveConsole({ matchId, home, rival, view, players, keeper }: { m
     return () => clearInterval(t);
   }, []);
 
-  const clock = liveClock({ live_started_at: view.started, live_second_at: view.second }, now);
+  const clock = liveClock({ live_started_at: view.started, live_break_at: view.rest, live_second_at: view.second }, now);
   const run = (fn: () => Promise<LiveState>) => start(async () => {
     const r = await fn();
     setMsg(r?.error ? r : undefined);
@@ -95,7 +95,7 @@ export function LiveConsole({ matchId, home, rival, view, players, keeper }: { m
 
       {!view.started ? (
         <section className="card space-y-3 text-center">
-          <p className="text-sm text-negro/70">Cuando el árbitro pite, dale aquí. Desde ese momento todo el equipo ve el marcador en Inicio, al momento.</p>
+          <p className="text-sm text-negro/70">Cuando el árbitro pite, dale aquí. Desde ese momento todo el equipo ve el marcador en Inicio y le llega un aviso al móvil con cada gol, en el descanso y al final.</p>
           <button type="button" disabled={pending} onClick={() => run(() => startHalf(matchId, 1))} className="btn-primary w-full py-4 text-lg">
             <Play size={20} className="fill-white" /> Empieza el partido
           </button>
@@ -124,6 +124,13 @@ export function LiveConsole({ matchId, home, rival, view, players, keeper }: { m
             </button>
           </section>
           <div className="flex flex-wrap gap-2">
+            {/* 5.5.0 · Para el minutero y avisa al equipo con el marcador */}
+            {!view.second && !view.rest && (
+              <button type="button" disabled={pending} className="btn-ghost flex-1"
+                onClick={async () => { if ((await askConfirm(`¿Descanso con ${a.name} ${a.goals}-${b.goals} ${b.name}? Se avisa al equipo.`))) run(() => halfTime(matchId)); }}>
+                <Pause size={16} className="text-rojo" /> Descanso
+              </button>
+            )}
             {!view.second && (
               <button type="button" disabled={pending} onClick={() => run(() => startHalf(matchId, 2))} className="btn-ghost flex-1"><Play size={16} className="text-rojo" /> Empieza la 2ª parte</button>
             )}

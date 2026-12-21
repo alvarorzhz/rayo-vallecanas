@@ -41,6 +41,8 @@ export type PushPayload = {
   body: string;
   url?: string;
   tag?: string;
+  /** 5.5.0 · Si sustituye a otro con la misma etiqueta, que vuelva a sonar. */
+  renotify?: boolean;
   /** Botones del aviso (Chrome/Edge en Android, Windows y Mac; Safari y el iPhone no los enseñan). */
   actions?: PushAction[];
   /** Respuesta directa desde el aviso: el service worker la manda a endpoint (por defecto, /api/convocatoria/responder). */
@@ -48,9 +50,15 @@ export type PushPayload = {
 };
 /** Datos extra de cada destinatario (p. ej. su token para contestar desde el aviso). */
 export type PerUser = (userId: string) => Partial<PushPayload>;
+/**
+ * 5.5.0 · Cómo se entrega. ttl: segundos que se guarda para un móvil apagado o sin cobertura (un día si no se dice).
+ * topic: de los guardados con el mismo tema solo llega el último (hasta 32 letras, números, «-» o «_»).
+ * urgent: que llegue al momento aunque el móvil esté en reposo.
+ */
+export type PushDelivery = { ttl?: number; topic?: string; urgent?: boolean };
 
 /** Envía un aviso a todos los dispositivos de esos usuarios. Nunca lanza error: un aviso no debe romper una venta. */
-export async function sendPush(userIds: string[], payload: PushPayload, perUser?: PerUser) {
+export async function sendPush(userIds: string[], payload: PushPayload, perUser?: PerUser, how: PushDelivery = {}) {
   const ids = [...new Set(userIds)].filter(Boolean);
   if (!ids.length) return 0;
   try {
@@ -68,7 +76,7 @@ export async function sendPush(userIds: string[], payload: PushPayload, perUser?
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             JSON.stringify({ icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", url: "/", ...payload, ...perUser?.(s.user_id as string), ...(pid ? { pid } : {}) }),
-            { TTL: 60 * 60 * 24 },
+            { TTL: how.ttl ?? 60 * 60 * 24, ...(how.topic ? { topic: how.topic } : {}), ...(how.urgent ? { urgency: "high" as const } : {}) },
           );
           ok++;
           reached.add(s.user_id as string);
