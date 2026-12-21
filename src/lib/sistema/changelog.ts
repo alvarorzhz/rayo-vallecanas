@@ -22,6 +22,18 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.7.2",
+    date: "2026-12-21",
+    title: "Repaso de lo nuevo",
+    quiet: true,
+    changes: [
+      "Rayos de Oro: la frase que escribes con tu voto se guarda sola al parar de escribir. Antes se perdía si salías con «atrás» sin tocar fuera de la caja.",
+      "El recordatorio para votar dice bien si la votación se cierra hoy o mañana.",
+      { staff: "Gestión → Uso: los avisos de vestuario, de marcador distinto en la liga y de «Avisar a un gestor» salen en su grupo, no en «Otros»." },
+      { staff: "Sin SQL. Estabilización de 5.3.0 a 5.7.1: recorridas unas 590 páginas con los tres perfiles, en claro y en oscuro, y la gala entera (votar, cierre, repaso de frases, telón, palmarés e imagen). No cambia ningún voto. closesText() en src/lib/temporada/rayos-oro.ts; si un día falta un partido en el calendario de la liga, league_sync.last_summary.seen recuerda lo último que dijo de él, para seguir respetando lo corregido a mano." },
+    ],
+  },
+  {
     version: "5.7.1",
     date: "2026-12-21",
     title: "Pedir ayuda sin saber tu email",
