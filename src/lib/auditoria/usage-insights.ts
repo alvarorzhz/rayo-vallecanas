@@ -244,7 +244,7 @@ export type PushOpenRow = { log_id: number; user_id: string };
 
 const PUSH_GROUPS: [RegExp, string][] = [
   [/^convocatoria-/, "Convocatorias"],
-  [/^partido-/, "Partidos"],
+  [/^(partido|vestuario)-/, "Partidos"],
   [/^mvp-gala-/, "Gala del MVP"],
   [/^mvp-/, "MVP y notas"],
   [/^acta-/, "Actas"],
@@ -256,7 +256,8 @@ const PUSH_GROUPS: [RegExp, string][] = [
   [/^rayos-oro/, "Gala Rayos de Oro"],
   [/^(campaign-|rifa-)/, "Sorteos"],
   [/^objetivo-/, "Objetivos"],
-  [/^liga-/, "Liga"],
+  [/^(liga|marcador)-/, "Liga"],
+  [/^ayuda-acceso-/, "Acceso a la app"],
 ];
 /** Tipo de aviso según su etiqueta. */
 export function pushGroup(tag: string | null): string {

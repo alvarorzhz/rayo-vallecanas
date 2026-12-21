@@ -9,7 +9,7 @@ import { madridNow } from "@/lib/comun/dates";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/noticias/president";
 import {
-  AWARDS, buildGalaPrompt, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf,
+  AWARDS, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf,
   type AwardKey, type Edition, type GalaLines, type GalaStage, type GoalRow, type NumberAward, type PeopleRow, type Turnout,
 } from "@/lib/temporada/rayos-oro";
 
@@ -287,7 +287,7 @@ export async function galaTick(now = new Date()): Promise<{ sent: string[] }> {
       sent.push("reminded");
       await sendPush((await everyone()).filter((u) => (done.get(u) ?? 0) < AWARDS.length), {
         title: "⏳ Te faltan Rayos de Oro por votar",
-        body: "La votación se cierra mañana a las 23:59. Es un minuto y luego no vale quejarse del palmarés.",
+        body: `La votación se cierra ${closesText(e.closes_at, now)}. Es un minuto y luego no vale quejarse del palmarés.`,
         url: URL_VOTE, tag: `rayos-oro-${e.year}`,
       });
     }

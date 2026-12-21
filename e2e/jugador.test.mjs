@@ -176,3 +176,31 @@ describe("jugador · contesta, vota y puntúa", () => {
     noJsErrors(s);
   });
 });
+
+describe("Rayos de Oro", () => {
+  const db = serviceDb();
+  test("5.7.2 · la frase del voto se guarda aunque se salga con «atrás» sin tocar fuera de la caja", { skip: !db && "sin Supabase local" }, async () => {
+    const { [PEOPLE.dani]: uid } = await profileIds(db, [PEOPLE.dani]);
+    // Con la votación abierta, caiga cuando caiga la prueba
+    const { data: before } = await db.from("gala_editions").select("year, closes_at, opens_at").order("year", { ascending: false }).limit(1).single();
+    const inDays = (d) => new Date(Date.now() + d * 86_400_000).toISOString();
+    const clear = () => db.from("gala_votes").delete().eq("year", before.year).eq("user_id", uid);
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await clear();
+      await db.from("gala_editions").update({ closes_at: inDays(1), opens_at: inDays(2) }).eq("year", before.year);
+      await visit(s, "/votaciones/rayos-de-oro");
+      await s.page.locator("li button[aria-pressed]:not([disabled])").first().click();
+      await s.page.getByText("✓ Voto guardado").waitFor({ timeout: 15_000 });
+      await s.page.locator("textarea").fill("Por la escuadra (prueba)");
+      await s.page.getByText("✓ Voto guardado").waitFor({ timeout: 15_000 });
+      await s.page.goBack();
+      await eventually(async () => (await db.from("gala_votes").select("reason").eq("year", before.year).eq("user_id", uid).maybeSingle()).data?.reason === "Por la escuadra (prueba)", "la frase no se guarda");
+      noJsErrors(s);
+    } finally {
+      await clear();
+      await db.from("gala_editions").update({ closes_at: before.closes_at, opens_at: before.opens_at }).eq("year", before.year);
+      await s.ctx.close();
+    }
+  });
+});

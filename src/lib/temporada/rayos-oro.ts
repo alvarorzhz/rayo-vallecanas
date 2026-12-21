@@ -4,7 +4,7 @@
  * reserva para cuando la IA no contesta).
  */
 import { PRESIDENT, parsePress } from "../noticias/president.ts";
-import { madridFormat } from "../comun/dates.ts";
+import { madridDay, madridFormat } from "../comun/dates.ts";
 
 export type AwardKey = "golazo" | "fallo" | "tercer_tiempo" | "despertador" | "companero" | "revelacion" | "rayo_oro";
 export type Award = {
@@ -72,6 +72,15 @@ export function whenText(iso: string): string {
   const hm = madridFormat({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   if (hm.format(d) === "00:00") d = new Date(d.getTime() - 60_000);
   return `${madridFormat({ day: "numeric", month: "long" }).format(d)} a las ${hm.format(d)}`;
+}
+
+/** 5.7.2 · «hoy a las 23:59», «mañana a las 23:59» o, más lejos, la fecha entera (para el recordatorio de votar). */
+export function closesText(iso: string, now = new Date()): string {
+  const full = whenText(iso);
+  // El último minuto con la votación abierta: un cierre a las 00:00 es del día anterior
+  const last = madridDay(new Date(new Date(iso).getTime() - 60_000));
+  const day = last === madridDay(now) ? "hoy" : last === madridDay(new Date(now.getTime() + 86_400_000)) ? "mañana" : null;
+  return day ? `${day} ${full.slice(full.indexOf("a las"))}` : `el ${full}`;
 }
 
 /** «Dani», «Dani y Javi», «Dani, Javi y Rubén». */
