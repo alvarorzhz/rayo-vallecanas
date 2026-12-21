@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { actaPending, buildExpressDraft, callupApps, canExpress, fitGoals, mergeLeague, nextCard } from "../partidos/acta-express.ts";
+import { actaPending, buildExpressDraft, callupApps, canExpress, fitGoals, mergeLeague, nextCard, withoutKeeper } from "../partidos/acta-express.ts";
 import type { DraftApp, ReportDraft } from "../partidos/reports.ts";
 import type { LiveEvent } from "../partidos/live.ts";
 
@@ -133,4 +133,19 @@ test("5.1.0 · cambio de portero en el directo: manda sobre la liga y reparte lo
   assert.equal(draft.apps.b.conceded, 2);
   assert.equal(draft.apps.a.goalkeeper, false);
   assert.ok(draft.apps.c); // la lista de quién jugó sigue siendo la de la liga
+});
+
+test("5.3.1 · quitar a uno de dos porteros: el que queda se lleva todo lo encajado", () => {
+  const apps = { por: app({ goalkeeper: true, conceded: 3 }), a: app({ goalkeeper: true, conceded: 2 }), b: app() };
+  // No jugó: sale del acta
+  assert.deepEqual(withoutKeeper(apps, "a", 5, false), { por: app({ goalkeeper: true, conceded: 5 }), b: app() });
+  // Jugó, pero no de portero
+  assert.deepEqual(withoutKeeper(apps, "a", 5, true), { por: app({ goalkeeper: true, conceded: 5 }), a: app(), b: app() });
+  // Quitar a un jugador de campo no toca lo encajado de los porteros
+  assert.deepEqual(withoutKeeper(apps, "b", 9, false), { por: apps.por, a: apps.a });
+  const one = { por: app({ goalkeeper: true, conceded: 4 }), b: app() };
+  assert.equal(withoutKeeper(one, "b", 5, false).por.conceded, 4);
+  // Con tres porteros no se adivina a quién van
+  const three = { ...apps, b: app({ goalkeeper: true, conceded: 1 }) };
+  assert.equal(withoutKeeper(three, "b", 6, false).por.conceded, 3);
 });

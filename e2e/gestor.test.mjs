@@ -107,6 +107,37 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
+  test("5.3.1 · al pasar el partido a otro día se vacían las respuestas, el vestuario y el pitido inicial", { skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(5), status: "scheduled", callup_published_at: new Date().toISOString(), locker_room: "3", live_started_at: new Date().toISOString() });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: p } = await db.from("players").select("id").eq("first_name", "Dani").single();
+    await db.from("match_callups").insert({ match_id: m.id, player_id: p.id, reply: "yes", reply_note: "Llevo el balón", replied_at: new Date().toISOString() });
+    const page = s.page;
+    const move = async (day, time) => {
+      await page.goto(`${BASE}/partidos/${m.id}`, { waitUntil: "networkidle" });
+      await page.locator("details:has(button:text('Cambiar fecha')) > summary").last().click();
+      await page.getByRole("button", { name: "Cambiar fecha" }).click();
+      assert.ok(await page.getByText("las respuestas a la convocatoria se vacían").isVisible(), "no avisa de que se vacían las respuestas");
+      await page.fill("#new_date", day);
+      await page.fill("#new_kickoff", time);
+      await page.getByRole("button", { name: "Confirmar" }).click();
+      await page.getByText("Partido actualizado").waitFor({ timeout: 15_000 });
+    };
+    const read = async () => {
+      const { data: x } = await db.from("matches").select("match_date, locker_room, live_started_at").eq("id", m.id).single();
+      const { data: c } = await db.from("match_callups").select("reply, reply_note").eq("match_id", m.id).single();
+      return { ...x, ...c };
+    };
+    // Solo la hora: nadie tiene que volver a contestar
+    await move(madridDayPlus(5), "12:30");
+    assert.equal((await read()).reply, "yes");
+    assert.equal((await read()).locker_room, "3");
+    // Otro día: todo de nuevo
+    await move(madridDayPlus(12), "12:30");
+    assert.deepEqual(await read(), { match_date: madridDayPlus(12), locker_room: null, live_started_at: null, reply: "pending", reply_note: null });
+    noJsErrors(s);
+  });
+
   test("4.66.0 · acta express: marcador y acta de una vez, con un toque por cosa", { skip }, async () => {
     // Partido de ayer todavía sin resultado (de copa, para que cuente)
     const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "scheduled", competition: "cup" });
@@ -145,6 +176,29 @@ describe("gestor", () => {
     const { data: apps } = await db.from("match_appearances").select("player_id, yellows").eq("match_id", m.id);
     assert.deepEqual(apps.map((a) => a.player_id).sort(), [dani, javi].sort());
     assert.equal(apps.find((a) => a.player_id === javi).yellows, 1);
+    noJsErrors(s);
+  });
+
+  test("5.3.1 · acta express: al quitar a uno de los dos porteros, el otro se lleva todo lo encajado", { skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "scheduled", competition: "cup" });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
+    const id = (n) => players.find((p) => p.nickname === n).id;
+    await db.from("match_callups").insert([{ match_id: m.id, player_id: id("Dani"), reply: "yes", slot: 1 }, { match_id: m.id, player_id: id("Javi"), reply: "yes", slot: 2 }]);
+    // En el directo: un gol con Dani en la portería y dos con Javi
+    const at = (n) => new Date(Date.now() - 86400_000 + n * 60_000).toISOString();
+    await db.from("match_live_events").insert([
+      { match_id: m.id, kind: "goal_against", player_id: null, created_at: at(1) }, { match_id: m.id, kind: "keeper", player_id: id("Javi"), created_at: at(2) },
+      { match_id: m.id, kind: "goal_against", player_id: null, created_at: at(3) }, { match_id: m.id, kind: "goal_against", player_id: null, created_at: at(4) },
+    ]);
+    const page = s.page;
+    await page.goto(`${BASE}/partidos/${m.id}/acta-express`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /^Paso 4/ }).click();
+    assert.ok(await page.getByRole("group", { name: "Goles encajados por Javi" }).getByText("2", { exact: true }).isVisible(), "Javi no lleva sus dos goles");
+    await page.getByRole("button", { name: /^Paso 2/ }).click();
+    await page.getByRole("button", { name: "Dani: jugó" }).click();
+    await page.getByRole("button", { name: /^Paso 4/ }).click();
+    assert.ok(await page.getByRole("group", { name: "Goles encajados por Javi" }).getByText("3", { exact: true }).isVisible(), "lo encajado no pasa entero a Javi");
     noJsErrors(s);
   });
 

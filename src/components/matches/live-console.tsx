@@ -154,7 +154,7 @@ export function LiveConsole({ matchId, home, rival, view, players, keeper }: { m
         )}
       </section>
 
-      {view.started && (
+      {(view.started || view.events.length > 0) && (
         <button type="button" disabled={pending} className="btn-ghost text-sm text-negro/60"
           onClick={async () => { if ((await askConfirm("¿Empezar de cero? Se borra todo lo apuntado y el pitido inicial."))) run(() => resetLive(matchId)); }}>
           <RotateCcw size={15} /> Empezar de cero

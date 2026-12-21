@@ -173,10 +173,57 @@ export async function inBatches<T, R>(items: T[], size: number, fn: (item: T) =>
 /** Explicación de cada dato que se trae de la liga (se enseña en Partidos → Liga). */
 export const LEAGUE_DATA: { what: string; fields: string; page: string; saved: string }[] = [
   { what: "Competición", fields: "Nombre de la liga y del grupo.", page: "Situación", saved: "Se guarda para titular la clasificación y el histórico." },
-  { what: "Partidos del Rayo", fields: "Jornada, fecha, hora, campo, quién juega en casa, resultado y estado (pendiente, jugado, aplazado o suspendido).", page: "Calendario", saved: "Se crean los que faltan y se actualizan los que cambian. Los de otros equipos no se guardan." },
+  { what: "Partidos del Rayo", fields: "Jornada, fecha, hora, campo, quién juega en casa, resultado y estado (pendiente, jugado, aplazado o suspendido).", page: "Calendario", saved: "Se crean los que faltan y se actualizan los que la liga cambia. Lo que corrijáis a mano (marcador, fecha, hora, campo) se respeta, y con el acta guardada no se toca nada. Los de otros equipos no se guardan." },
   { what: "Rivales", fields: "Nombre y escudo de todos los equipos del grupo.", page: "Calendario y escudos", saved: "Se crean los que faltan. El escudo se copia una vez; si lo cambiáis a mano, se respeta." },
   { what: "Clasificación", fields: "Posición, puntos, partidos, victorias, empates, derrotas y goles de cada equipo, con su racha.", page: "Clasificación", saved: "No se guarda: se lee en el momento y se recuerda media hora." },
   { what: "Plantilla", fields: "Nombre, dorsal, línea, pierna, altura y fecha de nacimiento.", page: "Equipo y ficha de cada jugador", saved: "Solo se rellena lo que esté vacío. Lo que editéis en la app manda. Las fotos no se traen (son diminutas)." },
   { what: "Totales de cada jugador", fields: "Partidos, goles, goles encajados (porteros), amarillas y rojas en la competición.", page: "Ficha de cada jugador", saved: "Se guardan por competición y se suman en la temporada, junto a lo que apuntéis en las actas." },
   { what: "Acta de un partido", fields: "Quién jugó, goles, encajados y tarjetas de cada uno.", page: "Ficha del partido", saved: "No se guarda sola: rellena el formulario del acta para que lo reviséis." },
 ];
+
+// ---------------------------------------------------------------- Lo corregido a mano
+
+/** Lo que decía la liga de un partido la última vez que se leyó (se guarda en league_sync.last_summary.seen). */
+export type SeenMatch = { date: string; time: string | null; venue: string | null; home: boolean; round: string; status: string; gf: number | null; ga: number | null };
+
+export type StoredMatch = {
+  match_date: string; kickoff: string | null; venue: string | null; is_home: boolean; round: string | null; status: string;
+  goals_for: number | null; goals_against: number | null; report_saved_at: string | null;
+};
+
+/**
+ * 5.3.1 · Qué se cambia de un partido que ya estaba en la app. Lo corregido a mano manda sobre la liga:
+ * · Con el acta guardada no se toca nada.
+ * · Fecha, hora, campo, jornada, casa/fuera y estado: solo se traen si la liga los ha cambiado desde la última
+ *   lectura (eso es noticia nueva). Si la liga sigue diciendo lo mismo, la diferencia es una corrección nuestra.
+ * · Marcador: si el nuestro no es el que dio la liga, lo ha puesto alguien a mano y se queda.
+ * Sin lectura anterior (`seen`) no se sabe quién cambió qué: fecha y campo, los de la liga; el marcador, el nuestro.
+ * `mismatch`: la liga acaba de publicar un marcador distinto del nuestro (para avisar una sola vez a los gestores).
+ */
+export function mergeMatch(old: StoredMatch, now: SeenMatch, seen: SeenMatch | null | undefined): { patch: Record<string, unknown>; mismatch: boolean } {
+  const patch: Record<string, unknown> = {};
+  const hasScore = now.gf != null && now.ga != null;
+  const differs = hasScore && old.status === "played" && (old.goals_for !== now.gf || old.goals_against !== now.ga);
+  const news = !!seen && (seen.gf !== now.gf || seen.ga !== now.ga);
+  if (old.report_saved_at) return { patch, mismatch: differs && news };
+
+  const time = old.kickoff?.slice(0, 5) ?? null;
+  const whenNews = !seen || seen.date !== now.date || seen.time !== now.time;
+  if (whenNews && old.match_date !== now.date) patch.match_date = now.date;
+  if (whenNews && time !== now.time) patch.kickoff = now.time;
+  if ((!seen || seen.venue !== now.venue) && (old.venue ?? null) !== now.venue) patch.venue = now.venue;
+  if ((!seen || seen.home !== now.home) && old.is_home !== now.home) patch.is_home = now.home;
+  if ((!seen || seen.round !== now.round) && (old.round ?? "") !== now.round) patch.round = now.round;
+
+  if (hasScore) {
+    const fromLeague = !!seen && seen.gf === old.goals_for && seen.ga === old.goals_against;
+    if (old.status !== "played" || old.goals_for == null || (differs && fromLeague)) Object.assign(patch, { status: "played", goals_for: now.gf, goals_against: now.ga });
+    return { patch, mismatch: differs && !fromLeague && news };
+  }
+  const statusNews = !seen || seen.status !== now.status || seen.date !== now.date;
+  if (statusNews && old.status !== "played") {
+    if (now.status === "postponed" || now.status === "cancelled") { if (old.status !== now.status) patch.status = now.status; }
+    else if (old.status === "postponed" || old.status === "cancelled") patch.status = "scheduled";
+  }
+  return { patch, mismatch: false };
+}

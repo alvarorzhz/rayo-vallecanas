@@ -24,6 +24,18 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.3.1",
+    date: "2026-12-21",
+    title: "Partidos que cambian de día",
+    changes: [
+      "Si un partido se pasa a otro día, la convocatoria empieza de nuevo: te llega un aviso con el día nuevo y los botones para volver a decir si vas. Ya no cuenta el «Voy» del día anterior.",
+      "El vestuario apuntado también se borra al cambiar de día, y un partido que se suspendió a medias ya no sale «en juego» desde por la mañana.",
+      { staff: "Lo que corrijáis a mano manda sobre la liga: marcador, fecha, hora, campo y estado se quedan como los pusisteis, y con el acta guardada no se toca nada. Si la liga publica después una fecha, un campo o un estado nuevos, esos sí entran. Si da otro marcador, os llega un aviso y se queda el vuestro." },
+      { staff: "Acta express: si hubo dos porteros y quitáis a uno, el que queda se lleva todos los goles encajados. Si la suma no cuadra con el marcador, avisa también con un solo portero." },
+      { staff: "Sin SQL. mergeMatch() en src/lib/liga/league-plan.ts compara con la última lectura (league_sync.last_summary.seen); la primera sincronización tras esta versión aún no tiene con qué comparar y trae fecha, hora, campo y estado de la liga (el marcador puesto a mano sí se respeta). Cambio de día en src/lib/partidos/moved.ts y src/lib/convocatorias/callup-moved.ts; lo apuntado en el directo no se borra y vuelve a salir al dar el pitido inicial («Empezar de cero» lo quita)." },
+    ],
+  },
+  {
     version: "5.3.0",
     date: "2026-12-21",
     title: "Club de los 10, 50 y 100",

@@ -192,6 +192,43 @@ describe("sincronización con la liga", () => {
     }
   });
 
+  test("5.3.1 · lo corregido a mano se respeta; si la liga cambia el día, se vacían las respuestas", async () => {
+    const next = ours.filter((r) => r.status !== "played").at(-1)!;
+    const ext = `futormes:${next.extId}`;
+    const read = async () => ok(await admin.from("matches").select("id, match_date, kickoff, venue, locker_room, live_started_at").eq("ext_id", ext).single()) as
+      { id: string; match_date: string; kickoff: string | null; venue: string | null; locker_room: string | null; live_started_at: string | null };
+    await syncLeague(); // la liga queda leída tal cual está ahora
+    const row = await read();
+    const player = ok(await admin.from("players").select("id").eq("first_name", "Dani").single()) as { id: string };
+    ok(await admin.from("matches").update({ venue: "Campo de prueba", kickoff: "09:45", callup_published_at: new Date().toISOString(), locker_room: "3", live_started_at: new Date().toISOString() }).eq("id", row.id));
+    ok(await admin.from("match_callups").insert({ match_id: row.id, player_id: player.id, reply: "yes", reply_note: "Llego justo" }));
+    // Un resultado corregido a mano que la liga no comparte
+    const done = ours.find((r) => r.status === "played")!;
+    ok(await admin.from("matches").update({ goals_for: 9, goals_against: 9 }).eq("ext_id", `futormes:${done.extId}`));
+
+    const same = await syncLeague();
+    assert.equal(same.matchesUpdated, 0);
+    assert.equal(same.kept.length, 1);
+    assert.deepEqual([(await read()).venue, (await read()).kickoff?.slice(0, 5)], ["Campo de prueba", "09:45"]);
+    const fixed = (await ourMatches()).find((r) => r.ext_id === `futormes:${done.extId}`)!;
+    assert.deepEqual([fixed.goals_for, fixed.goals_against], [9, 9]);
+
+    // La liga lo pasa a otro día: entra la fecha, sigue nuestro campo y hay que volver a contestar
+    const old = calendar;
+    const day = new Date(Date.now() + 40 * 86400_000).toISOString().slice(0, 10);
+    calendar = withDate(calendar, next.extId, day);
+    try {
+      const s = await syncLeague();
+      assert.equal(s.matchesUpdated, 1);
+      const m = await read();
+      assert.deepEqual([m.match_date, m.venue, m.locker_room, m.live_started_at], [day, "Campo de prueba", null, null]);
+      const c = ok(await admin.from("match_callups").select("reply, reply_note").eq("match_id", row.id).single());
+      assert.deepEqual(c, { reply: "pending", reply_note: null });
+    } finally {
+      calendar = old;
+    }
+  });
+
   test("si la web enseña muchos menos partidos de los guardados, no toca nada y avisa", async () => {
     const before = await ourMatches();
     const old = calendar;
@@ -269,6 +306,13 @@ function withResult(html: string, extId: string, home: number, away: number) {
 
 /** Cambia la hora de un partido del calendario. */
 const withTime = (html: string, extId: string, time: string) => editRow(html, extId, (row) => row.replace(/(_lblHora">)[^<]*/, `$1${time}`));
+
+/** Cambia el día de un partido del calendario («AAAA-MM-DD»). */
+function withDate(html: string, extId: string, day: string) {
+  const out = editRow(html, extId, (row) => row.replace(/(_lblFecha">)[^<]*/, `$1${day.split("-").reverse().join(".")}`));
+  assert.equal(inspectCalendar(out).items.find((r) => r.extId === extId)?.date, day, "el calendario simulado no ha quedado con la fecha");
+  return out;
+}
 
 /** Deja en el calendario solo algunos partidos del Rayo (como si la web fallara a medias). */
 function keepOnly(html: string, extIds: string[]) {
