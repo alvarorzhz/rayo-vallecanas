@@ -34,6 +34,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ year: st
     starNames: best.length ? names("rayo_oro") : null,
     rows: g.awards.filter((a) => a.key !== "rayo_oro").map((a) => ({ label: a.label, names: names(a.key) })),
     numbers: g.numbers.map((n) => ({ label: n.app ? n.label : `${n.label} · ${n.value}`, names: n.names })),
+    mentions: g.mentions.map((m) => m.name),
   };
   return imageResponse(req, `gala-${format}`, data, () => drawGalaPoster(data, format), "private, max-age=60");
 }

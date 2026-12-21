@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.8.0",
+    date: "2026-12-21",
+    title: "En la gala no se va nadie de vacío",
+    changes: [
+      "Rayos de Oro: quien no gane ningún premio tendrá su mención de oro en la gala, con su cromo, algo bueno de verdad que ha hecho este año y unas palabras de Don Rayo.",
+      "Las menciones también salen en el palmarés y en la imagen para compartir.",
+      { staff: "En Gestión → Control → Ensayo ya se ven: los ganadores son al azar, pero los méritos son los de verdad. Salen después del Rayo de Oro; antes, quien faltara en ellas sería el ganador." },
+      { staff: "Sin SQL. Los méritos salen de mentionsFor() (src/lib/temporada/gala-mentions.ts, con pruebas), con frases escritas a mano, sin IA. Quedan guardadas con el guion (gala_scripts.lines) al cerrar la votación." },
+    ],
+  },
+  {
     version: "5.7.2",
     date: "2026-12-21",
     title: "Repaso de lo nuevo",

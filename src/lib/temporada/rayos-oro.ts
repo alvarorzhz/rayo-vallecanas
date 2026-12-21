@@ -153,7 +153,7 @@ export type GalaLines = { welcome: string; closing: string; winners: Partial<Rec
 
 export const WELCOME = `Buenas tardes, Vallecañas. Soy ${PRESIDENT}, vuestro presidente, y hoy no se juega por tres puntos: hoy se juega por la gloria. Sentaos bien, apagad el móvil y encendedlo otra vez, que la gala es en el móvil. ¡Que se abra el telón!`;
 export const closingFallback = (year: number, star: string | null) =>
-  `Se acaba el año y aquí seguimos, más guapos y con más agujetas. ${star ? `Enhorabuena a ${star} y a todos los premiados. ` : "Enhorabuena a todos los premiados. "}A los que no se llevan nada, que entrenen más o que inviten más. Gracias por ponernos esta camiseta cada semana. ¡Feliz ${year + 1}, Vallecañas, y aúpa Rayo!`;
+  `Se acaba el año y aquí seguimos, más guapos y con más agujetas. ${star ? `Enhorabuena a ${star} y a todos los premiados. ` : "Enhorabuena a todos los premiados. "}Y hoy no se va nadie de vacío, que para eso soy el presidente. Gracias por ponernos esta camiseta cada semana. ¡Feliz ${year + 1}, Vallecañas, y aúpa Rayo!`;
 
 /** Lo que se dice si la IA no contesta (o para lo que se deje sin escribir). */
 export function fallbackLines(year: number, winners: Partial<Record<AwardKey, string[]>>): GalaLines {
@@ -178,7 +178,7 @@ export function buildGalaPrompt(year: number, winners: Partial<Record<AwardKey, 
   l.push("");
   l.push("ESCRIBE:");
   l.push("- «winners»: para cada premio de la lista, con su clave, UNA o DOS frases (como mucho 30 palabras) al entregárselo, llamándole por su nombre: una pulla con cariño o un piropo a tu manera. Cada una distinta.");
-  l.push(`- «closing»: tu discurso de fin de año, entre 5 y 6 frases y como mucho 90 palabras. Repasa la gala con guasa, ten un momento de corazón para el equipo, promete algo exagerado para ${year + 1} y acaba deseando feliz ${year + 1}. Se lee en voz alta.`);
+  l.push(`- «closing»: tu discurso de fin de año, entre 5 y 6 frases y como mucho 90 palabras. Repasa la gala con guasa (también ha habido una mención de oro para cada jugador sin premio: nadie se va de vacío, así que no te metas con quien no ha ganado), ten un momento de corazón para el equipo, promete algo exagerado para ${year + 1} y acaba deseando feliz ${year + 1}. Se lee en voz alta.`);
   l.push("");
   l.push("REGLAS:");
   l.push("- Broma sana: sin insultos ni tacos, sin burlarte del físico, el origen, la familia o la vida privada de nadie, sin llamar borracho a nadie y sin mencionar rivales ni árbitros.");
