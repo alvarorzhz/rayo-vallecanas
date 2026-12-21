@@ -95,7 +95,7 @@ test("hitos de jugadores: debut, primer gol, hat-trick, cifras redondas, MVP y p
   assert.ok(texts.includes("Hat-trick de Pichi"));
   assert.ok(texts.includes("Pichi llega a 10 goles con el Rayo"));
   assert.ok(texts.includes("Pichi se pone pichichi del equipo (8 goles)"));
-  assert.ok(texts.includes("Muro cumple 50 partidos con el Rayo"));
+  assert.ok(texts.includes("Muro cumple 50 partidos con el Rayo y entra en el Club de los 50"));
   assert.ok(texts.includes("Muro llega a 5 porterías a cero"));
   assert.ok(texts.includes("Tito llega a 5 asistencias"));
   assert.ok(texts.includes("Primer MVP de Tito"));

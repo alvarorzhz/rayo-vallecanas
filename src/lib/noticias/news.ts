@@ -192,6 +192,8 @@ export type PromptInput = {
   sponsor?: SponsorFacts | null;
   notes?: string | null;
   club?: string;
+  /** 5.3.0 · Enfoque de la pieza, para que no salgan todas iguales (ver `pickAngle`). */
+  angle?: string | null;
 };
 export type SponsorFacts = { name: string; main: boolean; website: string | null };
 
@@ -244,8 +246,38 @@ const TONE: Record<NewsKind, string> = {
   promocion: "Tono cercano y agradecido, de barrio, que invite a conocer el negocio sin sonar a anuncio exagerado. Entre 120 y 250 palabras. No inventes precios, horarios, ofertas ni direcciones que no estén en mis notas.",
 };
 
+/**
+ * 5.3.0 · Enfoques para la crónica y la previa (Alvaro: «que no todas parezcan lo mismo»).
+ * Cada borrador se pide con uno distinto al azar; la IA lo adapta a lo que de verdad pasó.
+ */
+export const ANGLES: Partial<Record<NewsKind, string[]>> = {
+  cronica: [
+    "Empieza por el final: el pitido del árbitro y cómo quedó el marcador (o el momento decisivo, si está en mis notas), y luego cuenta cómo se llegó ahí.",
+    "Cuéntala desde la grada: como si la escribiera un aficionado de toda la vida del barrio, con su forma de ver el partido.",
+    "Ponle un protagonista: el goleador, el MVP o el portero. Gira la crónica alrededor de él sin olvidar al resto del equipo.",
+    "Escríbela como un pequeño relato en tres actos (planteamiento, nudo y desenlace), con un subtítulo para cada acto.",
+    "Empieza por lo que el resultado significa en la tabla y la racha, y después baja al partido.",
+    "Arranca con una imagen o metáfora futbolera potente (una tormenta, una batalla, una fiesta, un trámite…) que encaje con el resultado y sosténla con gracia en todo el texto.",
+    "Tono de radio de los domingos: frases cortas, ritmo, emoción, como si se narrara en directo.",
+    "Escríbela con humor y algo de ironía (sin burlarse del rival ni de nadie del equipo), sobre todo si el partido tuvo algo curioso.",
+  ],
+  previa: [
+    "Empieza por lo que nos jugamos en la tabla y por qué este partido importa.",
+    "Ponle cara al rival: qué tal le va, cómo llega y por qué hay que tomárselo en serio.",
+    "Escríbela como la cuenta atrás de un día de partido, desde que suena el despertador hasta el pitido inicial.",
+    "Tono de arenga: que entren ganas de ir a jugar o a ver el partido.",
+    "Empieza por la racha del equipo y lo que dice de cómo llegamos.",
+  ],
+};
+
+/** Un enfoque al azar para la pieza (null si el tipo no tiene). */
+export function pickAngle(kind: NewsKind, rnd: () => number = Math.random): string | null {
+  const list = ANGLES[kind];
+  return list?.length ? list[Math.floor(rnd() * list.length) % list.length] : null;
+}
+
 /** Prompt listo para pegar en ChatGPT, Gemini o Claude. Solo lleva apodos, nunca nombres completos ni datos personales. */
-export function buildPrompt({ kind, match, player, sponsor, notes, club = "Rayo Vallecañas" }: PromptInput): string {
+export function buildPrompt({ kind, match, player, sponsor, notes, club = "Rayo Vallecañas", angle }: PromptInput): string {
   const l: string[] = [];
   l.push(`Eres el redactor de «${NEWS_NAME}», el periódico del ${club}, un equipo amateur de fútbol 7 de Salamanca (colores rojo, negro y dorado).`);
   l.push(TASK[kind]);
@@ -282,6 +314,11 @@ export function buildPrompt({ kind, match, player, sponsor, notes, club = "Rayo 
   }
   l.push("REGLAS:");
   l.push(`- ${TONE[kind]}`);
+  if (kind === "cronica" || kind === "previa") {
+    if (angle) l.push(`- Enfoque de esta ${kind === "cronica" ? "crónica" : "previa"}: ${angle}`);
+    l.push("- Sé creativo y que no parezca escrita con plantilla: titular con gancho (un juego de palabras, una imagen, un guiño al barrio), un arranque que no sea el resultado tal cual y un cierre con chispa. Varía la estructura y el vocabulario.");
+    l.push("- Evita frases hechas gastadas como «en un partido vibrante», «se llevó los tres puntos», «con un ambiente inmejorable», «los pupilos» o empezar con «En la jornada de…».");
+  }
   l.push("- No inventes minutos, jugadas, lesiones, declaraciones ni nombres que no estén arriba. Si falta algo, no lo cuentes. Si usas una cita destacada (> ), que sea una frase de mis notas, nunca una declaración inventada.");
   l.push("- Nombra a los jugadores solo por el nombre que aparece arriba (es su apodo).");
   l.push("- En español de España. Sin emojis ni hashtags.");

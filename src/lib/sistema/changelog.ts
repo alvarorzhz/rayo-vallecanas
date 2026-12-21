@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.3.0",
+    date: "2026-12-21",
+    title: "Club de los 10, 50 y 100",
+    changes: [
+      "Quien llega a 10, 50 o 100 partidos con el Rayo luce una medalla con la cifra en su cromo y un recuadro «Club de los 10» (o de los 50, o de los 100) en su ficha.",
+      "La medalla dura hasta que otros tres compañeros llegan a esa misma cifra después de ti: así cada uno tiene su momento. En la ficha pone en qué puesto llegaste y cuántos faltan.",
+      "El día que alguien entra en el club, sale en los hitos del partido de Inicio.",
+      { staff: "Las crónicas y previas de La Voz que redacta la IA salen más variadas: cada borrador lleva un enfoque distinto al azar (desde la grada, en tres actos, con humor, tono de radio…) y la IA tiene prohibidas las frases hechas de siempre." },
+      { staff: "Sin SQL. Lógica en src/lib/plantilla/ribbons.ts (con pruebas): fecha en que cada uno llega a 10/50/100 según las actas sin amistosos; si el cromo (squad_members_full) suma más que las actas, lo que falta cuenta como anterior a la primera acta. Consulta fetchRibbons en squad-queries.ts (Plantilla de la temporada en curso y ficha). Enfoques en ANGLES/pickAngle de src/lib/noticias/news.ts." },
+    ],
+  },
+  {
     version: "5.2.1",
     date: "2026-12-19",
     title: "Modo oscuro más fino",

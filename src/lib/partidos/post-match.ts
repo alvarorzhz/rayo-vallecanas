@@ -192,6 +192,8 @@ export function hitos(players: HitoPlayer[], history: HitoGame[], opts: { otherS
     const t = p.today;
     const apps = crossed(STEPS.apps, p.total.apps, t.app ? 1 : 0);
     if (apps === 1) out.push({ icon: "🏟️", text: `${p.name} debuta con el Rayo`, weight: 60, playerId: p.id });
+    // 5.3.0 · A los 10, 50 y 100 se gana la cinta del cromo
+    else if (apps === 10 || apps === 50 || apps === 100) out.push({ icon: "🎖️", text: `${p.name} cumple ${apps} partidos con el Rayo y entra en el Club de los ${apps}`, weight: 58 + apps / 10, playerId: p.id });
     else if (apps) out.push({ icon: "🏟️", text: `${p.name} cumple ${apps} partidos con el Rayo`, weight: 40 + Math.min(apps, 100) / 5, playerId: p.id });
 
     if (t.goals >= 2) out.push({ icon: "🔥", text: `${MULTI[Math.min(t.goals, 5)]} de ${p.name}${t.goals > 5 ? ` (¡${t.goals} goles!)` : ""}`, weight: 70 + t.goals, playerId: p.id });

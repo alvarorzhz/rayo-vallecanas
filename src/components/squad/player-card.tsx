@@ -43,7 +43,30 @@ export function SuspendedCard({ left, lg = false }: { left: number; lg?: boolean
   );
 }
 
-export function FutCard({ entry, size = "sm", form = false, suspended }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number }) {
+/**
+ * 5.3.0 · Cinta de los 10, 50 y 100 partidos: medalla dorada con la cifra y dos cintas.
+ * Rojo a los 10, negro a los 50 y rojo y negro a los 100.
+ */
+export function RibbonMedal({ step, lg = false, className = "" }: { step: number; lg?: boolean; className?: string }) {
+  const tails = step >= 100 ? ["#d20d17", "#080808"] : step >= 50 ? ["#080808", "#080808"] : ["#d20d17", "#d20d17"];
+  const w = lg ? 40 : 24;
+  return (
+    <span title={`Club de los ${step}: ${step} partidos con el Rayo`} aria-label={`Club de los ${step}`}
+      className={`siempre-claro relative inline-block shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)] ${className}`} style={{ width: w, height: w * 1.25 }}>
+      <svg viewBox="0 0 40 50" width={w} height={w * 1.25} aria-hidden className="absolute inset-0">
+        <path d="M11 24 L5 48 L12 43 L17 49 L21 27 Z" fill={tails[0]} />
+        <path d="M29 24 L35 48 L28 43 L23 49 L19 27 Z" fill={tails[1]} />
+      </svg>
+      {/* Medalla (sin degradados SVG con id: hay muchos cromos en la misma pantalla) */}
+      <span className="absolute left-[7.5%] top-0 flex aspect-square w-[85%] items-center justify-center rounded-full bg-[linear-gradient(135deg,#fbeaa6_0%,#e3c255_45%,#a8821a_100%)] ring-[1.5px] ring-negro">
+        <span className="absolute inset-[14%] rounded-full border border-dashed border-[#8a6a12]/70" />
+        <span className={`sport relative font-black leading-none text-negro ${lg ? (step >= 100 ? "text-[13px]" : "text-base") : (step >= 100 ? "text-[8px]" : "text-[10px]")}`}>{step}</span>
+      </span>
+    </span>
+  );
+}
+
+export function FutCard({ entry, size = "sm", form = false, suspended, ribbon }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number; ribbon?: number | null }) {
   const { player: p } = entry;
   const line = lineOf(entry.position);
   const lg = size === "lg";
@@ -74,6 +97,7 @@ export function FutCard({ entry, size = "sm", form = false, suspended }: { entry
           <span className={`sport font-black ${lg ? "mt-0.5 text-sm" : "mt-0.5 text-[11px] sm:text-xs"}`}>{entry.position}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/escudo.png" alt="" className={`${lg ? "mt-1.5 w-7" : "mt-1 w-[18px] sm:w-5"} drop-shadow`} />
+          {ribbon ? <RibbonMedal step={ribbon} lg={lg} className={lg ? "mt-2" : "mt-1"} /> : null}
         </div>
         <div className={`absolute z-10 flex flex-col items-end gap-1 ${lg ? "right-[9%] top-[9%]" : "right-[8%] top-[9%]"}`}>
           {/* 4.34.0 · Día de los Inocentes: media 12 (solo se ve con html.rv-inocentes) */}
@@ -132,7 +156,7 @@ export function FutCard({ entry, size = "sm", form = false, suspended }: { entry
 }
 
 /** Cromo enlazado a la ficha del jugador (con su cara Leyenda escondida). */
-export function PlayerCard({ entry, href, index = 0, form = false, suspended }: { entry: RosterEntry; href: string; index?: number; form?: boolean; suspended?: number }) {
+export function PlayerCard({ entry, href, index = 0, form = false, suspended, ribbon }: { entry: RosterEntry; href: string; index?: number; form?: boolean; suspended?: number; ribbon?: number | null }) {
   const line = lineOf(entry.position);
   const legend = {
     name: shirtName(entry.player),
@@ -145,7 +169,7 @@ export function PlayerCard({ entry, href, index = 0, form = false, suspended }: 
   return (
     <LegendCard href={href} legend={legend} style={{ animationDelay: `${Math.min(index, 16) * 55}ms`, ["--shine-delay" as string]: `${(index % 7) * 0.8}s` }}
       className="anim-deal group block drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] transition duration-200 hover:-translate-y-1 hover:drop-shadow-[0_16px_20px_rgba(210,13,23,0.35)] active:scale-[0.98]">
-      <FutCard entry={entry} form={form} suspended={suspended} />
+      <FutCard entry={entry} form={form} suspended={suspended} ribbon={ribbon} />
     </LegendCard>
   );
 }
