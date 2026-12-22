@@ -70,6 +70,9 @@ export const justOpened = (e: Pick<Edition, "opens_at">, now = new Date()) => {
 export const galaFirst = (e: Pick<Edition, "closes_at" | "opens_at">, now = new Date()) =>
   justOpened(e, now) || (galaStage(e, now) === "counting" && madridDay(now) === madridDay(new Date(e.opens_at)));
 
+/** 5.15.1 · Desde que se cierra la votación hasta que la gala sale de Inicio: Don Rayo no aparece en otra tarjeta (balance). */
+export const galaTime = (e: Pick<Edition, "closes_at" | "opens_at">, now = new Date()) => galaStage(e, now) !== "voting" && onHome(e, now);
+
 /** ¿Toca tener grabada la voz de Don Rayo? Desde que se cierra la votación hasta un día después de la gala. */
 export const voiceWanted = (e: Pick<Edition, "closes_at" | "opens_at">, now = new Date()) => galaStage(e, now) === "counting" || justOpened(e, now);
 

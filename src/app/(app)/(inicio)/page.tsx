@@ -49,7 +49,7 @@ import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
 import { capsuleTick, fetchCapsuleHome } from "@/lib/temporada/capsule-server";
 import { untilLabel } from "@/lib/temporada/capsule";
 import { fetchGalaHome, galaTick, galaTickDue, galaVoiceTick } from "@/lib/temporada/rayos-oro-server";
-import { galaFirst, voiceWanted } from "@/lib/temporada/rayos-oro";
+import { galaFirst, galaTime, voiceWanted } from "@/lib/temporada/rayos-oro";
 import { RayosCard, RayosHero } from "@/components/gala/home-card";
 import { ensureBalance, fetchBalanceHome } from "@/lib/temporada/balance-server";
 import { BalanceCard } from "@/components/balance/home-card";
@@ -220,7 +220,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const rayos = await rayosP;
   if (rayos && galaTickDue(rayos.edition, rayos.stage)) after(() => galaTick());
   if (rayos && voiceWanted(rayos.edition)) after(() => galaVoiceTick(rayos.edition));
-  const balance = await balanceP;
+  // 5.15.1 · Con la gala en Inicio, el balance se aparta: ni tarjeta ni grabación (en su pantalla se sigue viendo)
+  const balance = rayos && galaTime(rayos.edition) ? null : await balanceP;
   // La voz se graba una sola vez, por detrás
   if (balance) after(() => ensureBalance(balance));
   const rayosFirst = !!rayos && galaFirst(rayos.edition);

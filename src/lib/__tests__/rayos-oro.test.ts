@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rehearsalShow } from "../temporada/gala-rehearsal.ts";
 import type { RosterEntry } from "../plantilla/squad.ts";
-import { AWARDS, buildGalaPrompt, closesText, fallbackLines, galaFirst, galaStage, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf, voiceWanted } from "../temporada/rayos-oro.ts";
+import { AWARDS, buildGalaPrompt, closesText, fallbackLines, galaFirst, galaStage, galaTime, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf, voiceWanted } from "../temporada/rayos-oro.ts";
 
 const e = { closes_at: "2026-12-30T23:00:00Z", opens_at: "2026-12-31T12:00:00Z" };
 
@@ -73,6 +73,14 @@ test("la gala va la primera en Inicio solo el primer día", () => {
     assert.equal(f(e, new Date("2026-12-31T20:00:00Z")), true);
     assert.equal(f(e, new Date("2027-01-01T12:00:00Z")), false);
   }
+});
+
+test("el balance de Don Rayo se aparta mientras la gala está en Inicio", () => {
+  for (const [now, gala] of [
+    ["2026-12-22T14:00:00Z", false], ["2026-12-30T22:59:59Z", false], // votando
+    ["2026-12-30T23:00:00Z", true], ["2026-12-31T12:00:00Z", true], ["2027-01-01T12:00:00Z", true], ["2027-01-07T11:59:59Z", true],
+    ["2027-01-07T12:00:00Z", false],
+  ] as const) assert.equal(galaTime(e, new Date(now)), gala, now);
 });
 
 test("premios de la app: con o sin ficha de jugador, compartidos si empatan", () => {

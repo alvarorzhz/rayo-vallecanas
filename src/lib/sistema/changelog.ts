@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.15.1",
+    date: "2026-12-22",
+    title: "Don Rayo, de uno en uno",
+    quiet: true,
+    changes: [
+      "El balance de Don Rayo deja sitio a la gala de los Rayos de Oro: del 31 de diciembre al 7 de enero no sale en Inicio.",
+      { staff: "Sin SQL. galaTime en src/lib/temporada/rayos-oro.ts: desde que se cierra la votación hasta que la gala sale de Inicio, ni tarjeta ni grabación del balance. Su pantalla (/partidos/balance) sigue abierta." },
+    ],
+  },
+  {
     version: "5.15.0",
     date: "2026-12-22",
     title: "El Rayo ya tiene web",
