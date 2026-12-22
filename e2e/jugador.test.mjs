@@ -223,4 +223,26 @@ describe("Rayos de Oro", () => {
       await s.ctx.close();
     }
   });
+
+  test("5.11.0 · con la gala abierta, Inicio empieza por ella; el 31 la app va de dorado", { skip: !db && "sin Supabase local" }, async () => {
+    const { data: before } = await db.from("gala_editions").select("year, closes_at, opens_at, opened").order("year", { ascending: false }).limit(1).single();
+    const inHours = (h) => new Date(Date.now() + h * 3_600_000).toISOString();
+    const s = await signIn(PEOPLE.dani);
+    const gold = () => s.page.evaluate(() => document.documentElement.classList.contains("rv-final"));
+    try {
+      await db.from("gala_editions").update({ closes_at: inHours(-2), opens_at: inHours(-1), opened: true }).eq("year", before.year);
+      await visit(s, "/?fiesta=nochevieja");
+      const hero = s.page.getByTestId("gala-portada");
+      await hero.waitFor();
+      assert.ok(await hero.evaluate((el) => !el.previousElementSibling), "hay algo por encima de la gala");
+      await eventually(gold, "la app no se viste de dorado");
+      await visit(s, "/?fiesta=off");
+      assert.equal(await gold(), false);
+      noJsErrors(s);
+    } finally {
+      await db.from("gala_editions").update({ closes_at: before.closes_at, opens_at: before.opens_at, opened: before.opened }).eq("year", before.year);
+      await db.from("gala_scripts").delete().eq("year", before.year);
+      await s.ctx.close();
+    }
+  });
 });

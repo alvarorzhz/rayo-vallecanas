@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rehearsalShow } from "../temporada/gala-rehearsal.ts";
 import type { RosterEntry } from "../plantilla/squad.ts";
-import { AWARDS, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf } from "../temporada/rayos-oro.ts";
+import { AWARDS, buildGalaPrompt, closesText, fallbackLines, galaFirst, galaStage, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf, voiceWanted } from "../temporada/rayos-oro.ts";
 
 const e = { closes_at: "2026-12-30T23:00:00Z", opens_at: "2026-12-31T12:00:00Z" };
 
@@ -62,10 +62,17 @@ test("las horas se dicen en Madrid, y un cierre a medianoche es el último minut
 });
 
 test("la gala va la primera en Inicio solo el primer día", () => {
-  const e = { opens_at: "2026-12-31T12:00:00Z" };
+  const e = { closes_at: "2026-12-30T23:00:00Z", opens_at: "2026-12-31T12:00:00Z" };
   assert.equal(justOpened(e, new Date("2026-12-31T11:59:00Z")), false);
   assert.equal(justOpened(e, new Date("2026-12-31T12:00:00Z")), true);
   assert.equal(justOpened(e, new Date("2027-01-01T12:00:00Z")), false);
+  // 5.11.0 · Portada de Inicio y voz: desde las 00:00 del 31 hasta las 13:00 del 1
+  for (const f of [galaFirst, voiceWanted]) {
+    assert.equal(f(e, new Date("2026-12-30T22:59:00Z")), false);
+    assert.equal(f(e, new Date("2026-12-30T23:01:00Z")), true);
+    assert.equal(f(e, new Date("2026-12-31T20:00:00Z")), true);
+    assert.equal(f(e, new Date("2027-01-01T12:00:00Z")), false);
+  }
 });
 
 test("premios de la app: con o sin ficha de jugador, compartidos si empatan", () => {
