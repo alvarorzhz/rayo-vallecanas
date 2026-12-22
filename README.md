@@ -50,7 +50,7 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 ### La Voz del Rayo
 - El periódico del club: crónicas, previas, entrevistas que contesta el propio jugador, comunicados y promociones de patrocinadores. Borradores con IA (Gemini, solo con apodos, nunca nombres), reacciones con emoji y copias automáticas de lo que se escribe para no perderlo.
 - **Don Rayo**, el presidente IA: rueda de prensa con voz en la crónica y la previa, felicita los cumpleaños, usa la «estadística absurda» y canta el bombo de la rifa.
-- Web del club en `/club` (próximo partido, resultado durante un día y acceso a La Voz) y noticias públicas en `/noticias`, las **únicas páginas que Google puede guardar** (`robots.ts`, `sitemap.ts`); el resto de la app va con *noindex*.
+- Web del club en `/club` (próximo partido, calendario, resultados, clasificación y acceso a La Voz) y noticias públicas en `/noticias`, las **únicas páginas que Google puede guardar** (`robots.ts`, `sitemap.ts`); el resto de la app va con *noindex*.
 
 ### Sorteos (lotería y rifas)
 - Campañas de **lotería** (un número) o **rifa** (números del 1 al N): precio, importe jugado, donativo, fecha, premio.

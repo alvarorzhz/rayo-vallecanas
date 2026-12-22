@@ -46,6 +46,24 @@ describe("web pública del club", () => {
     assert.ok(!JSON.stringify(w).includes("secreto"));
   });
 
+  test("la temporada: están los jugados y los aplazados, no los cancelados, y nada de dentro", async () => {
+    const season = async () => ok(await anon.rpc("club_season_public")) as { season: string; matches: Card[]; rivals: Card[] };
+    // Un marcador que no tiene ningún otro partido, para reconocerlo
+    ok(await admin.from("matches").update({ ...at(-300), status: "played", goals_for: 77, goals_against: 8 }).eq("id", id));
+    const s = await season();
+    const mine = s.matches.find((m) => m.goals_for === 77)!;
+    assert.deepEqual(Object.keys(s).sort(), ["league", "matches", "rivals", "season"]);
+    assert.deepEqual(Object.keys(mine).sort(), ["competition", "goals_against", "goals_for", "is_home", "kickoff", "maps_url", "match_date", "rival", "round", "status", "venue"]);
+    assert.deepEqual(Object.keys(mine.rival as object).sort(), ["color", "crest_url", "name", "short_name"]);
+    assert.ok(!JSON.stringify(s).includes("secreto"));
+    const { match_date, kickoff } = at(-300);
+    const same = (m: Card) => m.match_date === match_date && String(m.kickoff).startsWith(kickoff);
+    ok(await admin.from("matches").update({ status: "postponed", goals_for: null, goals_against: null }).eq("id", id));
+    assert.equal((await season()).matches.find(same)?.status, "postponed");
+    ok(await admin.from("matches").update({ status: "cancelled" }).eq("id", id));
+    assert.equal((await season()).matches.some(same), false);
+  });
+
   test("sin sesión no se pueden leer los partidos por otro lado", async () => {
     const { data } = await anon.from("matches").select("id").limit(1);
     assert.equal(data?.length ?? 0, 0);
