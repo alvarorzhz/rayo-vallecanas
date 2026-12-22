@@ -123,7 +123,7 @@ src/app/(app)/         Pantallas con sesión: (inicio), partidos, plantilla, lot
 src/app/login, auth/   Entrar, salir, invitaciones y recuperar contraseña
 src/app/rifa/          Página pública de las rifas
 src/app/noticias/      Noticias públicas de La Voz del Rayo
-src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado
+src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado; acceso a La Voz (sale en Google)
 src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de WhatsApp
 src/app/mantenimiento, reparar/   Pantalla de obras y reparación de la app en el móvil
 src/app/api/           Exportaciones, imágenes, copia, respuestas desde avisos y tareas automáticas

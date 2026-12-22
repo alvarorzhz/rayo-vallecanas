@@ -16,7 +16,7 @@ export const SITE_URL = (() => {
  * Rutas que Google puede leer e indexar. Todo lo demás (la app, el login, las api, la rifa) va con «no indexar».
  * La rifa se puede leer (para que Google vea su «no indexar") pero no se indexa: ver robots.ts y next.config.ts.
  */
-export const INDEXABLE_PREFIXES = ["/noticias"] as const;
+export const INDEXABLE_PREFIXES = ["/club", "/noticias"] as const;
 
 /** Código de verificación de Google Search Console (variable GOOGLE_SITE_VERIFICATION). Solo letras, cifras, - y _. */
 export function googleVerification(): string | undefined {

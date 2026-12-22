@@ -1,35 +1,48 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarClock, MapPin } from "lucide-react";
+import { CalendarClock, MapPin, Newspaper } from "lucide-react";
 import { Countdown } from "@/components/matches/countdown";
 import { Crest } from "@/components/matches/crest";
+import { StoryThumb } from "@/components/news/story";
+import { JsonLd } from "@/components/seo/json-ld";
 import { NEXT_TITLE, nextMoment, type ClubMatch, type ClubWeb } from "@/lib/partidos/club-web";
 import { COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, shortDay, sides } from "@/lib/partidos/matches";
+import { loadPublicList } from "@/lib/noticias/news-public";
+import { NEWS_NAME } from "@/lib/noticias/news";
+import { CLUB_LD } from "@/lib/noticias/seo";
+import type { ArticleCard } from "@/lib/noticias/news-queries";
 import { getPublicStatus } from "@/lib/sistema/app-settings-server";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // Se prepara en cada visita: guardada hecha, el primero que entrara tras unos días vería un resultado ya caducado.
 export const dynamic = "force-dynamic";
 
-const DESCRIPTION = "El próximo partido del Rayo Vallecañas, equipo de fútbol 7 de Salamanca.";
-// Sin «robots»: hereda el noindex de la app (de momento no sale en Google)
+const DESCRIPTION = "Web del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: próximo partido, último resultado y las noticias de La Voz del Rayo.";
 export const metadata: Metadata = {
   title: { absolute: "Rayo Vallecañas · Fútbol 7 · Salamanca" },
   description: DESCRIPTION,
+  // 5.16.0 · Es la página del club en Google (además de aquí: next.config.ts, robots.ts y sitemap.ts)
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/club" },
   openGraph: { type: "website", url: "/club", title: "Rayo Vallecañas", description: DESCRIPTION, siteName: "Rayo Vallecañas", locale: "es_ES", images: [{ url: "/escudo.png", alt: "Escudo del Rayo Vallecañas" }] },
   twitter: { card: "summary", title: "Rayo Vallecañas", description: DESCRIPTION },
 };
 
-/** 5.15.0 · Web pública del club, mínima: el próximo partido y, durante un día, el resultado del último. */
+/** 5.15.0 · Web pública del club, mínima: el próximo partido y, durante un día, el resultado del último. 5.16.0 · Y el acceso a La Voz. */
 export default async function ClubPage() {
   if ((await getPublicStatus()).public_closed) redirect("/mantenimiento");
-  const { data, error } = await createPublicClient().rpc("club_public");
+  const [{ data, error }, news] = await Promise.all([
+    createPublicClient().rpc("club_public"),
+    // El periódico es un extra: si falla, la web sale igual
+    loadPublicList(3).catch(() => [] as ArticleCard[]),
+  ]);
   if (error) throw new Error(`Web del club: ${error.message}`);
   const { next, last } = data as ClubWeb;
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-negro text-white">
+      <JsonLd data={CLUB_LD} />
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.4),transparent_62%)]" />
         <span className="md-light md-light-l" /><span className="md-light md-light-r" />
@@ -65,7 +78,10 @@ export default async function ClubPage() {
         )}
       </main>
 
+      {news.length > 0 && <Paper news={news} />}
+
       <footer className="relative px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-center text-xs text-white/60">
+        <p>Rayo Vallecañas, equipo de fútbol 7 de Salamanca</p>
         <Link href="/privacidad" prefetch={false} className="inline-block py-2 hover:text-dorado">Protección de datos</Link>
       </footer>
     </div>
@@ -166,5 +182,20 @@ function Where({ m, pending = false }: { m: ClubMatch; pending?: boolean }) {
       <p className="inline-flex items-center gap-2"><CalendarClock size={17} className="shrink-0 text-dorado" /><span><span className="inline-block first-letter:uppercase">{longDay(m.match_date)}</span>{pending && " · Hora por confirmar"}</span></p>
       {m.venue && <p className="inline-flex items-center gap-2"><MapPin size={17} className="shrink-0 text-dorado" /> {m.venue}</p>}
     </div>
+  );
+}
+
+/** 5.16.0 · Las últimas noticias públicas de La Voz, en papel de periódico, y la entrada a todas. */
+function Paper({ news }: { news: ArticleCard[] }) {
+  return (
+    <section aria-labelledby="la-voz" className="relative mx-auto mb-8 w-full max-w-3xl px-4">
+      <div className="paper rounded-sm px-4 pb-4 pt-5 text-[#141210] sm:px-7">
+        <h2 id="la-voz" className="masthead-title text-center text-3xl sm:text-4xl">{NEWS_NAME}</h2>
+        <div className="news-rule mt-3 divide-y divide-[#141210]/10 pt-1">
+          {news.map((a) => <StoryThumb key={a.id} a={a} href={`/noticias/${a.id}`} />)}
+        </div>
+        <Link href="/noticias" prefetch={false} className="btn-primary mt-3 w-full justify-center"><Newspaper size={17} /> Leer el periódico</Link>
+      </div>
+    </section>
   );
 }

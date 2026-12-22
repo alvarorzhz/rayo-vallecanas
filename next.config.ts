@@ -61,10 +61,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // 4.52.0 · Todo va con «no indexar» salvo La Voz pública (/noticias), el robots.txt, el mapa del sitio y los
+      // 4.52.0 · Todo va con «no indexar» salvo la web del club (/club, 5.16.0), La Voz pública (/noticias), el robots.txt, el mapa del sitio y los
       // archivos de Next. Así, aunque alguien enlace la app, el login o una rifa, Google no los saca en el buscador.
       {
-        source: "/:path((?!noticias(?:/|$)|robots\\.txt$|sitemap\\.xml$|_next/).*)",
+        source: "/:path((?!club$|noticias(?:/|$)|robots\\.txt$|sitemap\\.xml$|_next/).*)",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];

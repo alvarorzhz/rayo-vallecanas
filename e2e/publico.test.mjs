@@ -24,6 +24,20 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
+  // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
+  test("solo la web del club y las noticias se abren a los buscadores", async () => {
+    const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
+    for (const path of ["/club", "/noticias"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
+    for (const path of ["/", "/login", "/plantilla", "/clubes", "/club/otra", "/rifa/x", "/privacidad"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
+    // El archivo de Search Console se lee sin pasar por la entrada
+    const google = await fetch(`${BASE}/google647fdfc69151380f.html`, { redirect: "manual" });
+    assert.equal(google.status, 200);
+    assert.equal(await google.text(), "google-site-verification: google647fdfc69151380f.html");
+    const html = await (await fetch(`${BASE}/club`)).text();
+    assert.match(html, /<meta name="robots" content="index, follow"/);
+    assert.match(await (await fetch(`${BASE}/sitemap.xml`)).text(), /<loc>[^<]+\/club<\/loc>/);
+  });
+
   test("con una contraseña mala no entra y se lo dice", async () => {
     const { ctx, page, errors } = await anonymous();
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });

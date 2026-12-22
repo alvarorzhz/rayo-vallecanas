@@ -22,7 +22,7 @@ import { TEMA_SCRIPT } from "@/lib/sistema/tema";
 import { TemaRuta } from "@/components/tema-ruta";
 
 export const metadata: Metadata = {
-  // 4.52.0 · Base de las direcciones únicas e imágenes. Por defecto nada se indexa: solo La Voz pública lo abre
+  // 4.52.0 · Base de las direcciones únicas e imágenes. Por defecto nada se indexa: solo la web del club y La Voz pública lo abren
   metadataBase: new URL(SITE_URL),
   robots: { index: false, follow: false },
   verification: { google: googleVerification() },
