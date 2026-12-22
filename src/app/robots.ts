@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/club", "/noticias", "/rifa/", "/privacidad", "/_next/static/", "/_next/image", "/escudo.png", "/icons/", "/favicon.ico", "/apple-touch-icon.png"],
+        allow: ["/club", "/noticias", "/rifa/", "/privacidad", "/google647fdfc69151380f.html", "/_next/static/", "/_next/image", "/escudo.png", "/icons/", "/favicon.ico", "/apple-touch-icon.png"],
         disallow: ["/"],
       },
     ],
