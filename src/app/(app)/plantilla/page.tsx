@@ -4,7 +4,7 @@ import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History,
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
-import { fetchHonours, fetchRayoNegro, fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
+import { fetchHonours, fetchLastMvp, fetchRayoNegro, fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import {
   FOOT_LABEL, LINES, LINE_TONE, SQUAD_ORDERS, STATUSES, STATUS_LABEL, STATUS_TONE, POSITION_LABEL,
@@ -60,9 +60,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       ? supabase.from("player_documents").select("id", { count: "exact", head: true }).lte("expires_on", in30).then((r) => r.count ?? 0)
       : Promise.resolve(0),
     // «En forma»: el MVP del último partido jugado de la temporada (si ya está elegido)
-    supabase.from("matches").select("mvp_player_id").eq("season", season).eq("status", "played")
-      .order("match_date", { ascending: false }).order("kickoff", { ascending: false, nullsFirst: false }).limit(1)
-      .then((r) => (r.data?.[0]?.mvp_player_id as string | null | undefined) ?? null),
+    fetchLastMvp(supabase, season),
     newcomersP,
     // 4.38.4 · Sancionados: tarjeta roja en el cromo (solo en la temporada en curso)
     current ? fetchSuspensions(supabase) : Promise.resolve(null),

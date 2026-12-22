@@ -109,3 +109,45 @@ export function stakes(rows: StandingRow[], us: string, rival: StandingRow | nul
   if (rival && rival.pos > me.pos && win - rival.points <= 6) return `Si ganamos, le sacamos ${win - rival.points} puntos a ${rivalName}`;
   return null;
 }
+
+/** Zonas (ascenso, descenso…) en el orden en que aparecen en la tabla. */
+export function zones(rows: StandingRow[]) {
+  const seen = new Map<string, { label: string; color: string; from: number; to: number }>();
+  for (const r of rows) {
+    if (!r.zone) continue;
+    const z = seen.get(r.zone.label);
+    if (z) z.to = r.pos;
+    else seen.set(r.zone.label, { ...r.zone, from: r.pos, to: r.pos });
+  }
+  return [...seen.values()];
+}
+
+/** Resumen de dónde estamos: posición, puntos y distancia a las zonas. */
+export function situation(rows: StandingRow[], us: string) {
+  const me = rows.find((r) => r.teamId === us);
+  if (!me) return null;
+  const z = zones(rows);
+  const top = z.find((x) => x.from === 1);
+  const bottom = z.find((x) => x.to === rows.at(-1)?.pos && x !== top);
+  let note: string;
+  if (me.pos === 1) note = me.played ? "¡Líderes de la liga!" : "Arrancamos la liga";
+  else if (top && me.pos <= top.to) note = `En zona de ${top.label}`;
+  else if (bottom && me.pos >= bottom.from) {
+    const safe = rows.find((r) => r.pos === bottom.from - 1);
+    note = safe ? `En zona de descenso · a ${safe.points - me.points} ${safe.points - me.points === 1 ? "punto" : "puntos"} de salir` : "En zona de descenso";
+  } else if (top) {
+    const last = rows.find((r) => r.pos === top.to)!;
+    const gap = last.points - me.points;
+    note = gap <= 0 ? `Empatados a puntos con el ${ordinal(top.to)}` : `A ${gap} ${gap === 1 ? "punto" : "puntos"} del ${ordinal(top.to)} (${top.label})`;
+  } else {
+    const leader = rows[0];
+    note = `A ${leader.points - me.points} puntos del líder`;
+  }
+  return { me, note, down: !!bottom && me.pos >= bottom.from };
+}
+
+type TableRival = { name: string; short_name: string | null; color: string | null; crest_url: string | null; ext_id: string | null };
+
+/** El rival de una fila (nombre, colores y escudo de Rivales); si no lo tenemos, el nombre de la web de la liga. */
+export const rivalOfRow = (rivals: TableRival[], row: Pick<StandingRow, "teamId" | "name">): TableRival =>
+  rivals.find((r) => r.ext_id === `futormes:${row.teamId}`) ?? { name: row.name, short_name: null, color: null, crest_url: null, ext_id: null };
