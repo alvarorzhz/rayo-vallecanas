@@ -64,7 +64,7 @@ export async function ensurePreviaPress(matchId: string): Promise<"ok" | "busy" 
   const [{ data: last }, st, absurdo] = await Promise.all([
     admin.from("matches").select("goals_for, goals_against").eq("rival_id", m.rival_id).eq("status", "played").neq("id", m.id)
       .not("goals_for", "is", null).order("match_date", { ascending: false }).limit(1).returns<{ goals_for: number; goals_against: number }[]>(),
-    m.competition === "league" ? getStandings(db).catch(() => null) : Promise.resolve(null),
+    m.competition === "league" ? getStandings(db, 2500).catch(() => null) : Promise.resolve(null),
     // 4.38.0 · El dato del Departamento de Estadística Absurda (el mismo de la previa, si sale)
     fetchDatoDonRayo(db, m, "previa"),
   ]);

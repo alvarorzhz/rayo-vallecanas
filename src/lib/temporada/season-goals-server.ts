@@ -46,7 +46,7 @@ async function goalFacts(supabase: DB, season: string): Promise<GoalFacts> {
 }
 
 /** Objetivos de una temporada con cómo va cada uno. */
-export async function fetchGoalsBoard(supabase: DB, season: string, leagueMs = 2500): Promise<GoalCard[] | null> {
+export async function fetchGoalsBoard(supabase: DB, season: string, leagueMs = 800): Promise<GoalCard[] | null> {
   const { data, error } = await supabase.from("season_goals").select("id, season, kind, target, sort, achieved_at, league_competition").eq("season", season)
     .order("sort").order("created_at").returns<SeasonGoal[]>();
   if (error) return null; // tabla aún sin crear (falta el SQL de la 4.20.0 o la 4.28.0)

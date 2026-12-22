@@ -94,7 +94,7 @@ export async function fetchMatchSheet(supabase: DB, matchId: string, opts: { sta
     played ? Promise.resolve([]) : fetchCallups(supabase, m),
     supabase.from("matches").select("*, rival:rivals!inner(*)").eq("season", m.season).eq("status", "played").lte("match_date", m.match_date)
       .order("match_date", { ascending: false }).limit(6).returns<MatchRow[]>(),
-    opts.standings !== false && m.competition === "league" && m.season === seasonOf() ? getStandings(supabase) : Promise.resolve(null),
+    opts.standings !== false && m.competition === "league" && m.season === seasonOf() ? getStandings(supabase, 2500) : Promise.resolve(null),
   ]);
   // Solo en la previa: en la crónica ya no toca
   const birthdays = played ? [] : await birthdayNames(supabase, m);

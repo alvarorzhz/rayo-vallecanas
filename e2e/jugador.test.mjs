@@ -293,3 +293,101 @@ describe("Rayos de Oro", () => {
     }
   });
 });
+
+// 5.21.0 · Cambiar de pantalla sin esperar (components/last-view.tsx)
+describe("jugador · cambio de pantalla", () => {
+  const isScreen = (u) => u.searchParams.has("_rsc");
+  /** Retrasa (o no contesta nunca) los datos de las pantallas; las precargas pasan. */
+  const slowServer = (page, ms) => page.route(isScreen, async (r) => {
+    if (r.request().headers()["next-router-prefetch"]) return r.continue();
+    if (ms === Infinity) return;
+    await new Promise((ok) => setTimeout(ok, ms));
+    await r.continue().catch(() => {});
+  });
+  const tab = (page, label) => page.locator('nav[aria-label="Menú principal"]:visible a', { hasText: label }).click();
+  const photo = (page) => page.locator("[data-rv-foto]");
+
+  test("5.21.0 · al volver a una pestaña sale al momento lo último que se vio, y luego lo nuevo", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await visit(s, "/plantilla");
+      const title = await s.page.locator("main h1").first().innerText();
+      await s.page.waitForTimeout(2500); // la foto se guarda con la pantalla quieta
+      // Al reabrir la app la memoria está vacía: la foto sale de lo guardado en el móvil
+      await visit(s, "/partidos");
+      await s.page.waitForTimeout(1500);
+      await slowServer(s.page, 3000);
+      await tab(s.page, "Plantilla");
+      await photo(s.page).waitFor({ timeout: 1500 });
+      assert.match(await photo(s.page).innerText(), new RegExp(title, "i"));
+      assert.equal(await s.page.locator("[data-rv-silueta]").count(), 0, "no debe salir la silueta gris");
+      await photo(s.page).waitFor({ state: "detached", timeout: 10_000 });
+      assert.equal(new URL(s.page.url()).pathname, "/plantilla");
+      assert.equal(await s.page.locator("main h1").first().innerText(), title);
+      noJsErrors(s);
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.21.0 · las fotos de otra persona no salen nunca", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await visit(s, "/plantilla");
+      await s.page.waitForTimeout(2500);
+      const stored = await s.page.evaluate(async () => {
+        const c = await caches.open("rv-v2-pages");
+        const k = "/__vista?p=" + encodeURIComponent("/plantilla");
+        const r = await c.match(k);
+        if (!r) return false;
+        const h = new Headers(r.headers);
+        h.set("x-rv-de", "otra-persona:");
+        await c.put(k, new Response(await r.text(), { headers: h }));
+        return true;
+      });
+      assert.ok(stored, "la foto de la pestaña se guarda en el móvil");
+      await visit(s, "/partidos");
+      await s.page.waitForTimeout(1500);
+      await slowServer(s.page, 2000);
+      await tab(s.page, "Plantilla");
+      await s.page.waitForTimeout(800);
+      assert.equal(await photo(s.page).count(), 0);
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.21.0 · si la pantalla no llega, sale «Está tardando demasiado» y se puede recargar", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await visit(s, "/partidos");
+      await slowServer(s.page, Infinity);
+      await tab(s.page, "Plantilla");
+      const notice = s.page.getByRole("heading", { name: "Está tardando demasiado" });
+      await s.page.waitForTimeout(8_000);
+      assert.equal(await notice.count(), 0, "no debe salir antes de tiempo");
+      await notice.waitFor({ timeout: 8_000 });
+      await s.page.unroute(isScreen);
+      await s.page.getByRole("button", { name: "Recargar" }).click();
+      await s.page.waitForURL((u) => u.pathname === "/plantilla");
+      await s.page.locator("main h1").first().waitFor();
+      assert.equal(await notice.count(), 0);
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.21.0 · si la app no arranca, pantalla de error con «Recargar»", async () => {
+    const s = await signIn(PEOPLE.dani);
+    const ctx = await s.ctx.browser().newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", storageState: await s.ctx.storageState() });
+    try {
+      const page = await ctx.newPage();
+      await page.route("**/_next/static/**/*.js", () => {});
+      const logged = page.waitForRequest((r) => r.url().endsWith("/api/fallo-carga"), { timeout: 20_000 });
+      page.goto(`${BASE}/partidos`).catch(() => {});
+      await logged;
+      const notice = page.locator("#rv-atasco");
+      await notice.waitFor();
+      const box = await notice.boundingBox();
+      assert.ok(box.width >= 390 && box.height >= 844, "ocupa la pantalla entera");
+      await page.unroute("**/_next/static/**/*.js");
+      await notice.getByText("Recargar", { exact: true }).click();
+      await page.locator("main h1").first().waitFor();
+      await notice.waitFor({ state: "detached" });
+    } finally { await ctx.close(); await s.ctx.close(); }
+  });
+});

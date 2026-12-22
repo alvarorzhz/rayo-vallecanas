@@ -139,6 +139,17 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 .page-enter > *:nth-child(3) { animation-delay: 100ms; }
 .page-enter > *:nth-child(4) { animation-delay: 150ms; }
 .page-enter > *:nth-child(n + 5) { animation-delay: 200ms; }
+/* 5.21.0 · La última vista de una pantalla mientras llega la nueva (components/last-view.tsx): quieta y tal como acabó.
+   Cuando llega la de verdad, entra sin animarse otra vez. */
+.page-enter > [data-rv-foto], .page-enter[data-seguido] > * { animation: none; }
+.page-enter[data-seguido] :is(.anim-rise, .anim-fill, .anim-deal, .anim-score, .stagger > *) { animation: none; }
+.foto-fija, .foto-fija *, .foto-fija *::before, .foto-fija *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  animation-timeline: auto !important;
+  transition: none !important;
+}
 @keyframes page-in {
   from { opacity: 0; transform: translateY(14px) scale(0.985); }
   to { opacity: 1; transform: none; }

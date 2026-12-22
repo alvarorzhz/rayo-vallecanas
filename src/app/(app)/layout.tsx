@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { WhatsNew } from "@/components/whats-new";
 import { NavProgress } from "@/components/nav-progress";
 import { QuickOpen } from "@/components/quick-open";
+import { NavWatch, Stage } from "@/components/last-view";
 import { PageWipe } from "@/components/page-wipe";
 import { ButtonSpark } from "@/components/button-spark";
 import { RefreshOnVisit } from "@/components/refresh-on-visit";
@@ -94,7 +95,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <AppStrips settings={s.settings} isSuper={s.realRole === "superadmin"} viewingAs={s.viewingAs} />
         {strip && <TodayStrip match={strip} />}
         <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 outline-none px-4 pb-28 pt-5 sm:px-6 lg:pb-10 lg:pt-8">
-          <div className="page-enter">{children}</div>
+          <Stage>{children}</Stage>
           <footer className="mt-10 text-center text-xs text-negro/60">
             <Link href="/novedades" className="hover:text-rojo lg:hidden">Rayo Vallecañas · v{APP_VERSION} · Novedades · </Link>
             <Link href="/privacidad" className="hover:text-rojo">Protección de datos</Link>
@@ -121,6 +122,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <QuickOpen />
       <Suspense>
         <NavProgress />
+        {/* 5.21.0 · La última vista de cada pantalla al momento, y «Está tardando demasiado» si no llega */}
+        <NavWatch who={`${s.user.id}:${s.viewingAs?.key ?? ""}`} version={APP_VERSION} />
         <RefreshOnVisit />
         <UsageTracker />
       </Suspense>
