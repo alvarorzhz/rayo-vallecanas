@@ -20,7 +20,7 @@ function Gone({ title, text }: { title: string; text: string }) {
     <AuthShell title="Convocatoria" subtitle={title}>
       <div className="space-y-4 text-center">
         <p className="text-negro/80">{text}</p>
-        <a href="/" className="btn-primary w-full">Abrir la app</a>
+        <a href="/login" className="btn-primary w-full">Abrir la app</a>
       </div>
     </AuthShell>
   );

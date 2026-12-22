@@ -62,9 +62,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       // 4.52.0 · Todo va con «no indexar» salvo la web del club (/club, 5.16.0), La Voz pública (/noticias), el robots.txt, el mapa del sitio y los
-      // archivos de Next. Así, aunque alguien enlace la app, el login o una rifa, Google no los saca en el buscador.
+      // archivos de Next. 5.17.0 · También el escudo y los iconos: con «no indexar» Google no los pondría junto al nombre. Así, aunque alguien enlace la app, el login o una rifa, Google no los saca en el buscador.
       {
-        source: "/:path((?!club$|noticias(?:/|$)|robots\\.txt$|sitemap\\.xml$|_next/).*)",
+        source: "/:path((?!$|club$|club/opengraph-image|noticias(?:/|$)|escudo\\.png$|icons/|favicon\\.ico$|apple-touch-icon\\.png$|robots\\.txt$|sitemap\\.xml$|_next/).*)",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
@@ -74,6 +74,7 @@ const nextConfig: NextConfig = {
     "/api/loteria/venta/[saleId]/pdf": ["./public/escudo.png"],
     "/api/finanzas/exportar": ["./public/escudo.png"],
     "/api/plantilla/exportar": ["./public/escudo.png"],
+    "/club/opengraph-image": ["./public/escudo.png", "./src/assets/fonts/*.ttf"],
     "/noticias/[slug]/opengraph-image": ["./public/escudo.png", "./src/assets/fonts/*.ttf"],
     "/api/partidos/[id]/imagen": ["./public/escudo.png", "./public/patrocinadores/*.png", "./src/assets/fonts/*.ttf"],
   },

@@ -12,7 +12,7 @@ const CLUB_ID = `${SITE_URL}/club#club`;
 const LOGO = `${SITE_URL}/escudo.png`;
 
 /** Campo del Rayo Vallecañas (ficha de Google Maps que ya tiene el club). */
-const HOME_GROUND = {
+export const HOME_GROUND = {
   "@type": "SportsActivityLocation",
   name: "Campo del Rayo Vallecañas",
   address: {
@@ -32,12 +32,26 @@ export const CLUB_LD = {
   "@type": "SportsTeam",
   "@id": CLUB_ID,
   name: "Rayo Vallecañas",
+  // 5.17.0 · Como lo escribe quien no tiene la ñ a mano o añade la modalidad
+  alternateName: ["Rayo Vallecanas", "Rayo Vallecañas F7", "Rayo Vallecañas Salamanca"],
+  description: "Equipo aficionado de fútbol 7 de Salamanca.",
   sport: "Fútbol 7",
   url: `${SITE_URL}/club`,
   logo: LOGO,
   image: LOGO,
   // 4.52.1 · El campo donde juega, enlazado con su ficha de Google Maps (la que ya existe: no se crea otra)
   location: HOME_GROUND,
+};
+
+/** 5.17.0 · El sitio entero: de aquí saca Google el nombre que pone encima de cada resultado. */
+export const SITE_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Rayo Vallecañas",
+  alternateName: ["Rayo Vallecanas", "Rayo Vallecañas F7"],
+  url: `${SITE_URL}/`,
+  inLanguage: "es-ES",
+  publisher: { "@id": CLUB_ID },
 };
 
 /** La web de La Voz del Rayo. */

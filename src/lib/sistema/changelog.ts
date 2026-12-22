@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.17.0",
+    date: "2026-12-22",
+    title: "Que nos encuentren",
+    changes: [
+      "Quien entre en rayo-vallecanas.vercel.app sin ser del equipo ve la web del club. Tú sigues entrando en la app como siempre.",
+      "La web del club cuenta quiénes somos y dónde jugamos, para que Google y quien venga de fuera sepan que somos el Rayo Vallecañas de Salamanca.",
+      "Al pasar la web por WhatsApp sale una imagen con el escudo y el nombre del equipo.",
+      { staff: "Al hacer pública una noticia de La Voz se avisa a Bing y a otros buscadores en el momento. Google no admite ese aviso y va a su ritmo." },
+      { staff: "Sin SQL. La portada sin sesión lleva a /club si en ese móvil no se ha entrado nunca (cookie rv-app, src/proxy.ts); si no, al login. Datos del club, del sitio y del próximo partido para los buscadores (seo.ts, club-web.ts), escudo e iconos abiertos a Google y src/lib/noticias/indexnow.ts. No borrar el .txt de public/ con la clave." },
+    ],
+  },
+  {
     version: "5.16.0",
     date: "2026-12-22",
     title: "La web del Rayo, en Google",

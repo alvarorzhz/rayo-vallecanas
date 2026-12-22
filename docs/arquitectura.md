@@ -30,6 +30,7 @@ flowchart LR
     FUT["futormes.com<br/>calendario, resultados, clasificación"]
     GEM["Google Gemini<br/>borradores de La Voz y voz de Don Rayo"]
     MET["Open-Meteo<br/>tiempo del partido"]
+    IDX["IndexNow (Bing y otros)<br/>noticias públicas nuevas"]
     PUSH["Servicios push del navegador<br/>(Apple, Google, Mozilla)"]
   end
 
@@ -44,6 +45,7 @@ flowchart LR
   RSC --> FUT
   RSC --> GEM
   RSC --> MET
+  RSC --> IDX
   RSC -- "web-push (claves VAPID)" --> PUSH --> SW
   CRON --> BLOB
   CRON --> ST
@@ -54,12 +56,13 @@ flowchart LR
 | Pieza | Qué hace | Dónde está |
 |---|---|---|
 | **Next.js 16 (App Router)** | Pinta las pantallas en el servidor y ejecuta las acciones de los formularios (Server Actions). Casi no hay lógica en el navegador. | `src/app/`, `src/components/` |
-| **Proxy** | En cada petición renueva la sesión de Supabase y manda al login a quien no la tiene, salvo en las rutas públicas (`/rifa`, `/noticias`, `/club`, `/privacidad`, `/reparar`, `/mantenimiento`, `/api/cron`, respuestas desde avisos…). Al abrir la app con la copia guardada, el service worker solo le pregunta (cabecera `x-rv-check`) si la sesión vale y de qué despliegue es: contesta 204 con `X-Rv-Build` sin preparar la pantalla, y la copia nueva se guarda unos segundos después (4.70.4). Solo se guardan pantallas buenas: si lo que llega es un fallo, un «no existe» o una redirección (Next los manda con un 200), no se guarda (5.11.2). | `src/proxy.ts`, `public/sw.js` |
+| **Proxy** | En cada petición renueva la sesión de Supabase y manda al login a quien no la tiene (y desde la portada `/`, a la web `/club` si en ese móvil no se ha entrado nunca: cookie `rv-app`), salvo en las rutas públicas (`/rifa`, `/noticias`, `/club`, `/privacidad`, `/reparar`, `/mantenimiento`, `/api/cron`, respuestas desde avisos…). Al abrir la app con la copia guardada, el service worker solo le pregunta (cabecera `x-rv-check`) si la sesión vale y de qué despliegue es: contesta 204 con `X-Rv-Build` sin preparar la pantalla, y la copia nueva se guarda unos segundos después (4.70.4). Solo se guardan pantallas buenas: si lo que llega es un fallo, un «no existe» o una redirección (Next los manda con un 200), no se guarda (5.11.2). | `src/proxy.ts`, `public/sw.js` |
 | **Supabase Auth** | Entrar con email y contraseña. El registro abierto está apagado: solo entra quien da de alta un gestor. | `src/lib/sistema/session.ts`, `src/app/login`, `src/app/auth` |
 | **Postgres + RLS** | Toda la seguridad está también en la base de datos: cada tabla tiene políticas que preguntan a `has_perm()`. Aunque alguien manipule la app, solo lee y cambia lo que su perfil permite. | `supabase/migrations/` |
 | **Funciones SQL (RPC)** | Lo delicado (vender números, cobrar, sortear, votar, dar de baja…) se hace dentro de una función SQL, en una sola transacción. | ver [base-de-datos.md](base-de-datos.md#funciones-sql-críticas) |
 | **Storage** | Cajones de archivos. Públicos (se ven con el enlace): `avatars`, `player-photos`, `rival-crests`, `sponsor-logos`, `news-photos`, `news-press` (voz de Don Rayo, en MP3 desde la 5.11.1: `src/lib/noticias/voice-store.ts`). Privados (solo con permiso): `finance-docs`, `player-docs`, `sponsor-docs` y `backups` (lo crea la primera copia). | migraciones (`insert into storage.buckets`) |
 | **Web Push** | Avisos al móvil. Las claves VAPID se generan solas la primera vez y se guardan en `app_secrets`. | `src/lib/push/push.ts`, `public/sw.js` |
+| **Buscadores** | Solo `/club` y `/noticias` se indexan (`robots.ts`, `sitemap.ts`, `next.config.ts`). Al hacer pública, cambiar o cerrar una noticia se avisa a Bing y otros con IndexNow (5.17.0). La clave es el `.txt` de `public/`: no es secreta y no se borra. | `src/lib/noticias/indexnow.ts`, `src/lib/noticias/seo.ts` |
 | **Vercel Cron** | Tareas programadas (abajo). Cada una comprueba la cabecera `Authorization: Bearer CRON_SECRET`; si falta `CRON_SECRET` en el servidor, todas se rechazan (503) en lugar de quedar abiertas (4.32.1). | `vercel.json`, `src/app/api/cron/`, `src/lib/sistema/cron.ts` |
 | **Copias** | Copia completa cada lunes (tablas + archivos) en Vercel Blob o, si no hay, en el cajón `backups`; se guardan 8. | `src/lib/sistema/backup.ts`, ver [recuperacion.md](recuperacion.md) |
 
@@ -123,7 +126,7 @@ src/app/(app)/         Pantallas con sesión: (inicio), partidos, plantilla, lot
 src/app/login, auth/   Entrar, salir, invitaciones y recuperar contraseña
 src/app/rifa/          Página pública de las rifas
 src/app/noticias/      Noticias públicas de La Voz del Rayo
-src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado; acceso a La Voz (sale en Google)
+src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado; quiénes somos y acceso a La Voz (sale en Google)
 src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de WhatsApp
 src/app/mantenimiento, reparar/   Pantalla de obras y reparación de la app en el móvil
 src/app/api/           Exportaciones, imágenes, copia, respuestas desde avisos y tareas automáticas

@@ -88,6 +88,8 @@ function photo(req) {
 const STALE_MAX = 3 * 864e5;
 const NO_STALE = /^\/(login|auth|offline|privacidad|rifa|noticias|club|reparar|mantenimiento)(\/|$)/;
 const STALE_OK = (url) => !NO_STALE.test(url.pathname);
+// 5.17.0 · Sin sesión la portada manda al login o, si en este móvil no se ha entrado nunca, a la web del club
+const NO_SESSION = (path) => path === "/login" || path === "/club";
 const STALE_MARK = "<script>window.__rvStale=1</script>";
 // 5.11.2 · Next contesta 200 también cuando la pantalla ha fallado, no existe o te manda a otro sitio (sin permiso, la gala
 // antes de su hora…): va escrito dentro. Eso no se guarda nunca; si no, el móvil seguiría enseñando el fallo o echándote
@@ -136,7 +138,7 @@ function refreshPage(req, hit, c) {
       c.delete(req);
       const to = new URL(res.url);
       // Sesión cerrada o caducada: fuera también las demás copias (eran de esa sesión)
-      if (to.pathname === "/login") caches.delete(PAGES);
+      if (NO_SESSION(to.pathname)) caches.delete(PAGES);
       return { type: "go", url: to.pathname + to.search };
     }
     if (!res.ok || res.type !== "basic") return { type: "same" };
@@ -190,7 +192,7 @@ function navigate(req) {
     // una redirección normal para que el navegador la siga él.
     if (res.redirected) {
       // 4.56.0 · Mandado al login: la sesión ya no vale, fuera las copias de sus pantallas
-      if (new URL(res.url).pathname === "/login") caches.delete(PAGES);
+      if (NO_SESSION(new URL(res.url).pathname)) caches.delete(PAGES);
       return Response.redirect(res.url, 303);
     }
     if (res.ok && res.type === "basic") {

@@ -1,5 +1,6 @@
 /** 5.15.0 · Web pública del club (/club): lo que devuelve club_public() y en qué momento del partido estamos. */
-import { kickoffDate, type MatchRow, type Rival } from "./matches.ts";
+import { SITE_URL } from "../comun/site.ts";
+import { kickoffDate, sides, type MatchRow, type Rival } from "./matches.ts";
 import { matchdayPhase } from "./matchday.ts";
 
 export type ClubMatch = Pick<MatchRow, "match_date" | "kickoff" | "is_home" | "competition" | "round" | "venue" | "maps_url" | "status" | "goals_for" | "goals_against"> & {
@@ -25,4 +26,24 @@ export function nextMoment(m: Pick<ClubMatch, "match_date" | "kickoff" | "status
   const phase = matchdayPhase({ ...m, live_started_at: null }, now);
   if (phase === "live") return now.getTime() >= kickoffDate(m).getTime() + MATCH_MS ? "over" : "live";
   return phase === "eve" || phase === "day" ? phase : "week";
+}
+
+/** 5.17.0 · El próximo partido contado a Google (schema.org). Sin hora puesta va solo el día. */
+export function matchLd(m: ClubMatch) {
+  const [home, away] = sides(m, m.rival).map((t) => ({ "@type": "SportsTeam", name: t.name, ...(t.us ? { "@id": `${SITE_URL}/club#club` } : {}) }));
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    name: `${home.name} - ${away.name}`,
+    description: `Partido de fútbol 7: ${home.name} contra ${away.name}`,
+    sport: "Fútbol 7",
+    startDate: m.kickoff ? kickoffDate(m).toISOString() : m.match_date,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    url: `${SITE_URL}/club`,
+    image: `${SITE_URL}/escudo.png`,
+    homeTeam: home,
+    awayTeam: away,
+    ...(m.venue ? { location: { "@type": "Place", name: m.venue, address: m.venue } } : {}),
+  };
 }

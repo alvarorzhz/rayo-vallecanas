@@ -9,7 +9,7 @@ withBrowser();
 describe("sin iniciar sesión", () => {
   test("las páginas privadas llevan a la entrada y las públicas se ven", async () => {
     const { ctx, page } = await anonymous();
-    for (const path of ["/", "/finanzas", "/plantilla", "/admin/usuarios", "/la-voz"]) {
+    for (const path of ["/finanzas", "/plantilla", "/admin/usuarios", "/la-voz"]) {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(new URL(page.url()).pathname, "/login", `${path} debería pedir entrar`);
     }
@@ -24,11 +24,32 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
+  // 5.17.0 · La portada es la web del club, salvo para quien ya usa la app
+  test("la portada lleva a la web a quien no ha entrado nunca y al login a quien usa la app", async () => {
+    const to = async (cookie) => {
+      const r = await fetch(`${BASE}/`, { redirect: "manual", headers: cookie ? { cookie } : {} });
+      return new URL(r.headers.get("location"), BASE).pathname;
+    };
+    assert.equal(await to(), "/club");
+    assert.equal(await to("rv-app=1"), "/login");
+    assert.equal(await to("sb-127-auth-token=caducada"), "/login");
+    // La app instalada, sin haber entrado todavía: al login
+    const { ctx, page, errors } = await anonymous();
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    assert.equal(new URL(page.url()).pathname, "/club");
+    assert.ok(await page.getByRole("heading", { level: 1, name: "Rayo Vallecañas" }).isVisible());
+    await ctx.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+    await page.goto(`${BASE}/`);
+    await page.waitForURL("**/login");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
   // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
   test("solo la web del club y las noticias se abren a los buscadores", async () => {
     const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
-    for (const path of ["/club", "/noticias"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
-    for (const path of ["/", "/login", "/plantilla", "/clubes", "/club/otra", "/rifa/x", "/privacidad"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
+    for (const path of ["/club", "/noticias", "/", "/escudo.png", "/icons/icon-192.png"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
+    for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/rifa/x", "/privacidad"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
     // El archivo de Search Console se lee sin pasar por la entrada
     const google = await fetch(`${BASE}/google647fdfc69151380f.html`, { redirect: "manual" });
     assert.equal(google.status, 200);

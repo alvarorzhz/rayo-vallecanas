@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/privacidad", "/api/cron", "/api/convocatoria", "/convocatoria", "/api/votacion", "/api/calendario", "/rifa", "/api/rifa", "/noticias", "/club", "/reparar", "/mantenimiento", "/api/voz-prueba"];
 
+/** 5.17.0 · En este móvil ya se ha entrado en la app alguna vez. Solo dice eso: no lleva ningún dato de la persona. */
+const APP_COOKIE = "rv-app";
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -32,13 +35,24 @@ export async function proxy(request: NextRequest) {
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
     // 4.30.4 · Tenía sesión y ya no vale (caducó o se cerró): se le dice en el login en vez de mandarle sin más
     const hadSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+    // 5.17.0 · La portada es la web del club para quien nunca ha entrado (y para Google); quien ya usa la app va al login.
+    // «rv-portada» dura unos segundos: si es la app instalada, la web manda al login (src/app/club/page.tsx).
+    if (path === "/" && !hadSession && !request.cookies.has(APP_COOKIE)) {
+      url.pathname = "/club";
+      url.search = "";
+      const home = NextResponse.redirect(url);
+      home.headers.set("Cache-Control", "no-store");
+      home.cookies.set("rv-portada", "1", { maxAge: 15, path: "/club", sameSite: "lax" });
+      return home;
+    }
+    url.pathname = "/login";
+    url.search = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
     if (hadSession) url.searchParams.set("error", "caducada");
     return NextResponse.redirect(url);
   }
+  if (user && !request.cookies.has(APP_COOKIE)) response.cookies.set(APP_COOKIE, "1", { maxAge: 400 * 86400, path: "/", httpOnly: true, sameSite: "lax" });
   // 4.70.4 · Comprobación rápida del service worker al abrir con la copia guardada (public/sw.js, refreshPage):
   // solo quiere saber si la sesión vale y de qué despliegue es el servidor. Antes pedía la pantalla entera y luego la
   // app la volvía a pedir para ponerse al día: Inicio se preparaba dos veces seguidas (~30 consultas cada una).
@@ -57,11 +71,11 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-// 5.16.0 · google….html es el archivo con el que Google comprueba que la web es nuestra (Search Console): no se borra.
+// 5.16.0 · google….html es el archivo con el que Google comprueba que la web es nuestra (Search Console), y el .txt de al lado hace lo mismo para Bing (indexnow.ts): no se borran.
 // 4.38.2 · Las consultas automáticas (marcas de los mandos y marcador en directo) no pasan por aquí: la de directo
 // ya comprueba la sesión ella sola y app-status es público. Cada paso por el proxy gasta CPU de Vercel.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|api/app-status|api/partidos/.+/directo|favicon.ico|robots.txt|sitemap.xml|google647fdfc69151380f.html|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp|mp3)$).*)",
+    "/((?!_next/static|_next/image|api/app-status|api/partidos/.+/directo|favicon.ico|robots.txt|sitemap.xml|google647fdfc69151380f.html|c6793c65a352934a7ac0787614d4db81.txt|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp|mp3)$).*)",
   ],
 };
