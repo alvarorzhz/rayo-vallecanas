@@ -3,6 +3,7 @@
  * Solo datos que ya se ven en la página pública: apodos, nunca nombres y apellidos; nada de la app privada.
  */
 import { NEWS_NAME, teaser, type Article } from "@/lib/noticias/news";
+import { CLUB } from "@/lib/comun/club";
 import { SITE_URL } from "@/lib/comun/site";
 
 export const NEWS_DESCRIPTION =
@@ -37,6 +38,7 @@ export const CLUB_LD = {
   description: "Equipo aficionado de fútbol 7 de Salamanca.",
   sport: "Fútbol 7",
   url: `${SITE_URL}/club`,
+  sameAs: [CLUB.instagram],
   logo: LOGO,
   image: LOGO,
   // 4.52.1 · El campo donde juega, enlazado con su ficha de Google Maps (la que ya existe: no se crea otra)

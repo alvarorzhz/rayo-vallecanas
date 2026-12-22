@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarClock, MapPin, Newspaper } from "lucide-react";
+import { AtSign, CalendarClock, MapPin, Newspaper } from "lucide-react";
 import { Countdown } from "@/components/matches/countdown";
 import { Crest } from "@/components/matches/crest";
 import { StoryThumb } from "@/components/news/story";
@@ -10,6 +10,7 @@ import { NEXT_TITLE, matchLd, nextMoment, type ClubMatch, type ClubWeb } from "@
 import { COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, shortDay, sides } from "@/lib/partidos/matches";
 import { loadPublicList } from "@/lib/noticias/news-public";
 import { NEWS_NAME } from "@/lib/noticias/news";
+import { CLUB } from "@/lib/comun/club";
 import { CLUB_LD, HOME_GROUND, SITE_LD } from "@/lib/noticias/seo";
 import type { ArticleCard } from "@/lib/noticias/news-queries";
 import { getPublicStatus } from "@/lib/sistema/app-settings-server";
@@ -219,6 +220,7 @@ function About() {
         En casa jugamos en el {HOME_GROUND.name}: {HOME_GROUND.address.streetAddress}, {HOME_GROUND.address.addressLocality} ({HOME_GROUND.address.addressRegion}).{" "}
         <a href={HOME_GROUND.hasMap} target="_blank" rel="noopener" className="inline-block py-1 font-bold text-dorado underline underline-offset-4">Ver en el mapa</a>
       </p>
+      <a href={CLUB.instagram} target="_blank" rel="me noopener" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2.5 font-bold ring-1 ring-white/15 hover:text-dorado"><AtSign size={17} className="text-dorado" /> Síguenos en Instagram</a>
     </section>
   );
 }
