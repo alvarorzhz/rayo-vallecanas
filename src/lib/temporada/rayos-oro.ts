@@ -66,6 +66,13 @@ export const justOpened = (e: Pick<Edition, "opens_at">, now = new Date()) => {
   return ms >= 0 && ms < 86_400_000;
 };
 
+/** 5.11.0 · El día de la gala (ya con la votación cerrada) y las 24 horas siguientes, la gala abre Inicio y todo lo demás va debajo. */
+export const galaFirst = (e: Pick<Edition, "closes_at" | "opens_at">, now = new Date()) =>
+  justOpened(e, now) || (galaStage(e, now) === "counting" && madridDay(now) === madridDay(new Date(e.opens_at)));
+
+/** ¿Toca tener grabada la voz de Don Rayo? Desde que se cierra la votación hasta un día después de la gala. */
+export const voiceWanted = (e: Pick<Edition, "closes_at" | "opens_at">, now = new Date()) => galaStage(e, now) === "counting" || justOpened(e, now);
+
 /** «30 de diciembre a las 23:59». Un cierre a las 00:00 se dice como el último minuto del día anterior. */
 export function whenText(iso: string): string {
   let d = new Date(iso);

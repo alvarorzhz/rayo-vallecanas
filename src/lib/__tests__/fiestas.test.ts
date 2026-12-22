@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { easter, estaciones, fiestaDe, fiestaForzada, lunesDeAguas, nocheUniversitaria, saludoDe, FIESTAS } from "../fiestas/fiestas.ts";
+import { easter, estaciones, fiestaDe, diaDeOro, fiestaForzada, lunesDeAguas, nocheUniversitaria, saludoDe, FIESTAS } from "../fiestas/fiestas.ts";
 
 const at = (iso: string) => fiestaDe(new Date(iso));
 const saludos = (iso: string) => at(iso).saludos.map((s) => s.f);
@@ -96,6 +96,8 @@ test("se puede forzar para probar cualquiera", () => {
   assert.deepEqual(fiestaForzada("anonuevo", now)?.saludos, [{ f: "anonuevo", key: "prueba-anonuevo" }]);
   assert.equal(fiestaForzada("anonuevo", now)?.year, 2027);
   assert.equal(fiestaForzada("nochevieja", now)?.year, 2026);
+  assert.equal(diaDeOro(fiestaForzada("nochevieja", now)), true);
+  assert.equal(diaDeOro(fiestaForzada("anonuevo", now)), false);
   assert.ok(fiestaForzada("inocentes", now)?.adornos.includes("monigote"));
   assert.equal(fiestaForzada("cualquiera", now), null);
   for (const f of FIESTAS) {
