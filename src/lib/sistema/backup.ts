@@ -3,6 +3,8 @@ import { gzipSync } from "node:zlib";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { madridNow } from "@/lib/comun/dates";
+import { listBucketFiles } from "@/lib/comun/storage-files";
+import { compressVoices } from "@/lib/noticias/voice-store";
 import { BACKUP_SEALED, BACKUP_TABLES } from "@/lib/sistema/backup-tables";
 import { APP_VERSION } from "@/lib/sistema/changelog";
 
@@ -52,21 +54,11 @@ async function readFiles(admin: SupabaseClient) {
   if (error) throw new Error(`No se pudieron leer los archivos: ${error.message}`);
   for (const b of buckets ?? []) {
     if (b.id === BUCKET) continue;
-    const walk = async (dir: string): Promise<void> => {
-      for (let offset = 0; ; offset += 1000) {
-        const { data: items, error: e } = await admin.storage.from(b.id).list(dir, { limit: 1000, offset });
-        if (e) throw new Error(`No se pudo leer ${b.id}/${dir}: ${e.message}`);
-        for (const it of items ?? []) {
-          const path = dir ? `${dir}/${it.name}` : it.name;
-          if (!it.id) { await walk(path); continue; } // carpeta
-          const { data: blob, error: de } = await admin.storage.from(b.id).download(path);
-          if (de || !blob) throw new Error(`No se pudo descargar ${b.id}/${path}`);
-          files.push({ bucket: b.id, path, type: blob.type || "application/octet-stream", base64: Buffer.from(await blob.arrayBuffer()).toString("base64") });
-        }
-        if (!items || items.length < 1000) break;
-      }
-    };
-    await walk("");
+    for (const { path } of await listBucketFiles(admin, b.id)) {
+      const { data: blob, error: de } = await admin.storage.from(b.id).download(path);
+      if (de || !blob) throw new Error(`No se pudo descargar ${b.id}/${path}`);
+      files.push({ bucket: b.id, path, type: blob.type || "application/octet-stream", base64: Buffer.from(await blob.arrayBuffer()).toString("base64") });
+    }
   }
   return files;
 }
@@ -81,9 +73,13 @@ async function ensureBucket(admin: SupabaseClient) {
   }
 }
 
-/** Hace la copia completa y la guarda. Devuelve dónde ha quedado. */
-export async function runBackup(): Promise<StoredBackup & { tables: number; rows: number; files: number }> {
+/**
+ * Hace la copia completa y la guarda. Devuelve dónde ha quedado.
+ * 5.11.1 · Antes, pasa a MP3 las voces de Don Rayo que sigan en WAV (`voices`: cuántas). Si eso falla, la copia se hace igual.
+ */
+export async function runBackup(): Promise<StoredBackup & { tables: number; rows: number; files: number; voices: number }> {
   const admin = createAdminClient();
+  const voices = await compressVoices().catch((e) => { console.error("[copia] comprimir voces:", (e as Error).message); return null; });
   const [tables, files] = await Promise.all([readTables(admin), readFiles(admin)]);
   const at = new Date().toISOString();
   const body = gzipSync(JSON.stringify({ app: "rayo-vallecanas", version: APP_VERSION, created_at: at, tables, files }));
@@ -107,7 +103,7 @@ export async function runBackup(): Promise<StoredBackup & { tables: number; rows
   }
   await pruneBackups();
   const rows = Object.values(tables).reduce((a, r) => a + r.length, 0);
-  return { name, size: body.length, at, where, tables: Object.keys(tables).length, rows, files: files.length };
+  return { name, size: body.length, at, where, tables: Object.keys(tables).length, rows, files: files.length, voices: voices?.done ?? 0 };
 }
 
 /** Copias guardadas, de la más reciente a la más antigua (de los dos sitios). */

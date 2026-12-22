@@ -7,7 +7,8 @@ import { sendPush } from "@/lib/push/push";
 import { logDbError, must } from "@/lib/comun/db-result";
 import { madridNow } from "@/lib/comun/dates";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
-import { pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/noticias/president";
+import { pressCues, rateOf, readCues, speechScript, splitSentences, type PressCues } from "@/lib/noticias/president";
+import { saveVoice } from "@/lib/noticias/voice-store";
 import {
   AWARDS, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf,
   type AwardKey, type Edition, type GalaLines, type GalaStage, type GoalRow, type NumberAward, type PeopleRow, type Turnout,
@@ -16,7 +17,6 @@ import {
 import { mentionsFor, type Mention, type MentionMatch } from "@/lib/temporada/gala-mentions";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
-const BUCKET = "news-press";
 const URL_VOTE = "/votaciones/rayos-de-oro";
 const URL_GALA = `${URL_VOTE}/gala`;
 
@@ -229,12 +229,9 @@ async function record(year: number, part: "welcome" | "closing", text: string, b
   const rate = rateOf(v.mime);
   const cues = pressCues(new Int16Array(v.pcm.buffer, v.pcm.byteOffset, Math.floor(v.pcm.byteLength / 2)), rate, text);
   if (cues.duration < 2) return null;
-  const admin = createAdminClient();
   // Nombre imposible de adivinar: el discurso no se puede escuchar antes de la gala
-  const path = `gala/${year}-${part}-${crypto.randomUUID()}.wav`;
-  const { error } = await admin.storage.from(BUCKET).upload(path, wavFile(v.pcm, rate), { contentType: "audio/wav", cacheControl: "31536000" });
-  if (error) return null;
-  return { [`${part}_url`]: admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, [`${part}_cues`]: cues };
+  const saved = await saveVoice(`gala/${year}-${part}-${crypto.randomUUID()}`, v.pcm, rate);
+  return saved && { [`${part}_url`]: saved.url, [`${part}_cues`]: cues };
 }
 
 /**

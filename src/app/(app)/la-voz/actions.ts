@@ -10,7 +10,8 @@ import { buildPrompt, buildQuestionsPrompt, pickAngle, interviewNotes, interview
 import { fetchInterview, fetchInterviewById, fetchMatchSheet, fetchPlayerFacts, sponsorCards } from "@/lib/noticias/news-queries";
 import { askGemini, speakWithGemini } from "@/lib/noticias/gemini";
 import { fetchDatoDonRayo } from "@/lib/partidos/match-queries";
-import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript, wavFile } from "@/lib/noticias/president";
+import { buildPressPrompt, parsePress, PRESS_MAX, pressCues, rateOf, speechScript } from "@/lib/noticias/president";
+import { saveVoice } from "@/lib/noticias/voice-store";
 import { shirtName } from "@/lib/plantilla/squad";
 import { REACTIONS, type Reaction } from "@/lib/noticias/news";
 import { logDbError } from "@/lib/comun/db-result";
@@ -366,15 +367,12 @@ export async function voicePress(id: string): Promise<PressState> {
   const samples = new Int16Array(v.pcm.buffer, v.pcm.byteOffset, Math.floor(v.pcm.byteLength / 2));
   const cues = pressCues(samples, rate, text);
   if (cues.duration < 3) return { error: "La voz ha salido vacía. Prueba otra vez." };
-  const admin = createAdminClient();
-  const path = `${id}/${Date.now()}.wav`;
-  const { error: up } = await admin.storage.from(PRESS_BUCKET).upload(path, wavFile(v.pcm, rate), { contentType: "audio/wav", cacheControl: "31536000" });
-  if (up) return { error: "No se pudo guardar la voz" };
-  const url = admin.storage.from(PRESS_BUCKET).getPublicUrl(path).data.publicUrl;
+  const saved = await saveVoice(`${id}/${Date.now()}`, v.pcm, rate);
+  if (!saved) return { error: "No se pudo guardar la voz" };
   // Solo si el texto no ha cambiado mientras tanto
-  const { data, error } = await p.supabase.from("news_articles").update({ press_audio_url: url, press_cues: cues }).eq("id", id).eq("press_text", text).select("id");
+  const { data, error } = await p.supabase.from("news_articles").update({ press_audio_url: saved.url, press_cues: cues }).eq("id", id).eq("press_text", text).select("id");
   if (error || !data?.length) {
-    await admin.storage.from(PRESS_BUCKET).remove([path]);
+    await createAdminClient().storage.from(PRESS_BUCKET).remove([saved.path]);
     return { error: "El texto ha cambiado mientras se creaba la voz. Vuelve a crearla." };
   }
   await dropPressAudio(p.a.press_audio_url);

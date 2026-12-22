@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { buildPreviaPressPrompt, parsePress, pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/noticias/president";
+import { findVoice, saveVoice } from "@/lib/noticias/voice-store";
 import { fetchMatchSheet } from "@/lib/noticias/news-queries";
 import { fetchDatoDonRayo } from "@/lib/partidos/match-queries";
 import { getStandings } from "@/lib/liga/league-table";
@@ -13,7 +14,7 @@ import { todayMadrid } from "@/lib/partidos/matches";
  * previa de Inicio. La escribe la IA (solo apodos y datos reales) y la pone en voz una sola vez por partido.
  *
  * Sin tablas nuevas ni cambios en la base de datos: lo que dice (texto y subtítulos) va como metadatos del propio
- * archivo de voz, en el almacén de Don Rayo (news-press/previa/<partido>/voz.wav). Para que dos no la creen a la
+ * archivo de voz, en el almacén de Don Rayo (news-press/previa/<partido>/voz.mp3; hasta la 5.11.0, voz.wav). Para que dos no la creen a la
  * vez, el primero deja un «turno» de 3 horas: si falla (las voces gratis son pocas al día), se reintenta en el
  * turno siguiente.
  */
@@ -24,20 +25,19 @@ const dir = (matchId: string) => `previa/${matchId}`;
 
 export type PreviaPress = { text: string; audioUrl: string; cues: PressCues };
 
-const voice = (matchId: string) => `${dir(matchId)}/voz.wav`;
+const voice = (matchId: string) => `${dir(matchId)}/voz`;
 /** Un WAV vacío (solo la cabecera): el almacén de Don Rayo solo admite audio. */
 const EMPTY_WAV = () => new Blob([wavFile(new Uint8Array(0), 24000) as BlobPart], { type: "audio/wav" });
 
 /** Lo que ha dicho Don Rayo para este partido, o null si aún no ha hablado. */
 export async function readPreviaPress(matchId: string): Promise<PreviaPress | null> {
   if (!/^[0-9a-f-]{36}$/i.test(matchId)) return null;
-  const store = createAdminClient().storage.from(BUCKET);
-  const { data, error } = await store.info(voice(matchId));
-  const meta = data?.metadata as { text?: unknown; cues?: unknown } | undefined;
-  if (error || typeof meta?.text !== "string" || typeof meta.cues !== "string") return null;
+  const found = await findVoice(voice(matchId));
+  const meta = found?.metadata as { text?: unknown; cues?: unknown } | undefined;
+  if (!found || typeof meta?.text !== "string" || typeof meta.cues !== "string") return null;
   try {
     const cues = readCues(JSON.parse(meta.cues), splitSentences(meta.text).length);
-    return cues ? { text: meta.text, audioUrl: store.getPublicUrl(voice(matchId)).data.publicUrl, cues } : null;
+    return cues ? { text: meta.text, audioUrl: found.url, cues } : null;
   } catch {
     return null;
   }
@@ -82,9 +82,6 @@ export async function ensurePreviaPress(matchId: string): Promise<"ok" | "busy" 
   const samples = new Int16Array(v.pcm.buffer, v.pcm.byteOffset, Math.floor(v.pcm.byteLength / 2));
   const cues = pressCues(samples, rate, text);
   if (cues.duration < 3) return "error";
-  const { error } = await store.upload(voice(matchId), new Blob([wavFile(v.pcm, rate) as BlobPart], { type: "audio/wav" }), {
-    contentType: "audio/wav", cacheControl: "31536000", upsert: true,
-    metadata: { text, cues: JSON.stringify(cues) },
-  });
-  return error ? "error" : "ok";
+  const saved = await saveVoice(voice(matchId), v.pcm, rate, { upsert: true, metadata: () => ({ text, cues: JSON.stringify(cues) }) });
+  return saved ? "ok" : "error";
 }

@@ -57,7 +57,7 @@ const DETAIL_LABEL: Record<string, string> = {
   pending: "por cerrar", closed: "cerradas", matches: "partidos", sent: "avisos enviados", sponsors: "plazos de patrocinio",
   birthdays: "cumpleaños", greetings: "felicitaciones", newcomers: "fichajes nuevos", next: "siguiente", status: "estado",
   waiting: "partidos por mirar", results: "resultados", sync: "sincronización", announced: "anunciados", error: "error",
-  issues: "problemas", finished: "liga terminada", purge: "limpieza", tables: "tablas", rows: "filas", files: "archivos",
+  issues: "problemas", finished: "liga terminada", purge: "limpieza", tables: "tablas", rows: "filas", files: "archivos", voices: "audios comprimidos",
   size: "tamaño", name: "archivo", where: "dónde", opened: "abiertas", delivered: "entregadas",
   madrid_hour: "hora en Madrid", due: "votaciones por recordar", script: "guion de Don Rayo", review: "frases por revisar", reminded: "recordadas",
 };

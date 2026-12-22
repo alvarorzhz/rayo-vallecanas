@@ -58,7 +58,7 @@ flowchart LR
 | **Supabase Auth** | Entrar con email y contraseña. El registro abierto está apagado: solo entra quien da de alta un gestor. | `src/lib/sistema/session.ts`, `src/app/login`, `src/app/auth` |
 | **Postgres + RLS** | Toda la seguridad está también en la base de datos: cada tabla tiene políticas que preguntan a `has_perm()`. Aunque alguien manipule la app, solo lee y cambia lo que su perfil permite. | `supabase/migrations/` |
 | **Funciones SQL (RPC)** | Lo delicado (vender números, cobrar, sortear, votar, dar de baja…) se hace dentro de una función SQL, en una sola transacción. | ver [base-de-datos.md](base-de-datos.md#funciones-sql-críticas) |
-| **Storage** | Cajones de archivos. Públicos (se ven con el enlace): `avatars`, `player-photos`, `rival-crests`, `sponsor-logos`, `news-photos`, `news-press` (voz de Don Rayo). Privados (solo con permiso): `finance-docs`, `player-docs`, `sponsor-docs` y `backups` (lo crea la primera copia). | migraciones (`insert into storage.buckets`) |
+| **Storage** | Cajones de archivos. Públicos (se ven con el enlace): `avatars`, `player-photos`, `rival-crests`, `sponsor-logos`, `news-photos`, `news-press` (voz de Don Rayo, en MP3 desde la 5.11.1: `src/lib/noticias/voice-store.ts`). Privados (solo con permiso): `finance-docs`, `player-docs`, `sponsor-docs` y `backups` (lo crea la primera copia). | migraciones (`insert into storage.buckets`) |
 | **Web Push** | Avisos al móvil. Las claves VAPID se generan solas la primera vez y se guardan en `app_secrets`. | `src/lib/push/push.ts`, `public/sw.js` |
 | **Vercel Cron** | Tareas programadas (abajo). Cada una comprueba la cabecera `Authorization: Bearer CRON_SECRET`; si falta `CRON_SECRET` en el servidor, todas se rechazan (503) en lugar de quedar abiertas (4.32.1). | `vercel.json`, `src/app/api/cron/`, `src/lib/sistema/cron.ts` |
 | **Copias** | Copia completa cada lunes (tablas + archivos) en Vercel Blob o, si no hay, en el cajón `backups`; se guardan 8. | `src/lib/sistema/backup.ts`, ver [recuperacion.md](recuperacion.md) |
@@ -102,7 +102,7 @@ Las horas de Vercel Cron van en **UTC** (en invierno, una hora menos que en Madr
 | `/api/cron/mvp-recordatorio?turno=verano·invierno` | 21:00 y 22:00 | Si la votación del MVP cierra mañana, a las 23:xx de Madrid avisa a quien aún no ha votado (solo actúa la que cae en las 23 de Madrid; una vez por votación) |
 | `/api/cron/capsula` | todos los días 23:40 | Avisa cuando se abre la cápsula del tiempo y recuerda escribir antes de que se cierre |
 | `/api/cron/gala?turno=manana·gala` | todos los días 08:15 y 12:00 | Gala «Rayos de Oro»: aviso de que se vota, recordatorio del 29, repaso de frases, guion y voz de Don Rayo con la votación cerrada y aviso de que empieza. Fuera de diciembre no hace nada |
-| `/api/cron/copia` | lunes 03:00 | Copia de seguridad completa |
+| `/api/cron/copia` | lunes 03:00 | Copia de seguridad completa; antes pasa a MP3 las voces que sigan en WAV, y avisa si la copia se acerca a los 50 MB que admite Supabase |
 
 ## Cómo viaja un cambio
 
