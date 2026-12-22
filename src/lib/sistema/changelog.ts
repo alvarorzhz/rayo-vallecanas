@@ -26,6 +26,16 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.18.0",
+    date: "2026-12-22",
+    title: "La liga, en la web del club",
+    changes: [
+      "La web del club enseña el calendario, los resultados de toda la temporada y la clasificación. Pásasela a quien quiera seguirnos: no hace falta entrar en la app.",
+      "Salen el rival, el día, la hora, el campo y el marcador. Ningún jugador ni la convocatoria.",
+      { staff: "Con SQL: 20261222000500_club_season_public.sql (función pública nueva, solo lectura). Las dos páginas, /club/partidos y /club/clasificacion, pueden salir en Google; la clasificación es la misma que en la app, leída de la web de la liga y guardada media hora." },
+    ],
+  },
+  {
     version: "5.17.2",
     date: "2026-12-22",
     title: "Quiénes somos, más corto",

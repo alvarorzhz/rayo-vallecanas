@@ -15,11 +15,12 @@ import { CLUB_LD, HOME_GROUND, SITE_LD } from "@/lib/noticias/seo";
 import type { ArticleCard } from "@/lib/noticias/news-queries";
 import { getPublicStatus } from "@/lib/sistema/app-settings-server";
 import { createPublicClient } from "@/lib/supabase/public";
+import { ClubShell } from "./club-shell";
 
 // Se prepara en cada visita: guardada hecha, el primero que entrara tras unos días vería un resultado ya caducado.
 export const dynamic = "force-dynamic";
 
-const DESCRIPTION = "Web oficial del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: próximo partido, resultado, dónde jugamos y las noticias de La Voz del Rayo.";
+const DESCRIPTION = "Web oficial del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: próximo partido, calendario, resultados, clasificación, dónde jugamos y las noticias de La Voz del Rayo.";
 export const metadata: Metadata = {
   title: { absolute: "Rayo Vallecañas · Equipo de fútbol 7 de Salamanca" },
   description: DESCRIPTION,
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 /** 5.17.0 · Quien abre la app instalada sin haber entrado cae aquí desde la portada («rv-portada», src/proxy.ts): quiere el login, no la web. */
 const INSTALLED = `if(/(^|; )rv-portada=1/.test(document.cookie)&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("/login")`;
 
-/** 5.15.0 · Web pública del club, mínima: el próximo partido y, durante un día, el resultado del último. 5.16.0 · Y el acceso a La Voz. */
+/** 5.15.0 · Web pública del club, mínima: el próximo partido y, durante un día, el resultado del último. 5.16.0 · Y el acceso a La Voz. 5.18.0 · Calendario, resultados y clasificación van en sus páginas. */
 export default async function ClubPage() {
   if ((await getPublicStatus()).public_closed) redirect("/mantenimiento");
   const [{ data, error }, news] = await Promise.all([
@@ -45,28 +46,9 @@ export default async function ClubPage() {
   const { next, last } = data as ClubWeb;
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-negro text-white">
+    <ClubShell path="/club">
       <script dangerouslySetInnerHTML={{ __html: INSTALLED }} />
       <JsonLd data={[SITE_LD, CLUB_LD, ...(next ? [matchLd(next)] : [])]} />
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.4),transparent_62%)]" />
-        <span className="md-light md-light-l" /><span className="md-light md-light-r" />
-        <svg className="absolute inset-x-0 bottom-0 h-1/3 w-full opacity-[0.06]" viewBox="0 0 400 200" preserveAspectRatio="none">
-          <g fill="none" stroke="#fff" strokeWidth="2"><line x1="0" y1="2" x2="400" y2="2" /><circle cx="200" cy="2" r="60" /><rect x="120" y="140" width="160" height="60" /><rect x="165" y="178" width="70" height="22" /></g>
-        </svg>
-      </div>
-
-      <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.9rem)] sm:px-6">
-        <div className="flex min-w-0 items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/escudo.png" alt="Escudo del Rayo Vallecañas" width={34} height={40} className="shrink-0 drop-shadow-lg" />
-          <div className="min-w-0">
-            <h1 className="sport truncate text-xl font-black leading-none">Rayo <span className="text-dorado">Vallecañas</span></h1>
-            <span className="block text-xs text-white/70">Fútbol 7 · Salamanca</span>
-          </div>
-        </div>
-        <Link href="/login" prefetch={false} className="shrink-0 rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white/90 ring-1 ring-white/15 hover:text-dorado">Soy del equipo</Link>
-      </header>
 
       <main className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-5 py-8">
         {last ? (
@@ -86,12 +68,7 @@ export default async function ClubPage() {
 
       {news.length > 0 && <Paper news={news} />}
       <About />
-
-      <footer className="relative px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-center text-xs text-white/60">
-        <p>Rayo Vallecañas, equipo de fútbol 7 de Salamanca</p>
-        <Link href="/privacidad" prefetch={false} className="inline-block py-2 hover:text-dorado">Protección de datos</Link>
-      </footer>
-    </div>
+    </ClubShell>
   );
 }
 
