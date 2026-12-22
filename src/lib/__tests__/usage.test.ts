@@ -48,6 +48,7 @@ test("cada dirección cuenta a su pantalla", () => {
     "/votaciones/rayos-de-oro/gala": "rayos_oro",
     "/partidos/objetivos": "objetivos",
     "/partidos/resumen": "resumen",
+    "/partidos/balance": "balance",
     "/partidos/resumen/historias": "wrapped",
   };
   for (const [path, area] of Object.entries(cases)) assert.equal(usageArea(path), area, path);

@@ -51,6 +51,8 @@ import { untilLabel } from "@/lib/temporada/capsule";
 import { fetchGalaHome, galaTick, galaTickDue, galaVoiceTick } from "@/lib/temporada/rayos-oro-server";
 import { galaFirst, voiceWanted } from "@/lib/temporada/rayos-oro";
 import { RayosCard, RayosHero } from "@/components/gala/home-card";
+import { ensureBalance, fetchBalanceHome } from "@/lib/temporada/balance-server";
+import { BalanceCard } from "@/components/balance/home-card";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
 import { madridDay } from "@/lib/comun/dates";
 import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/fiestas/absurdo-cumple";
@@ -82,6 +84,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const capsuleP = canMatches && !s.off("capsule") ? fetchCapsuleHome(supabase, s.user.id).catch(() => null) : Promise.resolve(null);
   // 5.4.0 · Gala Rayos de Oro: votar, esperar o ver la gala (hasta una semana después)
   const rayosP = canMatches && canSquad && !s.off("polls") ? fetchGalaHome(supabase, s.user.id).catch(() => null) : Promise.resolve(null);
+  // 5.12.0 · En el parón o al acabar la liga: Don Rayo hace balance y pone nota al equipo
+  const balanceP = canMatches && !s.off("news") ? fetchBalanceHome(supabase).catch(() => null) : Promise.resolve(null);
   // 4.57.0 · ¿Parón? Temporada dada por terminada, partidos oficiales de esta temporada (los amistosos no cuentan) y si la liga actual ha acabado
   const offInfoP = canMatches
     ? Promise.all([
@@ -216,6 +220,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const rayos = await rayosP;
   if (rayos && galaTickDue(rayos.edition, rayos.stage)) after(() => galaTick());
   if (rayos && voiceWanted(rayos.edition)) after(() => galaVoiceTick(rayos.edition));
+  const balance = await balanceP;
+  // La voz se graba una sola vez, por detrás
+  if (balance) after(() => ensureBalance(balance));
   const rayosFirst = !!rayos && galaFirst(rayos.edition);
   const rayosCard = rayos && (rayosFirst ? <RayosHero h={rayos} /> : <RayosCard h={rayos} />);
   // Revisa si se ha cumplido algún objetivo (por detrás, sin frenar Inicio)
@@ -395,6 +402,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {front && matchFirst && front}
       {!featured && <HomeLatest a={latest} pending={summer ? null : pendingChronicle} />}
+
+      {balance && !summer && <BalanceCard b={balance} />}
 
       {/* Cumpleaños */}
       {bdayToday.map((b) => <BirthdayCard key={b.playerId} b={b} year={year} />)}

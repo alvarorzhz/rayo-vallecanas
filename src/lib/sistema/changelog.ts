@@ -21,6 +21,31 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.13.0",
+    date: "2026-12-22",
+    title: "La Bota de oro",
+    changes: [
+      "El máximo goleador de la temporada luce la Bota de oro en su cromo y en su ficha.",
+      "Se puede quitar: si marcas más goles que quien la lleva, pasa a tu cromo. Con igualarle no basta.",
+      "En el cromo se ve una sola distinción. Si el goleador también está en el Club de los 10, 50 o 100, en su ficha salen las dos.",
+      { staff: "Cuentan los goles oficiales de toda la temporada (Apertura y Clausura), sin amistosos, con la misma cifra que enseña el cromo. Hace falta llevar al menos 2. Solo se comparte si dos llegan arriba en el mismo partido, hasta que uno se adelante. Si quien la lleva deja la plantilla, pasa al siguiente." },
+      { staff: "Sin SQL. Cálculo en src/lib/plantilla/golden-boot.ts (con pruebas). fetchRibbons pasa a ser fetchHonours en squad-queries.ts: cinta y bota de una vez. Medalla: BootMedal en player-card.tsx." },
+    ],
+  },
+  {
+    version: "5.12.0",
+    date: "2026-12-22",
+    title: "Don Rayo hace balance",
+    changes: [
+      "Don Rayo repasa el Apertura con su voz y le pone nota al equipo. Lo tienes en Inicio durante el parón.",
+      "Debajo, el boletín: resultados, ataque, defensa, compromiso y juego limpio, con lo que apunta el presidente al margen. También quién marca más, quién da más pases de gol y la mejor tarde.",
+      "La nota es provisional mientras quede liga. Cuando se juegue el último partido, Don Rayo pondrá la definitiva.",
+      { staff: "Las notas no las pone la IA: salen de los partidos. En ataque y defensa, un 5 es la media de los equipos del grupo; en resultados, llevarse el 45 % de los puntos. Al final Don Rayo sube la media «por decreto»." },
+      { staff: "Se graba sola una vez para todos. Si a un superadministrador no le gusta lo que dice, en la propia pantalla tiene «Otra versión» (cambia el discurso, no las notas)." },
+      { staff: "Sin SQL. src/lib/temporada/balance.ts (cuentas, con pruebas) y balance-server.ts; el texto y los tiempos van con la voz en news-press/balance/. Sale con 5 partidos jugados o más, desde dos días después del último: si la liga ha acabado (21 días) o si faltan 1 o 2 partidos y hay 14 días o más sin jugar. Si se corrige un resultado, vuelve a hablar." },
+    ],
+  },
+  {
     version: "5.11.2",
     date: "2026-12-22",
     title: "Un fallo ya no se queda pegado",

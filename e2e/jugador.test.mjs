@@ -1,6 +1,7 @@
 // Lo que hace un jugador: lo que no puede ver, la convocatoria, el MVP y las notas, y las votaciones.
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { seasonOf } from "../src/lib/comun/season.ts";
 import { BASE, PEOPLE, dismissOverlays, eventually, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser, visit } from "./helpers.mjs";
 
 withBrowser();
@@ -25,6 +26,18 @@ describe("jugador", () => {
   }
 
   for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, () => visit(s, path));
+
+  test("5.13.0 · el máximo goleador luce la Bota de oro en el cromo y en su ficha", async () => {
+    await visit(s, "/plantilla");
+    const boot = s.page.locator('a[href^="/plantilla/"]').filter({ has: s.page.getByRole("img", { name: "Bota de oro" }) });
+    assert.equal(await boot.count(), 1, "la Bota de oro la luce uno solo");
+    const href = await boot.getAttribute("href");
+    await visit(s, href);
+    const text = await s.page.locator("main").innerText();
+    const goals = Number(text.match(/Máximo goleador de la temporada, con (\d+) goles/)?.[1]);
+    const { data } = await serviceDb().from("squad_members_full").select("goals, season, status").eq("season", seasonOf()).neq("status", "left");
+    assert.equal(goals, Math.max(...data.map((r) => r.goals)));
+  });
 
   test("5.11.2 · el móvil no guarda como pantalla una redirección, un «no existe» ni un fallo", async () => {
     const saved = () => s.page.evaluate(async () => (await (await caches.open("rv-v2-pages")).keys()).map((r) => new URL(r.url).pathname));
