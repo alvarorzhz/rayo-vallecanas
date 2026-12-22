@@ -198,7 +198,7 @@ export function ContractUpload({ save, current, href, canEdit }: {
       if (f.size > 10 * 1024 * 1024) throw new Error("El archivo pesa más de 10 MB");
       const safe = f.name.normalize("NFD").replace(/[^\w.-]+/g, "_").slice(-80) || "contrato";
       const path = `${crypto.randomUUID()}/${safe}`;
-      const { error } = await createClient().storage.from("sponsor-docs").upload(path, f, { contentType: f.type || undefined });
+      const { error } = await (await createClient()).storage.from("sponsor-docs").upload(path, f, { contentType: f.type || undefined });
       if (error) throw error;
       setState(await save(path, picked.name));
     } catch (err) {

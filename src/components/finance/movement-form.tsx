@@ -60,7 +60,7 @@ export function MovementForm({
       if (f.size > 5 * 1024 * 1024) throw new Error("El archivo pesa más de 5 MB");
       const safe = f.name.normalize("NFD").replace(/[^\w.-]+/g, "_").slice(-80) || "justificante";
       const path = `${crypto.randomUUID()}/${safe}`;
-      const { error } = await createClient().storage.from("finance-docs").upload(path, f, { contentType: f.type || undefined });
+      const { error } = await (await createClient()).storage.from("finance-docs").upload(path, f, { contentType: f.type || undefined });
       if (error) throw error;
       setFile({ path, name: picked.name });
     } catch (err) {

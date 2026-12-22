@@ -45,6 +45,35 @@ describe("superadministrador", () => {
     await visit(s, `${campaign}/participaciones`);
   });
 
+  test("5.20.0 · Novedades carga las versiones antiguas al desplegarlas", async () => {
+    await visit(s, "/novedades");
+    const group = s.page.locator("details", { hasText: "Versiones 4.0 a 4.9" }).first();
+    assert.equal(await group.getByText("v4.7.0").count(), 0, "las antiguas no deben venir ya en la página");
+    await group.locator("summary").first().click();
+    const release = group.locator("details", { hasText: "v4.7.0" });
+    await release.locator("summary").click();
+    assert.ok(await release.locator("li").first().isVisible());
+    noJsErrors(s);
+  });
+
+  test("5.20.0 · se sube y se borra un documento desde la ficha de un jugador", async () => {
+    await s.page.goto(BASE + "/plantilla", { waitUntil: "networkidle" });
+    await visit(s, await firstDetail(s.page, "/plantilla"));
+    // Los apartados de la ficha van plegados
+    await s.page.evaluate(() => { for (let e = document.querySelector("#doc-file"); e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true; });
+    const title = `Prueba ${Date.now()}`;
+    await s.page.fill("#doc-title", title);
+    await s.page.setInputFiles("#doc-file", { name: "prueba.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF") });
+    await s.page.getByRole("button", { name: "Guardar documento" }).click();
+    const row = s.page.locator("li", { hasText: title });
+    await row.first().waitFor({ state: "attached", timeout: 15_000 });
+    await s.page.evaluate(() => { for (const b of document.querySelectorAll('[aria-label="Borrar documento"]')) for (let e = b; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true; });
+    await row.getByRole("button", { name: "Borrar documento" }).click();
+    await confirmInApp(s.page);
+    await row.waitFor({ state: "detached", timeout: 15_000 });
+    noJsErrors(s);
+  });
+
   test("una dirección que no existe enseña «Fuera de juego» dentro de la app y lleva a Inicio", async () => {
     for (const path of ["/esto-no-existe", "/partidos/00000000-0000-0000-0000-000000000000"]) {
       // Sin comprobar el 404: la app empieza a enviar la página (pantalla de carga) antes de saber que no existe

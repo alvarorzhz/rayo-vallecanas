@@ -73,16 +73,17 @@ export async function fetchPorra(supabase: DB, m: Pick<Match, "id" | "status" | 
 
 /** Clasificación de la porra de una temporada (solo partidos ya jugados). */
 export async function fetchPorraSeason(supabase: DB, season: string) {
-  const { data: matches } = await supabase.from("matches").select("id, status, goals_for, goals_against, match_date").eq("season", season).eq("status", "played").neq("competition", "friendly");
-  const ids = (matches ?? []).map((m) => m.id as string);
-  const { data: preds } = ids.length
-    ? await supabase.from("match_predictions").select("match_id, user_id, goals_for, goals_against").in("match_id", ids).returns<Prediction[]>()
-    : { data: [] as Prediction[] };
+  // 5.20.0 · Partidos y pronósticos a la vez (antes, unos detrás de otros)
+  const [{ data: matches }, { data: preds }] = await Promise.all([
+    supabase.from("matches").select("id, status, goals_for, goals_against, match_date").eq("season", season).eq("status", "played").neq("competition", "friendly"),
+    supabase.from("match_predictions").select("match_id, user_id, goals_for, goals_against, match:matches!inner(id)")
+      .eq("match.season", season).eq("match.status", "played").neq("match.competition", "friendly").returns<Prediction[]>(),
+  ]);
   const table = porraTable(preds ?? [], (matches ?? []) as { id: string; status: string; goals_for: number | null; goals_against: number | null }[]);
   const names = await porraNames(table.map((r) => r.user_id));
   // 4.30.2 · Sorpresa: quien lleva dos resultados clavados, «Nostradamus» durante una semana
   const nostra = nostradamusSet(preds ?? [], (matches ?? []) as PlayedMatch[], todayMadrid());
-  return { table: table.map((r) => ({ ...r, ...(names.get(r.user_id) ?? { name: "—", avatar: null }), nostradamus: nostra.has(r.user_id) })), matches: ids.length };
+  return { table: table.map((r) => ({ ...r, ...(names.get(r.user_id) ?? { name: "—", avatar: null }), nostradamus: nostra.has(r.user_id) })), matches: (matches ?? []).length };
 }
 
 /**

@@ -18,17 +18,20 @@ export default async function PollsPage({ searchParams }: { searchParams: Promis
   const s = await getSession();
   const canManage = s.can("users", "update") || s.can("lottery_admin", "update");
   const supabase = await createClient();
-  const [{ data }, rayos] = await Promise.all([
-    supabase.rpc("poll_board", { p_limit: 50 }),
-    s.can("squad") && s.can("matches") ? fetchGalaHome(supabase, s.user.id) : null,
-  ]);
-  const polls = (data ?? []) as Poll[];
   // 4.39.0 · El superadministrador puede quitar votos: quién ha votado (y qué, salvo en las secretas)
   const isSuper = s.realRole === "superadmin" && !s.viewingAs;
+  const boardP = supabase.rpc("poll_board", { p_limit: 50 }).then((r) => (r.data ?? []) as Poll[]);
+  // 5.20.0 · Los votos se piden en cuanto llegan las votaciones, sin esperar a la gala
+  const [polls, votes, rayos] = await Promise.all([
+    boardP,
+    boardP.then((list) => (isSuper && list.length
+      ? createAdminClient().from("poll_votes").select("poll_id, user_id, vote, choice, voted_at, who:profiles(full_name)")
+          .in("poll_id", list.map((p) => p.id)).order("voted_at", { ascending: false }).then((r) => r.data)
+      : null)),
+    s.can("squad") && s.can("matches") ? fetchGalaHome(supabase, s.user.id) : null,
+  ]);
   const superVotes = new Map<string, SuperVote[]>();
   if (isSuper && polls.length) {
-    const { data: votes } = await createAdminClient().from("poll_votes").select("poll_id, user_id, vote, choice, voted_at, who:profiles(full_name)")
-      .in("poll_id", polls.map((p) => p.id)).order("voted_at", { ascending: false });
     const secret = new Set(polls.filter((p) => p.anonymous).map((p) => p.id));
     for (const p of polls) superVotes.set(p.id, []);
     const byId = new Map(polls.map((p) => [p.id, p]));

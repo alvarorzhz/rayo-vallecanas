@@ -18,11 +18,11 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
   const isAdmin = s.can("lottery_admin");
   const supabase = await createClient();
 
-  let query = supabase.from("lottery_campaigns").select("*").order("created_at", { ascending: false });
-  if (!isAdmin) {
-    const { data: mine } = await supabase.from("lottery_campaign_sellers").select("campaign_id").eq("user_id", s.user.id);
-    query = query.in("id", (mine ?? []).map((m) => m.campaign_id)).neq("status", "draft");
-  }
+  // 5.20.0 · Las del vendedor salen en una sola consulta (antes, primero cuáles y luego sus datos)
+  let query = isAdmin
+    ? supabase.from("lottery_campaigns").select("*")
+    : supabase.from("lottery_campaigns").select("*, vende:lottery_campaign_sellers!inner(user_id)").eq("vende.user_id", s.user.id).neq("status", "draft");
+  query = query.order("created_at", { ascending: false });
   query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   const [{ data: campaigns }, { count: archivedCount }] = await Promise.all([
     query.returns<Campaign[]>(),

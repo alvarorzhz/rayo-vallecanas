@@ -23,7 +23,7 @@ async function upload(campaignId: string, file: File): Promise<string> {
   if (f.size > 3 * 1024 * 1024) throw new Error("La foto pesa más de 3 MB");
   const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
   const path = `${campaignId}/${crypto.randomUUID()}.${ext}`;
-  const sb = createClient();
+  const sb = await createClient();
   const { error } = await sb.storage.from("raffle-photos").upload(path, f, { contentType: f.type, cacheControl: "31536000" });
   if (error) throw new Error("No se ha podido subir la foto");
   return sb.storage.from("raffle-photos").getPublicUrl(path).data.publicUrl;
