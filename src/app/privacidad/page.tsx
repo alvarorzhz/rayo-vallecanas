@@ -85,8 +85,8 @@ export default function PrivacyPage() {
           <p><b>Página pública de la rifa:</b> si el club publica una rifa, cualquiera puede ver su estado, el número ganador y lo
             recaudado. Nunca salen los nombres ni los teléfonos de los compradores ni de los vendedores. Para comprobar tu número hace
             falta la referencia de tu justificante.</p>
-          <p><b>Web del club:</b> cualquiera puede ver el próximo partido y, durante un día, el resultado del último: rival, día,
-            hora, campo y marcador. No sale ningún jugador ni la convocatoria.</p>
+          <p><b>Web del club:</b> cualquiera puede ver los partidos de la temporada (rival, día, hora, campo y marcador) y la
+            clasificación de la liga. No sale ningún jugador ni la convocatoria.</p>
           <p><b>Noticias públicas:</b> algunas noticias de La Voz del Rayo se pueden publicar en abierto (en la web del club, para
             compartirlas). Pueden incluir tu nombre deportivo, tu foto y tus datos del partido, como cualquier crónica deportiva.
             La web del club y estas noticias pueden aparecer en buscadores como Google. El resto de la app (plantilla, fichas, cuotas,

@@ -9,5 +9,5 @@ export const CLUB = {
   /** 5.17.1 · Instagram oficial del equipo: sale en la web del club y en La Voz, y Google lo une al nombre (seo.ts) */
   instagram: "https://www.instagram.com/rayo.vallecanas",
   privacyUrl: "rayo-vallecanas.vercel.app/privacidad",
-  updated: "14 de diciembre de 2026",
+  updated: "22 de diciembre de 2026",
 };

@@ -189,6 +189,7 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 | `poll_cast` y `poll_cast_choice` (internas), `poll_vote`, `poll_vote_choice`, `poll_board`, `poll_for_me` | Votaciones de sí/no y, desde 4.43.0, de varias opciones (`polls.options`, `poll_votes.choice`). `poll_cast*` hacen las comprobaciones; las usan la app y los botones del aviso. | `poll_cast*` no las puede llamar la app directamente. |
 | `porra_save`, `porra_open` | Porra del partido; se cierra al pitido. | |
 | `club_public()` | Web pública del club (`/club`, 5.15.0): próximo partido y, hasta 24 h después de acabar, el último resultado. | Pública (`anon`): solo rival, día, hora, campo y marcador. |
+| `club_season_public()` | Calendario, resultados y clasificación de la web del club (`/club/partidos` y `/club/clasificacion`, 5.18.0): partidos de la última temporada menos los cancelados, qué liga leer de futormes y los escudos de los rivales. | Pública (`anon`): los mismos datos por partido que `club_public()`. |
 | `squad_season_stats(temporada)` | Estadísticas de la temporada calculadas de las actas. | |
 
 ### Auditoría y registros
@@ -202,7 +203,7 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 
 ### Las que puede llamar cualquiera sin sesión (`anon`)
 
-`app_public_status`, `raffle_public`, `raffle_public_check`, `raffle_fingerprint`, `news_public`, `news_public_list`, `player_public_name`, `club_public`. Cualquier función nueva expuesta a `anon` debe revisarse con lupa: es lo único que ve Internet sin entrar.
+`app_public_status`, `raffle_public`, `raffle_public_check`, `raffle_fingerprint`, `news_public`, `news_public_list`, `player_public_name`, `club_public`, `club_season_public`. Cualquier función nueva expuesta a `anon` debe revisarse con lupa: es lo único que ve Internet sin entrar.
 
 ## Al crear una tabla nueva
 

@@ -13,7 +13,7 @@ describe("sin iniciar sesión", () => {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(new URL(page.url()).pathname, "/login", `${path} debería pedir entrar`);
     }
-    for (const path of ["/login", "/privacidad", "/noticias", "/club"]) {
+    for (const path of ["/login", "/privacidad", "/noticias", "/club", "/club/partidos", "/club/clasificacion"]) {
       const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(res?.status(), 200, path);
     }
@@ -48,15 +48,33 @@ describe("sin iniciar sesión", () => {
   // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
   test("solo la web del club y las noticias se abren a los buscadores", async () => {
     const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
-    for (const path of ["/club", "/noticias", "/", "/escudo.png", "/icons/icon-192.png"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
-    for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/rifa/x", "/privacidad"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
+    for (const path of ["/club", "/club/partidos", "/club/clasificacion", "/noticias", "/", "/escudo.png", "/icons/icon-192.png"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
+    for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/club/partidos/otra", "/rifa/x", "/privacidad"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
     // El archivo de Search Console se lee sin pasar por la entrada
     const google = await fetch(`${BASE}/google647fdfc69151380f.html`, { redirect: "manual" });
     assert.equal(google.status, 200);
     assert.equal(await google.text(), "google-site-verification: google647fdfc69151380f.html");
-    const html = await (await fetch(`${BASE}/club`)).text();
-    assert.match(html, /<meta name="robots" content="index, follow"/);
-    assert.match(await (await fetch(`${BASE}/sitemap.xml`)).text(), /<loc>[^<]+\/club<\/loc>/);
+    const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    for (const path of ["/club", "/club/partidos", "/club/clasificacion"]) {
+      const html = await (await fetch(BASE + path)).text();
+      assert.match(html, /<meta name="robots" content="index, follow"/, path);
+      assert.ok(html.includes(`${path}"/>`) && /rel="canonical"/.test(html), `${path} sin dirección única`);
+      assert.ok(map.includes(`${path}</loc>`), `${path} no está en el mapa del sitio`);
+    }
+  });
+
+  // 5.18.0 · Calendario, resultados y clasificación, sin entrar
+  test("desde la web se llega al calendario y a la clasificación", async () => {
+    const { ctx, page, errors } = await anonymous();
+    await page.goto(`${BASE}/club`, { waitUntil: "networkidle" });
+    const nav = page.getByRole("navigation", { name: "Web del club" });
+    await nav.getByRole("link", { name: "Partidos" }).click();
+    await page.getByRole("heading", { level: 1, name: "Calendario y resultados" }).waitFor();
+    assert.ok(await page.getByRole("heading", { name: "Resultados", exact: true }).isVisible());
+    await nav.getByRole("link", { name: "Clasificación" }).click();
+    await page.getByRole("heading", { level: 1, name: "Clasificación" }).waitFor();
+    assert.deepEqual(errors, []);
+    await ctx.close();
   });
 
   test("con una contraseña mala no entra y se lo dice", async () => {
