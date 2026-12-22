@@ -93,7 +93,7 @@ export function posterDay(date: string) {
 export async function posterTeams(supabase: DB, m: MatchRow, crest: Pic, crestSize: number): Promise<{ home: Team; away: Team; ranks: MatchRanks | null }> {
   const [themCrest, standings] = await Promise.all([
     rivalCrest(m.rival.crest_url, crestSize),
-    m.competition === "league" && m.status !== "played" && m.status !== "cancelled" ? getStandings(supabase).catch(() => null) : null,
+    m.competition === "league" && m.status !== "played" && m.status !== "cancelled" ? getStandings(supabase, 2500).catch(() => null) : null,
   ]);
   const ranks = standings ? matchRanks(standings.table.rows, standings.us, [m], m.season).get(m.id) ?? null : null;
   const rank = (r: Rank | null | undefined) => (r ? { pos: r.pos, points: r.points } : null);

@@ -55,7 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: TEMA_SCRIPT }} />
         {/* 4.19.0 · Apunta los fallos desde el primer momento (también el repintado de React al arrancar) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_SCRIPT }} />
-        {/* 4.30.4 · Si la app no arranca en 15 s, lo apunta y ofrece reintentar o repararla */}
+        {/* 4.30.4 · Si la app no arranca en 12 s, lo apunta y ofrece recargar o repararla */}
         <script dangerouslySetInnerHTML={{ __html: STUCK_SCRIPT }} />
       </head>
       <body className="min-h-dvh antialiased">

@@ -1,7 +1,9 @@
 /**
  * 4.19.0 · Pantallas de carga: en cuanto se toca una pestaña sale la silueta de la página
  * (con el brillo que pasa por encima) mientras llegan los datos. Antes no salía nada hasta tenerlo todo.
+ * 5.21.0 · Si esa pantalla ya se había visto, en lugar de la silueta sale lo último que se vio (components/last-view.tsx).
  */
+import { LastView } from "@/components/last-view";
 
 function Bone({ className = "" }: { className?: string }) {
   return <div className={`skeleton rounded-xl ${className}`} />;
@@ -56,10 +58,12 @@ function Rows({ n = 4 }: { n?: number }) {
 
 function Wrap({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div role="status" aria-live="polite" aria-busy="true" className="skeleton-in" data-rv-silueta>
-      <span className="sr-only">Cargando {label}…</span>
-      {children}
-    </div>
+    <LastView>
+      <div role="status" aria-live="polite" aria-busy="true" className="skeleton-in" data-rv-silueta>
+        <span className="sr-only">Cargando {label}…</span>
+        {children}
+      </div>
+    </LastView>
   );
 }
 

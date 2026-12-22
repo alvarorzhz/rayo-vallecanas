@@ -7,7 +7,8 @@ export function CountUp({ value, duration = 900, className = "" }: { value: numb
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || value <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 5.21.0 · Si esta pantalla ya se estaba viendo (components/last-view.tsx), el número no vuelve a empezar de 0
+    if (!el || value <= 0 || el.closest("[data-seguido]") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     let started = false;
     const run = () => {

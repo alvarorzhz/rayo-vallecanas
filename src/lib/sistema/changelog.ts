@@ -11,6 +11,20 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.21.0",
+    date: "2026-12-22",
+    title: "Cambiar de pantalla, al momento",
+    changes: [
+      "Al volver a una pantalla que ya has visto sale al instante, sin la silueta gris. Si hay algo nuevo, se cambia solo un momento después (mientras, rueda el balón de arriba).",
+      "Las pestañas de abajo también salen al instante al abrir la app otro día.",
+      "Partidos ya no se queda esperando cuando la web de la liga va lenta o no contesta.",
+      "Si una pantalla o la app tardan demasiado (más de 12 segundos), sale un aviso con un botón para recargar.",
+      { staff: "Sin SQL y sin más peticiones al servidor: el móvil guarda lo último que se vio en cada pantalla (25 en memoria; las pestañas de la barra, también al cerrar la app, 3 días como mucho) y lo enseña mientras llega lo nuevo (components/last-view.tsx). Es de cada persona y versión, y se borra al pasar por el login." },
+      { staff: "Las pantallas esperan a la web de la liga 0,8 s como mucho (antes 2,5) y, si acaba de fallar, nada durante un minuto. La posición y los puntos de los rivales pueden faltar esa vez y salen en la siguiente (lib/liga/league-table.ts)." },
+      { staff: "Las pantallas que no llegan se apuntan en Gestión → Uso → Fallos como «Una pantalla tardó más de 12 s en abrirse»." },
+    ],
+  },
+  {
     version: "5.20.0",
     date: "2026-12-22",
     title: "La app, más ligera",

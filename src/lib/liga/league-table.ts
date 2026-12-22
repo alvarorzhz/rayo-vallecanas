@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
 import { openSession } from "@/lib/liga/league-sync";
 import { parseCalendar, parseCompetitionName, parseTable } from "@/lib/liga/league-parse";
@@ -55,20 +56,31 @@ const forecastCached = unstable_cache(
   { revalidate: 1800, tags: [TABLE_TAG] },
 );
 
+/**
+ * 5.21.0 · Lo que una pantalla espera a la web de la liga cuando no hay nada guardado. Antes eran 2,5 s: abrir Partidos
+ * con la web de la liga caída o con la caché recién vaciada tardaba siempre eso de más. Quien no tenga prisa
+ * (imágenes, crónicas) pasa su propio tiempo.
+ */
+const SCREEN_MS = 800;
+/** Si la web de la liga acaba de fallar, durante este rato las pantallas ni la esperan. */
+const DOWN_MS = 60_000;
+const down = new Map<string, number>();
+
 /** Previsión de la liga para nuestro equipo, o null si no hay datos o la web de la liga no responde. */
 export async function getForecast(competition: string, team: string): Promise<Forecast | null> {
   if (!/^\d{1,9}$/.test(competition) || !/^\d{1,12}$/.test(team)) return null;
   try {
     return await forecastCached(competition, team);
   } catch (e) {
+    down.set(competition, Date.now() + DOWN_MS);
     console.error("No se ha podido calcular la previsión de la liga:", e instanceof Error ? e.message : e);
     return null;
   }
 }
 
 /** Como getForecast, pero si tarda más de `ms` devuelve null. */
-export function getForecastQuick(competition: string, team: string, ms = 2500): Promise<Forecast | null> {
-  return within(getForecast(competition, team), ms);
+export function getForecastQuick(competition: string, team: string, ms = SCREEN_MS): Promise<Forecast | null> {
+  return within(competition, () => getForecast(competition, team), ms);
 }
 
 /** Clasificación de la competición, o null si la web de la liga no responde. */
@@ -77,12 +89,26 @@ export async function getLeagueTable(competition: string): Promise<LeagueTable |
   try {
     return await cached(competition);
   } catch (e) {
+    down.set(competition, Date.now() + DOWN_MS);
     console.error("No se ha podido leer la clasificación:", e instanceof Error ? e.message : e);
     return null;
   }
 }
 
-const within = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<null>((ok) => setTimeout(() => ok(null), ms))]);
+async function within<T>(competition: string, run: () => Promise<T | null>, ms: number): Promise<T | null> {
+  if (ms <= SCREEN_MS && (down.get(competition) ?? 0) > Date.now()) return null;
+  const p = run();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = Symbol("tarde");
+  const first = await Promise.race([p, new Promise<typeof late>((ok) => { timer = setTimeout(() => ok(late), ms); })]);
+  clearTimeout(timer);
+  if (first !== late) return first as T | null;
+  // La pantalla sale ya, pero la lectura termina por detrás y queda guardada para la siguiente visita
+  try {
+    after(() => p);
+  } catch { /* fuera de una petición (pruebas) no hace falta */ }
+  return null;
+}
 
 /**
  * Clasificación para enseñar junto a los partidos (posición y puntos del rival).
@@ -90,7 +116,7 @@ const within = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<n
  */
 export async function getStandings(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  ms = 2500,
+  ms = SCREEN_MS,
 ): Promise<{ table: LeagueTable; us: string; competition: string } | null> {
   const { data: l } = await supabase.from("league_sync").select("competition, team").eq("id", 1)
     .maybeSingle<{ competition: string | null; team: string | null }>();
@@ -106,7 +132,7 @@ export async function getStandings(
 export async function getCompetitionStandings(
   supabase: Pick<Awaited<ReturnType<typeof createClient>>, "from">,
   competition: string,
-  ms = 2500,
+  ms = SCREEN_MS,
 ): Promise<{ table: LeagueTable; us: string; competition: string } | null> {
   if (!/^\d{1,9}$/.test(competition)) return null;
   const [{ data: cur }, { data: past }] = await Promise.all([
@@ -120,6 +146,6 @@ export async function getCompetitionStandings(
 }
 
 /** Como getLeagueTable, pero si la web de la liga tarda más de `ms` devuelve null. */
-export function getLeagueTableQuick(competition: string, ms = 2500): Promise<LeagueTable | null> {
-  return within(getLeagueTable(competition), ms);
+export function getLeagueTableQuick(competition: string, ms = SCREEN_MS): Promise<LeagueTable | null> {
+  return within(competition, () => getLeagueTable(competition), ms);
 }
