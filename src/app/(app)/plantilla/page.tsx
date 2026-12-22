@@ -4,7 +4,7 @@ import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History,
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
-import { fetchHonours, fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
+import { fetchHonours, fetchRayoNegro, fetchRoster, fetchSeasons } from "@/lib/plantilla/squad-queries";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import {
   FOOT_LABEL, LINES, LINE_TONE, SQUAD_ORDERS, STATUSES, STATUS_LABEL, STATUS_TONE, POSITION_LABEL,
@@ -52,7 +52,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       .then((r) => storedNewcomers(r.data?.last_summary as Record<string, unknown> | null).newcomers
         .map((n) => ({ extId: n.extId, name: n.name, number: n.number, line: n.line, returning: !!n.playerId, apps: n.apps, goals: n.goals, seenAt: n.seenAt })))
     : Promise.resolve([]);
-  const [roster, seasons, stats, docAlerts, lastMvp, newcomers, suspMap, honours] = await Promise.all([
+  const [roster, seasons, stats, docAlerts, lastMvp, newcomers, suspMap, honours, blackSet] = await Promise.all([
     fetchRoster(supabase, season),
     fetchSeasons(supabase),
     supabase.rpc("squad_season_stats", { p_season: season }).then((r) => r.data as { avg_age: number | null; with_birth: number } | null),
@@ -68,6 +68,8 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
     current ? fetchSuspensions(supabase) : Promise.resolve(null),
     // 5.3.0 · Cinta de los 10, 50 y 100 partidos y 5.13.0 · Bota de oro (son de ahora: solo en la temporada en curso)
     current ? fetchHonours(supabase, season) : Promise.resolve(null),
+    // 5.14.0 · El Rayo Negro (es para siempre: también en las temporadas pasadas)
+    fetchRayoNegro(supabase),
   ]);
   const suspLeft = (id: string) => suspMap?.get(id)?.active?.left;
   const ribbonOf = (id: string) => honours?.ribbons.get(id)?.step ?? null;
@@ -257,14 +259,14 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
                 <span aria-hidden className="h-0.5 flex-1 bg-[linear-gradient(90deg,var(--color-dorado),transparent)]" />
               </div>
               <div className={CARD_GRID}>
-                {rows.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} />)}
+                {rows.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} black={blackSet.has(r.player_id)} />)}
               </div>
             </section>
           ))}
         </div>
       ) : (
         <div className={CARD_GRID}>
-          {shown.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} />)}
+          {shown.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} black={blackSet.has(r.player_id)} />)}
         </div>
       )}
 

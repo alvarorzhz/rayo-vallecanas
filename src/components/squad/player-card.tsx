@@ -1,6 +1,7 @@
 import { Cross, Flame, Plane } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { LegendCard } from "@/components/squad/legend-card";
+import { Bolt } from "@/components/squad/secret-card";
 import { LINE_TONE, POSITION_LABEL, STAT_LABEL, cardStats, lineOf, shirtName, type RosterEntry } from "@/lib/plantilla/squad";
 
 /** Brazalete de capitán (C) o de segundo capitán (2C). */
@@ -87,14 +88,18 @@ export function BootMedal({ lg = false, className = "" }: { lg?: boolean; classN
   );
 }
 
-export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, boot = false }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean }) {
+export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, boot = false, black = false }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean; black?: boolean }) {
   const { player: p } = entry;
   const line = lineOf(entry.position);
   const lg = size === "lg";
-  const silver = entry.status !== "active";
-  const hot = form && !silver;
+  // 5.14.0 · El Rayo Negro manda sobre la plata y sobre «En forma» (sus señales, lesión o MVP, se siguen viendo)
+  const silver = entry.status !== "active" && !black;
+  const inForm = form && entry.status === "active";
+  const hot = black || inForm; // cara oscura con letras doradas
   const stats = cardStats(line);
-  const face = silver
+  const face = black
+    ? "bg-[radial-gradient(circle_at_58%_30%,#3a2f10_0%,#121008_48%,#050505_100%)]"
+    : silver
     ? "bg-[linear-gradient(160deg,#f4f4f4_0%,#c9ccd1_42%,#9aa0a8_100%)]"
     : hot
       ? "bg-[linear-gradient(160deg,#5a0a10_0%,#1a0405_45%,#080808_70%,#3b0609_100%)]"
@@ -109,7 +114,10 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, b
       <div className={`absolute inset-[3px] ${face} ${silver ? "" : "cromo-shine"}`} style={{ clipPath: SHAPE }}>
         {/* Brillo y franja del Rayo */}
         <span aria-hidden className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.55)_0_18%,transparent_18%_100%)] opacity-40" />
-        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0_70%,rgba(210,13,23,0.9)_70%_78%,rgba(8,8,8,0.85)_78%_80%,transparent_80%)] [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_58%)]" />
+        {black && <Bolt className="rayo-negro absolute -top-[3%] left-[25%] h-[58%] text-dorado" />}
+        <span aria-hidden className={`absolute inset-0 ${black
+          ? "bg-[linear-gradient(115deg,transparent_0_70%,rgba(213,175,50,0.9)_70%_78%,rgba(255,246,208,0.9)_78%_79%,transparent_79%)]"
+          : "bg-[linear-gradient(115deg,transparent_0_70%,rgba(210,13,23,0.9)_70%_78%,rgba(8,8,8,0.85)_78%_80%,transparent_80%)]"} [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_58%)]`} />
         <span aria-hidden className="absolute inset-x-[8%] top-[4%] h-[54%] rounded-[40%] bg-[radial-gradient(circle,rgba(255,255,255,0.45),transparent_65%)]" />
 
         {/* Dorsal y posición (en pequeño) */}
@@ -126,7 +134,7 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, b
           <span aria-hidden className={`inocente-media sport flex-col items-center rounded-md bg-negro font-black leading-none text-dorado shadow ring-1 ring-dorado/60 ${lg ? "px-2 py-1 text-2xl" : "px-1 py-0.5 text-base"}`}>
             12<span className={lg ? "text-[11px]" : "text-[7px]"}>MED</span>
           </span>
-          {hot && (
+          {inForm && (
             <span title="En forma: MVP de la última jornada"
               className={`sport anim-trophy flex items-center gap-0.5 rounded-md bg-dorado font-black uppercase text-negro shadow ring-1 ring-black/30 ${lg ? "px-1.5 py-0.5 text-xs" : "px-1 text-[10px] leading-4 sm:text-[11px]"}`}>
               <Flame size={lg ? 13 : 10} strokeWidth={3} /> En forma
@@ -178,7 +186,7 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, b
 }
 
 /** Cromo enlazado a la ficha del jugador (con su cara Leyenda escondida). */
-export function PlayerCard({ entry, href, index = 0, form = false, suspended, ribbon, boot = false }: { entry: RosterEntry; href: string; index?: number; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean }) {
+export function PlayerCard({ entry, href, index = 0, form = false, suspended, ribbon, boot = false, black = false }: { entry: RosterEntry; href: string; index?: number; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean; black?: boolean }) {
   const line = lineOf(entry.position);
   const legend = {
     name: shirtName(entry.player),
@@ -191,7 +199,7 @@ export function PlayerCard({ entry, href, index = 0, form = false, suspended, ri
   return (
     <LegendCard href={href} legend={legend} style={{ animationDelay: `${Math.min(index, 16) * 55}ms`, ["--shine-delay" as string]: `${(index % 7) * 0.8}s` }}
       className="anim-deal group block drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] transition duration-200 hover:-translate-y-1 hover:drop-shadow-[0_16px_20px_rgba(210,13,23,0.35)] active:scale-[0.98]">
-      <FutCard entry={entry} form={form} suspended={suspended} ribbon={ribbon} boot={boot} />
+      <FutCard entry={entry} form={form} suspended={suspended} ribbon={ribbon} boot={boot} black={black} />
     </LegendCard>
   );
 }

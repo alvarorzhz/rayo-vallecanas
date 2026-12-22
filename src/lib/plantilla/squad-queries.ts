@@ -2,6 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
 import { sortRoster, type FeeOverride, type FeePayment, type FeePlan, type Membership, type Player, type RosterEntry } from "@/lib/plantilla/squad";
+import { rayoNegro, type RayoNegroMatch } from "@/lib/plantilla/rayo-negro";
 import { ribbons, type Ribbon } from "@/lib/plantilla/ribbons";
 import { goldenBoot, type GoldenBoot } from "@/lib/plantilla/golden-boot";
 import { logDbError } from "@/lib/comun/db-result";
@@ -149,4 +150,14 @@ export async function fetchHonours(supabase: DB, season: string): Promise<{ ribb
         .map((c) => ({ playerId: c.player_id, goals: c.goals ?? 0, before: before.get(c.player_id) ?? 0 })),
     ),
   };
+}
+
+/** 5.14.0 · Quién tiene el Rayo Negro: partidos oficiales con MVP de todas las temporadas (son pocos). */
+export async function fetchRayoNegro(supabase: DB): Promise<Set<string>> {
+  const res = await supabase.from("matches")
+    .select("goals_for, goals_against, mvp_player_id, goals:match_goals(scorer_id, assist_id)")
+    .eq("status", "played").neq("competition", "friendly").not("mvp_player_id", "is", null)
+    .limit(2000).returns<RayoNegroMatch[]>();
+  logDbError(res, "Rayo Negro");
+  return rayoNegro(res.data ?? []);
 }

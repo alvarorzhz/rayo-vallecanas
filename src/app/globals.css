@@ -359,6 +359,13 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 @keyframes rv-shine { 0%, 82% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(422%) skewX(-18deg); } }
 @keyframes rv-shine-fast { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(422%) skewX(-18deg); } }
 
+/* 5.14.0 · Cromo Rayo Negro: el rayo dorado late y suelta un fogonazo de vez en cuando (solo opacidad: no repinta) */
+.rayo-negro { opacity: 0.75; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rayo-negro { animation: rv-rayo-negro 4.5s linear infinite; }
+}
+@keyframes rv-rayo-negro { 0%, 86%, 100% { opacity: 0.7; } 88% { opacity: 1; } 90% { opacity: 0.35; } 92% { opacity: 1; } }
+
 /* Saltan al campo: los jugadores bajan del túnel con un bote */
 .anim-walkout { animation: rv-walkout 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes rv-walkout { 0% { opacity: 0; transform: translateY(-26px) scale(0.6); } 100% { opacity: 1; transform: none; } }
