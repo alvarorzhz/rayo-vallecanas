@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.13.0",
+    date: "2026-12-22",
+    title: "La Bota de oro",
+    changes: [
+      "El máximo goleador de la temporada luce la Bota de oro en su cromo y en su ficha.",
+      "Se puede quitar: si marcas más goles que quien la lleva, pasa a tu cromo. Con igualarle no basta.",
+      "En el cromo se ve una sola distinción. Si el goleador también está en el Club de los 10, 50 o 100, en su ficha salen las dos.",
+      { staff: "Cuentan los goles oficiales de toda la temporada (Apertura y Clausura), sin amistosos, con la misma cifra que enseña el cromo. Hace falta llevar al menos 2. Solo se comparte si dos llegan arriba en el mismo partido, hasta que uno se adelante. Si quien la lleva deja la plantilla, pasa al siguiente." },
+      { staff: "Sin SQL. Cálculo en src/lib/plantilla/golden-boot.ts (con pruebas). fetchRibbons pasa a ser fetchHonours en squad-queries.ts: cinta y bota de una vez. Medalla: BootMedal en player-card.tsx." },
+    ],
+  },
+  {
     version: "5.11.2",
     date: "2026-12-22",
     title: "Un fallo ya no se queda pegado",

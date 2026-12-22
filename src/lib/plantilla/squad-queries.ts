@@ -3,6 +3,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
 import { sortRoster, type FeeOverride, type FeePayment, type FeePlan, type Membership, type Player, type RosterEntry } from "@/lib/plantilla/squad";
 import { ribbons, type Ribbon } from "@/lib/plantilla/ribbons";
+import { goldenBoot, type GoldenBoot } from "@/lib/plantilla/golden-boot";
 import { logDbError } from "@/lib/comun/db-result";
 
 type DB = Awaited<ReturnType<typeof createClient>>;
@@ -107,23 +108,45 @@ export async function fetchMyFee(userId: string, season = seasonOf()) {
 }
 
 /**
- * 5.3.0 · Cintas de los 10, 50 y 100 partidos: todos los partidos oficiales de las actas (sin amistosos),
- * de todas las temporadas. Son pocas filas (una por jugador y partido).
+ * Distinciones del cromo, de una vez:
+ * - 5.3.0 · Cintas de los 10, 50 y 100 partidos: todos los partidos oficiales de las actas (sin amistosos), de todas
+ *   las temporadas. Son pocas filas (una por jugador y partido).
+ * - 5.13.0 · Bota de oro de `season`: sus goles en partido oficial.
  */
-export async function fetchRibbons(supabase: DB): Promise<Map<string, Ribbon>> {
-  type Row = { player_id: string; match_id: string; match: { match_date: string; kickoff: string | null } | null };
-  const [res, cards] = await Promise.all([
+export async function fetchHonours(supabase: DB, season: string): Promise<{ ribbons: Map<string, Ribbon>; boot: GoldenBoot | null }> {
+  type When = { match_date: string; kickoff: string | null };
+  type Row = { player_id: string; match_id: string; match: When | null };
+  type GoalRow = { scorer_id: string; match_id: string; match: When | null };
+  const [res, cards, goals, manual] = await Promise.all([
     supabase.from("match_appearances")
       .select("player_id, match_id, match:matches!inner(match_date, kickoff, status, competition)")
       .eq("match.status", "played").neq("match.competition", "friendly").limit(20000).returns<Row[]>(),
     // Lo que enseña el cromo de cada temporada (incluye lo de la web de la liga de antes de las actas)
-    supabase.from("squad_members_full").select("player_id, apps").limit(5000).returns<{ player_id: string; apps: number | null }[]>(),
+    supabase.from("squad_members_full").select("player_id, season, status, apps, goals").limit(5000)
+      .returns<{ player_id: string; season: string; status: string; apps: number | null; goals: number | null }[]>(),
+    supabase.from("match_goals")
+      .select("scorer_id, match_id, match:matches!inner(match_date, kickoff, season, status, competition)")
+      .eq("match.season", season).eq("match.status", "played").neq("match.competition", "friendly")
+      .not("scorer_id", "is", null).limit(5000).returns<GoalRow[]>(),
+    // Goles apuntados a mano al empezar con la app: son de antes que los de las actas
+    supabase.from("squad_members").select("player_id, goals").eq("season", season).gt("goals", 0).limit(500)
+      .returns<{ player_id: string; goals: number }[]>(),
   ]);
   logDbError(res, "cintas de partidos");
-  logDbError(cards, "cintas de partidos (cromos)");
+  logDbError(cards, "distinciones (cromos)");
+  logDbError(goals, "Bota de oro (goles)");
+  logDbError(manual, "Bota de oro (goles de antes)");
+  const at = (m: When) => `${m.match_date} ${m.kickoff?.slice(0, 5) ?? "12:00"}`;
   const totals = new Map<string, number>();
   for (const c of cards.data ?? []) totals.set(c.player_id, (totals.get(c.player_id) ?? 0) + (c.apps ?? 0));
-  return ribbons((res.data ?? []).filter((r) => r.match).map((r) => ({
-    playerId: r.player_id, matchId: r.match_id, at: `${r.match!.match_date} ${r.match!.kickoff?.slice(0, 5) ?? "12:00"}`,
-  })), totals);
+  const before = new Map((manual.data ?? []).map((m) => [m.player_id, m.goals]));
+  return {
+    ribbons: ribbons((res.data ?? []).filter((r) => r.match).map((r) => ({ playerId: r.player_id, matchId: r.match_id, at: at(r.match!) })), totals),
+    boot: goldenBoot(
+      (goals.data ?? []).filter((g) => g.match).map((g) => ({ playerId: g.scorer_id, matchId: g.match_id, at: at(g.match!) })),
+      // Quien ya no está en la plantilla deja la bota al siguiente
+      (cards.data ?? []).filter((c) => c.season === season && c.status !== "left")
+        .map((c) => ({ playerId: c.player_id, goals: c.goals ?? 0, before: before.get(c.player_id) ?? 0 })),
+    ),
+  };
 }
