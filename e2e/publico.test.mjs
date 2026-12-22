@@ -13,7 +13,7 @@ describe("sin iniciar sesión", () => {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(new URL(page.url()).pathname, "/login", `${path} debería pedir entrar`);
     }
-    for (const path of ["/login", "/privacidad", "/noticias"]) {
+    for (const path of ["/login", "/privacidad", "/noticias", "/club"]) {
       const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(res?.status(), 200, path);
     }

@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.15.0",
+    date: "2026-12-22",
+    title: "El Rayo ya tiene web",
+    changes: [
+      "Quien no es del equipo ya puede ver cuándo jugamos: rayo-vallecanas.vercel.app/club. Pásasela a la familia y a los amigos.",
+      "Enseña el próximo partido y, cuando jugamos, el resultado durante un día. Nada más: ni convocatorias ni datos de nadie.",
+      { staff: "Empieza muy capada a propósito y no sale en Google. Si cierras las páginas públicas en mantenimiento, también se cierra." },
+      { staff: "Con SQL: 20261222000490_club_public.sql (club_public(), lo único de los partidos que se puede leer sin entrar; el resultado deja de salir 24 h después de acabar)." },
+    ],
+  },
+  {
     version: "5.14.0",
     date: "2026-12-22",
     title: "El cromo secreto",

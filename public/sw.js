@@ -86,7 +86,7 @@ function photo(req) {
 // La copia guardada lleva window.__rvStale = 1 para que la página sepa que es una copia y enseñe «Actualizando».
 // Nunca para el login ni para las páginas públicas, y nunca con una copia de más de 3 días.
 const STALE_MAX = 3 * 864e5;
-const NO_STALE = /^\/(login|auth|offline|privacidad|rifa|noticias|reparar|mantenimiento)(\/|$)/;
+const NO_STALE = /^\/(login|auth|offline|privacidad|rifa|noticias|club|reparar|mantenimiento)(\/|$)/;
 const STALE_OK = (url) => !NO_STALE.test(url.pathname);
 const STALE_MARK = "<script>window.__rvStale=1</script>";
 // 5.11.2 · Next contesta 200 también cuando la pantalla ha fallado, no existe o te manda a otro sitio (sin permiso, la gala
