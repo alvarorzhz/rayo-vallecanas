@@ -29,7 +29,7 @@ Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas ig
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
-| `20261222000490_club_public.sql` | 5.15.0 | Web pública del club: `club_public()`, abierta a `anon`, devuelve el próximo partido y el último resultado solo durante las 24 horas siguientes a acabar (rival, día, hora, campo y marcador; ningún dato de jugadores ni de la convocatoria) | Función nueva | Pendiente |
+| `20261222000490_club_public.sql` | 5.15.0 | Web pública del club: `club_public()`, abierta a `anon`, devuelve el próximo partido y el último resultado solo durante las 24 horas siguientes a acabar (rival, día, hora, campo y marcador; ningún dato de jugadores ni de la convocatoria) | Función nueva | 2026-12-22 |
 | `20261222000460_press_mp3.sql` | 5.11.1 | La voz de Don Rayo en MP3: el cajón `news-press` admite `audio/mpeg` además de WAV, y cambiar solo `press_audio_url` ya no mueve `news_articles.updated_at` (`news_articles_touch` con condición), para que convertir los audios no haga parecer viejo un borrador guardado en el móvil | Solo cajón y disparador | 2026-12-22 |
 | `20261221000450_live_break.sql` | 5.5.0 | El descanso en el acta en vivo: columna `matches.live_break_at` (para el minutero, Inicio pone «Descanso» y sale el aviso con el marcador) | Columna nueva | 2026-12-21 |
 | `20261221000440_rayos_de_oro.sql` | 5.4.0 | Gala «Rayos de Oro»: `gala_editions`, `gala_votes`, `gala_scripts` y las funciones `gala_is_open`, `gala_vote`, `gala_voters`, `gala_results`, `gala_people`, `gala_reasons` y `gala_reason_hide`. Cada uno solo lee sus votos; resultados sin recuento y solo con la gala abierta | Tablas nuevas + la gala de 2026 | 2026-12-21 |
