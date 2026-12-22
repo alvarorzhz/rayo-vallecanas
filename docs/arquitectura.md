@@ -94,7 +94,7 @@ Las horas de Vercel Cron van en **UTC** (en invierno, una hora menos que en Madr
 | Ruta | Cuándo (UTC) | Qué hace |
 |---|---|---|
 | `/api/cron/cumple` | todos los días 07:30 | Don Rayo graba la felicitación de quien cumple años hoy (texto y voz de Gemini, una vez por jugador y año) |
-| `/api/cron/convocatorias` | todos los días 08:00 | Recordatorio a quien no ha respondido a la convocatoria (dos días antes, la víspera y el mismo día; `src/lib/convocatorias/callup-remind.ts`), plazos de patrocinio que vencen y cumpleaños (el día y la víspera) |
+| `/api/cron/convocatorias` | todos los días 08:00 | Recordatorio a quien no ha respondido a la convocatoria (dos días antes, la víspera y el mismo día; `src/lib/convocatorias/callup-remind.ts`), plazos de patrocinio que vencen y cumpleaños (el día y la víspera). El 24 de diciembre, aviso de la felicitación de Navidad (`src/lib/fiestas/navidad-push.ts`) |
 | `/api/cron/liga` | lunes 07:00 | Comprueba que la web de la liga se sigue leyendo bien (no guarda nada) |
 | `/api/cron/fichajes` | todos los días 09:00 | Avisa si hay jugadores nuevos del Rayo en futormes |
 | `/api/cron/resultado?vuelta=1…5` | 13:00, 16:00, 19:00, 21:30 y 07:00 | El día del partido, busca el resultado en futormes y avisa «Ya están los datos del partido» |

@@ -252,6 +252,7 @@ const PUSH_GROUPS: [RegExp, string][] = [
   [/^la-voz-/, "La Voz"],
   [/^entrevista-/, "Entrevistas"],
   [/^cumple-/, "Cumpleaños"],
+  [/^navidad-/, "Navidad"],
   [/^capsula/, "Cápsula del tiempo"],
   [/^rayos-oro/, "Gala Rayos de Oro"],
   [/^(campaign-|rifa-)/, "Sorteos"],

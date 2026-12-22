@@ -66,6 +66,8 @@ export const NOTICE_CATALOG: NoticeKind[] = [
   { area: "squad", title: "🎂 ¡Feliz cumpleaños!", when: "La misma mañana de su cumpleaños.", who: "El jugador que cumple años.", how: "auto" },
   { area: "squad", title: "🎂 Mañana cumple…", when: "La víspera del cumpleaños, a la misma hora. Si ese día hay partido, lo dice («¿quién lleva la tarta?»). Una vez al año.", who: "Todo el equipo menos el que cumple.", how: "auto" },
 
+  { area: "squad", title: "🎁 ¡Feliz Navidad!", when: "La mañana del 24 de diciembre, a las 9:00. Lleva a la felicitación con su cromo, en Inicio. Una vez al año.", who: "Los jugadores de la plantilla con acceso a la app.", how: "auto" },
+
   { area: "news", title: "🗞️ La Voz del Rayo", when: "Al publicar una pieza por primera vez, si se deja marcado «Avisar al equipo». Lleva el titular y el principio del texto.", who: "Todo el que puede leer La Voz del Rayo (menos quien publica).", how: "opt" },
   { area: "news", title: "🎙️ La Voz del Rayo quiere entrevistarte", when: "Al mandarle las preguntas de una entrevista (o al volver a mandárselas).", who: "El jugador entrevistado.", how: "manual" },
   { area: "news", title: "🎙️ … ha contestado la entrevista", when: "Cuando el jugador entrega sus respuestas. Dice cuántas ha contestado.", who: "Quien le mandó las preguntas.", how: "auto" },
@@ -94,7 +96,7 @@ export function areaOf(url: string | null, tag: string | null): NoticeArea {
   const u = url ?? "/";
   if (u.startsWith("/votaciones")) return "polls";
   if (tag?.startsWith("cuota-")) return "fees";
-  if (tag?.startsWith("cumple-")) return "squad";
+  if (tag?.startsWith("cumple-") || tag?.startsWith("navidad-")) return "squad";
   if (u.startsWith("/admin/copia")) return "backup";
   if (tag?.startsWith("ayuda-acceso-")) return "access";
   if (tag === "liga-sincronizacion" || tag === "liga-fichajes" || u.startsWith("/partidos/liga")) return "league";
