@@ -13,7 +13,6 @@ import type { StoredSummary } from "@/lib/liga/league-status";
 import { findLeagues, runLeagueSync, saveLeague } from "../actions";
 import { setLeagueFinished, setSeasonClosed } from "../season-actions";
 import { ConfirmAction } from "@/components/matches/season-end-forms";
-import { getAppSettings } from "@/lib/sistema/app-settings-server";
 import { seasonOf } from "@/lib/comun/season";
 import { nextSeason } from "@/lib/temporada/off-season";
 import { todayMadrid } from "@/lib/partidos/matches";
@@ -29,16 +28,14 @@ export default async function LeaguePage() {
   const supabase = await createClient();
   const season = seasonOf();
   // 4.57.0 · Partidos que quedan por jugar esta temporada (para avisar antes de darla por terminada)
-  const [settings, { count: pendingSeason }] = await Promise.all([
-    getAppSettings(),
+  // 5.20.0 · Todo a la vez (antes, tres consultas en fila); los mandos ya vienen con la sesión
+  const [{ count: pendingSeason }, { data: cfg }, { data: past }, { data: tagged }] = await Promise.all([
     supabase.from("matches").select("id", { count: "exact", head: true }).eq("season", season).eq("status", "scheduled").gte("match_date", todayMadrid()),
-  ]);
-  const seasonClosed = settings.season_closed === season;
-  const { data: cfg } = await supabase.from("league_sync").select("competition, competition_name, team, last_synced_at, last_summary").eq("id", 1).maybeSingle<Cfg>();
-  const [{ data: past }, { data: tagged }] = await Promise.all([
+    supabase.from("league_sync").select("competition, competition_name, team, last_synced_at, last_summary").eq("id", 1).maybeSingle<Cfg>(),
     supabase.from("league_competitions").select("competition, name, season, finished, last_synced_at").order("created_at", { ascending: false }).returns<Past[]>(),
     supabase.from("matches").select("league_competition").not("league_competition", "is", null).returns<{ league_competition: string }[]>(),
   ]);
+  const seasonClosed = s.settings.season_closed === season;
   const perLeague = new Map<string, number>();
   for (const m of tagged ?? []) perLeague.set(m.league_competition, (perLeague.get(m.league_competition) ?? 0) + 1);
   const count = cfg ? perLeague.get(cfg.competition) ?? 0 : 0;

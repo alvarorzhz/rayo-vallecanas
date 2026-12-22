@@ -1,10 +1,11 @@
-import { ChevronDown } from "lucide-react";
 import { PageHeader } from "@/components/ui";
-import { CHANGELOG, visibleChanges } from "@/lib/sistema/changelog";
+import { APP_VERSION } from "@/lib/sistema/changelog";
+import { olderReleases, releaseLog } from "@/lib/sistema/novedades-server";
+import { OlderReleases } from "@/components/novedades/older-releases";
 import { getSession } from "@/lib/sistema/session";
 import { fecha } from "@/lib/comun/format";
 import { SearchToggle } from "@/components/search-toggle";
-import { groupOlderReleases, highlightParts, RECENT_RELEASES, searchReleases, searchWords } from "@/lib/sistema/novedades";
+import { highlightParts, RECENT_RELEASES, searchReleases, searchWords } from "@/lib/sistema/novedades";
 
 export const metadata = { title: "Novedades" };
 
@@ -25,18 +26,17 @@ export default async function NovedadesPage({ searchParams }: { searchParams: Pr
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q ?? "").trim().slice(0, 60);
   const words = searchWords(q);
   const staff = s.profile.role !== "player";
-  // A los jugadores no se les cuentan las cosas de gestión; la versión actual sale siempre (con lo que haya para ellos)
-  const log = CHANGELOG.map((r) => ({ ...r, list: visibleChanges(r, staff) })).filter((r, i) => i === 0 || r.list.length > 0);
+  const log = releaseLog(staff);
   const found = words.length ? searchReleases(log, words) : null;
   const recent = found ? [] : log.slice(0, RECENT_RELEASES);
-  const months = found ? [] : groupOlderReleases(log.slice(RECENT_RELEASES));
+  const months = found ? [] : olderReleases(staff);
   return (
     <>
       <PageHeader title="Novedades" subtitle="Historial de versiones de la app" />
       {/* 4.62.0 · Buscador: formulario normal (GET ?q=), se busca en el servidor sin mandar el registro entero al móvil */}
       {/* 4.70.0 · Lupa en vez de barra fija */}
       <div className="mx-auto mb-5 flex max-w-2xl flex-wrap items-center gap-2">
-        <p className="flex-1 text-sm font-semibold text-negro/65">Versión actual <b className="text-negro">{CHANGELOG[0].version}</b></p>
+        <p className="flex-1 text-sm font-semibold text-negro/65">Versión actual <b className="text-negro">{APP_VERSION}</b></p>
         <SearchToggle action="/novedades" value={q} label="Buscar en las novedades" placeholder="Buscar: convocatoria, rifa…" clearHref="/novedades" />
       </div>
 
@@ -93,32 +93,9 @@ export default async function NovedadesPage({ searchParams }: { searchParams: Pr
           <h2 className="mb-3 text-sm font-black uppercase tracking-widest text-negro/65">Versiones anteriores</h2>
           {/* Sin .card: las tarjetas de dentro de <main> se animan al hacer scroll, y aquí no hace falta */}
           <div className="space-y-2">
+            {/* 5.20.0 · Cada tanda se pide al desplegarla */}
             {months.map((m) => (
-              <details key={m.key} className="group rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0">{m.label}<span className="block text-xs font-semibold text-negro/65">{m.dates}</span></span>
-                  <span className="flex items-center gap-2 text-xs font-semibold text-negro/65">
-                    {m.releases.length} {m.releases.length === 1 ? "versión" : "versiones"}
-                    <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
-                  </span>
-                </summary>
-                <ul className="divide-y divide-black/5 border-t border-black/5">
-                  {m.releases.map((r) => (
-                    <li key={r.version}>
-                      <details className="group/v">
-                        <summary className="flex cursor-pointer list-none items-baseline gap-2 px-4 py-2.5 text-sm [&::-webkit-details-marker]:hidden">
-                          <span className="badge shrink-0 -skew-x-[10deg] bg-negro px-2 font-mono text-xs not-italic text-white">v{r.version}</span>
-                          <span className="min-w-0 flex-1 font-semibold">{r.title}</span>
-                          <span className="shrink-0 text-xs text-negro/65">{fecha(r.date)}</span>
-                        </summary>
-                        <ul className="space-y-1.5 px-4 pb-3 text-sm text-negro/80">
-                          {r.list.map((c) => <li key={c} className={BULLET}>{c}</li>)}
-                        </ul>
-                      </details>
-                    </li>
-                  ))}
-                </ul>
-              </details>
+              <OlderReleases key={m.key} tanda={m.key} label={m.label} dates={m.dates} count={m.releases.length} bullet={BULLET} />
             ))}
           </div>
         </section>

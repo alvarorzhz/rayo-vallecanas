@@ -54,14 +54,13 @@ import { RayosCard, RayosHero } from "@/components/gala/home-card";
 import { ensureBalance, fetchBalanceHome } from "@/lib/temporada/balance-server";
 import { BalanceCard } from "@/components/balance/home-card";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
-import { madridDay } from "@/lib/comun/dates";
 import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/fiestas/absurdo-cumple";
 import { birthdayMatchLine } from "@/lib/fiestas/birthday-texts";
 import { ensureBirthdayGreeting } from "@/lib/fiestas/birthday-greeting";
 import { readCues, splitSentences } from "@/lib/noticias/president";
 import { RaffleWinnerCard } from "@/components/lottery/winner-card";
 import type { RaffleDraw } from "@/lib/loteria/winner";
-import { getAppSettings } from "@/lib/sistema/app-settings-server";
+import { getLeagueNow } from "@/lib/temporada/league-now";
 import { offSeason } from "@/lib/temporada/off-season";
 import { SeasonLoading } from "@/components/home/season-loading";
 
@@ -87,13 +86,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // 5.12.0 · En el parón o al acabar la liga: Don Rayo hace balance y pone nota al equipo
   const balanceP = canMatches && !s.off("news") ? fetchBalanceHome(supabase).catch(() => null) : Promise.resolve(null);
   // 4.57.0 · ¿Parón? Temporada dada por terminada, partidos oficiales de esta temporada (los amistosos no cuentan) y si la liga actual ha acabado
-  const offInfoP = canMatches
-    ? Promise.all([
-        getAppSettings().then((a) => a.season_closed),
-        Promise.resolve(supabase.from("matches").select("id", { count: "exact", head: true }).eq("season", season).in("competition", ["league", "cup"])).then((r) => r.count ?? 1, () => 1),
-        fetchLeagueDone(supabase).catch(() => null),
-      ])
-    : Promise.resolve(null);
+  // 5.20.0 · La situación de la liga es igual para todos: sale de una caché común (lib/temporada/league-now.ts)
+  const leagueP = canMatches ? getLeagueNow(season, today) : Promise.resolve(null);
   // 4.30.2 · Sorpresa de la porra: bola de cristal y mote de «Nostradamus»
   const oracleP = canMatches ? fetchMyOracle(supabase, s.user.id, season).catch(() => null) : Promise.resolve(null);
   // 4.19.0 · Inicio más rápido: todo lo que no depende de nada se pide a la vez (antes iba una consulta detrás de otra)
@@ -125,6 +119,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Partidos: el próximo y los últimos resultados
   const matchdayP = canMatches ? Promise.all([fetchMatchday(supabase, 40), fetchMatchdayFocus(supabase)]) : Promise.resolve([null, null] as const);
   const myPlayerIdP = canMatches ? fetchMyPlayerId(supabase, s.user.id) : Promise.resolve(null);
+
+  // El total de noticias solo sale en la portada de una destacada
+  const publishedP = canNews ? fetchPublished(supabase, { limit: 6 }) : Promise.resolve([]);
+
+  // Patrocinadores (una línea discreta al final). Si fallan, no salen
+  const sponsorsP = Promise.all([fetchDisplay(supabase), supabase.rpc("sponsor_showcase")])
+    .then(([display, showcase]) => (display.show_home ? (showcase.data ?? []) as Showcase[] : []), () => [] as Showcase[]);
 
   // Lo que depende de lo anterior
   const salesP = campaignP.then((campaign) => campaign
@@ -184,16 +185,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       })()
     : null);
 
-  const [campaign, roster, bdayRows, [matchday], [display, showcase, board], [news, newsCount, pendingChronicle], endedRaw, myInterviews, myPlayerId, goalsWon, sales, myLog, wishData, { afterMatch, nextCallups }, mdRaw, capsuleRaw, oracle] = await Promise.all([
+  const [campaign, roster, bdayRows, [matchday], board, [news, newsCount, pendingChronicle], league, myInterviews, myPlayerId, goalsWon, sales, myLog, wishData, { afterMatch, nextCallups }, mdRaw, capsuleRaw, oracle] = await Promise.all([
     campaignP, rosterP, bdayP, matchdayP,
-    // Patrocinadores (una línea discreta al final) y votaciones abiertas
-    Promise.all([fetchDisplay(supabase), supabase.rpc("sponsor_showcase"), supabase.rpc("poll_board", { p_limit: 10 })]),
+    // Votaciones abiertas
+    supabase.rpc("poll_board", { p_limit: 10 }),
     // La Voz del Rayo
     canNews
-      ? Promise.all([fetchPublished(supabase, { limit: 6 }), countPublished(supabase), s.can("news", "create") ? fetchPendingChronicle(supabase) : null])
+      ? Promise.all([publishedP, publishedP.then((list) => (list.some((a) => isFeaturedNow(a)) ? countPublished(supabase) : 0)), s.can("news", "create") ? fetchPendingChronicle(supabase) : null])
       : Promise.resolve([[], 0, null] as const),
-    // ¿Se acaba de terminar una liga (el Apertura…)? Tres semanas con el acceso a «Tu resumen»
-    canMatches ? fetchJustEnded(supabase, today) : Promise.resolve(null),
+    // ¿Se ha acabado la liga? (el parón y, tres semanas, el acceso a «Tu resumen»)
+    leagueP,
     // Entrevistas que me ha mandado la redacción y aún no he entregado
     canNews ? fetchMyPendingInterviews(supabase, s.user.id) : Promise.resolve([]),
     myPlayerIdP,
@@ -208,14 +209,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const bdayExtra = await bdayExtraP;
   // 4.57.0 · Parón: en verano (temporada terminada o septiembre sin partidos) no sale nada de la temporada pasada;
   // entre Apertura y Clausura se quedan el Wrapped y el cromo, y el post partido del último mientras dure
-  const offInfo = await offInfoP;
-  const off = offInfo ? offSeason({ season, closed: offInfo[0], seasonMatches: offInfo[1], hasNext: !!matchday?.next, leagueDone: offInfo[2]?.name ?? null }) : null;
+  const off = league ? offSeason({ season, closed: s.settings.season_closed, seasonMatches: league.seasonMatches, hasNext: !!matchday?.next, leagueDone: league.done?.name ?? null }) : null;
   const summer = off?.kind === "season";
   // Un amistoso (o torneo) en el parón sí sale, con su previa y su post partido; el último partido de liga no
   const md = summer && mdRaw?.m.competition === "league" ? null : mdRaw;
   const capsule = summer && capsuleRaw?.stage === "open" ? null : capsuleRaw;
   // Entre ligas, el acceso al Wrapped dura todo el hueco (no solo 3 semanas)
-  const ended = summer ? null : endedRaw ?? (off?.kind === "league" && offInfo?.[2] ? { competition: offInfo[2].competition, name: competitionShort(offInfo[2].name) } : null);
+  const ended = summer ? null : league?.ended ?? (off?.kind === "league" && league?.done ? { competition: league.done.competition, name: competitionShort(league.done.name) } : null);
   const draws = await drawsP;
   const rayos = await rayosP;
   if (rayos && galaTickDue(rayos.edition, rayos.stage)) after(() => galaTick());
@@ -322,8 +322,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const front = featured && <HomeFront lead={featured} others={news.filter((a) => a.id !== featured.id).slice(0, 2)} count={newsCount} />;
   // La víspera y el día del partido manda el Matchday: el periódico va justo debajo
   const matchFirst = !!md && md.phase !== "post";
-
-  const sponsors = display.show_home ? ((showcase.data ?? []) as Showcase[]) : [];
 
   const firstName = s.profile.full_name.split(" ")[0];
   const clubAnni = me && me.status !== "left" ? clubYears(me.player.joined_club_on, today) : null;
@@ -486,36 +484,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      <SponsorStrip sponsors={sponsors} />
+      <Suspense fallback={null}><HomeSponsors list={sponsorsP} /></Suspense>
     </>
   );
 }
 
-/** 4.57.0 · La liga actual (la de Partidos → Liga), si ya está terminada. */
-async function fetchLeagueDone(supabase: Awaited<ReturnType<typeof createClient>>): Promise<{ competition: string; name: string } | null> {
-  const { data: cfg } = await supabase.from("league_sync").select("competition").eq("id", 1).maybeSingle<{ competition: string }>();
-  if (!cfg) return null;
-  const { data } = await supabase.from("league_competitions").select("competition, name, finished").eq("competition", cfg.competition).maybeSingle<{ competition: string; name: string | null; finished: boolean }>();
-  return data?.finished ? { competition: data.competition, name: data.name ?? "la liga" } : null;
-}
-
 /**
- * Liga terminada hace menos de tres semanas (para el acceso a «Tu resumen»).
- * Una consulta para todas las ligas terminadas (antes iba una por cada liga).
+ * Patrocinadores al pie. 5.20.0 · Se piden con todo lo demás, pero son lo último de la pantalla: si tardan, llegan
+ * detrás y no hacen esperar al partido.
  */
-async function fetchJustEnded(supabase: Awaited<ReturnType<typeof createClient>>, today: string): Promise<{ competition: string; name: string } | null> {
-  const { data: done } = await supabase.from("league_competitions").select("competition, name").eq("finished", true);
-  if (!done?.length) return null;
-  const since = new Date(Date.now() - 21 * 86_400_000);
-  const { data: recent } = await supabase.from("matches").select("league_competition, match_date")
-    .in("league_competition", done.map((c) => c.competition)).eq("status", "played").lte("match_date", today)
-    .gte("match_date", madridDay(since));
-  // La primera liga terminada (en el orden de siempre) que tenga su último partido dentro de las tres semanas
-  for (const c of done) {
-    const last = (recent ?? []).filter((m) => m.league_competition === c.competition).map((m) => m.match_date as string).sort().pop();
-    if (last && Date.now() - new Date(last + "T12:00:00").getTime() < 21 * 86_400_000) return { competition: c.competition, name: competitionShort(c.name) };
-  }
-  return null;
+async function HomeSponsors({ list }: { list: Promise<Showcase[]> }) {
+  return <SponsorStrip sponsors={await list} />;
 }
 
 /** 4.35.0 · Lo que hace falta el día del cumple: la felicitación de Don Rayo y, para el dato absurdo, sus partidos y los del Rayo. */

@@ -6,10 +6,13 @@ const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], 
 const display = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["600", "700", "800", "900"],
-  style: ["normal", "italic"],
+  style: ["italic"],
   variable: "--nf-display",
   display: "swap",
 });
+// 5.20.0 · Los titulares van siempre en cursiva: la recta (4 archivos, ~60 KB) se bajaba al abrir sin usarse. Solo la
+// llevan el sello PAGADO y la etiqueta de la portería a cero, y se baja cuando salen
+const displayUpright = Barlow_Condensed({ subsets: ["latin"], weight: ["900"], variable: "--nf-display-recta", display: "swap", preload: false });
 // La Voz del Rayo: letra de periódico (solo se descarga en las páginas que la usan)
 const newsHead = Playfair_Display({ subsets: ["latin"], weight: ["700", "800", "900"], style: ["normal", "italic"], variable: "--nf-news-head", display: "swap", preload: false });
 const newsBody = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600", "700"], style: ["normal", "italic"], variable: "--nf-news-body", display: "swap", preload: false });
@@ -44,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" suppressHydrationWarning className={`${body.variable} ${display.variable} ${newsHead.variable} ${newsBody.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`${body.variable} ${display.variable} ${displayUpright.variable} ${newsHead.variable} ${newsBody.variable}`}>
       <head>
         {/* 4.49.1 · Las fotos (perfil, fichas) vienen de Supabase: abre la conexión mientras llega la página */}
         {process.env.NEXT_PUBLIC_SUPABASE_URL && <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} />}

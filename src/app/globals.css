@@ -1533,7 +1533,7 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 .paid-stamp {
   display: inline-block; transform: rotate(-10deg); border: 3px solid #a9861c; color: #a9861c;
   background: color-mix(in srgb, var(--color-dorado) 12%, transparent); border-radius: 6px;
-  padding: 0 0.5rem; font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; line-height: 1.5;
+  padding: 0 0.5rem; font-family: var(--nf-display-recta), var(--font-display); font-weight: 900; font-size: 1.15rem; line-height: 1.5;
   letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none; white-space: nowrap;
 }
 .paid-stamp.on-dark { color: var(--color-dorado); border-color: var(--color-dorado); background: rgba(0, 0, 0, 0.35); }
@@ -1582,7 +1582,7 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 .clean-sheet {
   position: relative; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem 0.15rem 0.3rem;
   border-radius: 9999px; background: var(--color-dorado); color: var(--color-negro);
-  font-family: var(--font-display); font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--nf-display-recta), var(--font-display); font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
 }
 .clean-glove { width: 20px; height: 23px; flex-shrink: 0; }
 

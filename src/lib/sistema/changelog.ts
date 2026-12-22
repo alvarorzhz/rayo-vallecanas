@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.20.0",
+    date: "2026-12-22",
+    title: "La app, más ligera",
+    changes: [
+      "La ficha de cada jugador y la de cada sorteo pesan menos y se abren antes, sobre todo con mala cobertura.",
+      "Sorteos, Votaciones, Liga y La porra tardan menos en salir.",
+      "Novedades se abre al momento: las versiones antiguas se cargan solo cuando las despliegas.",
+      { staff: "Sin SQL. Medido en local con 60 ms por consulta: un sorteo pasa de 5 tandas de consultas a 2 (369 → 175 ms), Liga de 4 a 2 (285 → 156), Votaciones de 4 a 3 (299 → 227), Porra de 3 a 2 (217 → 156). Novedades baja de 1.174 a 105 KB." },
+      { staff: "La librería de Supabase del navegador (67 KB comprimida) se baja al subir un archivo, no al abrir la ficha (lib/supabase/client.ts). Cuatro archivos de letra menos al entrar por primera vez y el icono grande fuera de la descarga inicial (sw.js)." },
+      { staff: "Inicio pide menos a la base de datos: la situación de la liga sale de una caché común de 2 minutos (lib/temporada/league-now.ts) y los patrocinadores ya no hacen esperar al resto. Las versiones antiguas, en /api/novedades." },
+    ],
+  },
+  {
     version: "5.17.2",
     date: "2026-12-22",
     title: "Quiénes somos, más corto",

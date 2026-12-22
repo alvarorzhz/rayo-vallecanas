@@ -13,7 +13,7 @@ const PAGES = `${VERSION}-pages`;
 const PHOTOS = "rv-fotos";
 const PHOTO_PATH = /\/storage\/v1\/object\/public\/(avatars|player-photos|rival-crests)\//;
 const PHOTO_MAX = 300;
-const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png"];
+const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/badge-96.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

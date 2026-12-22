@@ -50,7 +50,7 @@ export function PlayerDocs({
         if (file.size > DOC_MAX_BYTES) throw new Error("El archivo pesa más de 5 MB");
         const ext = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
         const path = `${playerId}/${crypto.randomUUID()}.${ext}`;
-        const { error: up } = await createClient().storage.from("player-docs").upload(path, file, { contentType: file.type });
+        const { error: up } = await (await createClient()).storage.from("player-docs").upload(path, file, { contentType: file.type });
         if (up) throw up;
         fd.delete("file");
         fd.set("file_path", path);

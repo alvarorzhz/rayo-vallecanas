@@ -30,28 +30,38 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   const isAdmin = s.can("lottery_admin");
   const supabase = await createClient();
 
-  const { data: c } = await supabase.from("lottery_campaigns").select("*").eq("id", id).single<Campaign>();
-  if (!c) notFound();
-  const { data: sum } = must(await supabase.rpc("lottery_campaign_summary", { p_campaign_id: id }), "No se ha podido calcular el resumen del sorteo");
-  const summary = sum as Summary;
-
-  const [{ rows: latest }, ranking] = await Promise.all([
+  // 5.20.0 · Lo que solo necesita saber qué sorteo es se pide a la vez (antes, hasta seis consultas en fila)
+  const rest = Promise.all([
+    supabase.rpc("lottery_campaign_summary", { p_campaign_id: id }),
     fetchSales(supabase, { campaignId: id, sellerId: isAdmin ? undefined : s.user.id, limit: 8 }),
     isAdmin ? supabase.rpc("lottery_seller_ranking", { p_campaign_id: id }).then((r) => (r.data ?? []) as Rank[]) : Promise.resolve([] as Rank[]),
+    isAdmin && s.can("finances")
+      ? supabase.rpc("finance_campaign_status", { p_campaign_id: id }).then((r) => r.data as { paid_cents: number; transferred_cents: number; last_at: string | null } | null)
+      : Promise.resolve(null),
+    // Último cierre de ventas (solo lo tienen las rifas)
+    isAdmin
+      ? supabase.from("lottery_raffle_events").select("created_at, sold_count, fingerprint")
+          .eq("campaign_id", id).eq("kind", "closed").order("id", { ascending: false }).limit(1).maybeSingle().then((r) => r.data)
+      : Promise.resolve(null),
+    // Totales propios (vendedor)
+    isAdmin ? Promise.resolve([])
+      : supabase.from("lottery_sales").select("quantity, total_cents, paid_cents").eq("campaign_id", id).eq("seller_id", s.user.id).is("cancelled_at", null).then((r) => r.data ?? []),
   ]);
-
-  const finance = isAdmin && s.can("finances")
-    ? ((await supabase.rpc("finance_campaign_status", { p_campaign_id: id })).data as { paid_cents: number; transferred_cents: number; last_at: string | null } | null)
-    : null;
+  // Si el sorteo no existe manda el «no existe», aunque alguna de estas también falle
+  rest.catch(() => {});
+  const { data: c } = await supabase.from("lottery_campaigns").select("*").eq("id", id).single<Campaign>();
+  if (!c) notFound();
+  const [sum, { rows: latest }, ranking, finance, closed, ownSales] = await rest;
+  const summary = must(sum, "No se ha podido calcular el resumen del sorteo").data as Summary;
 
   const raffle = c.kind === "raffle";
   const toSell = Math.max(0, summary.total - summary.sold - summary.voided);
   const unit = raffle ? "número" : "participación";
   const units = raffle ? "números" : "participaciones";
-  let winner: NumberRow | undefined;
-  if (raffle && c.winning_number && isAdmin) {
-    [winner] = await fetchNumbers(supabase, id, { only: c.winning_number });
-  }
+  const lastClose = raffle ? closed : null;
+  // Con ganador, quién lo compró; sin él (4.30.6), los números vendidos sin cobrar, para avisar antes de sortear
+  const [winner]: (NumberRow | undefined)[] = raffle && c.winning_number && isAdmin ? await fetchNumbers(supabase, id, { only: c.winning_number }) : [];
+  const unpaid = raffle && isAdmin && c.status === "closed" && !c.winning_number ? await fetchUnpaidNumbers(supabase, id) : [];
 
   // 4.51.0 · Mensajes de WhatsApp ya escritos: al comprador del número ganador y para el grupo
   const pubUrl = c.public_enabled && c.public_slug ? publicRaffleUrl(c.public_slug) : null;
@@ -63,26 +73,13 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     ? whatsappUrl(null, groupMessage({ number: c.winning_number, raffle: c.name, prize: c.prize_text, sold: !!winner?.sale_id, soldCount: summary.sold, raisedCents: summary.paid_cents ?? 0, url: pubUrl }))
     : "";
 
-  // 4.30.6 · Antes de sortear se avisa de los números vendidos sin cobrar
-  const unpaid = raffle && isAdmin && c.status === "closed" && !c.winning_number ? await fetchUnpaidNumbers(supabase, id) : [];
-
-  const lastClose = raffle && isAdmin
-    ? (await supabase.from("lottery_raffle_events").select("created_at, sold_count, fingerprint")
-        .eq("campaign_id", id).eq("kind", "closed").order("id", { ascending: false }).limit(1).maybeSingle()).data
-    : null;
-
   // Totales propios (vendedor)
-  let mine = { count: 0, shares: 0, total: 0, paid: 0 };
-  if (!isAdmin) {
-    const { data } = await supabase
-      .from("lottery_sales")
-      .select("quantity, total_cents, paid_cents")
-      .eq("campaign_id", id)
-      .eq("seller_id", s.user.id)
-      .is("cancelled_at", null);
-    for (const r of data ?? []) {
-      mine = { count: mine.count + 1, shares: mine.shares + r.quantity, total: mine.total + r.total_cents, paid: mine.paid + r.paid_cents };
-    }
+  const mine = { count: 0, shares: 0, total: 0, paid: 0 };
+  for (const r of ownSales) {
+    mine.count += 1;
+    mine.shares += r.quantity;
+    mine.total += r.total_cents;
+    mine.paid += r.paid_cents;
   }
 
   return (
