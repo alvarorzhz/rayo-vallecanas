@@ -5,7 +5,7 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
 import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
-import { fetchFees, fetchRibbons } from "@/lib/plantilla/squad-queries";
+import { fetchFees, fetchRayoNegro, fetchRibbons } from "@/lib/plantilla/squad-queries";
 import {
   ARMBAND_LABEL, FEE_STATUS_LABEL, FEE_STATUS_TONE, FOOT_LABEL, LINE_LABEL, STATUS_LABEL, STATUS_TONE,
   ageOf, feeOf, feeStatus, fullName, lineOf, ratio, seasonFromSlug, seasonSlug, shirtName, sumStats,
@@ -30,6 +30,7 @@ import { SigningReplay } from "@/components/squad/signing-reveal";
 import { Achievements } from "@/components/squad/achievements";
 import { achievements } from "@/lib/plantilla/achievements";
 import { streaks } from "@/lib/plantilla/streaks";
+import { SecretCard } from "@/components/squad/secret-card";
 import { Streaks } from "@/components/squad/streaks";
 import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { CardCycle } from "@/components/squad/card-cycle";
@@ -42,6 +43,7 @@ import { CONDITION_LABEL, CONDITION_TONE, type MaterialCategory, type MaterialLo
 import { addSuspension, createAccess, deletePlayer, deletePlayerDoc, linkUser, rejoinPlayer, removePlayerPhoto, removeSuspension, retirePlayer, savePlayerDoc, unlinkUser, updateMyContact, uploadPlayerPhoto } from "../actions";
 import { registerFeePayment, saveFeeOverride } from "../cuotas/actions";
 import { madridDay } from "@/lib/comun/dates";
+import { logDbError } from "@/lib/comun/db-result";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Ficha del jugador" };
@@ -80,7 +82,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   type HeldLot = Pick<MaterialLot, "id" | "item_id" | "qty" | "condition" | "size" | "number" | "lent_on"> & { item: HeldItem | HeldItem[] | null };
   // 4.21.1 · Todo lo demás se pide a la vez (antes iba de una en una: ~9 viajes seguidos a la base de datos)
   type GoalRow = { match_id: string; scorer_id: string | null; assist_id: string | null };
-  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes, suspMap, founderRes, ribbonMap] = await Promise.all([
+  const [{ data: priv }, docsRes, ownRes, fees, appsRes, goalsRes, callupRes, careerRes, disc, usersRes, materialRes, suspMap, founderRes, ribbonMap, black] = await Promise.all([
     canPrivate ? supabase.from("player_private").select("*").eq("player_id", id).maybeSingle<PlayerPrivate>() : Promise.resolve({ data: null }),
     showDocs
       ? supabase.from("player_documents").select("*").eq("player_id", id).order("created_at", { ascending: false }).returns<PlayerDocument[]>()
@@ -119,6 +121,13 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
     player.user_id ? supabase.rpc("club_founder") : Promise.resolve({ data: null }),
     // 5.3.0 · Cinta de los 10, 50 y 100 partidos (hasta que otros tres compañeros llegan después)
     fetchRibbons(supabase),
+    // 5.14.0 · Quién tiene el Rayo Negro, con su nombre para el recuadro
+    fetchRayoNegro(supabase).then(async (set) => {
+      if (!set.size) return { mine: false, owners: [] as string[] };
+      const res = await supabase.from("players").select("*").in("id", [...set]).returns<Player[]>();
+      logDbError(res, "nombres del Rayo Negro");
+      return { mine: set.has(id), owners: (res.data ?? []).map(shirtName) };
+    }),
   ]);
   const ribbon = ribbonMap.get(id) ?? null;
   const isFounder = !!player.user_id && founderRes.data === player.user_id;
@@ -187,7 +196,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
           <div className="anim-deal group w-52 shrink-0 drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)] sm:w-60" style={{ animationDelay: "120ms" }}>
             {member ? (
-              <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} ribbon={ribbon?.step} />
+              <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} ribbon={ribbon?.step} black={black.mine} />
             ) : player.photo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={player.photo_url} alt="" className="aspect-square w-full rounded-3xl object-cover ring-4 ring-dorado" />
@@ -291,6 +300,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       )}
 
       <Achievements badges={ach.badges} next={ach.next} isMe={isMe} />
+      <SecretCard mine={black.mine} isMe={isMe} owners={black.owners} />
       <Streaks items={streakList} season={season} playerId={id} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">

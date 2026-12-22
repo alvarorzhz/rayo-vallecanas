@@ -2,6 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
 import { sortRoster, type FeeOverride, type FeePayment, type FeePlan, type Membership, type Player, type RosterEntry } from "@/lib/plantilla/squad";
+import { rayoNegro, type RayoNegroMatch } from "@/lib/plantilla/rayo-negro";
 import { ribbons, type Ribbon } from "@/lib/plantilla/ribbons";
 import { logDbError } from "@/lib/comun/db-result";
 
@@ -126,4 +127,14 @@ export async function fetchRibbons(supabase: DB): Promise<Map<string, Ribbon>> {
   return ribbons((res.data ?? []).filter((r) => r.match).map((r) => ({
     playerId: r.player_id, matchId: r.match_id, at: `${r.match!.match_date} ${r.match!.kickoff?.slice(0, 5) ?? "12:00"}`,
   })), totals);
+}
+
+/** 5.14.0 · Quién tiene el Rayo Negro: partidos oficiales con MVP de todas las temporadas (son pocos). */
+export async function fetchRayoNegro(supabase: DB): Promise<Set<string>> {
+  const res = await supabase.from("matches")
+    .select("goals_for, goals_against, mvp_player_id, goals:match_goals(scorer_id, assist_id)")
+    .eq("status", "played").neq("competition", "friendly").not("mvp_player_id", "is", null)
+    .limit(2000).returns<RayoNegroMatch[]>();
+  logDbError(res, "Rayo Negro");
+  return rayoNegro(res.data ?? []);
 }
