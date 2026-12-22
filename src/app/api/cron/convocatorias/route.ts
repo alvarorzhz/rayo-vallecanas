@@ -7,6 +7,7 @@ import { replyButtons, usersOfPlayers } from "@/lib/convocatorias/callup-push";
 import { CLUB_NAME, hhmm, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
 import { sponsorReminders } from "@/lib/finanzas/sponsor-alerts";
 import { birthdayPushes } from "@/lib/fiestas/birthday-push";
+import { navidadPush } from "@/lib/fiestas/navidad-push";
 import { logDbError } from "@/lib/comun/db-result";
 import { callupReminderKind, reminderDays, weekdayOf } from "@/lib/convocatorias/callup-remind";
 
@@ -20,7 +21,7 @@ export const maxDuration = 30;
  * · Día del partido: a los que van o dudan, con la hora de quedada; a los que no han contestado, lo mismo preguntando si van.
  * Cada partido recibe como mucho un recordatorio al día, así que repetir la llamada no molesta a nadie.
  * De paso, avisa a los gestores de los plazos de patrocinio sin cobrar y de los acuerdos que vencen,
- * y al equipo de los cumpleaños del día.
+ * y al equipo de los cumpleaños del día. 5.10.1 · El 24 de diciembre, la felicitación de Navidad.
  */
 async function run(req: Request) {
   const denied = cronDenied(req);
@@ -60,6 +61,7 @@ async function run(req: Request) {
         await replyButtons(m.id, m.match_date));
     }
   }
+  sent += await navidadPush();
   const sponsors = await sponsorReminders(today);
   const birthdays = await birthdayPushes(today);
   return NextResponse.json({ ok: true, matches: matches?.length ?? 0, sent, sponsors, birthdays });

@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.10.1",
+    date: "2026-12-22",
+    title: "El paquete avisa",
+    quiet: true,
+    changes: [
+      "El paquete del árbol ya sabe avisar: la mañana del 24 te llegará un aviso al móvil cuando se pueda abrir.",
+      { staff: "Sin SQL. Sale a las 9:00 con la tarea de convocatorias, una sola vez, a los jugadores de la plantilla con acceso. Está en la lista de Gestión → Avisos." },
+    ],
+  },
+  {
     version: "5.10.0",
     date: "2026-12-22",
     title: "La gala, con música",
