@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.17.1",
+    date: "2026-12-22",
+    title: "Instagram en la web",
+    quiet: true,
+    changes: [
+      "La web del club y La Voz abierta enlazan con el Instagram del equipo.",
+      { staff: "Sin SQL. La dirección está en src/lib/comun/club.ts; también va en los datos del club para Google (sameAs)." },
+    ],
+  },
+  {
     version: "5.17.0",
     date: "2026-12-22",
     title: "Que nos encuentren",
