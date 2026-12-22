@@ -61,7 +61,7 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
           <h1 className="news-head mt-3 text-[2.2rem] font-black leading-[1.02] text-balance sm:text-5xl">{a.title}</h1>
           {a.summary && <p className="news-body mt-3 border-l-4 border-dorado pl-3 text-xl leading-snug text-[#141210]/80">{a.summary}</p>}
           <div className="news-rule-thin mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
-            <p className="news-meta min-w-0 flex-1">
+            <p className="news-meta min-w-0 flex-1 basis-full sm:basis-0">
               Por <span className="text-[#141210]">{a.byline}</span> · {a.published_at ? longDate.format(new Date(a.published_at)) : "Sin publicar"} · {readingMinutes(a.summary, plainText(a.body))} min de lectura
             </p>
             {actions}

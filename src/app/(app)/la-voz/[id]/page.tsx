@@ -10,6 +10,7 @@ import { fetchArticle, fetchMatchSheet, fetchPlayerFacts, fetchPublished } from 
 import { ArticleView } from "@/components/news/article-view";
 import { ForgetLocalDraft } from "@/components/news/editor";
 import { ShareButton } from "@/components/news/share-button";
+import { ShareImageButton } from "@/components/matches/share-image";
 import { PublicPanel } from "@/components/news/public-panel";
 import { DonRayo, DonRayoTeaser } from "@/components/news/don-rayo";
 import { PressDesk } from "@/components/news/press-desk";
@@ -75,6 +76,10 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
     );
   const player = facts && { name: facts.name, number: facts.number, position: facts.position, apps: facts.stats.apps, goals: facts.stats.goals };
 
+  const image = a.status === "published" && (
+    <ShareImageButton url={`/api/noticias/${a.id}/imagen`} name={`la-voz-${a.published_at?.slice(0, 10) ?? "rayo"}`} title="Portada de La Voz" label="Imagen" className="btn-ghost !px-3 !py-1.5 text-xs" />
+  );
+
   return (
     <>
       {a.status === "published" && <MarkNewsRead id={a.id} />}
@@ -90,13 +95,14 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
         actions={
           <>
             {a.status === "published" && <ShareButton title={a.title} url={a.is_public && a.public_slug ? `/noticias/${a.public_slug}` : undefined} />}
+            {image}
             {canEdit && <Link href={`/la-voz/${a.id}/editar`} className="btn-ghost !px-3 !py-1.5 text-xs"><Pencil size={14} /> Editar</Link>}
           </>
         }
         press={press}
         pressTeaser={pressable && a.press_text ? <DonRayoTeaser seconds={cues ? Math.round(cues.duration) : null} /> : undefined}
         reactions={a.status === "published" ? <Reactions counts={tally.counts} names={tally.names} mine={tally.mine} action={reactNews.bind(null, a.id)} /> : undefined}
-        share={a.status === "published" ? <ShareButton title={a.title} url={a.is_public && a.public_slug ? `/noticias/${a.public_slug}` : undefined} /> : undefined} />
+        share={a.status === "published" ? <span className="flex gap-2"><ShareButton title={a.title} url={a.is_public && a.public_slug ? `/noticias/${a.public_slug}` : undefined} />{image}</span> : undefined} />
       {/* Solo el superadministrador decide qué se lee fuera de la app */}
       {(isSuper || a.is_public) && a.status === "published" && (
         <PublicPanel slug={a.is_public ? a.public_slug ?? null : null} canToggle={isSuper}

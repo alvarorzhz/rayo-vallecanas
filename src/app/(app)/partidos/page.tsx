@@ -25,6 +25,7 @@ import { competitionShort } from "@/lib/temporada/season-summary-queries";
 import { cookies } from "next/headers";
 import { tablaInocente } from "@/lib/fiestas/fiestas-datos";
 import { InocentesSwap } from "@/components/fiesta-eggs";
+import { ShareImageButton } from "@/components/matches/share-image";
 import { ViewTabs } from "@/components/view-tabs";
 import { BoardMessage } from "@/components/board-message";
 
@@ -217,6 +218,9 @@ async function FullTable(p: TableProps) {
   const real = (
     <>
       <StandingsTable table={table} us={p.team} rivals={rivals} />
+      <div className="mt-3 flex justify-end">
+        <ShareImageButton url={`/api/liga/${p.competition}/imagen`} name={`clasificacion-${todayMadrid()}`} title="Imagen de la clasificación" label="Imagen para compartir" />
+      </div>
       {forecast && <ForecastLine f={forecast} />}
       {!p.final && <LeagueOutlook table={table} us={p.team} />}
     </>

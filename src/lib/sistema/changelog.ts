@@ -11,6 +11,21 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.19.0",
+    date: "2026-12-22",
+    title: "Más imágenes para compartir",
+    changes: [
+      "Descarga tu cromo: en tu ficha tienes «Descargar mi cromo», con tus números y tu Bota de oro o tu medalla si la luces. Solo lo puedes descargar tú.",
+      "La clasificación, en imagen: debajo de la tabla, con el Rayo destacado.",
+      "Las noticias de La Voz tienen su portada de periódico para compartir: botón «Imagen» en cada una.",
+      "Las rifas a la venta tienen cartel, con el premio, el precio y el día del sorteo.",
+      "Todas salen en publicación (Instagram) y en historia (también para los estados de WhatsApp).",
+      { staff: "Si la rifa tiene la página pública encendida, el cartel lleva un código para ver los números que quedan. El premio se escribe en Editar; si está vacío, sale el nombre de la rifa." },
+      { staff: "El cromo no dice nunca si alguien está lesionado, de baja o sancionado, y en la imagen de la clasificación no se escribe «En zona de descenso»." },
+      { staff: "Sin SQL. Rutas /api/cromo, /api/liga/[competicion]/imagen, /api/noticias/[id]/imagen y /api/loteria/[id]/cartel; dibujos en src/lib/imagenes/. La letra del periódico (Playfair Display) va en src/assets/fonts." },
+    ],
+  },
+  {
     version: "5.17.2",
     date: "2026-12-22",
     title: "Quiénes somos, más corto",

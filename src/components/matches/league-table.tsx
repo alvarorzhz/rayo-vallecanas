@@ -2,16 +2,13 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, ChevronRight, Minus, Trophy } from "lucide-react";
 import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type Rival } from "@/lib/partidos/matches";
 import type { LeagueTable, StandingRow } from "@/lib/liga/league-table";
-import { gapLabel, type MatchRanks, type Rank } from "@/lib/liga/standings";
+import { gapLabel, ordinal as ord, rivalOfRow as rivalOf, situation, zones, type MatchRanks, type Rank } from "@/lib/liga/standings";
 import { Crest } from "./crest";
 import { LiveStandings } from "./live-standings";
 
 export type TableRival = Pick<Rival, "name" | "short_name" | "color" | "crest_url"> & { ext_id: string | null };
 
 type Props = { table: LeagueTable; us: string; rivals: TableRival[] };
-
-const rivalOf = (rivals: TableRival[], row: StandingRow) =>
-  rivals.find((r) => r.ext_id === `futormes:${row.teamId}`) ?? { name: row.name, short_name: null, color: null, crest_url: null, ext_id: null };
 
 const teamName = (row: StandingRow, us: string, rivals: TableRival[]) => (row.teamId === us ? CLUB_NAME : rivalOf(rivals, row).name);
 
@@ -33,44 +30,6 @@ function Form({ form, start = false }: { form: StandingRow["form"]; start?: bool
       ))}
     </ol>
   );
-}
-
-/** Zonas (ascenso, descenso…) en el orden en que aparecen en la tabla. */
-function zones(rows: StandingRow[]) {
-  const seen = new Map<string, { label: string; color: string; from: number; to: number }>();
-  for (const r of rows) {
-    if (!r.zone) continue;
-    const z = seen.get(r.zone.label);
-    if (z) z.to = r.pos;
-    else seen.set(r.zone.label, { ...r.zone, from: r.pos, to: r.pos });
-  }
-  return [...seen.values()];
-}
-
-const ord = (n: number) => `${n}º`;
-
-/** Resumen de dónde estamos: posición, puntos y distancia a las zonas. */
-function situation(rows: StandingRow[], us: string) {
-  const me = rows.find((r) => r.teamId === us);
-  if (!me) return null;
-  const z = zones(rows);
-  const top = z.find((x) => x.from === 1);
-  const bottom = z.find((x) => x.to === rows.at(-1)?.pos && x !== top);
-  let note: string;
-  if (me.pos === 1) note = me.played ? "¡Líderes de la liga!" : "Arrancamos la liga";
-  else if (top && me.pos <= top.to) note = `En zona de ${top.label}`;
-  else if (bottom && me.pos >= bottom.from) {
-    const safe = rows.find((r) => r.pos === bottom.from - 1);
-    note = safe ? `En zona de descenso · a ${safe.points - me.points} ${safe.points - me.points === 1 ? "punto" : "puntos"} de salir` : "En zona de descenso";
-  } else if (top) {
-    const last = rows.find((r) => r.pos === top.to)!;
-    const gap = last.points - me.points;
-    note = gap <= 0 ? `Empatados a puntos con el ${ord(top.to)}` : `A ${gap} ${gap === 1 ? "punto" : "puntos"} del ${ord(top.to)} (${top.label})`;
-  } else {
-    const leader = rows[0];
-    note = `A ${leader.points - me.points} puntos del líder`;
-  }
-  return { me, note };
 }
 
 /** Tabla completa de la clasificación. */

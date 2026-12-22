@@ -161,3 +161,10 @@ export async function fetchRayoNegro(supabase: DB): Promise<Set<string>> {
   logDbError(res, "Rayo Negro");
   return rayoNegro(res.data ?? []);
 }
+
+/** «En forma»: el MVP del último partido jugado de la temporada (null si aún no está elegido). */
+export async function fetchLastMvp(supabase: DB, season: string): Promise<string | null> {
+  const { data } = await supabase.from("matches").select("mvp_player_id").eq("season", season).eq("status", "played")
+    .order("match_date", { ascending: false }).order("kickoff", { ascending: false, nullsFirst: false }).limit(1);
+  return (data?.[0]?.mvp_player_id as string | null | undefined) ?? null;
+}

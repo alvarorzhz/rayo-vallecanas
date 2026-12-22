@@ -27,6 +27,7 @@ import { PlayerDocs } from "@/components/squad/player-docs";
 import { FeeBar } from "@/components/squad/fee-bar";
 import { FeeOverrideForm, FeePaymentForm } from "@/components/squad/fee-forms";
 import { CountUp } from "@/components/squad/count-up";
+import { ShareImageButton } from "@/components/matches/share-image";
 import { SigningReplay } from "@/components/squad/signing-reveal";
 import { Achievements } from "@/components/squad/achievements";
 import { achievements } from "@/lib/plantilla/achievements";
@@ -263,6 +264,10 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           {(isManager || (member && member.status !== "left")) && (
             <div className="flex flex-wrap justify-center gap-2 sm:flex-col sm:self-start">
               {isManager && <Link href={`/plantilla/${id}/editar?temporada=${seasonSlug(season)}`} className="btn-primary"><Pencil size={16} /> Editar</Link>}
+              {/* 5.19.0 · Cada uno descarga el suyo: su foto la publica él, no los demás */}
+              {isMe && member && member.status !== "left" && season === seasonOf() && (
+                <ShareImageButton url="/api/cromo" name={`cromo-${shirtName(player).toLowerCase().replace(/\s+/g, "-")}`} title="Tu cromo" label="Descargar mi cromo" className="btn-ghost bg-white" />
+              )}
               {/* Presentación del fichaje, para volver a verla o enseñarla */}
               {member && member.status !== "left" && <SigningReplay entry={{ ...member, player }} me={s.user.id} />}
             </div>

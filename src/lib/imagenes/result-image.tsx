@@ -73,9 +73,9 @@ function ratioOf(buf: Buffer): number | null {
 
 /**
  * Prepara una imagen para dibujarla: la reduce (y la convierte a PNG, así también valen las WebP).
- * Con `photo` la recorta al hueco del cromo y la funde hacia abajo.
+ * Con `photo` la recorta al hueco del cromo y la funde hacia abajo; con `cover` la recorta al hueco sin fundirla.
  */
-export async function prepareImage(buf: Buffer, opts: { max: number; photo?: { w: number; h: number } }): Promise<Pic | null> {
+export async function prepareImage(buf: Buffer, opts: { max: number; photo?: { w: number; h: number }; cover?: { w: number; h: number; top?: boolean } }): Promise<Pic | null> {
   const sharp = await sharpLib();
   if (sharp) {
     try {
@@ -87,6 +87,11 @@ export async function prepareImage(buf: Buffer, opts: { max: number; photo?: { w
         const out = await sharp(buf).rotate().resize(w, h, { fit: "cover", position: "top" }).ensureAlpha()
           .composite([{ input: mask, blend: "dest-in" }]).png({ compressionLevel: 6 }).toBuffer();
         return { src: `data:image/png;base64,${out.toString("base64")}`, ratio: w / h };
+      }
+      if (opts.cover) {
+        const { w, h, top } = opts.cover;
+        const out = await sharp(buf).rotate().resize(w, h, { fit: "cover", position: top ? "top" : "centre" }).flatten({ background: "#070707" }).jpeg({ quality: 90 }).toBuffer();
+        return { src: `data:image/jpeg;base64,${out.toString("base64")}`, ratio: w / h };
       }
       const img = sharp(buf).rotate().resize(opts.max, opts.max, { fit: "inside", withoutEnlargement: true });
       const { data, info } = await img.png({ compressionLevel: 6 }).toBuffer({ resolveWithObject: true });
@@ -584,11 +589,12 @@ function renderPoster(d: PosterData, format: Format) {
  * Dibuja un póster: satori lo pasa a SVG y sharp (nativo) lo convierte en JPEG. Es bastante más
  * rápido que el dibujo de next/og y el JPEG pesa una fracción del PNG, así se comparte antes.
  */
-export async function drawTree(tree: React.ReactElement, width: number, height: number): Promise<{ body: Buffer; type: string }> {
+export async function drawTree(tree: React.ReactElement, width: number, height: number, extra: { name: string; data: Buffer }[] = []): Promise<{ body: Buffer; type: string }> {
   const { black, semi } = await loadAssets();
   const fonts = [
     { name: "Display", data: black, weight: 900 as const, style: "normal" as const },
     { name: "Text", data: semi, weight: 600 as const, style: "normal" as const },
+    ...extra.map((f) => ({ ...f, weight: 900 as const, style: "normal" as const })),
   ];
   const sharp = await sharpLib();
   if (sharp) {
