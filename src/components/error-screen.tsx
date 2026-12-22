@@ -15,9 +15,10 @@ export function staleOrOffline(e: Error) {
 /**
  * Pantalla de «algo se ha roto por dentro» con aire del club (en vez del «Application error» en blanco).
  * 4.32.3 · Mismo marco que la de «página que no existe» (components/trouble-screen.tsx) y botón a Inicio.
+ * 5.11.2 · «Volver a intentar» recarga: el reset() de Next repinta el mismo fallo sin volver a pedir la pantalla.
  * Si el fallo es de versión vieja, recarga sola una vez (lo que se estaba escribiendo en La Voz queda guardado en el móvil).
  */
-export function ErrorScreen({ error, reset, full = false }: { error: Error & { digest?: string }; reset: () => void; full?: boolean }) {
+export function ErrorScreen({ error, full = false }: { error: Error & { digest?: string }; full?: boolean }) {
   const [reloading, setReloading] = useState(false);
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
 
@@ -50,7 +51,7 @@ export function ErrorScreen({ error, reset, full = false }: { error: Error & { d
         full={full}
         tag="Sin cobertura"
         title="Sin conexión"
-        actions={<button type="button" onClick={() => reset()} className="btn-primary"><RotateCcw size={18} /> Volver a intentar</button>}
+        actions={<button type="button" onClick={() => window.location.reload()} className="btn-primary"><RotateCcw size={18} /> Volver a intentar</button>}
       >
         Parece que no tienes cobertura. Cuando vuelva, dale a «Volver a intentar».
       </TroubleScreen>
@@ -63,7 +64,7 @@ export function ErrorScreen({ error, reset, full = false }: { error: Error & { d
       actions={
         <>
           {home}
-          <button type="button" onClick={() => reset()} className="btn-ghost"><RotateCcw size={18} /> Volver a intentar</button>
+          <button type="button" onClick={() => window.location.reload()} className="btn-ghost"><RotateCcw size={18} /> Volver a intentar</button>
         </>
       }
       footer={
