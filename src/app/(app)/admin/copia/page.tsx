@@ -11,8 +11,9 @@ import { backupNow } from "./actions";
 const size = (b: number) => (b > 1024 * 1024 ? mb(b) : `${Math.max(1, Math.round(b / 1024))} KB`);
 
 export const metadata = { title: "Copia de seguridad" };
-// 5.11.1 · «Hacer copia ahora» también comprime los audios que falten
-export const maxDuration = 300;
+// 5.11.1 · «Hacer copia ahora» también comprime los audios que falten. 180 y no otro número: Vercel junta las pantallas con
+// la misma duración en una función y el plan gratis admite 12 por despliegue; un valor nuevo no deja desplegar
+export const maxDuration = 180;
 
 export default async function BackupPage() {
   const s = await getSession();
