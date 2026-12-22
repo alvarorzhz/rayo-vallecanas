@@ -214,7 +214,6 @@ function About() {
       <h2 id="el-club" className="sport text-3xl font-black leading-none sm:text-4xl">Quiénes <span className="text-dorado">somos</span></h2>
       <p className="mt-3 text-pretty leading-relaxed text-white/85">
         El <strong>Rayo Vallecañas</strong> es un equipo aficionado de fútbol 7 de Salamanca y juega en la liga de Fut Tormes.
-        El nombre se parece al del Rayo Vallecano, pero aquí el fútbol es entre amigos y a orillas del Tormes.
       </p>
       <p className="mt-3 text-pretty leading-relaxed text-white/85">
         En casa jugamos en el {HOME_GROUND.name}: {HOME_GROUND.address.streetAddress}, {HOME_GROUND.address.addressLocality} ({HOME_GROUND.address.addressRegion}).{" "}

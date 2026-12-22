@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.17.2",
+    date: "2026-12-22",
+    title: "Quiénes somos, más corto",
+    quiet: true,
+    changes: [
+      "En la web del club, «Quiénes somos» ya no compara nuestro nombre con el de otro equipo.",
+      { staff: "Sin SQL. Solo texto, en src/app/club/page.tsx." },
+    ],
+  },
+  {
     version: "5.17.1",
     date: "2026-12-22",
     title: "Instagram en la web",
