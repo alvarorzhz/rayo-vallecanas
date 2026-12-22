@@ -6,11 +6,11 @@ import { Countdown } from "@/components/matches/countdown";
 import { Crest } from "@/components/matches/crest";
 import { StoryThumb } from "@/components/news/story";
 import { JsonLd } from "@/components/seo/json-ld";
-import { NEXT_TITLE, nextMoment, type ClubMatch, type ClubWeb } from "@/lib/partidos/club-web";
+import { NEXT_TITLE, matchLd, nextMoment, type ClubMatch, type ClubWeb } from "@/lib/partidos/club-web";
 import { COMPETITION_LABEL, hhmm, kickoffDate, longDay, mapsLink, outcomeOf, shortDay, sides } from "@/lib/partidos/matches";
 import { loadPublicList } from "@/lib/noticias/news-public";
 import { NEWS_NAME } from "@/lib/noticias/news";
-import { CLUB_LD } from "@/lib/noticias/seo";
+import { CLUB_LD, HOME_GROUND, SITE_LD } from "@/lib/noticias/seo";
 import type { ArticleCard } from "@/lib/noticias/news-queries";
 import { getPublicStatus } from "@/lib/sistema/app-settings-server";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -18,16 +18,19 @@ import { createPublicClient } from "@/lib/supabase/public";
 // Se prepara en cada visita: guardada hecha, el primero que entrara tras unos días vería un resultado ya caducado.
 export const dynamic = "force-dynamic";
 
-const DESCRIPTION = "Web del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: próximo partido, último resultado y las noticias de La Voz del Rayo.";
+const DESCRIPTION = "Web oficial del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: próximo partido, resultado, dónde jugamos y las noticias de La Voz del Rayo.";
 export const metadata: Metadata = {
-  title: { absolute: "Rayo Vallecañas · Fútbol 7 · Salamanca" },
+  title: { absolute: "Rayo Vallecañas · Equipo de fútbol 7 de Salamanca" },
   description: DESCRIPTION,
   // 5.16.0 · Es la página del club en Google (además de aquí: next.config.ts, robots.ts y sitemap.ts)
   robots: { index: true, follow: true },
   alternates: { canonical: "/club" },
-  openGraph: { type: "website", url: "/club", title: "Rayo Vallecañas", description: DESCRIPTION, siteName: "Rayo Vallecañas", locale: "es_ES", images: [{ url: "/escudo.png", alt: "Escudo del Rayo Vallecañas" }] },
-  twitter: { card: "summary", title: "Rayo Vallecañas", description: DESCRIPTION },
+  openGraph: { type: "website", url: "/club", title: "Rayo Vallecañas", description: DESCRIPTION, siteName: "Rayo Vallecañas", locale: "es_ES" },
+  twitter: { card: "summary_large_image", title: "Rayo Vallecañas", description: DESCRIPTION },
 };
+
+/** 5.17.0 · Quien abre la app instalada sin haber entrado cae aquí desde la portada («rv-portada», src/proxy.ts): quiere el login, no la web. */
+const INSTALLED = `if(/(^|; )rv-portada=1/.test(document.cookie)&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("/login")`;
 
 /** 5.15.0 · Web pública del club, mínima: el próximo partido y, durante un día, el resultado del último. 5.16.0 · Y el acceso a La Voz. */
 export default async function ClubPage() {
@@ -42,7 +45,8 @@ export default async function ClubPage() {
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-negro text-white">
-      <JsonLd data={CLUB_LD} />
+      <script dangerouslySetInnerHTML={{ __html: INSTALLED }} />
+      <JsonLd data={[SITE_LD, CLUB_LD, ...(next ? [matchLd(next)] : [])]} />
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.4),transparent_62%)]" />
         <span className="md-light md-light-l" /><span className="md-light md-light-r" />
@@ -52,13 +56,14 @@ export default async function ClubPage() {
       </div>
 
       <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.9rem)] sm:px-6">
-        <p className="flex min-w-0 items-center gap-2.5">
-          <Crest us size={34} />
-          <span className="min-w-0">
-            <span className="sport block truncate text-xl font-black leading-none">Rayo <span className="text-dorado">Vallecañas</span></span>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/escudo.png" alt="Escudo del Rayo Vallecañas" width={34} height={40} className="shrink-0 drop-shadow-lg" />
+          <div className="min-w-0">
+            <h1 className="sport truncate text-xl font-black leading-none">Rayo <span className="text-dorado">Vallecañas</span></h1>
             <span className="block text-xs text-white/70">Fútbol 7 · Salamanca</span>
-          </span>
-        </p>
+          </div>
+        </div>
         <Link href="/login" prefetch={false} className="shrink-0 rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white/90 ring-1 ring-white/15 hover:text-dorado">Soy del equipo</Link>
       </header>
 
@@ -72,13 +77,14 @@ export default async function ClubPage() {
           <Next m={next} />
         ) : (
           <div className="text-center">
-            <h1 className="sport text-5xl font-black leading-[0.9] text-dorado sm:text-7xl">Volvemos pronto</h1>
+            <h2 className="sport text-5xl font-black leading-[0.9] text-dorado sm:text-7xl">Volvemos pronto</h2>
             <p className="mt-4 text-white/80">Todavía no hay próximo partido. En cuanto se sepa, lo verás aquí.</p>
           </div>
         )}
       </main>
 
       {news.length > 0 && <Paper news={news} />}
+      <About />
 
       <footer className="relative px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-center text-xs text-white/60">
         <p>Rayo Vallecañas, equipo de fútbol 7 de Salamanca</p>
@@ -149,10 +155,10 @@ function Heading({ m, title }: { m: ClubMatch; title: string }) {
   const [a, b] = sides(m, m.rival);
   return (
     <div className="text-center">
-      <h1>
+      <h2>
         <span className="md-title sport block text-5xl font-black leading-[0.9] sm:text-7xl">{title}</span>
         <span className="sr-only">: {a.name} contra {b.name}</span>
-      </h1>
+      </h2>
       <p className="mt-3 text-sm font-bold text-white/80">{[COMPETITION_LABEL[m.competition], m.round, m.is_home ? "En casa" : "Fuera"].filter(Boolean).join(" · ")}</p>
     </div>
   );
@@ -196,6 +202,23 @@ function Paper({ news }: { news: ArticleCard[] }) {
         </div>
         <Link href="/noticias" prefetch={false} className="btn-primary mt-3 w-full justify-center"><Newspaper size={17} /> Leer el periódico</Link>
       </div>
+    </section>
+  );
+}
+
+/** 5.17.0 · Quiénes somos, en texto: es lo que lee Google (y quien llega de fuera) para saber de qué equipo va esto. */
+function About() {
+  return (
+    <section aria-labelledby="el-club" className="relative mx-auto mb-8 w-full max-w-3xl px-5">
+      <h2 id="el-club" className="sport text-3xl font-black leading-none sm:text-4xl">Quiénes <span className="text-dorado">somos</span></h2>
+      <p className="mt-3 text-pretty leading-relaxed text-white/85">
+        El <strong>Rayo Vallecañas</strong> es un equipo aficionado de fútbol 7 de Salamanca y juega en la liga de Fut Tormes.
+        El nombre se parece al del Rayo Vallecano, pero aquí el fútbol es entre amigos y a orillas del Tormes.
+      </p>
+      <p className="mt-3 text-pretty leading-relaxed text-white/85">
+        En casa jugamos en el {HOME_GROUND.name}: {HOME_GROUND.address.streetAddress}, {HOME_GROUND.address.addressLocality} ({HOME_GROUND.address.addressRegion}).{" "}
+        <a href={HOME_GROUND.hasMap} target="_blank" rel="noopener" className="inline-block py-1 font-bold text-dorado underline underline-offset-4">Ver en el mapa</a>
+      </p>
     </section>
   );
 }

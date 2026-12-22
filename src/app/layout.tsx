@@ -30,7 +30,8 @@ export const metadata: Metadata = {
   description: "Plataforma integral de gestión del Rayo Vallecañas",
   applicationName: "Rayo Vallecañas",
   appleWebApp: { capable: true, title: "Rayo", statusBarStyle: "black-translucent" },
-  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+  // 5.17.0 · El de 192 es el que puede usar Google junto al nombre (pide más de 48 px)
+  icons: { icon: [{ url: "/favicon.ico", sizes: "16x16 32x32 48x48" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
 

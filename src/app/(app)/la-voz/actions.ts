@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { refreshHeader } from "@/lib/sistema/header-cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/sistema/session";
@@ -15,6 +16,7 @@ import { saveVoice } from "@/lib/noticias/voice-store";
 import { shirtName } from "@/lib/plantilla/squad";
 import { REACTIONS, type Reaction } from "@/lib/noticias/news";
 import { logDbError } from "@/lib/comun/db-result";
+import { pingSearchEngines } from "@/lib/noticias/indexnow";
 
 export type NewsState = { error?: string; ok?: string } | undefined;
 
@@ -28,6 +30,11 @@ function refresh(id?: string) {
   // 4.52.0 · y el mapa del sitio para Google (entra o sale la noticia)
   revalidatePath("/sitemap.xml");
 }
+
+/** 5.17.0 · Avisa a los buscadores, ya contestada la petición, de que una noticia pública ha entrado, cambiado o salido. */
+const pingNews = (slug: string | null | undefined) => {
+  if (slug) after(() => pingSearchEngines([`/noticias/${slug}`, "/noticias", "/club"]));
+};
 
 /** La portada solo puede ser una foto subida a la carpeta de La Voz del Rayo. */
 function coverFrom(f: FormData): string | null {
@@ -81,7 +88,7 @@ export async function saveArticle(id: string | null, _: NewsState, f: FormData):
     const iv = await fetchInterview(supabase, id);
     if (iv && draft.kind !== "entrevista") return { error: "Esta pieza es una entrevista con preguntas ya mandadas: no se puede convertir en otra cosa. Para escribir otra pieza, empieza una nueva." };
     if (iv && draft.player_id !== iv.player_id) return { error: "Ya le mandaste las preguntas a otro jugador: no se puede cambiar el entrevistado. Para entrevistar a otro, empieza una pieza nueva." };
-    const { data: old } = await supabase.from("news_articles").select("status, published_at, match_id, press_audio_url").eq("id", id).maybeSingle();
+    const { data: old } = await supabase.from("news_articles").select("status, published_at, match_id, press_audio_url, is_public, public_slug").eq("id", id).maybeSingle();
     if (!old) return { error: "Esta pieza ya no existe" };
     const status = publish ? "published" : old.status;
     // Otro partido u otro tipo de pieza: la rueda de prensa de Don Rayo ya no vale
@@ -90,6 +97,7 @@ export async function saveArticle(id: string | null, _: NewsState, f: FormData):
       .update({ ...row, status, published_at: status === "published" ? old.published_at ?? new Date().toISOString() : null, ...(pressGone ? NO_PRESS : {}) }).eq("id", id);
     if (!e && pressGone) await dropPressAudio(old.press_audio_url);
     if (e) return { error: "No se pudo guardar. ¿Tienes permiso para editar esta pieza?" };
+    if (old.is_public && status === "published") pingNews(old.public_slug);
   } else {
     const { data, error: e } = await supabase.from("news_articles")
       .insert({ ...row, status: publish ? "published" : "draft", published_at: publish ? new Date().toISOString() : null, created_by: s.user.id })
@@ -276,6 +284,7 @@ export async function setNewsPublic(id: string, on: boolean): Promise<NewsState 
   if (error) return { error: "No se pudo cambiar. ¿Eres superadministrador?" };
   refresh(id);
   revalidatePath("/noticias", "layout");
+  pingNews(slug);
   return { ok: on ? "Hecha pública. Ya puedes compartir el enlace." : "Ya no es pública: el enlace deja de funcionar.", slug };
 }
 
