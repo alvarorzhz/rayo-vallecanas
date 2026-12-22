@@ -14,7 +14,7 @@ export const TEMA_AT_KEY = "rv-tema-at";
 /** Clase del <html> con el modo oscuro puesto (los colores, en src/app/oscuro.css). */
 export const TEMA_CLASS = "oscuro";
 /** Rutas que siempre van en claro. */
-export const TEMA_PUBLIC = /^\/(rifa|noticias|convocatoria|privacidad)(\/|$)/;
+export const TEMA_PUBLIC = /^\/(rifa|noticias|club|convocatoria|privacidad)(\/|$)/;
 
 export function isTema(v: unknown): v is Tema {
   return typeof v === "string" && (TEMAS as string[]).includes(v);
