@@ -136,7 +136,7 @@ src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__)
   mvp/                 Votación del MVP y notas del partido
   liga/                futormes: lectura, sincronización, clasificación, «¿Subimos?», escudos
   plantilla/           Jugadores, logros, rachas, cuadro de honor, cumpleaños
-  temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón
+  temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón, balance de Don Rayo
   fiestas/             Días señalados, sorpresas, estadística absurda, fiesta de cumpleaños
   noticias/            La Voz del Rayo, Don Rayo, Gemini y voz, SEO
   loteria/             Rifa y lotería: ventas, justificante, bombo, ganador
