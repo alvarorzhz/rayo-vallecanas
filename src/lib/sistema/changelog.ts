@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.16.0",
+    date: "2026-12-22",
+    title: "La web del Rayo, en Google",
+    changes: [
+      "La web del club ya puede salir en Google, para que quien busque «Rayo Vallecañas» nos encuentre.",
+      "En la web también está La Voz del Rayo, con las últimas noticias que se pueden leer sin entrar en la app.",
+      { staff: "Google tarda unos días o semanas en enseñarla. En la web solo salen las noticias que un superadministrador ha hecho públicas; el resto de la app y las rifas siguen fuera de Google." },
+      { staff: "Sin SQL. /club con index en la página, next.config.ts, robots.ts y sitemap.ts; los datos del club para Google (seo.ts) apuntan a /club. Protección de datos al día." },
+    ],
+  },
+  {
     version: "5.15.1",
     date: "2026-12-22",
     title: "Don Rayo, de uno en uno",

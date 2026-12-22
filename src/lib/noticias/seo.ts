@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/comun/site";
 export const NEWS_DESCRIPTION =
   "La Voz del Rayo, el periódico del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: crónicas de cada partido, previas, entrevistas a los jugadores y comunicados del club.";
 
-const CLUB_ID = `${SITE_URL}/noticias#club`;
+const CLUB_ID = `${SITE_URL}/club#club`;
 const LOGO = `${SITE_URL}/escudo.png`;
 
 /** Campo del Rayo Vallecañas (ficha de Google Maps que ya tiene el club). */
@@ -26,14 +26,14 @@ const HOME_GROUND = {
   hasMap: "https://maps.google.com/?cid=11156020576019890045",
 };
 
-/** El club, para que al buscar su nombre Google sepa qué equipo es. */
+/** El club, para que al buscar su nombre Google sepa qué equipo es. 5.16.0 · Su página es la web del club (/club). */
 export const CLUB_LD = {
   "@context": "https://schema.org",
   "@type": "SportsTeam",
   "@id": CLUB_ID,
   name: "Rayo Vallecañas",
   sport: "Fútbol 7",
-  url: `${SITE_URL}/noticias`,
+  url: `${SITE_URL}/club`,
   logo: LOGO,
   image: LOGO,
   // 4.52.1 · El campo donde juega, enlazado con su ficha de Google Maps (la que ya existe: no se crea otra)
