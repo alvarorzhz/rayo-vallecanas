@@ -66,14 +66,14 @@ const ABSURDO_RULE_PREVIA = `- Una de las frases tiene que ser el dato del Depar
 const ABSURDO_RULE_CRONICA = `- Una de las frases tiene que ser el dato del Departamento de Estadística Absurda. ${ABSURDO_RULE} Si hemos ganado, que la ciencia no falla; si no, úsalo como excusa definitiva.`;
 
 /** Limpia lo que devuelve la IA: sin comillas, etiquetas, acotaciones ni saltos de línea, y con tope. */
-export function parsePress(raw: string): string | null {
+export function parsePress(raw: string, max = PRESS_MAX): string | null {
   let t = raw.replace(/\r\n?/g, "\n").replace(/^```\w*\n?|```\s*$/g, "").trim();
   t = t.replace(/^\s*(?:\*\*)?(?:don rayo|presidente|rueda de prensa)(?:\*\*)?\s*[:：]\s*/i, "");
   t = t.replace(/\[[^\]]*\]|\((?:[^)]*?(?:pausa|r[ií]e|tose|carraspea|sonr[ií]e|golpe)[^)]*)\)/gi, "");
   t = t.replace(/[*_#>]+/g, "").replace(/^[«"“'\s]+|[»"”'\s]+$/g, "").replace(/\s+/g, " ").trim();
   if (t.length < 20) return null;
-  if (t.length > PRESS_MAX) {
-    const cut = t.slice(0, PRESS_MAX);
+  if (t.length > max) {
+    const cut = t.slice(0, max);
     const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
     t = end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "") + "…";
   }
@@ -162,13 +162,15 @@ export function buildPreviaPressPrompt(m: MatchFacts, x: PreviaExtras, club = "R
 }
 
 /** El guion para la voz de Gemini: quién habla, cómo y, al final, lo que dice. */
-export function speechScript(text: string, scene: "press" | "birthday" | "previa" | "gala" = "press"): string {
+export function speechScript(text: string, scene: "press" | "birthday" | "previa" | "gala" | "balance" = "press"): string {
   return [
     `# PERFIL DE AUDIO: ${PRESIDENT}, presidente de un club de fútbol 7 de barrio, setenta años.`,
     scene === "birthday"
       ? "## ESCENA: vestuario del club con globos, grabando una felicitación de cumpleaños con el móvil."
       : scene === "gala"
         ? "## ESCENA: gala de fin de año del club, con telón, focos y el público en silencio; es el maestro de ceremonias."
+      : scene === "balance"
+        ? "## ESCENA: sala de prensa del club, haciendo balance de la liga con el boletín de notas en la mano."
       : scene === "previa"
         ? "## ESCENA: sala de prensa antes del partido, flashes de cámaras y ganas de pelea."
         : "## ESCENA: sala de prensa justo después del partido, flashes de cámaras.",
