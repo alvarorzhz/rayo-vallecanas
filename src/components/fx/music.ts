@@ -99,6 +99,8 @@ export function createMusic(track: Track, { volume = 0.5, fadeIn = 1.5, duck = t
         if (!AC) return;
         c = ctx = new AC();
         void c.resume().catch(() => {});
+        // 5.11.0 · Una llamada u otra app pueden cortarla con la pantalla a la vista: en cuanto se puede, sigue
+        c.onstatechange = () => { if (ctx === c && c.state !== "running" && c.state !== "closed" && !document.hidden) c.resume().catch(() => {}); };
       } catch { return; }
       const lv = level = c.createGain();
       const vo = voice = c.createGain();

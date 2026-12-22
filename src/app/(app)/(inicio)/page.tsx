@@ -48,9 +48,9 @@ import { goalTitle, type SeasonGoal } from "@/lib/temporada/season-goals";
 import { checkSeasonGoals } from "@/lib/temporada/season-goals-server";
 import { capsuleTick, fetchCapsuleHome } from "@/lib/temporada/capsule-server";
 import { untilLabel } from "@/lib/temporada/capsule";
-import { fetchGalaHome, galaTick, galaTickDue } from "@/lib/temporada/rayos-oro-server";
-import { justOpened } from "@/lib/temporada/rayos-oro";
-import { RayosCard } from "@/components/gala/home-card";
+import { fetchGalaHome, galaTick, galaTickDue, galaVoiceTick } from "@/lib/temporada/rayos-oro-server";
+import { galaFirst, voiceWanted } from "@/lib/temporada/rayos-oro";
+import { RayosCard, RayosHero } from "@/components/gala/home-card";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
 import { madridDay } from "@/lib/comun/dates";
 import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/fiestas/absurdo-cumple";
@@ -215,8 +215,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const draws = await drawsP;
   const rayos = await rayosP;
   if (rayos && galaTickDue(rayos.edition, rayos.stage)) after(() => galaTick());
-  const rayosFirst = !!rayos && justOpened(rayos.edition);
-  const rayosCard = rayos && <RayosCard h={rayos} />;
+  if (rayos && voiceWanted(rayos.edition)) after(() => galaVoiceTick(rayos.edition));
+  const rayosFirst = !!rayos && galaFirst(rayos.edition);
+  const rayosCard = rayos && (rayosFirst ? <RayosHero h={rayos} /> : <RayosCard h={rayos} />);
   // Revisa si se ha cumplido algún objetivo (por detrás, sin frenar Inicio)
   if (canMatches) after(() => checkSeasonGoals());
   // Si se acaba de abrir la cápsula, avisa al equipo (por detrás; solo una vez)
@@ -338,10 +339,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <div className="mb-4 rounded-xl bg-dorado/15 p-3 text-sm font-medium text-negro/80 ring-1 ring-dorado/40">Ese apartado está apagado de momento. Volverá cuando lo encienda un superadministrador.</div>
       )}
 
-      {me && navidad && <Felicitacion entry={me} year={navidad} frases={frases} inicial={fraseInicial(me.player_id, navidad, frases.length)} />}
-
-      {/* 5.4.0 · Con el telón abierto, la gala va la primera; mientras se vota, bajo el partido */}
+      {/* 5.4.0 · Mientras se vota, la gala va bajo el partido. 5.11.0 · El día de la gala abre Inicio, y todo lo demás debajo */}
       {rayosFirst && rayosCard}
+
+      {me && navidad && <Felicitacion entry={me} year={navidad} frases={frases} inicial={fraseInicial(me.player_id, navidad, frases.length)} />}
 
       {/* 0 · Modo periódico: la noticia destacada abre Inicio (salvo la víspera y el día del partido) */}
       {front && !matchFirst && front}

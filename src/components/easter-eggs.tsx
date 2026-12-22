@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { NightLoader, Nightcap, useMadrugada } from "@/components/night-clock";
-import { CON_DATOS, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas/fiestas";
+import { CON_DATOS, diaDeOro, saludoDe, type Fiesta, type Texto } from "@/lib/fiestas/fiestas";
 import { fiestaSaludo } from "@/app/(app)/fiesta-actions";
-import { usePlayOnce } from "@/components/fx/play";
+import { afterSplash, usePlayOnce } from "@/components/fx/play";
 import { createMusic, preloadMusic, type Music } from "@/components/fx/music";
 import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFiesta } from "@/components/fiesta-eggs";
 
@@ -14,6 +15,8 @@ import { CrestAdornos, FIESTA_KEY, InocenteToast, InocentesClass, RanaEgg, useFi
  *   suena la grada y la app entra un rato en «modo noche de final» (negro y dorado), con su música (fx/music.ts).
  * - En los días señalados (lib/fiestas/fiestas.ts) el escudo se viste y sale un saludo al entrar; algunos, con datos
  *   del club (fiesta-actions.ts). Bromas de Inocentes y la rana de Salamanca en fiesta-eggs.tsx.
+ * - 5.11.0 · El 31 de diciembre la app va de dorado todo el día (el mismo vestido de la noche de final, sin música ni reloj)
+ *   y el rayo cruza la pantalla la primera vez que se abre Inicio. Para verlo otro día: /?fiesta=nochevieja (y ?fiesta=off).
  * - De madrugada (1:00-5:59) el escudo se pone gorro de dormir y el árbitro te saca amarilla (night-egg.tsx).
  */
 
@@ -28,6 +31,8 @@ const musicWanted = () => { try { return localStorage.getItem(MUSIC_KEY) !== "of
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tourOpen = () => !!document.getElementById("rv-tour");
+/** ¿Hay algo a pantalla completa? Las sorpresas esperan su turno. */
+const busy = () => tourOpen() || !!document.getElementById("whats-new-title") || !!document.getElementById("rv-fichaje") || !!document.getElementById("rv-gala");
 
 /** Escudo de la cabecera que cuenta los toques. Va dentro del enlace a Inicio. */
 export function CrestEgg({ width, height, className = "", win = null }: {
@@ -198,6 +203,8 @@ export function EasterEggs() {
   const fiesta = useFiesta();
   const [greet, setGreet] = useState<(Texto & { f: Fiesta; number?: string | null }) | null>(null);
   const [joke, setJoke] = useState(false);
+  const gold = diaDeOro(fiesta);
+  const home = usePathname() === "/";
 
   function startMusic() {
     music.current ??= createMusic("final", { volume: MUSIC_VOLUME, fadeIn: 2.5 });
@@ -260,13 +267,10 @@ export function EasterEggs() {
   }, [bolt]);
 
   useEffect(() => {
-    const html = document.documentElement;
     if (!until) {
-      html.classList.remove("rv-final");
       stopMusic();
       return;
     }
-    html.classList.add("rv-final");
     let level = MUSIC_VOLUME;
     const tick = () => {
       const l = until - Date.now();
@@ -283,6 +287,32 @@ export function EasterEggs() {
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [until]);
+
+  // El vestido dorado: durante la noche de final o todo el 31 de diciembre
+  const dressed = !!until || gold;
+  useEffect(() => {
+    if (!dressed) return;
+    document.documentElement.classList.add("rv-final");
+    return () => document.documentElement.classList.remove("rv-final");
+  }, [dressed]);
+
+  // El rayo del 31: una vez por dispositivo (en pruebas, por pestaña), al irse la pantalla del escudo y sin nada abierto encima
+  useEffect(() => {
+    if (!gold || !home || !fiesta) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const go = () => {
+      if (busy()) { t = setTimeout(go, 700); return; }
+      try {
+        const store = sessionStorage.getItem(FIESTA_KEY) ? sessionStorage : localStorage;
+        const key = `rv-rayo-oro-${fiesta.year}`;
+        if (store.getItem(key)) return;
+        store.setItem(key, "1");
+      } catch { return; }
+      setBolt((b) => b + 1);
+    };
+    const off = afterSplash(() => { t = setTimeout(go, 150); });
+    return () => { off(); clearTimeout(t); };
+  }, [gold, home, fiesta]);
 
   function stopFinal() {
     setUntil(null);
@@ -310,19 +340,20 @@ export function EasterEggs() {
     if (!pick) return;
     const f = pick;
     let alive = true;
-    let t: ReturnType<typeof setTimeout>;
+    let t: ReturnType<typeof setTimeout> | undefined;
     // Los de datos se piden al servidor; si no llegan, el saludo de siempre
     const text: Promise<Texto> = CON_DATOS.includes(f)
       ? fiestaSaludo(f).then((x) => x ?? saludoDe(f, fiesta.year)).catch(() => saludoDe(f, fiesta.year))
       : Promise.resolve(saludoDe(f, fiesta.year));
     const go = () => {
       if (!alive) return;
-      if (tourOpen() || document.getElementById("whats-new-title") || document.getElementById("rv-fichaje") || document.getElementById("rv-gala")) t = setTimeout(go, 1000);
+      if (busy() || document.querySelector(".egg-rayo")) t = setTimeout(go, 1000);
       else text.then((x) => alive && setGreet({ f, ...x }));
     };
-    t = setTimeout(go, 900);
+    const off = afterSplash(() => { t = setTimeout(go, 900); });
     return () => {
       alive = false;
+      off();
       clearTimeout(t);
     };
   }, [fiesta]);
@@ -372,9 +403,9 @@ export function EasterEggs() {
         </div>
       )}
 
+      {dressed && <div aria-hidden className="egg-final-bg pointer-events-none fixed inset-0 -z-10" />}
       {until && (
         <>
-          <div aria-hidden className="egg-final-bg pointer-events-none fixed inset-0 -z-10" />
           <div id="rv-final-aviso" role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] right-3 z-40 flex items-center gap-2 rounded-full bg-negro py-1 pl-3 pr-1 text-xs font-bold text-dorado shadow-xl ring-1 ring-dorado/60 lg:bottom-4">
             <span aria-hidden>🏆</span>
             <span className="sport tracking-wide">Noche de final · {mm}:{ss}</span>

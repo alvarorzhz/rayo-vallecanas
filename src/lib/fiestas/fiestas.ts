@@ -109,6 +109,9 @@ export function fiestaDe(d: Date): DiaFiesta {
   return { adornos, saludos, year };
 }
 
+/** 5.11.0 · El 31 de diciembre la app se viste de dorado todo el día y un rayo cruza Inicio la primera vez que se abre. */
+export const diaDeOro = (d: DiaFiesta | null) => !!d?.saludos.some((x) => x.f === "nochevieja");
+
 /** Para probarlo sin esperar: ?fiesta=<nombre> (off lo quita). */
 export function fiestaForzada(nombre: string | null, now: Date): DiaFiesta | null {
   if (!nombre || !FIESTAS.includes(nombre as Fiesta)) return null;

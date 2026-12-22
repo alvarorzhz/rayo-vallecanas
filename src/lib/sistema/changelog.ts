@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.11.0",
+    date: "2026-12-22",
+    title: "El 31, la gala lo primero",
+    changes: [
+      "El día de la gala, los Rayos de Oro abren Inicio a lo grande, con la cuenta atrás hasta que se levante el telón. Todo lo demás queda debajo.",
+      "Ese día toda la app se viste de dorado, y al abrir Inicio por primera vez pasa algo.",
+      "La música de la gala sigue sonando aunque te entre una llamada o cambies un momento de app.",
+      { staff: "La voz de Don Rayo se graba sola una única vez, en cuanto se cierra la votación, y es la misma para todos. Ya no depende solo de la tarea de la mañana: si falla, se reintenta sola." },
+      { staff: "Sin SQL. galaVoiceTick() en src/lib/temporada/rayos-oro-server.ts, por detrás desde Inicio y la gala, con el mismo turno que la tarea (gala_scripts.tried_at) y como mucho un intento cada media hora. Portada: galaFirst() y RayosHero." },
+      { staff: "Para ver el dorado antes del 31: abre la app con /?fiesta=nochevieja (se quita con /?fiesta=off). Es el vestido de la noche de final, sin música ni reloj: diaDeOro() en src/lib/fiestas/fiestas.ts." },
+    ],
+  },
+  {
     version: "5.10.1",
     date: "2026-12-22",
     title: "El paquete avisa",

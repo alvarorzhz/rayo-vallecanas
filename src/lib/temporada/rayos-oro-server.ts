@@ -9,7 +9,7 @@ import { madridNow } from "@/lib/comun/dates";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { pressCues, rateOf, readCues, speechScript, splitSentences, wavFile, type PressCues } from "@/lib/noticias/president";
 import {
-  AWARDS, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf,
+  AWARDS, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf, voiceWanted,
   type AwardKey, type Edition, type GalaLines, type GalaStage, type GoalRow, type NumberAward, type PeopleRow, type Turnout,
 } from "@/lib/temporada/rayos-oro";
 
@@ -242,21 +242,22 @@ async function record(year: number, part: "welcome" | "closing", text: string, b
  * la bienvenida y el discurso. Se puede llamar varias veces: solo hace lo que falta. A la IA van apodos y cifras,
  * nunca los votos ni las frases del equipo.
  */
-export async function ensureGalaScript(e: Edition): Promise<"ok" | "sin-voz" | "busy"> {
+export async function ensureGalaScript(e: Edition, waitMs = 6 * 60_000): Promise<"ok" | "sin-voz" | "busy"> {
   const admin = createAdminClient();
   const db = admin as unknown as DB;
-  const read = async () => (await admin.from("gala_scripts").select("*").eq("year", e.year).maybeSingle<ScriptRow>()).data;
-  let row = await read();
+  // Solo se lee una vez: llamada desde una pantalla, Next repite la respuesta de dos lecturas iguales y la segunda saldría vieja.
+  // Por eso, después, la fila es la que devuelve cada escritura.
+  let row = (await admin.from("gala_scripts").select("*").eq("year", e.year).maybeSingle<ScriptRow>()).data;
   if (row?.welcome_url && row.closing_url) return "ok";
   // Se aparta: si otra vuelta está en ello, no se graba dos veces
   if (row) {
-    if (Date.now() - Date.parse(row.tried_at) < 6 * 60_000) return "busy";
+    if (Date.now() - Date.parse(row.tried_at) < waitMs) return "busy";
     const { data } = await admin.from("gala_scripts").update({ tried_at: new Date().toISOString() }).eq("year", e.year).eq("tried_at", row.tried_at).select("year");
     if (!data?.length) return "busy";
   } else {
-    const { error } = await admin.from("gala_scripts").insert({ year: e.year });
+    const { data, error } = await admin.from("gala_scripts").insert({ year: e.year }).select("*").single<ScriptRow>();
     if (error) return "busy";
-    row = await read();
+    row = data;
   }
   if (!row?.lines?.closing) {
     const { rows, roster, players, goals } = await readResults(db, e);
@@ -272,18 +273,29 @@ export async function ensureGalaScript(e: Edition): Promise<"ok" | "sin-voz" | "
       lines = (r.text ? parseGalaLines(r.text, fb) : null) ?? fb;
     }
     const mentions = await readMentions(db, e, roster, rows, numbers);
-    must(await admin.from("gala_scripts").update({ lines: { ...lines, mentions }, numbers }).eq("year", e.year), "guardar el guion de la gala");
-    row = await read();
+    row = must(await admin.from("gala_scripts").update({ lines: { ...lines, mentions }, numbers }).eq("year", e.year).select("*").single<ScriptRow>(), "guardar el guion de la gala").data;
   }
   if (!row || !geminiConfigured()) return "sin-voz";
   let ok = true;
   for (const part of ["welcome", "closing"] as const) {
     if (row[`${part}_url`]) continue;
-    const saved = await record(e.year, part, row.lines[part] ?? "", 100_000).catch(() => null);
+    const saved = await record(e.year, part, row.lines[part] ?? "", 100_000).catch((err) => { console.error(`[gala] voz «${part}»:`, err instanceof Error ? err.message : err); return null; });
     if (saved) logDbError(await admin.from("gala_scripts").update(saved).eq("year", e.year), "gala (voz)");
     else ok = false;
   }
   return ok ? "ok" : "sin-voz";
+}
+
+/**
+ * 5.11.0 · La voz se graba una sola vez y es la misma para todos. La pide por detrás la primera persona que abre Inicio (o la
+ * gala) con la votación cerrada, sin esperar a la tarea de la mañana; si falla, se reintenta como mucho cada media hora para no
+ * gastar el cupo gratis. Nadie espera por ella y nunca lanza error.
+ */
+export async function galaVoiceTick(e: Edition): Promise<void> {
+  if (!voiceWanted(e)) return;
+  try { await ensureGalaScript(e, 30 * 60_000); } catch (err) {
+    console.error("No se ha podido preparar la voz de la gala:", err instanceof Error ? err.message : err);
+  }
 }
 
 // ───────────────────────── Avisos ─────────────────────────
