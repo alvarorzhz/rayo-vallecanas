@@ -1,6 +1,6 @@
 {
   "name": "rayo-vallecanas",
-  "version": "5.11.0",
+  "version": "5.11.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,11 +13,13 @@
     "test:live": "LEAGUE_LIVE=1 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --test --test-reporter=spec src/lib/__tests__/league-live.test.ts"
   },
   "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@vercel/blob": "2.8.2",
     "exceljs": "^4.4.0",
     "lucide-react": "^1.68.0",
+    "mpg123-decoder": "1.0.3",
     "next": "16.4.6",
     "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",

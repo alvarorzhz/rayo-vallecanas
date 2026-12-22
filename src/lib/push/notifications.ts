@@ -84,6 +84,7 @@ export const NOTICE_CATALOG: NoticeKind[] = [
 
   { area: "access", title: "🔑 … no puede entrar", when: "Cuando alguien pulsa «Avisar a un gestor» en «¿Has olvidado la contraseña?» y escribe su nombre (como mucho una vez cada 30 minutos por persona y 8 avisos por hora entre todos). Al tocarlo se abre su ficha para crearle una contraseña provisional; si no se sabe quién es, se abre Usuarios.", who: "Quien puede editar usuarios.", how: "auto" },
   { area: "backup", title: "⚠️ La copia de seguridad ha fallado", when: "Si falla la copia automática de los lunes.", who: "Los superadministradores.", how: "auto" },
+  { area: "backup", title: "📦 La copia de seguridad se está quedando sin sitio", when: "Los lunes, si la copia pasa de 30 MB (caben 50) o a su ritmo se llenaría en menos de 6 semanas.", who: "Los superadministradores.", how: "auto" },
 
   { area: "league", title: "Problema con la liga", when: "Si la importación de la liga falla o se queda a medias (como mucho uno al día por el mismo problema).", who: "Quien puede editar Partidos.", how: "auto" },
 ];

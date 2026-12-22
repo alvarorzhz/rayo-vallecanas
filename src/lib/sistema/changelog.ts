@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.11.1",
+    date: "2026-12-22",
+    title: "La copia de seguridad, más ligera",
+    quiet: true,
+    changes: [
+      "La voz de Don Rayo gasta seis veces menos datos en el móvil y suena igual.",
+      { staff: "Copia de seguridad: enseña cuánto ocupa de los 50 MB que caben y avisa a los superadministradores con semanas de margen si se va llenando." },
+      { staff: "Las voces de Don Rayo se guardan en MP3 en vez de WAV. Las que ya había se convierten al hacer la siguiente copia (la del lunes o «Hacer copia ahora»): cada una se compara con el original antes de sustituirlo y, si algo no cuadra, se queda como estaba." },
+      { staff: "Con SQL: 20261222000460_press_mp3.sql (el cajón de las voces admite MP3 y cambiar el audio de una noticia no cuenta como editarla)." },
+    ],
+  },
+  {
     version: "5.11.0",
     date: "2026-12-22",
     title: "El 31, la gala lo primero",

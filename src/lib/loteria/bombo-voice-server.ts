@@ -2,29 +2,30 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { rateOf, wavFile } from "@/lib/noticias/president";
+import { shiftCues } from "@/lib/noticias/voice-file";
+import { findVoice, saveVoice } from "@/lib/noticias/voice-store";
 import { bomboScript, readBomboCues, splitTake, TAKES, type BomboVoice, type Cue } from "@/lib/loteria/bombo-voice";
 
 /**
  * 4.64.0 · La voz del bombo se graba una sola vez para todas las rifas (dos llamadas a Gemini, gratis) y se
  * guarda como un único audio con dónde empieza cada pieza en sus metadatos, en el almacén de Don Rayo
- * (news-press/bombo/v1/voz.wav): sin tablas nuevas ni SQL. Como la previa (4.37.0), el primero que la pide
+ * (news-press/bombo/v1/voz.mp3; hasta la 5.11.0, voz.wav): sin tablas nuevas ni SQL. Como la previa (4.37.0), el primero que la pide
  * deja un «turno» de 3 horas para que dos no la creen a la vez; si falla, se reintenta en el turno siguiente.
  */
 const BUCKET = "news-press";
 const DIR = "bombo/v1";
-const FILE = `${DIR}/voz.wav`;
+const FILE = `${DIR}/voz`;
 const SLOT_MS = 3 * 3600_000;
 /** Silencio entre una pieza y la siguiente dentro del audio guardado. */
 const JOIN_SECS = 0.15;
 
 export async function readBomboVoice(): Promise<BomboVoice | null> {
-  const store = createAdminClient().storage.from(BUCKET);
-  const { data, error } = await store.info(FILE);
-  const meta = data?.metadata as { cues?: unknown } | undefined;
-  if (error || typeof meta?.cues !== "string") return null;
+  const found = await findVoice(FILE);
+  const meta = found?.metadata as { cues?: unknown } | undefined;
+  if (!found || typeof meta?.cues !== "string") return null;
   try {
     const cues = readBomboCues(JSON.parse(meta.cues));
-    return cues ? { url: store.getPublicUrl(FILE).data.publicUrl, cues } : null;
+    return cues ? { url: found.url, cues } : null;
   } catch {
     return null;
   }
@@ -66,9 +67,8 @@ export async function ensureBomboVoice(): Promise<"ok" | "busy" | "skip" | "erro
   const all = new Int16Array(offset);
   let p = 0;
   for (const c of chunks) { all.set(c, p); p += c.length; }
-  const { error } = await store.upload(FILE, new Blob([wavFile(new Uint8Array(all.buffer), rate) as BlobPart], { type: "audio/wav" }), {
-    contentType: "audio/wav", cacheControl: "31536000", upsert: true,
-    metadata: { cues: JSON.stringify(cues) },
+  const saved = await saveVoice(FILE, new Uint8Array(all.buffer), rate, {
+    upsert: true, metadata: (format) => ({ cues: JSON.stringify(format === "mp3" ? shiftCues(cues, rate) : cues) }),
   });
-  return error ? "error" : "ok";
+  return saved ? "ok" : "error";
 }

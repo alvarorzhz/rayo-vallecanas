@@ -3,19 +3,24 @@ import { Archive, CalendarClock, Download, FileJson, ShieldCheck } from "lucide-
 import { getSession } from "@/lib/sistema/session";
 import { PageHeader } from "@/components/ui";
 import { BACKUP_KEEP, listBackups } from "@/lib/sistema/backup";
+import { BACKUP_LIMIT, backupRoom, mb } from "@/lib/sistema/backup-room";
 import { fecha } from "@/lib/comun/format";
 import { BackupNow } from "@/components/backup-now";
 import { backupNow } from "./actions";
 
-const size = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const size = (b: number) => (b > 1024 * 1024 ? mb(b) : `${Math.max(1, Math.round(b / 1024))} KB`);
 
 export const metadata = { title: "Copia de seguridad" };
+// 5.11.1 · «Hacer copia ahora» también comprime los audios que falten. 180 y no otro número: Vercel junta las pantallas con
+// la misma duración en una función y el plan gratis admite 12 por despliegue; un valor nuevo no deja desplegar
+export const maxDuration = 180;
 
 export default async function BackupPage() {
   const s = await getSession();
   if (s.profile.role !== "superadmin") redirect("/?error=permiso");
   const saved = await listBackups().catch(() => []);
   const blob = !!process.env.BLOB_READ_WRITE_TOKEN;
+  const room = backupRoom(saved);
   return (
     <>
       <PageHeader title="Copia de seguridad" subtitle="Descarga todos los datos de la app para guardarlos a buen recaudo." />
@@ -51,6 +56,19 @@ export default async function BackupPage() {
           Cada lunes de madrugada la app hace sola una copia completa: todos los datos y también las fotos, escudos, justificantes y
           documentos. Se guardan las {BACKUP_KEEP} últimas {blob ? <>en <b>Vercel Blob</b>, fuera de Supabase</> : <>en un cajón privado de Supabase</>}. Si una falla, te llega un aviso.
         </p>
+        {room && (
+          <div className="space-y-1.5" data-testid="copia-sitio">
+            <p className="text-sm font-semibold">La última ocupa {mb(saved[0].size)} de los {BACKUP_LIMIT / 1024 / 1024} MB que caben</p>
+            <div role="meter" aria-label="Sitio que ocupa la copia" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(room.pct * 100)} className="h-2 overflow-hidden rounded-full bg-gris">
+              <span className={`block h-full rounded-full ${room.warn ? "rojo-fijo bg-rojo" : "bg-green-600"}`} style={{ width: `${Math.min(100, Math.max(2, room.pct * 100))}%` }} />
+            </div>
+            <p className={`text-xs ${room.warn ? "font-semibold text-rojo" : "text-negro/60"}`}>
+              {room.warn
+                ? `Se está quedando sin sitio${room.weeks !== null ? `: a este ritmo se llena en ${room.weeks < 2 ? "una o dos semanas" : `unas ${room.weeks} semanas`}` : ""}. Conviene aligerarla.`
+                : "Hay sitio de sobra. Si se acerca al tope, te llega un aviso con semanas de margen."}
+            </p>
+          </div>
+        )}
         {saved.length ? (
           <ul className="divide-y divide-black/5">
             {saved.map((b) => (

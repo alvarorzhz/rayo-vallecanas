@@ -17,6 +17,8 @@ Lo que **no** viaja en ninguna copia, a propósito:
 - Lo que está bajo llave en una cápsula del tiempo aún cerrada.
 - `gala_votes` y `gala_scripts` (5.4.0): los votos y frases de los Rayos de Oro son secretos también para quien abre la copia. Si hubiera que restaurar en plena votación, se vuelve a votar.
 
+**Tamaño (5.11.1):** en el cajón de Supabase un archivo no puede pasar de 50 MB. *Gestión → Copia* enseña cuánto ocupa la última y los superadministradores reciben un aviso si pasa de 30 MB o si, al ritmo que crece, se llenaría en menos de 6 semanas (`src/lib/sistema/backup-room.ts`). Las voces de Don Rayo van en MP3; las copias anteriores al cambio las llevan en WAV y se restauran igual.
+
 El plan gratis de Supabase **no hace copias propias** (las diarias son del plan Pro en adelante), así que estas son las únicas. Si un día se pasa a Pro, sus copias diarias de *Database → Backups* son la primera opción ante un desastre (no incluyen los archivos de Storage).
 
 **Consejo:** cada mes, el superadministrador descarga la última copia automática (*Gestión → Copia → Copias automáticas*) y la guarda fuera (Drive, disco). Si se pierde el proyecto de Supabase entero y la copia estaba en su cajón `backups`, se pierde con él.

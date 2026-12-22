@@ -1,11 +1,11 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
-import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript, wavFile } from "@/lib/noticias/president";
+import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript } from "@/lib/noticias/president";
+import { saveVoice } from "@/lib/noticias/voice-store";
 import { fetchPlayerFacts } from "@/lib/noticias/news-queries";
 import { logDbError } from "@/lib/comun/db-result";
 
-const BUCKET = "news-press";
 /** Si otro lo está creando, se espera este rato antes de volver a intentarlo. */
 const BUSY_MS = 30 * 60_000;
 /** Si falló (sin voz o sin texto), no se reintenta hasta pasado este rato: las voces gratis son pocas al día. */
@@ -52,10 +52,8 @@ export async function ensureBirthdayGreeting(playerId: string, year: number): Pr
   const samples = new Int16Array(v.pcm.buffer, v.pcm.byteOffset, Math.floor(v.pcm.byteLength / 2));
   const cues = pressCues(samples, rate, text);
   if (cues.duration < 2) return "error";
-  const path = `cumple/${playerId}/${year}-${Date.now()}.wav`;
-  const { error: up } = await admin.storage.from(BUCKET).upload(path, wavFile(v.pcm, rate), { contentType: "audio/wav", cacheControl: "31536000" });
-  if (up) return "error";
-  const url = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-  logDbError(await admin.from("birthday_greetings").update({ audio_url: url, cues }).eq("player_id", playerId).eq("year", year), "felicitación (voz)");
+  const saved = await saveVoice(`cumple/${playerId}/${year}-${Date.now()}`, v.pcm, rate);
+  if (!saved) return "error";
+  logDbError(await admin.from("birthday_greetings").update({ audio_url: saved.url, cues }).eq("player_id", playerId).eq("year", year), "felicitación (voz)");
   return "ok";
 }
