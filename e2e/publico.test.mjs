@@ -24,6 +24,13 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
+  test("5.19.0 · las imágenes para compartir piden sesión", async () => {
+    for (const path of ["/api/cromo", "/api/liga/15868/imagen", "/api/noticias/x/imagen", "/api/loteria/x/cartel"]) {
+      const r = await fetch(BASE + path, { redirect: "manual" });
+      assert.equal(new URL(r.headers.get("location") ?? "/", BASE).pathname, "/login", path);
+    }
+  });
+
   // 5.17.0 · La portada es la web del club, salvo para quien ya usa la app
   test("la portada lleva a la web a quien no ha entrado nunca y al login a quien usa la app", async () => {
     const to = async (cookie) => {

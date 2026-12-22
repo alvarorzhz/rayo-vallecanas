@@ -79,6 +79,20 @@ describe("jugador", () => {
     }
   });
 
+  test("5.19.0 · descarga su cromo desde su ficha, y en la de un compañero no sale el botón", async () => {
+    await s.page.goto(BASE + "/plantilla", { waitUntil: "networkidle" });
+    const { data } = await serviceDb().from("players").select("id, nickname, user_id");
+    const me = data.find((p) => p.nickname === "Dani"), other = data.find((p) => p.nickname === "Javi");
+    await s.page.goto(`${BASE}/plantilla/${me.id}`, { waitUntil: "networkidle" });
+    await s.page.getByRole("button", { name: "Descargar mi cromo" }).click();
+    const img = s.page.getByRole("dialog", { name: "Tu cromo" }).locator("img");
+    await img.waitFor({ state: "visible", timeout: 20_000 });
+    await eventually(async () => (await img.evaluate((el) => el.naturalWidth)) === 1080, "el cromo no se dibuja");
+    await s.page.goto(`${BASE}/plantilla/${other.id}`, { waitUntil: "networkidle" });
+    assert.equal(await s.page.getByRole("button", { name: "Descargar mi cromo" }).count(), 0);
+    noJsErrors(s);
+  });
+
   test("contesta «Voy» a la convocatoria desde Inicio y queda apuntado", async () => {
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
     const voy = s.page.getByRole("button", { name: /^\W*Voy$/i }).first();

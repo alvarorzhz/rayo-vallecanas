@@ -101,6 +101,10 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                 <ShoppingCart size={16} /> Nueva venta
               </Link>
             )}
+            {/* 5.19.0 · Cartel con el premio, el precio y el día del sorteo, para Instagram o WhatsApp */}
+            {raffle && c.status === "active" && !c.archived_at && (
+              <ShareImageButton url={`/api/loteria/${id}/cartel`} name={`rifa-${c.public_slug ?? c.ref_prefix.toLowerCase()}`} title="Cartel de la rifa" label="Cartel" className="btn-ghost" />
+            )}
             {/* 4.48.0 · Activar es lo único que se puede hacer con un borrador: va arriba, en lugar de Nueva venta */}
             {c.status === "draft" && !c.archived_at && s.can("lottery_admin", "update") && (
               <form action={setCampaignStatus.bind(null, id, "active")}>

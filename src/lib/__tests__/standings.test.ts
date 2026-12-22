@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gapLabel, matchRanks, perGame, rivalRow, stakes, teamGames } from "../liga/standings.ts";
+import { gapLabel, matchRanks, perGame, rivalOfRow, rivalRow, situation, stakes, teamGames, zones } from "../liga/standings.ts";
 import { parseCalendar, parseTable } from "../liga/league-parse.ts";
 import { readFileSync } from "node:fs";
 import type { StandingRow } from "../liga/league-parse.ts";
@@ -80,4 +80,20 @@ test("qué nos jugamos: una frase según la tabla", () => {
   assert.equal(stakes(T([30, 28, 26, 13, 12, 10, 9, 8]), "5", rows[3], "D"), "Si ganamos, adelantamos a D");
   // 5º (12) contra el último: subimos de puesto
   assert.equal(stakes(T([30, 28, 26, 13, 12, 10, 9, 8]), "5", rows[7], "H"), "Si ganamos, podemos subir al 4º");
+});
+
+test("5.19.0 · situación en la tabla: la frase de la zona y si estamos en descenso (la imagen para compartir la calla)", () => {
+  const up = { label: "Ascenso", color: "green" }, down = { label: "Descenso", color: "red" };
+  const t = [row(1, "10", "A", 16), row(2, "20", "B", 13), row(3, "30", "C", 9), row(4, "40", "D", 7)].map((r, i) => ({ ...r, zone: i < 1 ? up : i > 2 ? down : null }));
+  assert.deepEqual(zones(t).map((z) => [z.label, z.from, z.to]), [["Ascenso", 1, 1], ["Descenso", 4, 4]]);
+  assert.deepEqual([situation(t, "10")?.note, situation(t, "10")?.down], ["¡Líderes de la liga!", false]);
+  assert.deepEqual([situation(t, "20")?.note, situation(t, "20")?.down], ["A 3 puntos del 1º (Ascenso)", false]);
+  assert.deepEqual([situation(t, "40")?.note, situation(t, "40")?.down], ["En zona de descenso · a 2 puntos de salir", true]);
+  assert.equal(situation(t, "99"), null);
+});
+
+test("5.19.0 · el rival de una fila lleva el nombre de Rivales y, si no está, el de la web", () => {
+  const r = { name: "Los Charros", short_name: "CHA", color: null, crest_url: null, ext_id: "futormes:10" };
+  assert.equal(rivalOfRow([r], { teamId: "10", name: "CHARROS FC" }).name, "Los Charros");
+  assert.equal(rivalOfRow([r], { teamId: "11", name: "BZ FC" }).name, "BZ FC");
 });
