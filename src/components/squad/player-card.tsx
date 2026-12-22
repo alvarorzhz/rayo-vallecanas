@@ -1,6 +1,7 @@
 import { Cross, Flame, Plane } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { LegendCard } from "@/components/squad/legend-card";
+import { Bolt } from "@/components/squad/secret-card";
 import { LINE_TONE, POSITION_LABEL, STAT_LABEL, cardStats, lineOf, shirtName, type RosterEntry } from "@/lib/plantilla/squad";
 
 /** Brazalete de capitán (C) o de segundo capitán (2C). */
@@ -66,14 +67,39 @@ export function RibbonMedal({ step, lg = false, className = "" }: { step: number
   );
 }
 
-export function FutCard({ entry, size = "sm", form = false, suspended, ribbon }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number; ribbon?: number | null }) {
+/** 5.13.0 · Bota de oro: bota dorada sobre medalla negra, para que se lea encima del cromo dorado. */
+export function BootMedal({ lg = false, className = "" }: { lg?: boolean; className?: string }) {
+  const w = lg ? 40 : 28;
+  return (
+    <span role="img" title="Bota de oro: máximo goleador de la temporada" aria-label="Bota de oro"
+      className={`siempre-claro relative inline-block shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)] ${className}`} style={{ width: w, height: w }}>
+      <svg viewBox="0 0 44 44" width={w} height={w} aria-hidden>
+        <circle cx="22" cy="22" r="21" fill="#080808" />
+        <circle cx="22" cy="22" r="19.5" fill="none" stroke="#e3c255" strokeWidth="2" />
+        {/* Bota de fútbol baja, con la puntera a la derecha y algo levantada */}
+        <g transform="rotate(-14 22 22)">
+          <path d="M7.5 16.5 Q9.5 14.6 11.8 16.4 Q14.5 18.4 17.4 15.4 L19.4 14 Q23.5 19.6 29.5 21 Q36.8 22.4 37 27.6 Q37 28.6 36 28.6 L9 28.6 Q7.6 28.6 7.5 27 Q6.4 21.5 7.5 16.5 Z" fill="#f0d061" />
+          <path d="M7.4 25.8 H36.7 Q37.2 28.6 36 28.6 H9 Q7.5 28.6 7.4 25.8 Z" fill="#b8901f" />
+          <path d="M18.6 19.2 L21.4 16.8 M21.4 21.4 L24 18.9 M24.6 23 L27 20.4" stroke="#080808" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M9.6 29.2 h3.2 l-.5 3 h-2.2 Z M14.6 29.2 h3.2 l-.5 3 h-2.2 Z M25.4 29.2 h3.2 l-.5 3 h-2.2 Z M30.6 29.2 h3.2 l-.5 3 h-2.2 Z" fill="#fbeaa6" />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, boot = false, black = false }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean; black?: boolean }) {
   const { player: p } = entry;
   const line = lineOf(entry.position);
   const lg = size === "lg";
-  const silver = entry.status !== "active";
-  const hot = form && !silver;
+  // 5.14.0 · El Rayo Negro manda sobre la plata y sobre «En forma» (sus señales, lesión o MVP, se siguen viendo)
+  const silver = entry.status !== "active" && !black;
+  const inForm = form && entry.status === "active";
+  const hot = black || inForm; // cara oscura con letras doradas
   const stats = cardStats(line);
-  const face = silver
+  const face = black
+    ? "bg-[radial-gradient(circle_at_58%_30%,#3a2f10_0%,#121008_48%,#050505_100%)]"
+    : silver
     ? "bg-[linear-gradient(160deg,#f4f4f4_0%,#c9ccd1_42%,#9aa0a8_100%)]"
     : hot
       ? "bg-[linear-gradient(160deg,#5a0a10_0%,#1a0405_45%,#080808_70%,#3b0609_100%)]"
@@ -88,7 +114,10 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon }:
       <div className={`absolute inset-[3px] ${face} ${silver ? "" : "cromo-shine"}`} style={{ clipPath: SHAPE }}>
         {/* Brillo y franja del Rayo */}
         <span aria-hidden className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.55)_0_18%,transparent_18%_100%)] opacity-40" />
-        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0_70%,rgba(210,13,23,0.9)_70%_78%,rgba(8,8,8,0.85)_78%_80%,transparent_80%)] [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_58%)]" />
+        {black && <Bolt className="rayo-negro absolute -top-[3%] left-[25%] h-[58%] text-dorado" />}
+        <span aria-hidden className={`absolute inset-0 ${black
+          ? "bg-[linear-gradient(115deg,transparent_0_70%,rgba(213,175,50,0.9)_70%_78%,rgba(255,246,208,0.9)_78%_79%,transparent_79%)]"
+          : "bg-[linear-gradient(115deg,transparent_0_70%,rgba(210,13,23,0.9)_70%_78%,rgba(8,8,8,0.85)_78%_80%,transparent_80%)]"} [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_58%)]`} />
         <span aria-hidden className="absolute inset-x-[8%] top-[4%] h-[54%] rounded-[40%] bg-[radial-gradient(circle,rgba(255,255,255,0.45),transparent_65%)]" />
 
         {/* Dorsal y posición (en pequeño) */}
@@ -97,14 +126,15 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon }:
           <span className={`sport font-black ${lg ? "mt-0.5 text-sm" : "mt-0.5 text-[11px] sm:text-xs"}`}>{entry.position}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/escudo.png" alt="" className={`${lg ? "mt-1.5 w-7" : "mt-1 w-[18px] sm:w-5"} drop-shadow`} />
-          {ribbon ? <RibbonMedal step={ribbon} lg={lg} className={lg ? "mt-2" : "mt-1"} /> : null}
+          {/* Una sola distinción, la más importante: la Bota de oro va por delante de la cinta (las dos salen en la ficha) */}
+          {boot ? <BootMedal lg={lg} className={lg ? "mt-2" : "mt-1"} /> : ribbon ? <RibbonMedal step={ribbon} lg={lg} className={lg ? "mt-2" : "mt-1"} /> : null}
         </div>
         <div className={`absolute z-10 flex flex-col items-end gap-1 ${lg ? "right-[9%] top-[9%]" : "right-[8%] top-[9%]"}`}>
           {/* 4.34.0 · Día de los Inocentes: media 12 (solo se ve con html.rv-inocentes) */}
           <span aria-hidden className={`inocente-media sport flex-col items-center rounded-md bg-negro font-black leading-none text-dorado shadow ring-1 ring-dorado/60 ${lg ? "px-2 py-1 text-2xl" : "px-1 py-0.5 text-base"}`}>
             12<span className={lg ? "text-[11px]" : "text-[7px]"}>MED</span>
           </span>
-          {hot && (
+          {inForm && (
             <span title="En forma: MVP de la última jornada"
               className={`sport anim-trophy flex items-center gap-0.5 rounded-md bg-dorado font-black uppercase text-negro shadow ring-1 ring-black/30 ${lg ? "px-1.5 py-0.5 text-xs" : "px-1 text-[10px] leading-4 sm:text-[11px]"}`}>
               <Flame size={lg ? 13 : 10} strokeWidth={3} /> En forma
@@ -156,7 +186,7 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon }:
 }
 
 /** Cromo enlazado a la ficha del jugador (con su cara Leyenda escondida). */
-export function PlayerCard({ entry, href, index = 0, form = false, suspended, ribbon }: { entry: RosterEntry; href: string; index?: number; form?: boolean; suspended?: number; ribbon?: number | null }) {
+export function PlayerCard({ entry, href, index = 0, form = false, suspended, ribbon, boot = false, black = false }: { entry: RosterEntry; href: string; index?: number; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean; black?: boolean }) {
   const line = lineOf(entry.position);
   const legend = {
     name: shirtName(entry.player),
@@ -169,7 +199,7 @@ export function PlayerCard({ entry, href, index = 0, form = false, suspended, ri
   return (
     <LegendCard href={href} legend={legend} style={{ animationDelay: `${Math.min(index, 16) * 55}ms`, ["--shine-delay" as string]: `${(index % 7) * 0.8}s` }}
       className="anim-deal group block drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] transition duration-200 hover:-translate-y-1 hover:drop-shadow-[0_16px_20px_rgba(210,13,23,0.35)] active:scale-[0.98]">
-      <FutCard entry={entry} form={form} suspended={suspended} ribbon={ribbon} />
+      <FutCard entry={entry} form={form} suspended={suspended} ribbon={ribbon} boot={boot} black={black} />
     </LegendCard>
   );
 }

@@ -11,6 +11,28 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.14.0",
+    date: "2026-12-22",
+    title: "El cromo secreto",
+    changes: [
+      "En las fichas ha aparecido un cromo tapado, con «???». Nadie lo ha conseguido todavía y nadie va a contar cómo se gana.",
+      "Quien lo consiga se lo queda para siempre, y se le va a notar en Plantilla.",
+      { staff: "Sin SQL. Sale solo; no hay que darlo a mano. Cómo se gana es secreto también para los gestores: si alguien pregunta, no lo sabéis." },
+    ],
+  },
+  {
+    version: "5.13.0",
+    date: "2026-12-22",
+    title: "La Bota de oro",
+    changes: [
+      "El máximo goleador de la temporada luce la Bota de oro en su cromo y en su ficha.",
+      "Se puede quitar: si marcas más goles que quien la lleva, pasa a tu cromo. Con igualarle no basta.",
+      "En el cromo se ve una sola distinción. Si el goleador también está en el Club de los 10, 50 o 100, en su ficha salen las dos.",
+      { staff: "Cuentan los goles oficiales de toda la temporada (Apertura y Clausura), sin amistosos, con la misma cifra que enseña el cromo. Hace falta llevar al menos 2. Solo se comparte si dos llegan arriba en el mismo partido, hasta que uno se adelante. Si quien la lleva deja la plantilla, pasa al siguiente." },
+      { staff: "Sin SQL. Cálculo en src/lib/plantilla/golden-boot.ts (con pruebas). fetchRibbons pasa a ser fetchHonours en squad-queries.ts: cinta y bota de una vez. Medalla: BootMedal en player-card.tsx." },
+    ],
+  },
+  {
     version: "5.12.0",
     date: "2026-12-22",
     title: "Don Rayo hace balance",
