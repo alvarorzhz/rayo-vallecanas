@@ -25,6 +25,7 @@ export const USAGE_AREAS: UsageArea[] = [
   { key: "objetivos", label: "Objetivos de temporada", group: "Partidos" },
   { key: "capsula", label: "Cápsula del tiempo", group: "Partidos" },
   { key: "resumen", label: "Resumen de temporada", group: "Partidos" },
+  { key: "balance", label: "Don Rayo hace balance", group: "Partidos" },
   { key: "wrapped", label: "Rayo Wrapped", group: "Partidos" },
   { key: "plantilla", label: "Cromos de la plantilla", group: "Plantilla" },
   { key: "jugador", label: "Ficha de un jugador", group: "Plantilla" },
@@ -64,7 +65,7 @@ export const USAGE_AREAS: UsageArea[] = [
 export const AREA_BY_KEY = new Map(USAGE_AREAS.map((a) => [a.key, a]));
 
 const SUB: Record<string, Record<string, string>> = {
-  partidos: { estadisticas: "estadisticas", porra: "porra", liga: "liga", rivales: "rivales", resumen: "resumen", nuevo: "partido_editar", objetivos: "objetivos", capsula: "capsula" },
+  partidos: { estadisticas: "estadisticas", porra: "porra", liga: "liga", rivales: "rivales", resumen: "resumen", nuevo: "partido_editar", objetivos: "objetivos", capsula: "capsula", balance: "balance" },
   votaciones: { "rayos-de-oro": "rayos_oro" },
   plantilla: { cuotas: "cuotas", documentos: "documentos", historia: "historia", "nueva-temporada": "temporada", nuevo: "jugador_editar" },
   "la-voz": { nueva: "redaccion", entrevista: "entrevista" },

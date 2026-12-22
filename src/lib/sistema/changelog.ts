@@ -23,6 +23,19 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.12.0",
+    date: "2026-12-22",
+    title: "Don Rayo hace balance",
+    changes: [
+      "Don Rayo repasa el Apertura con su voz y le pone nota al equipo. Lo tienes en Inicio durante el parón.",
+      "Debajo, el boletín: resultados, ataque, defensa, compromiso y juego limpio, con lo que apunta el presidente al margen. También quién marca más, quién da más pases de gol y la mejor tarde.",
+      "La nota es provisional mientras quede liga. Cuando se juegue el último partido, Don Rayo pondrá la definitiva.",
+      { staff: "Las notas no las pone la IA: salen de los partidos. En ataque y defensa, un 5 es la media de los equipos del grupo; en resultados, llevarse el 45 % de los puntos. Al final Don Rayo sube la media «por decreto»." },
+      { staff: "Se graba sola una vez para todos. Si a un superadministrador no le gusta lo que dice, en la propia pantalla tiene «Otra versión» (cambia el discurso, no las notas)." },
+      { staff: "Sin SQL. src/lib/temporada/balance.ts (cuentas, con pruebas) y balance-server.ts; el texto y los tiempos van con la voz en news-press/balance/. Sale con 5 partidos jugados o más, desde dos días después del último: si la liga ha acabado (21 días) o si faltan 1 o 2 partidos y hay 14 días o más sin jugar. Si se corrige un resultado, vuelve a hablar." },
+    ],
+  },
+  {
     version: "5.11.2",
     date: "2026-12-22",
     title: "Un fallo ya no se queda pegado",
