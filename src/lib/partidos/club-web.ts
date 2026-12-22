@@ -9,6 +9,23 @@ export type ClubMatch = Pick<MatchRow, "match_date" | "kickoff" | "is_home" | "c
 /** last: solo durante un día desde que acaba el partido (lo decide la base de datos). */
 export type ClubWeb = { next: ClubMatch | null; last: ClubMatch | null };
 
+/** 5.18.0 · club_season_public(): la temporada entera y la liga de la que se lee la clasificación. */
+export type ClubSeason = {
+  season: string | null;
+  matches: ClubMatch[];
+  league: { competition: string; team: string } | null;
+  rivals: (ClubMatch["rival"] & { ext_id: string })[];
+};
+
+/** Lo que viene, del más cercano al más lejano (con lo aplazado al final), y lo jugado, del último al primero. */
+export function splitSeason(matches: ClubMatch[]) {
+  const open = matches.filter((m) => m.status !== "played");
+  return {
+    coming: [...open.filter((m) => m.status !== "postponed"), ...open.filter((m) => m.status === "postponed")],
+    played: matches.filter((m) => m.status === "played").reverse(),
+  };
+}
+
 export type NextMoment = "week" | "eve" | "day" | "live" | "over";
 export const NEXT_TITLE: Record<NextMoment, string> = {
   week: "Próximo partido",
@@ -45,5 +62,17 @@ export function matchLd(m: ClubMatch) {
     homeTeam: home,
     awayTeam: away,
     ...(m.venue ? { location: { "@type": "Place", name: m.venue, address: m.venue } } : {}),
+  };
+}
+
+/** 5.18.0 · Dónde está la página dentro de la web, para la ruta que Google pone encima del resultado. */
+export function breadcrumbLd(name: string, path: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Rayo Vallecañas", item: `${SITE_URL}/club` },
+      { "@type": "ListItem", position: 2, name, item: SITE_URL + path },
+    ],
   };
 }

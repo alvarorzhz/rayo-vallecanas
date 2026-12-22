@@ -29,6 +29,7 @@ Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas ig
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261222000500_club_season_public.sql` | 5.18.0 | Calendario, resultados y clasificación en la web del club: `club_season_public()`, abierta a `anon`, devuelve los partidos de la última temporada (rival, día, hora, campo y marcador), la liga que hay que leer y los escudos de los rivales; ningún dato de jugadores | Función nueva | **Pendiente** |
 | `20261222000490_club_public.sql` | 5.15.0 | Web pública del club: `club_public()`, abierta a `anon`, devuelve el próximo partido y el último resultado solo durante las 24 horas siguientes a acabar (rival, día, hora, campo y marcador; ningún dato de jugadores ni de la convocatoria) | Función nueva | 2026-12-22 |
 | `20261222000460_press_mp3.sql` | 5.11.1 | La voz de Don Rayo en MP3: el cajón `news-press` admite `audio/mpeg` además de WAV, y cambiar solo `press_audio_url` ya no mueve `news_articles.updated_at` (`news_articles_touch` con condición), para que convertir los audios no haga parecer viejo un borrador guardado en el móvil | Solo cajón y disparador | 2026-12-22 |
 | `20261221000450_live_break.sql` | 5.5.0 | El descanso en el acta en vivo: columna `matches.live_break_at` (para el minutero, Inicio pone «Descanso» y sale el aviso con el marcador) | Columna nueva | 2026-12-21 |
