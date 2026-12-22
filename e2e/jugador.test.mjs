@@ -26,6 +26,26 @@ describe("jugador", () => {
 
   for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, () => visit(s, path));
 
+  test("5.11.2 · el móvil no guarda como pantalla una redirección, un «no existe» ni un fallo", async () => {
+    const saved = () => s.page.evaluate(async () => (await (await caches.open("rv-v2-pages")).keys()).map((r) => new URL(r.url).pathname));
+    await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await s.page.evaluate(() => navigator.serviceWorker.ready);
+    await eventually(() => s.page.evaluate(() => !!navigator.serviceWorker.controller), "el service worker no toma el mando");
+    const missing = "/plantilla/00000000-0000-4000-8000-000000000999";
+    for (const path of ["/finanzas", missing, "/partidos"]) await s.page.goto(BASE + path, { waitUntil: "networkidle" });
+    await eventually(async () => (await saved()).includes("/partidos"), "una pantalla buena no se guarda");
+    assert.deepEqual((await saved()).filter((p) => p === "/finanzas" || p === missing), []);
+    // Una copia mala de antes (o de un fallo que ya se arregló): se tira y se pide la pantalla de verdad
+    await s.page.evaluate(async () => {
+      const html = `<html><head></head><body>COPIA MALA<script>self.__next_f.push([1,"7:E{\\"digest\\":\\"123\\"}"])</script></body></html>`;
+      await (await caches.open("rv-v2-pages")).put("/partidos", new Response(html, { headers: { "content-type": "text/html", date: new Date().toUTCString() } }));
+    });
+    await s.page.goto(BASE + "/partidos", { waitUntil: "networkidle" });
+    assert.ok(!(await s.page.innerText("body")).includes("COPIA MALA"), "enseña la copia mala");
+    await s.page.locator('nav[aria-label="Menú principal"]:visible').waitFor();
+    noJsErrors(s);
+  });
+
   test("Navidad: cambia la frase de su felicitación y prepara la imagen", async () => {
     await s.page.goto(BASE + "/?fiesta=navidad", { waitUntil: "networkidle" });
     const card = s.page.locator("#felicitacion");

@@ -89,6 +89,14 @@ const STALE_MAX = 3 * 864e5;
 const NO_STALE = /^\/(login|auth|offline|privacidad|rifa|noticias|reparar|mantenimiento)(\/|$)/;
 const STALE_OK = (url) => !NO_STALE.test(url.pathname);
 const STALE_MARK = "<script>window.__rvStale=1</script>";
+// 5.11.2 · Next contesta 200 también cuando la pantalla ha fallado, no existe o te manda a otro sitio (sin permiso, la gala
+// antes de su hora…): va escrito dentro. Eso no se guarda nunca; si no, el móvil seguiría enseñando el fallo o echándote
+// durante días aunque ya estuviera arreglado.
+const NOT_A_PAGE = /E\{\\*"digest\\*":|id="__next-page-redirect"/;
+/** Guarda la copia de una pantalla, solo si es buena. Si no lo es, quita también la que hubiera. */
+function keepPage(c, key, res) {
+  return res.clone().text().then((html) => (NOT_A_PAGE.test(html) ? c.delete(key) : c.put(key, res)));
+}
 // Resultado de la pantalla de verdad, por dirección, para cuando la página pregunte (se borra al contestar)
 const pending = new Map();
 
@@ -97,16 +105,19 @@ function quickOpen(req, event) {
     c.match(req).then((hit) => {
       const age = hit ? Date.now() - new Date(hit.headers.get("date") || 0).getTime() : Infinity;
       if (!hit || !(age >= 0 && age < STALE_MAX)) return navigate(req);
-      const key = keyOf(req.url);
-      const result = refreshPage(req, hit, c);
-      pending.set(key, { at: Date.now(), result });
-      event.waitUntil(result.catch(() => {}));
-      return hit.text().then((html) => {
+      const page = hit.text().then((html) => {
+        // Una copia mala guardada por una versión anterior: fuera, y a la red
+        if (NOT_A_PAGE.test(html)) return c.delete(req).then(() => navigate(req));
+        const result = refreshPage(req, hit, c);
+        pending.set(keyOf(req.url), { at: Date.now(), result });
+        event.waitUntil(result.catch(() => {}));
         const headers = new Headers(hit.headers);
         headers.delete("content-length");
         const marked = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (h) => h + STALE_MARK) : STALE_MARK + html;
         return new Response(marked, { status: hit.status, statusText: hit.statusText, headers });
       });
+      event.waitUntil(page.catch(() => {}));
+      return page;
     }),
   );
 }
@@ -131,7 +142,7 @@ function refreshPage(req, hit, c) {
     if (!res.ok || res.type !== "basic") return { type: "same" };
     const build = (hit.headers.get("x-rv-build") || "") !== (res.headers.get("x-rv-build") || "-");
     // Servidor sin la comprobación rápida (versión anterior): ha mandado la pantalla entera, se guarda como antes
-    if (res.status !== 204) return c.put(req, res).then(() => ({ type: build ? "build" : "same" }));
+    if (res.status !== 204) return keepPage(c, req, res).then(() => ({ type: build ? "build" : "same" }));
     // Sin marca no se puede comparar: mejor ponerse al día que recargar en bucle
     if (!res.headers.get("x-rv-build")) return { type: "same" };
     // Versión nueva: fuera la copia vieja, así la recarga va a la red (y guarda la nueva) en vez de enseñarla otra vez
@@ -144,7 +155,7 @@ function refreshPage(req, hit, c) {
 function savePage(href) {
   return fetch(href, { credentials: "same-origin", redirect: "follow", cache: "no-store" }).then((res) => {
     if (res.redirected || !res.ok || res.type !== "basic") return;
-    return caches.open(PAGES).then((c) => c.put(href, res));
+    return caches.open(PAGES).then((c) => keepPage(c, href, res));
   });
 }
 
@@ -184,7 +195,7 @@ function navigate(req) {
     }
     if (res.ok && res.type === "basic") {
       const copy = res.clone();
-      caches.open(PAGES).then((c) => c.put(req, copy));
+      caches.open(PAGES).then((c) => keepPage(c, req, copy)).catch(() => {});
     }
     return res;
   });

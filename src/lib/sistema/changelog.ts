@@ -11,6 +11,19 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.11.2",
+    date: "2026-12-22",
+    title: "Un fallo ya no se queda pegado",
+    quiet: true,
+    changes: [
+      "Si una pantalla fallaba una vez, el móvil podía seguir enseñándote el fallo al volver a abrirla, aunque ya estuviera arreglado. Ya no pasa.",
+      "«Volver a intentar» ahora sí vuelve a pedir la pantalla.",
+      "Si entras en la gala antes de su hora, luego se abre sin problema.",
+      { staff: "Lo mismo pasaba al dar un permiso o encender un apartado: a quien lo había intentado antes, el móvil le seguía echando hasta tres días." },
+      { staff: "Sin SQL. Next contesta 200 con el fallo, el «no existe» o la redirección escritos dentro, y public/sw.js lo guardaba como copia para abrir al momento (desde la 4.56.0). Ahora keepPage() no guarda esas respuestas y quickOpen tira las que ya estuvieran guardadas. Revisión de 5.8.0 a 5.11.1 con los tres perfiles, y con el reloj adelantado al 24, 25 y 31 de diciembre, Año Nuevo, 2 de enero y Reyes." },
+    ],
+  },
+  {
     version: "5.11.1",
     date: "2026-12-22",
     title: "La copia de seguridad, más ligera",
