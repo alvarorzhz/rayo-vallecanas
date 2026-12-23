@@ -48,7 +48,7 @@ export default async function ClubPage() {
   return (
     <ClubShell path="/club">
       <script dangerouslySetInnerHTML={{ __html: INSTALLED }} />
-      <JsonLd data={[SITE_LD, CLUB_LD, ...(next ? [matchLd(next)] : [])]} />
+      <JsonLd data={[SITE_LD, CLUB_LD, ...[next && matchLd(next)].filter((x) => !!x)]} />
 
       <main className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-5 py-8">
         {last ? (
