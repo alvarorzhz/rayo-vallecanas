@@ -19,7 +19,7 @@ export default async function ClubMatchesPage() {
   const today = todayMadrid();
   return (
     <ClubShell path="/club/partidos">
-      <JsonLd data={[breadcrumbLd("Calendario y resultados", "/club/partidos"), ...coming.filter((m) => m.status === "scheduled" && m.match_date >= today).map(matchLd)]} />
+      <JsonLd data={[breadcrumbLd("Calendario y resultados", "/club/partidos"), ...coming.filter((m) => m.status === "scheduled" && m.match_date >= today).map(matchLd).filter((x) => !!x)]} />
       <main className="relative mx-auto w-full max-w-3xl px-4 pb-10 pt-8 sm:px-5">
         <h1 className="sport text-4xl font-black leading-[0.95] sm:text-6xl">Calendario y <span className="text-dorado">resultados</span></h1>
         {season && <p className="mt-2 text-white/80">Temporada {season}</p>}

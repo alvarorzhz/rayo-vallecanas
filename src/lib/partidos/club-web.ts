@@ -45,8 +45,13 @@ export function nextMoment(m: Pick<ClubMatch, "match_date" | "kickoff" | "status
   return phase === "eve" || phase === "day" ? phase : "week";
 }
 
-/** 5.17.0 · El próximo partido contado a Google (schema.org). Sin hora puesta va solo el día. */
+/**
+ * 5.17.0 · El próximo partido contado a Google (schema.org). Sin hora puesta va solo el día.
+ * 5.21.1 · Sin campo puesto no se cuenta (null): Google da por erróneo un partido sin lugar. Tampoco van la hora de acabar
+ * ni las entradas, que Google solo recomienda: no las sabemos y no se inventan.
+ */
 export function matchLd(m: ClubMatch) {
+  if (!m.venue) return null;
   const [home, away] = sides(m, m.rival).map((t) => ({ "@type": "SportsTeam", name: t.name, ...(t.us ? { "@id": `${SITE_URL}/club#club` } : {}) }));
   return {
     "@context": "https://schema.org",
@@ -61,7 +66,9 @@ export function matchLd(m: ClubMatch) {
     image: `${SITE_URL}/escudo.png`,
     homeTeam: home,
     awayTeam: away,
-    ...(m.venue ? { location: { "@type": "Place", name: m.venue, address: m.venue } } : {}),
+    performer: [home, away],
+    location: { "@type": "Place", name: m.venue, address: m.venue },
+    ...(m.competition === "league" ? { organizer: { "@type": "Organization", name: "Fut Tormes", url: "https://www.futormes.com" } } : {}),
   };
 }
 

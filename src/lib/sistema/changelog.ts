@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.21.1",
+    date: "2026-12-23",
+    title: "Los partidos, bien contados a Google",
+    quiet: true,
+    changes: [
+      "Arreglos por dentro en cómo la web del club cuenta los partidos a Google.",
+      { staff: "Sin SQL. Aviso de Search Console: un partido sin campo puesto ya no se manda a Google como evento (le faltaba el lugar); en cuanto se pone el campo, sale solo. Además van los dos equipos y quién organiza la liga. En la web se sigue viendo igual." },
+    ],
+  },
+  {
     version: "5.21.0",
     date: "2026-12-22",
     title: "Cambiar de pantalla, al momento",
