@@ -8,7 +8,7 @@ import { NEWS_NAME, tallyReactions } from "@/lib/noticias/news";
 import { Reactions } from "@/components/news/reactions";
 import { fetchArticle, fetchMatchSheet, fetchPlayerFacts, fetchPublished } from "@/lib/noticias/news-queries";
 import { ArticleView } from "@/components/news/article-view";
-import { ForgetLocalDraft } from "@/components/news/editor";
+import { ForgetLocalDraft } from "@/components/news/local-copies";
 import { ShareButton } from "@/components/news/share-button";
 import { ShareImageButton } from "@/components/matches/share-image";
 import { PublicPanel } from "@/components/news/public-panel";
@@ -83,7 +83,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
   return (
     <>
       {a.status === "published" && <MarkNewsRead id={a.id} />}
-      {canEdit && <ForgetLocalDraft a={{ id: a.id, kind: a.kind, title: a.title, body: a.body, player_id: a.player_id, updated_at: a.updated_at }} />}
+      {canEdit && <ForgetLocalDraft a={{ id: a.id, kind: a.kind, title: a.title, body: a.body, player_id: a.player_id, updated_at: a.updated_at, status: a.status }} />}
       <ArticleView a={a} sheet={sheet} player={player} others={more.filter((x) => x.id !== a.id).slice(0, 3)} home="/la-voz" hrefOf={(x) => `/la-voz/${x.id}`}
         notice={
           <>

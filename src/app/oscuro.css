@@ -52,6 +52,8 @@ html.oscuro :is(.text-\[\#6b5410\], .text-\[\#8a6d12\]) { color: #e2c25a; }
 html.oscuro .text-rojo { color: #ff4f55; }
 html.oscuro .text-rojo-oscuro { color: #ff6b70; }
 html.oscuro ::placeholder { color: rgb(var(--tinta) / 0.4); }
+/* El folio de La Voz es siempre de papel claro */
+html.oscuro .folio-campo::placeholder { color: rgba(20, 18, 16, 0.42); }
 
 /* ---------- Líneas ---------- */
 html.oscuro :is(.ring-black\/5, .ring-black\/10, .ring-black\/15, .ring-black\/20, .ring-negro\/15, .ring-black\/\[0\.06\], .ring-gris, .ring-\[\#141210\]\/15) { --tw-ring-color: var(--linea); }

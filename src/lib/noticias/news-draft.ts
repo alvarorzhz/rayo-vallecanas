@@ -63,3 +63,32 @@ export function describeCopy(s: Snap, playerName?: string | null): string {
 export function copyDate(at: number): string {
   return madridFormat({ weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(at));
 }
+
+// ------------------------------------------------------------------ 5.23.0 · Con el borrador guardándose solo en la app
+/** Titular provisional: la base de datos exige uno y el borrador se guarda aunque aún no lo tenga. */
+export const UNTITLED = "Sin titular";
+
+/** ¿Dicen lo mismo? El servidor guarda sin espacios al principio y al final, así que esos no cuentan. */
+export function sameSnap(a: Snap, b: Snap): boolean {
+  const norm = (s: Snap) => JSON.stringify([s.kind, s.matchId, s.playerId, s.sponsorId, s.kicker, s.title, s.summary, s.body, s.byline, s.notes, s.cover, s.caption, s.questions].map((x) => (Array.isArray(x) ? x.map((q) => q.trim()).filter(Boolean) : x.trim())));
+  return norm(a) === norm(b);
+}
+
+/**
+ * De una copia del móvil, lo que merece la pena ofrecer (null si nada).
+ * Las preguntas de una entrevista no viajan a la app hasta que se mandan: si la pieza guardada es más nueva que la
+ * copia (el borrador se guarda solo), el texto sobra, pero las preguntas que no estén en ella se conservan.
+ */
+export function copyToOffer(c: DraftCopy, current: Snap, savedAt: number | null, now = Date.now()): Snap | null {
+  if (isStale(c.at, now) || !hasContent(c.snap)) return null;
+  const snap = savedAt !== null && c.at <= savedAt
+    ? hasUnsentQuestions(c.snap, current) ? { ...current, questions: c.snap.questions } : null
+    : c.snap;
+  return snap && !sameSnap(snap, current) ? snap : null;
+}
+
+export function hasUnsentQuestions(c: Snap, current: Pick<Snap, "kind" | "playerId" | "questions">): boolean {
+  const qs = (x: string[]) => x.map((q) => q.trim()).filter(Boolean);
+  const mine = qs(c.questions);
+  return c.kind === "entrevista" && current.kind === "entrevista" && c.playerId === current.playerId && mine.length > 0 && JSON.stringify(mine) !== JSON.stringify(qs(current.questions));
+}

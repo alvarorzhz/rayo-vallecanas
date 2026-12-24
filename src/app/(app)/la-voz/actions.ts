@@ -17,6 +17,8 @@ import { shirtName } from "@/lib/plantilla/squad";
 import { REACTIONS, type Reaction } from "@/lib/noticias/news";
 import { logDbError } from "@/lib/comun/db-result";
 import { pingSearchEngines } from "@/lib/noticias/indexnow";
+import { UNTITLED, type Snap } from "@/lib/noticias/news-draft";
+import { ASSIST_MAX, MASK_RULE, buildAssistPrompt, maskNames, maskPhotos, readAssist, taskOf, type AssistInput, type AssistResult } from "@/lib/noticias/news-assist";
 
 export type NewsState = { error?: string; ok?: string } | undefined;
 
@@ -37,7 +39,7 @@ const pingNews = (slug: string | null | undefined) => {
 };
 
 /** La portada solo puede ser una foto subida a la carpeta de La Voz del Rayo. */
-function coverFrom(f: FormData): string | null {
+function coverFrom(f: { get: (k: string) => unknown }): string | null {
   const url = String(f.get("cover_url") ?? "").trim();
   if (!url) return null;
   const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/news-photos/`;
@@ -63,8 +65,10 @@ async function announce(id: string, by: string) {
 }
 
 /** Guarda la pieza. Con «publish», además la publica (y avisa al equipo la primera vez). */
-export async function saveArticle(id: string | null, _: NewsState, f: FormData): Promise<NewsState> {
+export async function saveArticle(bound: string | null, _: NewsState, f: FormData): Promise<NewsState> {
   const s = await getSession();
+  // 5.23.0 · Una pieza nueva se va guardando sola como borrador: al publicar, el editor dice cuál es
+  const id = bound ?? idOrNull(f.get("id"));
   if (!(s.can("news", "create") || (id && s.can("news", "update")))) return { error: "No tienes permiso para escribir en La Voz del Rayo" };
   const publish = f.get("intent") === "publish";
   const sendInterview = f.get("intent") === "interview";
@@ -88,8 +92,11 @@ export async function saveArticle(id: string | null, _: NewsState, f: FormData):
     const iv = await fetchInterview(supabase, id);
     if (iv && draft.kind !== "entrevista") return { error: "Esta pieza es una entrevista con preguntas ya mandadas: no se puede convertir en otra cosa. Para escribir otra pieza, empieza una nueva." };
     if (iv && draft.player_id !== iv.player_id) return { error: "Ya le mandaste las preguntas a otro jugador: no se puede cambiar el entrevistado. Para entrevistar a otro, empieza una pieza nueva." };
-    const { data: old } = await supabase.from("news_articles").select("status, published_at, match_id, press_audio_url, is_public, public_slug").eq("id", id).maybeSingle();
+    const { data: old } = await supabase.from("news_articles").select("status, published_at, match_id, press_audio_url, is_public, public_slug, updated_at").eq("id", id).maybeSingle();
     if (!old) return { error: "Esta pieza ya no existe" };
+    // 5.23.0 · Un borrador que alguien ha cambiado mientras tanto (u otro móvil) no se pisa sin avisar
+    const base = f.get("base");
+    if (base && old.status === "draft" && old.updated_at !== base) return { error: CHANGED };
     const status = publish ? "published" : old.status;
     // Otro partido u otro tipo de pieza: la rueda de prensa de Don Rayo ya no vale
     const pressGone = old.match_id !== draft.match_id || draft.kind !== "cronica";
@@ -113,7 +120,62 @@ export async function saveArticle(id: string | null, _: NewsState, f: FormData):
     redirect(`/la-voz/${aid}/editar?enviada=1`);
   }
   refresh(aid!);
-  redirect(publish ? `/la-voz/${aid}?publicada=1` : `/la-voz/${aid}/editar?guardada=1`);
+  redirect(publish ? `/la-voz/${aid}?publicada=1` : `/la-voz/${aid}/editar`);
+}
+
+const CHANGED = "Este borrador se ha cambiado desde otro sitio. Vuelve al texto y elige con cuál te quedas.";
+const idOrNull = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
+
+export type SavedDraft = { id?: string; updatedAt?: string; error?: string; conflict?: "changed" | "published" | "gone" };
+
+/**
+ * 5.23.0 · Guarda solo el borrador mientras se escribe. Nunca toca una pieza publicada ni pisa lo que se haya cambiado
+ * desde otro sitio (`base` es la última versión que conoce el editor). `done`: al salir, para poner al día la portada.
+ * Si la respuesta de un guardado se perdió por el camino, `fresh` (el id que propone el móvil) evita crear el borrador
+ * dos veces y `tried` (lo que se mandó) evita tomar por cambio ajeno lo que guardó esta misma pantalla.
+ */
+export async function autosaveDraft(i: { id: string | null; base: string | null; snap: Snap; featured: boolean; done?: boolean; force?: boolean; fresh?: string; tried?: { title: string; body: string } | null }): Promise<SavedDraft> {
+  const s = await getSession();
+  let id = idOrNull(i.id);
+  if (!(s.can("news", "create") || (id && s.can("news", "update")))) return { error: "No tienes permiso para escribir en La Voz del Rayo" };
+  const x = i.snap;
+  const fields: Record<string, unknown> = {
+    kind: x.kind, title: String(x.title ?? "").trim().length < 3 ? UNTITLED : x.title, kicker: x.kicker, summary: x.summary, body: x.body, byline: x.byline, ai_notes: x.notes,
+    match_id: x.matchId, player_id: x.playerId, sponsor_id: x.sponsorId, cover_url: x.cover, cover_caption: x.caption, featured: i.featured ? "on" : null,
+  };
+  const f = { get: (k: string) => fields[k] };
+  const { draft, error } = readDraft(f, false);
+  if (!draft) return { error };
+  const row = { ...draft, cover_url: coverFrom(f) };
+  const supabase = await createClient();
+  if (!id) {
+    const fresh = idOrNull(i.fresh);
+    const { data, error: e } = await supabase.from("news_articles").insert({ ...(fresh ? { id: fresh } : {}), ...row, status: "draft", created_by: s.user.id }).select("id, updated_at").single();
+    if (data) {
+      if (i.done) refresh();
+      return { id: data.id as string, updatedAt: data.updated_at as string };
+    }
+    // 23505: ya se creó en el intento anterior; se sigue con ese
+    if (e?.code !== "23505" || !fresh) { logDbError({ error: e }, "guardar solo el borrador nuevo"); return { error: "No se pudo guardar" }; }
+    id = fresh;
+  }
+  const { data: old, error: readError } = await supabase.from("news_articles").select("status, kind, title, body, player_id, match_id, press_audio_url, updated_at").eq("id", id).maybeSingle();
+  if (readError) return { error: "No se pudo guardar" };
+  if (!old) return { conflict: "gone" };
+  if (old.status !== "draft") return { conflict: "published" };
+  const mine = !!i.tried && old.body === String(i.tried.body).trim() && (old.title === String(i.tried.title).trim() || old.title === UNTITLED);
+  if (!i.force && !mine && old.updated_at !== i.base) return { conflict: "changed", updatedAt: old.updated_at };
+  if (old.kind === "entrevista" && (draft.kind !== "entrevista" || draft.player_id !== old.player_id) && (await fetchInterview(supabase, id)))
+    return { error: "Las preguntas ya están mandadas: no se puede cambiar el tipo ni el jugador" };
+  const pressGone = old.match_id !== draft.match_id || draft.kind !== "cronica";
+  // Otra vez las dos condiciones, ya dentro de la escritura: si alguien se adelanta en este instante, no se pisa nada
+  const { data, error: e } = await supabase.from("news_articles").update({ ...row, ...(pressGone ? NO_PRESS : {}) })
+    .eq("id", id).eq("status", "draft").eq("updated_at", old.updated_at).select("updated_at");
+  if (e) { logDbError({ error: e }, "guardar solo el borrador"); return { error: "No se pudo guardar" }; }
+  if (!data?.length) return { conflict: "changed", updatedAt: old.updated_at };
+  if (pressGone) await dropPressAudio(old.press_audio_url);
+  if (i.done) refresh(id);
+  return { id, updatedAt: data[0].updated_at as string };
 }
 
 /** Vuelve a borrador una pieza publicada (deja de verse en la portada). */
@@ -175,13 +237,43 @@ export async function promptFor(input: AiInput): Promise<{ prompt?: string; erro
   return promptOf(input);
 }
 
+/** 5.23.0 · Pregunta a la IA sin que salgan nombres y apellidos de la plantilla (van como NOMBRE1 y vuelven a su sitio). */
+async function askWithoutNames(prompt: string, opts?: Parameters<typeof askGemini>[1]) {
+  const { data, error } = await (await createClient()).from("players").select("first_name, last_name");
+  // Sin la lista no se sabe qué tapar: mejor no mandar nada
+  if (error) return { error: "No se pudo preparar el texto para la IA. Prueba otra vez." };
+  const m = maskNames(prompt, (data ?? []) as { first_name: string; last_name: string }[]);
+  const r = await askGemini(m.masked ? `${m.text}\n\n${MASK_RULE}` : m.text, opts);
+  return r.text ? { text: m.restore(r.text) } : { error: r.error };
+}
+
+/** 5.23.0 · La IA ayuda con lo ya escrito: corregir faltas, titulares, entradilla o acortar. Nunca guarda nada. */
+export async function assistArticle(input: AssistInput): Promise<AssistResult> {
+  const s = await getSession();
+  if (!s.can("news", "create") && !s.can("news", "update")) return { error: "No tienes permiso" };
+  const task = taskOf(input.task);
+  const kind = kindOf(input.kind);
+  if (!task || !kind) return { error: "No se ha entendido qué hacer" };
+  const text = (v: unknown, max: number) => String(v ?? "").slice(0, max);
+  const body = text(input.body, 30000);
+  if (body.trim().length < 40) return { error: "Escribe antes un poco de texto: la IA trabaja sobre lo que ya hay." };
+  if (body.length > ASSIST_MAX) return { error: "El texto es demasiado largo para la IA." };
+  const photos = maskPhotos(body);
+  const piece: AssistInput = { task, kind, kicker: text(input.kicker, 60), title: text(input.title, 140), summary: text(input.summary, 500), body: photos.text };
+  const r = await askWithoutNames(buildAssistPrompt(piece), { maxTokens: 8192 });
+  if (!r.text) return { error: r.error };
+  const out = readAssist(piece, r.text);
+  if (out.body !== undefined) out.body = photos.restore(out.body).slice(0, 30000);
+  return { ...out, ...(out.kicker !== undefined ? { kicker: out.kicker.slice(0, 60) } : {}), ...(out.title !== undefined ? { title: out.title.slice(0, 140) } : {}), ...(out.summary !== undefined ? { summary: out.summary.slice(0, 500) } : {}) };
+}
+
 export type AiDraft = { kicker?: string; title?: string; summary?: string; body?: string; error?: string };
 
 /** «Redactar borrador»: la IA gratuita (Gemini) escribe antetítulo, titular, entradilla y texto. Nunca guarda ni publica. */
 export async function draftWithAi(input: AiInput): Promise<AiDraft> {
   const p = await promptOf(input);
   if (!p.prompt) return { error: p.error };
-  const r = await askGemini(p.prompt);
+  const r = await askWithoutNames(p.prompt);
   if (!r.text) return { error: r.error };
   const d = parseAiReply(r.text);
   if (!d?.body) return { error: "La IA no ha devuelto un texto que se pueda usar. Prueba otra vez." };
@@ -195,7 +287,7 @@ export async function suggestQuestions(input: { playerId?: string | null; notes?
   const supabase = await createClient();
   const player = input.playerId ? await fetchPlayerFacts(supabase, input.playerId) : null;
   if (!player) return { error: "Elige primero al jugador" };
-  const r = await askGemini(buildQuestionsPrompt({ player, notes: input.notes?.slice(0, 3000) }), { temperature: 0.9, maxTokens: 2048 });
+  const r = await askWithoutNames(buildQuestionsPrompt({ player, notes: input.notes?.slice(0, 3000) }), { temperature: 0.9, maxTokens: 2048 });
   if (!r.text) return { error: r.error };
   const questions = parseQuestions(r.text);
   return questions.length ? { questions } : { error: "La IA no ha devuelto preguntas. Prueba otra vez." };
