@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.31.0",
+    date: "2026-12-24",
+    title: "Momentos que se viven una vez",
+    changes: [
+      "Tu primer gol con el Rayo, tu partido 50 o 100 y la mañana de cada partido al que vas tienen ahora su propia animación al entrar en Inicio.",
+      "A quien ficha por el Rayo le espera su camiseta y el equipo haciéndole el pasillo.",
+      "Y habrá otra cuando acabe la temporada, y otra en septiembre, cuando vuelva el Rayo.",
+      { staff: "Seis animaciones más, una vez por persona (la de la mañana de partido, una vez por partido y solo a quien ha dicho «Voy»: dura 5 segundos y se va sola). Si coinciden varias, sale una al día. Fin de temporada: al acabar la Clausura sin partidos pendientes, o al dar la temporada por terminada en Partidos → Liga. Vuelve el Rayo: con la plantilla nueva hecha y un partido puesto. Todas se pueden ver ya en Gestión → Control → Ensayo (superadministrador)." },
+      { staff: "Sin SQL. Reglas en lib/temporada/relevo.ts (con pruebas); datos en relevo-server.ts; escenas en components/relevo. Los hitos personales salen de una caché común de una hora (getPersonal en league-now.ts). Al fichaje ya no se le presenta a sí mismo con los sobres: tiene su bienvenida. Primer gol y partidos redondos salen desde el día siguiente al partido, con el acta ya cerrada, durante 21 días; los amistosos no cuentan." },
+    ],
+  },
+  {
     version: "5.30.0",
     date: "2026-12-24",
     title: "Del Apertura a la Clausura",

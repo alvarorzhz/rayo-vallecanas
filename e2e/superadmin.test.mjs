@@ -513,7 +513,7 @@ describe("superadministrador · mantenimiento y altas", () => {
     await s.ctx.close();
   });
 
-  test("ensayo del relevo de liga: el final del Apertura y el principio de la Clausura", { timeout: 60_000 }, async () => {
+  test("ensayo de las animaciones que se ven una vez", { timeout: 60_000 }, async () => {
     const db = serviceDb();
     // Liga propia mientras dura la prueba; al acabar vuelve la que hubiera (otras pruebas dejan una sin partidos)
     const { data: had } = await db.from("league_sync").select("competition, competition_name, team").eq("id", 1).maybeSingle();
@@ -529,15 +529,22 @@ describe("superadministrador · mantenimiento y altas", () => {
       const s = await signIn(PEOPLE.superadmin);
       await visit(s, "/admin/ensayo");
       const show = s.page.locator("#rv-relevo");
-      await s.page.getByRole("button", { name: "Se acabó el Apertura" }).click();
-      await show.waitFor();
-      assert.ok(await show.getByText("Más goles").isVisible(), "falta el máximo goleador");
-      await show.getByRole("button", { name: "Apagar los focos" }).click();
-      await show.waitFor({ state: "detached" });
-      await s.page.getByRole("button", { name: "Empieza la Clausura" }).click();
-      await show.getByText("Próximo partido").waitFor();
-      await show.getByRole("button", { name: "¡A por ella!" }).click();
-      await show.waitFor({ state: "detached" });
+      // Botón del ensayo, algo que tiene que salir y botón con el que se cierra
+      for (const [button, text, close] of [
+        ["Se acabó el Apertura", "Más goles", "Apagar los focos"],
+        ["Empieza la Clausura", "Próximo partido", "¡A por ella!"],
+        ["Se acabó la temporada", "Más goles", "Apagar los focos"],
+        ["Vuelve el Rayo", "Próximo partido", "¡Vamos!"],
+        ["Primer día de un fichaje", "El próximo partido", "¡Aúpa Rayo!"],
+        ["Mañana de partido", "Hoy", "¡Vamos!"],
+        ["Primer gol", "Tu primer gol", "¡A por otro!"],
+        ["50 partidos", "victorias", "¡A por más!"],
+      ]) {
+        await s.page.getByRole("button", { name: button }).click();
+        await show.getByText(text).first().waitFor();
+        await show.getByRole("button", { name: close }).click();
+        await show.waitFor({ state: "detached" });
+      }
       noJsErrors(s);
       await s.ctx.close();
     } finally {

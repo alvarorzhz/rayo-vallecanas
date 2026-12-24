@@ -166,6 +166,30 @@ describe("jugador · contesta, vota y puntúa", () => {
     await s?.ctx.close();
   });
 
+  test("5.31.0 · un fichaje tiene su bienvenida la primera vez que entra, y no vuelve a salir", { skip }, async () => {
+    const { data: before } = await db.from("players").select("created_at").eq("id", dani).single();
+    cleanup.push(() => db.from("players").update(before).eq("id", dani));
+    await db.from("players").update({ created_at: new Date().toISOString() }).eq("id", dani);
+    await db.auth.admin.updateUserById(ids[PEOPLE.dani], { user_metadata: { bienvenida: null } });
+    const forget = () => s.page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("rv-relevo")) localStorage.removeItem(k); });
+    await s.page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await forget();
+    await s.page.reload({ waitUntil: "networkidle" });
+    const show = s.page.locator("#rv-relevo");
+    await show.getByRole("heading", { name: /Bienvenido/ }).waitFor({ timeout: 15_000 });
+    await show.getByRole("button", { name: "¡Aúpa Rayo!" }).click();
+    await show.waitFor({ state: "detached" });
+    // Aunque el móvil lo olvide (o entre con otro), lo recuerda su cuenta
+    await eventually(async () => (await db.auth.admin.getUserById(ids[PEOPLE.dani])).data.user?.user_metadata.bienvenida === "fichaje-1", "la cuenta no recuerda la bienvenida");
+    await s.page.waitForLoadState("networkidle"); // y la sesión se renueva con ello
+    await forget();
+    await s.page.reload({ waitUntil: "networkidle" });
+    await s.page.waitForTimeout(2500);
+    assert.equal(await show.getByRole("heading", { name: /Bienvenido/ }).count(), 0, "la bienvenida sale otra vez");
+    await dismissOverlays(s.page);
+    noJsErrors(s);
+  });
+
   test("contesta «No voy» con un comentario desde el partido", { skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(6), status: "scheduled", callup_published_at: new Date().toISOString() });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));

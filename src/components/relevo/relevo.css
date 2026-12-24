@@ -1,4 +1,4 @@
-/* 5.30.0 · El relevo entre ligas (turn-show.tsx). Solo se carga con la animación. Todo con transform y opacity. */
+/* 5.30.0 · El relevo entre ligas y las demás escenas (turn-show.tsx, temporada.tsx, personal.tsx). Solo se carga con la animación. Todo con transform y opacity. */
 .rl-stage { animation: rl-in 0.35s ease-out both; }
 @keyframes rl-in { from { opacity: 0; } }
 .rl-up { animation: rl-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -99,6 +99,61 @@
 @keyframes rl-chalk { to { stroke-dashoffset: 0; } }
 .rl-drop { animation: rl-drop 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 @keyframes rl-drop { from { opacity: 0; transform: translateY(-45vh) rotate(-25deg); } 40% { opacity: 1; } }
+
+/* La camiseta es negra: sobre fondo oscuro lleva el contorno claro */
+.rl-stage .jersey > path { stroke: rgb(255 255 255 / 0.4); }
+
+/* ---------- 5.31.0 · Primer día: el pasillo ---------- */
+.rl-corridor { height: 54%; }
+.rl-corridor > span { position: absolute; margin-left: -46px; animation: rl-line 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both; transform: scale(var(--s)); transform-origin: 50% 100%; filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.45)); }
+@keyframes rl-line { from { opacity: 0; transform: translateY(40px) scale(var(--s)); } }
+.rl-clap { display: block; animation: rl-clap 0.42s ease-in-out infinite alternate; }
+@keyframes rl-clap { to { transform: translateY(-9px) rotate(2deg); } }
+
+/* ---------- 50 y 100 partidos ---------- */
+.rl-gold { background: radial-gradient(ellipse 85% 60% at 50% 42%, #5a4710, #221a06 55%, #080808); }
+.rl-fly { position: absolute; left: 50%; top: 50%; margin: -27px 0 0 -23px; opacity: 0; animation: rl-fly 1.3s cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+@keyframes rl-fly { 0% { opacity: 0; transform: scale(0.1); } 25% { opacity: 1; } 100% { opacity: 1; transform: translate(var(--x), var(--y)) scale(4.5); } }
+
+/* ---------- Tu primer gol ---------- */
+.rl-strike { animation: rl-strike 1.5s ease-out 0.62s both; transform-origin: 50% 52%; }
+@keyframes rl-strike { 0% { transform: none; } 14% { transform: scale(1.16) rotate(-0.8deg); } 32% { transform: scale(0.97) rotate(0.5deg); } 52% { transform: scale(1.04); } 74%, 100% { transform: none; } }
+.rl-shot { position: absolute; left: 50%; top: 52%; width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; animation: rl-shot 2.7s linear both; }
+@keyframes rl-shot {
+  0% { transform: translate(-30vw, 70vh) scale(6); animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1); }
+  24% { transform: scale(1) rotate(-560deg); animation-timing-function: ease-out; }
+  30% { transform: translateY(-1vh) scale(0.86) rotate(-600deg); animation-timing-function: ease-in; }
+  60% { transform: translateY(26vh) rotate(-760deg); animation-timing-function: ease-out; }
+  70% { transform: translate(2vw, 21vh) rotate(-800deg); animation-timing-function: ease-in; }
+  82%, 100% { transform: translate(4vw, 26vh) rotate(-860deg); }
+}
+.rl-goool { text-shadow: 0 6px 0 var(--color-rojo), 0 10px 0 #080808; animation: rl-slam 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.68s both; }
+
+/* ---------- Mañana de partido ---------- */
+.rl-fleeting { animation: rl-in 0.35s ease-out both, rl-out 0.5s ease-in 4.7s forwards; }
+@keyframes rl-out { to { opacity: 0; } }
+.rl-from-l, .rl-from-r { display: block; animation: rl-from 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1s both; }
+.rl-from-l { --dx: -80vw; }
+.rl-from-r { --dx: 80vw; }
+@keyframes rl-from { from { opacity: 0; transform: translateX(var(--dx)) rotate(-12deg); } }
+
+/* ---------- Fin de temporada ---------- */
+.rl-rise { display: block; animation: rl-rise 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes rl-rise { from { opacity: 0; transform: translateY(90px); } }
+.rl-podium { animation: rl-podium 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: inset 0 6px 0 rgb(255 255 255 / 0.4), 0 18px 40px rgb(0 0 0 / 0.5); }
+@keyframes rl-podium { from { opacity: 0; transform: translateY(60px); } }
+.rl-bye { animation: rl-in 0.7s ease-out 1.4s both; }
+
+/* ---------- Vuelve el Rayo ---------- */
+.rl-doors { perspective: 110vmax; }
+.rl-door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(rgb(255 255 255 / 0.08), transparent 30%, rgb(0 0 0 / 0.4)), repeating-linear-gradient(90deg, #a50a12 0 1.6rem, #86070e 1.6rem 1.75rem); box-shadow: inset 0 0 0 0.5rem #5d050a, inset 0 0 0 0.7rem rgb(213 175 50 / 0.7); }
+.rl-door-l { left: 0; transform-origin: 0 50%; animation: rl-door-l 1.35s cubic-bezier(0.6, 0, 0.3, 1) 1.45s both; }
+.rl-door-r { right: 0; transform-origin: 100% 50%; animation: rl-door-r 1.35s cubic-bezier(0.6, 0, 0.3, 1) 1.45s both; }
+@keyframes rl-door-l { to { transform: rotateY(-102deg); } }
+@keyframes rl-door-r { to { transform: rotateY(102deg); } }
+.rl-sign { text-shadow: 0 5px 0 #080808; animation: rl-slam 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both, rl-out 0.3s linear 1.5s forwards; }
+.rl-walkout { animation: rl-walkout 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rl-walkout { from { opacity: 0; transform: translateY(-9vh) scale(0.35); } }
 
 @media (prefers-reduced-motion: reduce) {
   .rl-stage, .rl-stage * { animation: none !important; transition: none !important; }

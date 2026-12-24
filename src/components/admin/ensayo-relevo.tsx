@@ -5,7 +5,12 @@ import { TurnShow } from "@/components/relevo/turn-show";
 import { rehearseTurn } from "@/app/(app)/admin/ensayo/actions";
 import type { TurnData } from "@/lib/temporada/relevo";
 
-/** 5.30.0 · Las dos animaciones del relevo entre ligas, antes de que las vea nadie. */
+const SCENES: { title: string; items: [TurnData["kind"], string][] }[] = [
+  { title: "Para todo el equipo", items: [["cierre", "Se acabó el Apertura"], ["estreno", "Empieza la Clausura"], ["temporada", "Se acabó la temporada"], ["vuelta", "Vuelve el Rayo"]] },
+  { title: "Para cada uno", items: [["fichaje", "Primer día de un fichaje"], ["dia", "Mañana de partido"], ["gol", "Primer gol"], ["hito", "50 partidos"]] },
+];
+
+/** 5.30.0 · Las animaciones que se ven una sola vez, antes de que las vea nadie. */
 export function TurnRehearsal() {
   const [show, setShow] = useState<TurnData | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -17,14 +22,18 @@ export function TurnRehearsal() {
   });
   return (
     <section className="card space-y-3" data-testid="ensayo-relevo">
-      <h2 className="flex items-center gap-2 font-bold"><span className="text-rojo"><DoorOpen size={18} /></span> Fin del Apertura y principio de la Clausura</h2>
+      <h2 className="flex items-center gap-2 font-bold"><span className="text-rojo"><DoorOpen size={18} /></span> Animaciones que se ven una vez</h2>
       <p className="text-sm text-negro/65">
-        Lo que verá cada uno la primera vez que entre. El final, con los goles y el puesto que llevamos hoy. El principio, con los rivales de ahora haciendo de rivales de la Clausura.
+        Lo que verá cada uno al entrar en Inicio cuando toque, con los datos que hay hoy. Las de cada uno salen con tu ficha o, si aún no tienes con qué, con la de un compañero.
       </p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-primary" disabled={busy} onClick={() => open("cierre")}>Se acabó el Apertura</button>
-        <button type="button" className="btn-dark" disabled={busy} onClick={() => open("estreno")}>Empieza la Clausura</button>
-      </div>
+      {SCENES.map((g) => (
+        <div key={g.title}>
+          <h3 className="mb-2 text-sm font-bold">{g.title}</h3>
+          <div className="flex flex-wrap gap-2">
+            {g.items.map(([kind, label]) => <button key={kind} type="button" className="btn-dark" disabled={busy} onClick={() => open(kind)}>{label}</button>)}
+          </div>
+        </div>
+      ))}
       <p role="status" className="text-xs text-negro/65">{busy ? "Preparando…" : note}</p>
       {show && <TurnShow data={show} onClose={() => setShow(null)} />}
     </section>

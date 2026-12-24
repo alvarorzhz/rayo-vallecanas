@@ -95,6 +95,11 @@ export async function dismissOverlays(page) {
   // vuelve a salir en cada carga y tapa lo que se pulse después (fallaba a veces el «Voy» en CI).
   const later = page.locator('#rv-avisos button:is(:text("Ahora no"), :text("Entendido"))').first();
   if (await later.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false)) await later.click().catch(() => {});
+  // 5.31.0 · En Inicio puede salir una animación de las que se ven una vez (los datos de ejemplo traen primeros goles)
+  if (new URL(page.url()).pathname === "/") {
+    const scene = page.locator('#rv-relevo button[aria-label="Cerrar"]');
+    if (await scene.waitFor({ state: "visible", timeout: 2_500 }).then(() => true, () => false)) await scene.click().catch(() => {});
+  }
 }
 
 export const HYDRATION_RETRY = /Minified React error #418|Hydration failed because the server rendered/;
