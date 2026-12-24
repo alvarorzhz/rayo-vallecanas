@@ -1936,3 +1936,29 @@ body:has(#splash:not(.splash-out):not(.splash-gone)) .va :is(.va-l, .va-r, .va-s
   .ro-wave i { animation: none; }
   .fc-up, .fc-kicker { animation: none; }
 }
+
+/* 5.23.0 · El folio: el editor de La Voz, con la misma pinta que la noticia publicada */
+.folio-campo { width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent !important; color: inherit; outline: none; }
+.folio-campo::placeholder { color: rgba(20, 18, 16, 0.42); opacity: 1; }
+.folio { font-family: var(--nf-news-body), Georgia, "Times New Roman", serif; font-size: 1.075rem; line-height: 1.7; }
+.folio-linea { position: relative; outline: none; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.7em; cursor: text; -webkit-user-select: text; user-select: text; scroll-margin: 5rem; }
+.folio-linea[data-vacio="1"]::before { content: attr(data-placeholder); position: absolute; pointer-events: none; color: rgba(20, 18, 16, 0.42); }
+.folio-linea b, .folio-linea strong { font-weight: 700; }
+.folio-p { margin-top: 1em; }
+.folio-h { margin-top: 1.6em; padding-left: 1.9rem; font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+.folio-h::after { content: ""; position: absolute; left: 0; top: 0.75em; width: 1.4rem; height: 0.35rem; transform: skewX(-25deg); background: var(--color-rojo); }
+.folio-cita { margin: 1.5em 0; padding: 0.8em 0.5rem; min-height: 3.2em; text-align: center; border-top: 3px double var(--color-dorado); border-bottom: 3px double var(--color-dorado); font-family: var(--nf-news-head), Georgia, serif; font-style: italic; font-weight: 800; font-size: 1.45rem; line-height: 1.25; }
+.folio-cita[data-vacio="1"]::before { inset-inline: 0; }
+.folio-q { margin-top: 1.6em; padding: 0.55em 0.8em; background: #141210; color: #fff; font-family: var(--font-sans); font-weight: 700; font-size: 1rem; line-height: 1.4; border-left: 5px solid var(--color-rojo); }
+.folio-q[data-vacio="1"]::before { color: rgba(255, 255, 255, 0.6); }
+.folio-a { margin-top: 0.6em; padding-left: 0.9em; border-left: 2px solid rgba(20, 18, 16, 0.15); }
+.folio-foto { margin: 1.4em 0; }
+.folio-hoja { background: transparent; margin: auto auto 0; }
+.folio-hoja::backdrop { background: rgb(0 0 0 / 0.6); }
+@media (min-width: 640px) { .folio-hoja { margin: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .folio-hoja[open] { animation: folio-sube 0.24s var(--ease-out) both; }
+  @keyframes folio-sube { from { transform: translateY(24px); opacity: 0; } }
+}
+.folio-barra { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+[data-teclado="1"] > .folio-barra { padding-bottom: 0.5rem; }

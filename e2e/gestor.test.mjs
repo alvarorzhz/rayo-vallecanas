@@ -29,6 +29,61 @@ describe("gestor", () => {
     }
   });
 
+  test("escribe una noticia: se guarda sola, se retoma donde estaba y se publica", { skip }, async () => {
+    const title = `Noticia de prueba ${Date.now()}`;
+    cleanup.push(() => db.from("news_articles").delete().eq("title", title));
+    const page = s.page;
+    const read = async () => (await db.from("news_articles").select("id, status, body, summary, updated_at").eq("title", title).maybeSingle()).data;
+    const until = async (ok, what) => {
+      for (let i = 0; i < 60; i++) {
+        const a = await read();
+        if (a && ok(a)) return a;
+        await page.waitForTimeout(250);
+      }
+      assert.fail(what);
+    };
+    await page.goto(`${BASE}/la-voz/nueva`, { waitUntil: "networkidle" });
+    await page.getByRole("dialog").getByRole("button", { name: /Comunicado/ }).click();
+    await page.getByRole("button", { name: "Empezar a escribir" }).click();
+    await page.fill("#title", title);
+    await page.locator("#title").press("Enter");
+    await page.locator("#summary").press("Enter");
+    await page.keyboard.type("Este domingo hay comida del equipo después del partido.");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Ladillo" }).click();
+    await page.keyboard.type("Quién viene");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Todos los que quieran.");
+    const draft = await until((a) => a.body.includes("Todos"), "el borrador no se ha guardado solo");
+    assert.equal(draft.status, "draft");
+    assert.equal(draft.body, "Este domingo hay comida del equipo después del partido.\n\n## Quién viene\n\nTodos los que quieran.");
+
+    // Lo último se guarda al salir, sin esperar, y se retoma
+    await page.fill("#summary", "Comida de equipo");
+    await page.getByRole("button", { name: "Salir del editor" }).click();
+    await page.waitForURL((u) => u.pathname === "/la-voz");
+    assert.equal((await read()).summary, "Comida de equipo");
+    await page.goto(`${BASE}/la-voz/${draft.id}/editar`, { waitUntil: "networkidle" });
+    assert.equal(await page.inputValue("#title"), title);
+
+    // Si alguien lo cambia mientras, no se pisa: se pregunta
+    const other = "Lo ha cambiado otra persona de la redacción.";
+    await db.from("news_articles").update({ body: other }).eq("id", draft.id);
+    await page.fill("#summary", "Comida del equipo");
+    await page.getByText("se ha cambiado desde otro sitio").waitFor({ timeout: 15_000 });
+    assert.equal((await read()).body, other);
+    await page.getByRole("button", { name: "Quedarme con lo de aquí" }).click();
+    await until((a) => a.summary === "Comida del equipo", "no se ha quedado con lo de esta pantalla");
+
+    await page.getByRole("button", { name: "Publicar", exact: true }).click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByRole("switch", { name: /Avisar al equipo/ }).click();
+    await sheet.getByRole("button", { name: "Publicar", exact: true }).click();
+    await page.waitForURL((u) => u.pathname === `/la-voz/${draft.id}`, { timeout: 20_000 });
+    assert.equal((await read()).status, "published");
+    noJsErrors(s);
+  });
+
   test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { skip }, async () => {
     const ids = await profileIds(db, [PEOPLE.gestor]);
     const slug = `prueba-e2e-${Date.now()}`;
