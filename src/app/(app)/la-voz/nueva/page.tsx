@@ -6,7 +6,7 @@ import { fetchMatchOptions, fetchPlayerOptions, fetchSponsorOptions } from "@/li
 import { PageHeader } from "@/components/ui";
 import { NewsEditor } from "@/components/news/editor";
 import { geminiConfigured } from "@/lib/noticias/gemini";
-import { draftWithAi, promptFor, saveArticle, suggestQuestions } from "../actions";
+import { assistArticle, autosaveDraft, draftWithAi, promptFor, saveArticle, suggestQuestions } from "../actions";
 
 // La IA puede tardar: hasta 2 minutos para «Redactar borrador»
 export const maxDuration = 120;
@@ -20,7 +20,7 @@ export default async function NewArticle({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Escribir" subtitle={`Una pieza nueva para ${NEWS_NAME}`} back={{ href: "/la-voz", label: NEWS_NAME }} />
-      <NewsEditor action={saveArticle.bind(null, null)} promptFor={promptFor} draftWithAi={draftWithAi} suggestQuestions={suggestQuestions} aiReady={geminiConfigured()} article={null} matches={matches} players={players} sponsors={sponsors} canPublish
+      <NewsEditor action={saveArticle.bind(null, null)} promptFor={promptFor} draftWithAi={draftWithAi} suggestQuestions={suggestQuestions} assist={assistArticle} autosave={autosaveDraft} aiReady={geminiConfigured()} article={null} matches={matches} players={players} sponsors={sponsors}
         init={{ kind: kindOf(sp.tipo), matchId: sp.partido ?? null, playerId: sp.jugador ?? null }} />
     </>
   );

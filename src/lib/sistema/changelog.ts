@@ -22,6 +22,17 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.23.0",
+    date: "2026-12-24",
+    title: "El editor de La Voz, nuevo",
+    changes: [
+      { staff: "La Voz → Escribir: se escribe directamente sobre la noticia, a pantalla completa y tal como se va a leer. Los ladillos, las citas, la negrita y las fotos se ven como son, y los botones van pegados al teclado." },
+      { staff: "Los borradores se guardan solos en la app: puedes empezar en el móvil y seguir en el ordenador. Si alguien cambia el mismo borrador a la vez, se avisa y no se pisa. Lo ya publicado no cambia hasta que tocas «Guardar»." },
+      { staff: "El botón IA corrige las faltas, propone titulares, escribe la entradilla, acorta el texto o redacta el borrador entero, siempre con «Deshacer». Antes de publicar, un repaso avisa de lo que falta (entradilla, foto, pie de foto…)." },
+      { staff: "Sin SQL. A la IA siguen sin llegarle nombres: los nombres con apellidos de la plantilla se tapan también dentro del texto, y las fotos no se mandan. El guardado automático va espaciado (uno por minuto como mucho, y al salir) para no llenar la auditoría." },
+    ],
+  },
+  {
     version: "5.22.0",
     date: "2026-12-24",
     title: "Las visitas de la web",

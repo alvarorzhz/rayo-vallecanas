@@ -109,7 +109,7 @@ export default function TeamPrivacyPage() {
           <HostingProviders />
           <li><b>WhatsApp</b>, cuando un gestor te pasa tus datos de acceso, te recuerda la cuota o te avisa de una convocatoria.</li>
           <li><b>Google (Gemini)</b>, la inteligencia artificial que ayuda a redactar La Voz del Rayo y que pone voz a Don Rayo, el presidente de
-            broma. Le mandamos apodos, datos de los partidos, números de la temporada, los premiados de la gala, las notas de la redacción y, si
+            broma. Le mandamos apodos, datos de los partidos, números de la temporada, los premiados de la gala, las notas y borradores de las noticias y, si
             te hacen una entrevista, tus respuestas. No le mandamos teléfonos, emails, documentos, votos ni las frases de la gala. Usamos la versión
             gratuita, en la que Google puede usar ese texto para mejorar sus servicios.</li>
           <li>Los servicios de notificaciones de tu navegador (Google, Apple o Mozilla), solo si activas los avisos.</li>
