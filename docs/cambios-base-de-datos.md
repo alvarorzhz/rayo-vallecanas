@@ -29,7 +29,7 @@ Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas ig
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
-| `20261225000520_league_tables.sql` | 5.32.0 | La clasificación de cada liga, guardada en la app: tabla `league_tables` (una fila por competición; la escribe solo el servidor al leer futormes y la lee quien puede ver Partidos) | Tabla nueva | **Pendiente** |
+| `20261225000520_league_tables.sql` | 5.32.0 | La clasificación de cada liga, guardada en la app: tabla `league_tables` (una fila por competición; la escribe solo el servidor al leer futormes y la lee quien puede ver Partidos) | Tabla nueva | 2026-12-24 |
 | `20261224000510_web_visits.sql` | 5.22.0 | Visitas de la web del club: tabla `web_visits` (sumas por día, página, procedencia y dispositivo; sin persona ni IP; solo la lee el superadministrador) y `track_web_visit()`, que solo llama la clave de servicio desde `/api/visita` | Tabla nueva | 2026-12-24 |
 | `20261222000500_club_season_public.sql` | 5.18.0 | Calendario, resultados y clasificación en la web del club: `club_season_public()`, abierta a `anon`, devuelve los partidos de la última temporada (rival, día, hora, campo y marcador), la liga que hay que leer y los escudos de los rivales; ningún dato de jugadores | Función nueva | 2026-12-22 |
 | `20261222000490_club_public.sql` | 5.15.0 | Web pública del club: `club_public()`, abierta a `anon`, devuelve el próximo partido y el último resultado solo durante las 24 horas siguientes a acabar (rival, día, hora, campo y marcador; ningún dato de jugadores ni de la convocatoria) | Función nueva | 2026-12-22 |
