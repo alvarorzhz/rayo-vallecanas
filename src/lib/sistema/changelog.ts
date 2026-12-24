@@ -11,6 +11,14 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.28.1",
+    date: "2026-12-24",
+    title: "Los miles, en su sitio",
+    changes: [
+      { staff: "Ya puedes escribir los importes con punto de miles: «1.250» son 1.250 € (antes se guardaba 1,25 €) y «1.250,50» ya no da error. Vale para gastos, ingresos, cuotas, sorteos y patrocinadores. Si algo se puede leer de dos maneras, como «1,250», te avisa en vez de adivinar. Sin SQL." },
+    ],
+  },
+  {
     version: "5.28.0",
     date: "2026-12-24",
     title: "Ni un dato perdido",
