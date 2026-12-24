@@ -88,6 +88,12 @@ Cada aviso se apunta en `push_log` antes de salir y lleva su número (`pid`) den
 
 En **Perfil → Partidos en tu calendario** cada persona saca un enlace personal `/api/calendario/<token>.ics` para suscribirse desde Google, Apple u Outlook. El móvil lo lee sin sesión, así que el token va firmado (HMAC con la clave `calendar_feed_secret` de `app_secrets`) y no caduca, pero deja de valer si a esa persona le cierran las sesiones, cambia la contraseña, la desactivan o pierde el permiso de ver partidos (mismo historial de accesos que los botones de los avisos). Sale lo jugado en los últimos 400 días y todo lo que queda. Código: `src/lib/partidos/calendar-token.ts`, `src/lib/partidos/ics.ts`, `src/app/api/calendario/`.
 
+La afición tiene el suyo, igual para todos y sin firma: `/club/calendario.ics` (5.28.0), con los botones en `/club/partidos`. Sale de `club_season_public()`, así que solo lleva lo que ya enseña la web (rival, día, hora, campo y marcador; ni notas ni jugadores), no pasa por el proxy y Vercel guarda la respuesta 15 minutos. Con la web cerrada al público contesta 503 para que los calendarios conserven lo que tenían. Código: `src/app/club/calendario.ics/route.ts` y `clubCalendar()` de `ics.ts`.
+
+### Formularios (5.28.0)
+
+React vacía los campos de un `<form action={…}>` al acabar, también si el servidor contesta con un error. Por eso los formularios con `useActionState` usan `<KeepForm action={…} state={…}>` (`src/components/keep-form.tsx`), que solo los vacía si han ido bien. Los logos y escudos se eligen con `ImageInput` (`src/components/image-input.tsx`), que los reduce para que quepan en el envío (Next corta en 1 MB).
+
 ### Modo oscuro (5.0.0)
 
 Cada persona elige en Mi perfil → Aspecto: Automático (sigue al móvil), Claro u Oscuro. La elección se guarda en su cuenta (`user_metadata.tema` de Supabase Auth, sin tabla nueva) y en el dispositivo (`localStorage` `rv-tema`). Un script en el `<head>` (`TEMA_SCRIPT`, `src/lib/sistema/tema.ts`) pone la clase `oscuro` en `<html>` antes de pintar, así no hay destello claro. Los colores de noche están en `src/app/oscuro.css`, sin capa, para ganar a las utilidades de Tailwind; lo que debe seguir claro (papel de La Voz, `.siempre-claro`) recupera allí sus colores de día. Las páginas públicas (rifa, noticias, convocatoria, privacidad) se quedan siempre claras.
@@ -128,7 +134,7 @@ src/app/(app)/         Pantallas con sesión: (inicio), partidos, plantilla, lot
 src/app/login, auth/   Entrar, salir, invitaciones y recuperar contraseña
 src/app/rifa/          Página pública de las rifas
 src/app/noticias/      Noticias públicas de La Voz del Rayo
-src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado; /partidos (calendario y resultados), /clasificacion; quiénes somos y acceso a La Voz (sale en Google)
+src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado; /partidos (calendario y resultados), /calendario.ics (para suscribirse), /clasificacion; quiénes somos y acceso a La Voz (sale en Google)
 src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de WhatsApp
 src/app/mantenimiento, reparar/   Pantalla de obras y reparación de la app en el móvil
 src/app/api/           Exportaciones, imágenes, copia, respuestas desde avisos y tareas automáticas

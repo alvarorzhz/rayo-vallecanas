@@ -10,6 +10,8 @@ import { KIND_LABEL, STATUS_LABEL, TIER_LABEL, type Agreement, type AgreementKin
 import type { SponsorState } from "@/app/(app)/finanzas/patrocinadores/actions";
 import { SponsorLogo } from "./logo";
 import { askConfirm } from "@/components/confirm-dialog";
+import { ImageInput } from "@/components/image-input";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: SponsorState, f: FormData) => Promise<SponsorState>;
 const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".", ",").replace(",00", "") : "");
@@ -20,7 +22,7 @@ export function SponsorForm({ action, sponsor }: { action: A; sponsor?: Sponsor 
   const [preview, setPreview] = useState<string | null>(null);
   const id = sponsor?.id ?? "new";
   return (
-    <form action={formAction} className="space-y-4">
+    <KeepForm action={formAction} state={state} className="space-y-4">
       <div className="flex items-center gap-4">
         <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-xl bg-white p-2 ring-1 ring-black/10">
           {preview ? (
@@ -31,10 +33,8 @@ export function SponsorForm({ action, sponsor }: { action: A; sponsor?: Sponsor 
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <label className="label" htmlFor={`logo-${id}`}>Logo (PNG o JPG, máx. 1 MB)</label>
-          <input id={`logo-${id}`} name="logo" type="file" accept="image/png,image/jpeg"
-            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-negro file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
-            onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); }} />
+          <label className="label" htmlFor={`logo-${id}`}>Logo (PNG o JPG)</label>
+          <ImageInput id={`logo-${id}`} name="logo" accept="image/png,image/jpeg" onPick={(f) => setPreview(f ? URL.createObjectURL(f) : null)} />
           <p className="mt-1 text-xs text-negro/60">Mejor en PNG con el fondo transparente.</p>
           {sponsor?.logo_url && <label className="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="remove_logo" /> Quitar el logo</label>}
         </div>
@@ -67,7 +67,7 @@ export function SponsorForm({ action, sponsor }: { action: A; sponsor?: Sponsor 
       )}
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Guardando…">{sponsor ? "Guardar ficha" : "Crear patrocinador"}</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -79,7 +79,7 @@ export function AgreementForm({ action, agreement, seasons, defaultSeason, today
   const [kind, setKind] = useState<AgreementKind>(agreement?.kind ?? "money");
   const id = agreement?.id ?? "new";
   return (
-    <form action={formAction} className="space-y-4" key={id}>
+    <KeepForm action={formAction} state={state} className="space-y-4" key={id}>
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className="label" htmlFor={`season-${id}`}>Temporada</label>
@@ -138,7 +138,7 @@ export function AgreementForm({ action, agreement, seasons, defaultSeason, today
       {agreement && kind !== "in_kind" && <p className="text-xs text-negro/60">Si cambias el importe, ajusta también los plazos de abajo.</p>}
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Guardando…">{agreement ? "Guardar acuerdo" : "Crear acuerdo"}</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -146,14 +146,14 @@ export function AgreementForm({ action, agreement, seasons, defaultSeason, today
 export function InstallmentForm({ action, due, amount, label }: { action: A; due?: string; amount?: number; label: string }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-2">
+    <KeepForm action={formAction} state={state} className="space-y-2">
       <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
         <div><label className="label">Fecha</label><input name="due_on" aria-label="Fecha del plazo" type="date" required defaultValue={due ?? ""} className="input" /></div>
         <div><label className="label">Importe (€)</label><input name="amount" aria-label="Importe del plazo" inputMode="decimal" required defaultValue={eurosInput(amount)} placeholder="0" className="input" /></div>
       </div>
       <SubmitButton className="btn-dark w-full" pendingText="Guardando…">{label}</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -161,7 +161,7 @@ export function InstallmentForm({ action, due, amount, label }: { action: A; due
 export function PaymentForm({ action, suggested, today }: { action: A; suggested: number; today: string }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-2">
+    <KeepForm action={formAction} state={state} className="space-y-2">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <div><label className="label">Importe (€)</label><input name="amount" aria-label="Importe cobrado" inputMode="decimal" required defaultValue={eurosInput(suggested)} className="input sport text-lg font-black" /></div>
         <div><label className="label">Fecha</label><input name="op_date" aria-label="Fecha del cobro" type="date" defaultValue={today} className="input" /></div>
@@ -174,7 +174,7 @@ export function PaymentForm({ action, suggested, today }: { action: A; suggested
       </div>
       <SubmitButton className="btn-primary w-full" pendingText="Apuntando…">Apuntar cobro en Finanzas</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -263,13 +263,13 @@ export function DisplayForm({ action, display, canEdit }: { action: A; display: 
     </label>
   );
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2">
         {opt("show_home", display.show_home, "Al pie de Inicio", "Una línea discreta «Con el apoyo de» con los logos en gris, al final de la página.")}
         {opt("show_result", display.show_result, "En las imágenes para compartir", "Los logos de los patrocinadores principales (hasta 3), pequeños, al pie de las imágenes para compartir (convocatoria, «Hoy jugamos», resultado y resúmenes).")}
       </div>
       {canEdit && <SubmitButton className="btn-dark w-full sm:w-auto" pendingText="Guardando…">Guardar</SubmitButton>}
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }

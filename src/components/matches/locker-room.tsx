@@ -5,6 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { LOCKER_MAX, lockerLabel } from "@/lib/partidos/locker-room";
 import { setLockerRoom } from "@/app/(app)/partidos/locker-actions";
+import { KeepForm } from "@/components/keep-form";
 
 /**
  * 5.2.0 · El vestuario del partido. Lo ve todo el equipo; lo apunta quien llega primero (de los que van) o un gestor,
@@ -19,12 +20,12 @@ export function LockerRoomCard({ matchId, room, by = null, canSet, className = "
   useEffect(() => { if (state?.ok) setEditing(false); }, [state]);
 
   const form = (
-    <form action={action} className="flex gap-2">
+    <KeepForm action={action} state={state} className="flex gap-2">
       <label className="sr-only" htmlFor={`vestuario-${matchId}`}>Vestuario</label>
       <input id={`vestuario-${matchId}`} name="room" defaultValue={current ?? ""} maxLength={LOCKER_MAX} required={!current}
         inputMode="text" autoComplete="off" placeholder="Nº o nombre, p. ej. 3" className="input min-w-0 flex-1" autoFocus={editing} />
       <SubmitButton className="btn-primary shrink-0" pendingText="Avisando…">{current ? "Guardar" : "Apuntar y avisar"}</SubmitButton>
-    </form>
+    </KeepForm>
   );
 
   return (

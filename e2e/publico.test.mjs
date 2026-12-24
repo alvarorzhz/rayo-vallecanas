@@ -24,6 +24,22 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
+  test("5.28.0 · la afición se suscribe a los partidos desde la web del club", async () => {
+    const { ctx, page, errors } = await anonymous();
+    await page.goto(BASE + "/club/partidos", { waitUntil: "networkidle" });
+    await page.getByText("Llévate los partidos a tu calendario").click();
+    const href = await page.getByRole("link", { name: "iPhone, iPad o Mac" }).getAttribute("href");
+    assert.match(href, /^webcal:\/\/.+\/club\/calendario\.ics$/);
+    const r = await fetch(BASE + "/club/calendario.ics", { redirect: "manual" });
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get("content-type"), /text\/calendar/);
+    const ics = await r.text();
+    assert.match(ics, /BEGIN:VEVENT/);
+    assert.doesNotMatch(ics.replace(/\r\n /g, ""), /\/partidos\/[0-9a-f]{8}-/, "enlaza a la app");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
   test("5.24.0 · cada política de privacidad se enlaza desde su sitio", async () => {
     const { ctx, page } = await anonymous();
     for (const [path, href, title] of [["/club", "/privacidad", "Política de privacidad"], ["/noticias", "/privacidad", "Política de privacidad"], ["/login", "/privacidad/equipo", "Privacidad del equipo"]]) {

@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { CategoryIcon } from "@/components/finance/category-icon";
 import type { FinanceKind } from "@/lib/finanzas/finance";
 import type { ActionState } from "@/app/(app)/finanzas/actions";
+import { KeepForm } from "@/components/keep-form";
 
 type Act = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -19,7 +20,7 @@ export function VoidMovementForm({ action }: { action: Act }) {
       </button>
     );
   return (
-    <form action={formAction} className="card space-y-3 ring-2 ring-rojo/30">
+    <KeepForm action={formAction} state={state} className="card space-y-3 ring-2 ring-rojo/30">
       <p className="text-sm text-negro/70">
         El movimiento no se borra: queda marcado como anulado, deja de contar en el saldo y se guarda quién lo anuló y por qué.
       </p>
@@ -32,14 +33,14 @@ export function VoidMovementForm({ action }: { action: Act }) {
         <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>Cancelar</button>
         <SubmitButton className="btn-primary" pendingText="Anulando…">Anular</SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
 export function OpeningForm({ action, cents, date }: { action: Act; cents: number; date: string }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <KeepForm action={formAction} state={state} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
       <div>
         <label className="label" htmlFor="opening">Dinero en caja (€)</label>
         <input id="opening" name="opening" inputMode="decimal" className="input tabular-nums"
@@ -51,21 +52,21 @@ export function OpeningForm({ action, cents, date }: { action: Act; cents: numbe
       </div>
       <SubmitButton className="btn-primary">Guardar</SubmitButton>
       <div className="sm:col-span-3"><FormMessage state={state} /></div>
-    </form>
+    </KeepForm>
   );
 }
 
 export function AddCategoryForm({ action, kind }: { action: Act; kind: "ingreso" | "gasto" }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="mt-3 space-y-2">
+    <KeepForm action={formAction} state={state} className="mt-3 space-y-2">
       <input type="hidden" name="kind" value={kind} />
       <div className="flex gap-2">
         <input name="name" required maxLength={60} className="input" placeholder={`Nueva categoría de ${kind}`} aria-label={`Nueva categoría de ${kind}`} />
         <SubmitButton className="btn-dark shrink-0" pendingText="…">Añadir</SubmitButton>
       </div>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -100,7 +101,7 @@ export function CategoryRow({ name, kind, active, rename, toggle }: {
     );
   return (
     <li className="col-span-full rounded-2xl bg-gris p-3 ring-2 ring-negro">
-      <form action={formAction} className="space-y-3">
+      <KeepForm action={formAction} state={state} className="space-y-3">
         <div className="flex items-center gap-2.5">
           <CategoryIcon name={draft} kind={kind} size={42} />
           <input name="name" value={draft} onChange={(e) => setDraft(e.target.value)} required maxLength={60} autoFocus className="input" aria-label="Nombre de la categoría" />
@@ -111,7 +112,7 @@ export function CategoryRow({ name, kind, active, rename, toggle }: {
             className="btn-ghost px-4 py-2 text-sm">{active ? "Ocultar" : "Recuperar"}</button>
           <button type="button" onClick={() => setOpen(false)} className="btn-ghost px-4 py-2 text-sm">Cancelar</button>
         </div>
-      </form>
+      </KeepForm>
       {state?.error && <p className="mt-2 text-xs font-semibold text-rojo">{state.error}</p>}
     </li>
   );

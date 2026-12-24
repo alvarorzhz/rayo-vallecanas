@@ -11,6 +11,7 @@ import { fecha } from "@/lib/comun/format";
 import { UntilForm, type Until } from "@/components/until-form";
 import { askConfirm } from "@/components/confirm-dialog";
 import { BallotDrop } from "@/components/fx/ballot-drop";
+import { KeepForm } from "@/components/keep-form";
 
 type S = { error?: string; ok?: string } | undefined;
 
@@ -164,7 +165,7 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
   const [options, setOptions] = useState<{ id: number; text: string }[]>([{ id: 1, text: "" }, { id: 2, text: "" }, { id: 3, text: "" }]);
   const multi = kind === "options";
   return (
-    <form action={formAction} className="space-y-4">
+    <KeepForm action={formAction} state={state} className="space-y-4">
       <fieldset>
         <legend className="label">¿Cómo se contesta?</legend>
         <input type="hidden" name="kind" value={kind} />
@@ -265,7 +266,7 @@ export function PollForm({ action }: { action: (s: S, f: FormData) => Promise<S>
       </label>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Lanzando…">Lanzar votación</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 

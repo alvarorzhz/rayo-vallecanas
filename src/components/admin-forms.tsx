@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { phoneE164 } from "@/lib/comun/format";
 import { MODULE_LABEL, PLAYER_BLOCKED } from "@/lib/sistema/roles";
 import { confirmSubmit } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 /** Perfil que se puede elegir para una persona (los de siempre y los creados a medida). */
 export type ProfileOption = { key: string; name: string; base: string; perms: Record<string, Partial<Record<"read" | "create" | "update" | "delete", boolean>>> };
@@ -81,7 +82,7 @@ export function InviteForm({ action, profiles }: { action: A; profiles: ProfileO
   const [state, formAction] = useActionState(action, undefined);
   if (state?.password) return <AccessResult state={state} again="Dar de alta a otro" />;
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-2">
+    <KeepForm action={formAction} state={state} className="grid gap-3 sm:grid-cols-2">
       {/* 4.30.4 · Solo alta con contraseña provisional (la invitación por email se quitó: el correo gratuito manda muy pocos por hora) */}
       <p className="sm:col-span-2 text-sm text-negro/65">La app le crea una contraseña provisional y se la mandas por WhatsApp. Al entrar, elegirá la suya.</p>
       <input name="full_name" required className="input" placeholder="Nombre y apellidos" />
@@ -94,7 +95,7 @@ export function InviteForm({ action, profiles }: { action: A; profiles: ProfileO
         <FormMessage state={state} />
         <SubmitButton className="btn-primary" pendingText="Creando…">Dar de alta</SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -127,7 +128,7 @@ export function UserEditForm({
   };
 
   return (
-    <form action={formAction} className="space-y-6">
+    <KeepForm action={formAction} state={state} className="space-y-6">
       <fieldset disabled={!canEdit} className="card grid gap-4 sm:grid-cols-2">
         <h2 className="font-bold sm:col-span-2">Datos</h2>
         <div>
@@ -204,7 +205,7 @@ export function UserEditForm({
           <SubmitButton className="btn-primary">Guardar</SubmitButton>
         </div>
       )}
-    </form>
+    </KeepForm>
   );
 }
 
@@ -221,7 +222,7 @@ export function RemoveMemberForm({ action, name }: { action: A; name: string }) 
     );
   }
   return (
-    <form action={formAction} className="space-y-3 rounded-2xl bg-rojo/5 p-4 text-sm ring-1 ring-rojo/30">
+    <KeepForm action={formAction} state={state} className="space-y-3 rounded-2xl bg-rojo/5 p-4 text-sm ring-1 ring-rojo/30">
       <p className="font-bold text-rojo">¿Dar de baja a {name} para siempre?</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -253,6 +254,6 @@ export function RemoveMemberForm({ action, name }: { action: A; name: string }) 
         <button type="button" className="btn-ghost" onClick={() => { setOpen(false); setWord(""); }}>Cancelar</button>
       </div>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }

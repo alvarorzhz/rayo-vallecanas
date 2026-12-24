@@ -8,6 +8,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordInput } from "@/components/password-input";
 import { setPassword } from "@/app/login/actions";
+import { KeepForm } from "@/components/keep-form";
 
 function NewPasswordForm() {
   const provisional = useSearchParams().get("provisional") === "1";
@@ -19,7 +20,7 @@ function NewPasswordForm() {
           Has entrado con una contraseña provisional. Elige ahora la tuya para seguir.
         </p>
       )}
-      <form action={action} className="space-y-4">
+      <KeepForm action={action} state={state} className="space-y-4">
         <div>
           <label className="label" htmlFor="password">Nueva contraseña</label>
           <PasswordInput id="password" name="password" minLength={10} autoComplete="new-password" />
@@ -33,7 +34,7 @@ function NewPasswordForm() {
         {state?.error?.includes("enlace") && (
           <Link href="/auth/recuperar" className="block text-center text-sm font-bold text-rojo">Pedir otro enlace</Link>
         )}
-      </form>
+      </KeepForm>
     </AuthShell>
   );
 }

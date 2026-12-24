@@ -32,7 +32,7 @@ const PERKS = [
 /**
  * Pantalla para activar los avisos, solo para quien no los tiene en ese dispositivo.
  * Sin agobiar: sale una vez al entrar; con «Ahora no» no vuelve en 30 días y, tras dos «Ahora no», ya no sale más
- * (se pueden activar siempre desde Mi perfil). En iPhone explica antes cómo instalar la app, y si el permiso está
+ * (se pueden activar siempre desde Mi perfil). En iPhone y iPad explica antes cómo instalar la app, y si el permiso está
  * bloqueado explica cómo desbloquearlo.
  */
 export function PushPrompt() {
@@ -103,8 +103,8 @@ export function PushPrompt() {
 
           {!done && mode === "ios" && (
             <ol className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm ring-1 ring-white/10">
-              <li className="text-xs font-bold uppercase tracking-wider text-dorado">En iPhone, primero instala la app</li>
-              <li className="flex items-center gap-2"><b className="sport w-5 text-dorado">1</b> Pulsa <Share size={16} className="shrink-0" /> <b>Compartir</b> abajo en Safari</li>
+              <li className="text-xs font-bold uppercase tracking-wider text-dorado">En iPhone y iPad, primero instala la app</li>
+              <li className="flex items-center gap-2"><b className="sport w-5 text-dorado">1</b> Pulsa <Share size={16} className="shrink-0" /> <b>Compartir</b> en Safari</li>
               <li className="flex items-center gap-2"><b className="sport w-5 text-dorado">2</b> Elige <SquarePlus size={16} className="shrink-0" /> <b>Añadir a pantalla de inicio</b></li>
               <li className="flex items-center gap-2"><b className="sport w-5 text-dorado">3</b> Ábrela desde el escudo y activa los avisos</li>
             </ol>
@@ -113,7 +113,7 @@ export function PushPrompt() {
           {!done && mode === "denied" && (
             <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm ring-1 ring-white/10">
               {isIOS() ? (
-                <p><b>iPhone:</b> Ajustes → Notificaciones → Rayo Vallecañas → activa <b>Permitir notificaciones</b>.</p>
+                <p><b>iPhone y iPad:</b> Ajustes → Notificaciones → Rayo Vallecañas → activa <b>Permitir notificaciones</b>.</p>
               ) : (
                 <>
                   <p><b>Android:</b> mantén pulsado el icono de la app → <b>Información de la app</b> → <b>Notificaciones</b> → actívalas.</p>

@@ -6,6 +6,7 @@ import { AuthShell } from "@/components/auth-shell";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { requestHelp, requestReset } from "@/app/login/actions";
+import { KeepForm } from "@/components/keep-form";
 
 export default function RecoverPage() {
   const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ export default function RecoverPage() {
   const [help, helpAction] = useActionState(requestHelp, undefined);
   return (
     <AuthShell title="Recuperar acceso" subtitle="Te mandamos un enlace por email">
-      <form action={action} className="space-y-4">
+      <KeepForm action={action} state={state} className="space-y-4">
         <div>
           <label className="label" htmlFor="email">Email</label>
           <input id="email" name="email" type="email" inputMode="email" required className="input" autoComplete="email"
@@ -22,10 +23,10 @@ export default function RecoverPage() {
         </div>
         <FormMessage state={state} />
         <SubmitButton pendingText="Enviando…">Enviar enlace</SubmitButton>
-      </form>
+      </KeepForm>
       {/* 4.30.4 · Si el correo no llega, un gestor le da una contraseña provisional por WhatsApp */}
       {/* 5.7.1 · Con el nombre basta: quien no se acuerda de su email no podía pulsar el botón */}
-      <form action={helpAction} className="mt-5 space-y-3 halfway pt-4">
+      <KeepForm action={helpAction} state={help} className="mt-5 space-y-3 halfway pt-4">
         <input type="hidden" name="email" value={email} />
         <p className="text-sm text-negro/65">¿No te llega el correo o no te acuerdas de tu email? Dinos quién eres: avisamos a los gestores y te mandan una contraseña provisional por WhatsApp.</p>
         <div>
@@ -37,7 +38,7 @@ export default function RecoverPage() {
         <SubmitButton className="btn-ghost w-full" pendingText="Avisando…">
           <LifeBuoy size={16} className="text-rojo" aria-hidden /> Avisar a un gestor
         </SubmitButton>
-      </form>
+      </KeepForm>
       <Link href="/login" className="mt-4 block text-center text-sm text-negro/60 hover:text-rojo">Volver</Link>
     </AuthShell>
   );

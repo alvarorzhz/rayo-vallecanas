@@ -7,6 +7,7 @@ import { APP_MODULES, type BannerTone } from "@/lib/sistema/app-settings";
 import {
   closeAllSessions, forceUpdate, saveBanner, saveMaintenance, saveModules, startViewAs, type MandoState,
 } from "@/app/(app)/admin/mandos/actions";
+import { KeepForm } from "@/components/keep-form";
 
 const Pill = ({ on, yes, no }: { on: boolean; yes: string; no: string }) => (
   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${on ? "bg-amber-400 text-negro" : "bg-gris text-negro/60"}`}>{on ? yes : no}</span>
@@ -25,7 +26,7 @@ function Head({ icon, title, children }: { icon: React.ReactNode; title: string;
 export function MaintenanceForm({ on, message, until, closePublic }: { on: boolean; message: string; until: string; closePublic: boolean }) {
   const [state, action] = useActionState<MandoState, FormData>(saveMaintenance, undefined);
   return (
-    <form action={action} className={`card space-y-3 ${on ? "ring-2 ring-amber-400" : ""}`} data-testid="mandos-mantenimiento">
+    <KeepForm action={action} state={state} className={`card space-y-3 ${on ? "ring-2 ring-amber-400" : ""}`} data-testid="mandos-mantenimiento">
       <Head icon={<Construction size={18} />} title="Modo mantenimiento"><Pill on={on} yes="Puesto" no="Quitado" /></Head>
       <p className="text-sm text-negro/65">Mientras está puesto, todo el mundo menos tú ve «Estamos de obras». Tú sigues entrando normal para revisarlo.</p>
       <div>
@@ -52,7 +53,7 @@ export function MaintenanceForm({ on, message, until, closePublic }: { on: boole
           <SubmitButton name="on" value="1" className="btn-dark" pendingText="Poniendo…"><Construction size={16} /> Poner en mantenimiento</SubmitButton>
         )}
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -63,7 +64,7 @@ export function BannerForm({ text, tone, until, expired }: { text: string; tone:
   const [t, setT] = useState<BannerTone>(tone);
   const live = !!text && !expired;
   return (
-    <form action={action} className="card space-y-3" data-testid="mandos-mensaje">
+    <KeepForm action={action} state={state} className="card space-y-3" data-testid="mandos-mensaje">
       <Head icon={<Megaphone size={18} />} title="Mensaje fijo para todos"><Pill on={live} yes="Visible" no={expired ? "Caducado" : "Sin mensaje"} /></Head>
       <p className="text-sm text-negro/65">Sale arriba en todas las pantallas, a todo el mundo, hasta que lo quites o llegue la fecha.</p>
       <div>
@@ -94,7 +95,7 @@ export function BannerForm({ text, tone, until, expired }: { text: string; tone:
         <SubmitButton className="btn-primary" pendingText="Guardando…" disabled={!draft.trim()}>{text ? "Guardar mensaje" : "Poner mensaje"}</SubmitButton>
         {text && <SubmitButton name="clear" value="1" className="btn-ghost" pendingText="Quitando…" onClick={() => setDraft("")}>Quitar</SubmitButton>}
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -102,7 +103,7 @@ export function BannerForm({ text, tone, until, expired }: { text: string; tone:
 export function ModulesForm({ off }: { off: string[] }) {
   const [state, action] = useActionState<MandoState, FormData>(saveModules, undefined);
   return (
-    <form action={action} className="card space-y-3" data-testid="mandos-apartados">
+    <KeepForm action={action} state={state} className="card space-y-3" data-testid="mandos-apartados">
       <Head icon={<ToggleRight size={18} />} title="Apartados"><Pill on={off.length > 0} yes={`${off.length} apagado${off.length > 1 ? "s" : ""}`} no="Todos encendidos" /></Head>
       <p className="text-sm text-negro/65">Quita la marca para esconder un apartado a todo el mundo. Tú lo sigues viendo, con su aviso.</p>
       <ul className="divide-y divide-black/5">
@@ -120,7 +121,7 @@ export function ModulesForm({ off }: { off: string[] }) {
       </ul>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary" pendingText="Guardando…">Guardar</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -176,7 +177,7 @@ export function SessionsAndVersion({ openOthers, openSessions, lastReload }: { o
 export function ViewAsForm({ profiles }: { profiles: { key: string; name: string; custom: boolean }[] }) {
   const [state, action] = useActionState<MandoState, FormData>(startViewAs, undefined);
   return (
-    <form action={action} className="card space-y-3 lg:col-span-2" data-testid="mandos-ver-como">
+    <KeepForm action={action} state={state} className="card space-y-3 lg:col-span-2" data-testid="mandos-ver-como">
       <Head icon={<Eye size={18} />} title="Ver como otro perfil" />
       <p className="text-sm text-negro/65">
         Mira la app con los menús y apartados que tiene ese perfil, para comprobar qué le aparece. Es una vista aproximada: no entras con la
@@ -189,6 +190,6 @@ export function ViewAsForm({ profiles }: { profiles: { key: string; name: string
         <SubmitButton className="btn-dark" pendingText="Cambiando…"><Eye size={16} /> Ver la app así</SubmitButton>
       </div>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }

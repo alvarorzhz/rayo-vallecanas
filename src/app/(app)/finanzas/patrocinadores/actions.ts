@@ -49,11 +49,15 @@ function url(f: FormData, k: string) {
 // ---------------------------------------------------------------- Fichas
 
 const LOGO_MIME = ["image/png", "image/jpeg"];
-async function uploadLogo(supabase: Awaited<ReturnType<typeof createClient>>, id: string, f: FormData) {
+/** El logo que llega, ya comprobado. Se mira antes de guardar nada: así un logo malo no deja la ficha creada a medias. */
+function logoFromForm(f: FormData) {
   const file = f.get("logo");
-  if (!(file instanceof File) || file.size === 0) return;
+  if (!(file instanceof File) || file.size === 0) return null;
   if (!LOGO_MIME.includes(file.type)) throw new Error("El logo tiene que ser una imagen PNG o JPG");
   if (file.size > 1024 * 1024) throw new Error("El logo pesa demasiado (máximo 1 MB)");
+  return file;
+}
+async function uploadLogo(supabase: Awaited<ReturnType<typeof createClient>>, id: string, file: File) {
   const path = `${id}/${Date.now()}.${file.type === "image/png" ? "png" : "jpg"}`;
   const { data: old } = await supabase.storage.from("sponsor-logos").list(id);
   const { error } = await supabase.storage.from("sponsor-logos").upload(path, file, { contentType: file.type, upsert: true });
@@ -83,6 +87,7 @@ export async function saveSponsor(id: string | null, _: SponsorState, f: FormDat
       notes: opt(f, "notes", 2000),
       active: id ? f.get("active") === "on" : true,
     };
+    const logo = logoFromForm(f);
     if (sid) {
       const { error } = await supabase.from("sponsors").update(row).eq("id", sid);
       if (error) throw error;
@@ -95,8 +100,13 @@ export async function saveSponsor(id: string | null, _: SponsorState, f: FormDat
       const { data: old } = await supabase.storage.from("sponsor-logos").list(sid!);
       if (old?.length) await supabase.storage.from("sponsor-logos").remove(old.map((o) => `${sid}/${o.name}`));
       must(await supabase.from("sponsors").update({ logo_url: null }).eq("id", sid), "No se ha podido quitar el logo");
-    } else await uploadLogo(supabase, sid!, f);
+    } else if (logo) await uploadLogo(supabase, sid!, logo);
   } catch (e) {
+    // El formulario conserva lo escrito: que no lo vuelva a crear pensando que no se ha guardado nada
+    if (sid && !id) {
+      refresh(sid);
+      return { error: `El patrocinador ya está creado, pero su logo no se ha podido subir (${msg(e)}). Ábrelo en la lista y vuelve a ponérselo.` };
+    }
     return { error: msg(e) };
   }
   refresh(sid!);
@@ -136,13 +146,13 @@ export async function createAgreement(sponsorId: string, _: SponsorState, f: For
   const supabase = await createClient();
   try {
     const row = agreementFromForm(f);
+    // Los plazos se calculan antes de crear el acuerdo: si algo está mal escrito, no se guarda nada
+    const plan = row.amount_cents > 0
+      ? splitInstallments(row.amount_cents, Number(str(f, "installments") || 1), date(f, "first_due") ?? row.starts_on ?? madridDay()) : [];
     const { data, error } = await supabase.from("sponsor_agreements").insert({ ...row, sponsor_id: sponsorId }).select("id").single();
     if (error) throw error;
-    if (row.amount_cents > 0) {
-      const n = Number(str(f, "installments") || 1);
-      const first = date(f, "first_due") ?? row.starts_on ?? madridDay();
-      const plan = splitInstallments(row.amount_cents, n, first).map((p) => ({ ...p, agreement_id: data.id }));
-      const { error: e2 } = await supabase.from("sponsor_installments").insert(plan);
+    if (plan.length) {
+      const { error: e2 } = await supabase.from("sponsor_installments").insert(plan.map((p) => ({ ...p, agreement_id: data.id })));
       if (e2) throw e2;
     }
   } catch (e) {

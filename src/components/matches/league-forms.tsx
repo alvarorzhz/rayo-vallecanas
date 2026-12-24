@@ -5,6 +5,7 @@ import { shortDay } from "@/lib/partidos/matches";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import type { LeagueState } from "@/app/(app)/partidos/actions";
+import { KeepForm } from "@/components/keep-form";
 
 /** Botón «Sincronizar con la liga». */
 export function SyncButton({ action, className = "btn-dark", label = "Sincronizar con la liga" }: { action: () => Promise<LeagueState>; className?: string; label?: string }) {
@@ -47,7 +48,7 @@ export function LeagueForm({ action, find, url, suggest }: {
   const confirmed = pv && value.trim().endsWith(`itm=${pv.competition}`) ? pv : undefined;
 
   return (
-    <form ref={form} action={formAction} className="space-y-3">
+    <KeepForm ref={form} action={formAction} state={state} className="space-y-3">
       <div>
         <label className="label" htmlFor="league-url">Dirección de la competición en futormes</label>
         <input id="league-url" name="url" required value={value} onChange={(e) => setValue(e.target.value)}
@@ -106,6 +107,6 @@ export function LeagueForm({ action, find, url, suggest }: {
           </ul>
         )}
       </div>
-    </form>
+    </KeepForm>
   );
 }

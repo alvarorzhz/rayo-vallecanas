@@ -9,13 +9,14 @@ import { bomboFlag } from "@/components/lottery/bombo";
 import { prefetchBomboVoice } from "@/components/lottery/bombo-voice";
 import { unlockLocutor } from "@/components/matches/locutor";
 import { askConfirm, confirmClick } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
 export function ShareStatusForm({ action }: { action: A }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+    <KeepForm action={formAction} state={state} className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
       <input name="numbers" required className="input font-mono" placeholder="Números: 1-10, 25, 30-32" />
       <select name="status" className="input" defaultValue="reserved" aria-label="Estado de los números">
         <option value="reserved">Reservar</option>
@@ -24,14 +25,14 @@ export function ShareStatusForm({ action }: { action: A }) {
       </select>
       <SubmitButton className="btn-dark">Aplicar</SubmitButton>
       <div className="sm:col-span-3"><FormMessage state={state} /></div>
-    </form>
+    </KeepForm>
   );
 }
 
 export function BookletForm({ action, sellers }: { action: A; sellers: { id: string; full_name: string }[] }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-5">
+    <KeepForm action={formAction} state={state} className="grid gap-3 sm:grid-cols-5">
       <select name="seller_id" required className="input sm:col-span-2" defaultValue="" aria-label="Vendedor">
         <option value="" disabled>Vendedor…</option>
         {sellers.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
@@ -43,7 +44,7 @@ export function BookletForm({ action, sellers }: { action: A; sellers: { id: str
         <FormMessage state={state} />
         <SubmitButton className="btn-dark">Asignar talonario</SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -113,7 +114,7 @@ export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update
       )}
       {removeState?.error && <FormMessage state={removeState} />}
       {canEdit && open && (
-        <form action={formAction} className="space-y-2 rounded-xl bg-gris p-3">
+        <KeepForm action={formAction} state={state} className="space-y-2 rounded-xl bg-gris p-3">
           <div className="grid gap-2 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor={`seller-${booklet.id}`}>Vendedor</label>
@@ -141,7 +142,7 @@ export function BookletRow({ booklet, sellerName, sold, sellers, canEdit, update
             <button type="button" onClick={() => setOpen(false)} className="btn-ghost">Cerrar</button>
             <SubmitButton className="btn-dark" pendingText="Guardando…">Guardar</SubmitButton>
           </div>
-        </form>
+        </KeepForm>
       )}
     </li>
   );
@@ -156,7 +157,7 @@ export function RaffleDrawForm({ action, total, campaignId, unpaid = [] }: { act
   const blocked = unpaid.length > 0 && !unpaidOk;
   const shown = unpaid.slice(0, 12).join(", ") + (unpaid.length > 12 ? ` y ${unpaid.length - 12} más` : "");
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       {unpaid.length > 0 && (
         <div className="rounded-xl bg-dorado/20 p-3 text-sm ring-1 ring-dorado/50">
           <p>
@@ -187,7 +188,7 @@ export function RaffleDrawForm({ action, total, campaignId, unpaid = [] }: { act
       </div>
       <p className="text-xs text-negro/65">El sorteo al azar elige uno de los números vendidos. Una vez registrado el ganador no se puede cambiar.</p>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -202,7 +203,7 @@ export function DeleteCampaignForm({ action, name, sales }: { action: A; name: s
       </button>
     );
   return (
-    <form action={formAction} className="space-y-3 rounded-xl bg-rojo/5 p-4 ring-1 ring-rojo/20">
+    <KeepForm action={formAction} state={state} className="space-y-3 rounded-xl bg-rojo/5 p-4 ring-1 ring-rojo/20">
       <p className="text-sm">
         <b>Esto no se puede deshacer.</b> Se borrarán la campaña{sales > 0 ? `, sus ${sales} ventas y todos sus cobros` : ""} y sus números.
         {sales > 0 && " Si solo quieres quitarla de la lista, mejor archívala."} Queda una copia del resumen en Auditoría.
@@ -218,7 +219,7 @@ export function DeleteCampaignForm({ action, name, sales }: { action: A; name: s
           <Trash2 size={16} /> Eliminar definitivamente
         </SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -231,7 +232,7 @@ export function HandoverForm({ action, owed, name }: { action: A; owed: number; 
       <button type="button" onClick={() => setOpen(true)} className="btn-primary min-h-11 flex-1">Apuntar entrega</button>
     );
   return (
-    <form action={formAction} className="w-full space-y-2 rounded-xl bg-gris p-3">
+    <KeepForm action={formAction} state={state} className="w-full space-y-2 rounded-xl bg-gris p-3">
       <p className="text-sm font-bold">¿Cuánto entrega {name}?</p>
       <div className="flex flex-wrap gap-2">
         <label className="sr-only" htmlFor={`amount-${name}`}>Cantidad en euros</label>
@@ -254,6 +255,6 @@ export function HandoverForm({ action, owed, name }: { action: A; owed: number; 
           <SubmitButton className="btn-dark" pendingText="Guardando…">Guardar</SubmitButton>
         </div>
       </div>
-    </form>
+    </KeepForm>
   );
 }

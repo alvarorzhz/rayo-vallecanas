@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.28.0",
+    date: "2026-12-24",
+    title: "Ni un dato perdido",
+    changes: [
+      "Si algo falla al guardar, lo que habías escrito se queda en su sitio: ya no hay que volver a rellenarlo.",
+      "En la web del club, cualquiera puede llevarse los partidos a su calendario. Si cambia el día o la hora, se cambia solo. Díselo a tu gente.",
+      "En el iPad, la app ya explica cómo instalarla para que te lleguen los avisos.",
+      { staff: "El logo de un patrocinador o el escudo de un rival ya puede pesar lo que sea: se reduce solo antes de subirlo, sin perder el fondo transparente. Antes salía la pantalla de fallo." },
+      { staff: "Los formularios usan components/keep-form.tsx, que solo los vacía si han ido bien. El calendario de la afición está en /club/calendario.ics y solo lleva lo que ya enseña la web: ni notas ni jugadores. Sin SQL." },
+    ],
+  },
+  {
     version: "5.27.0",
     date: "2026-12-24",
     title: "Todo más a mano",

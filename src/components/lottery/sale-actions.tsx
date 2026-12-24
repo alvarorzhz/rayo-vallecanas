@@ -5,13 +5,14 @@ import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { confirmSubmit } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
 export function PaymentForm({ action, pendingCents, canRefund }: { action: A; pendingCents: number; canRefund: boolean }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="amount">Importe (€)</label>
@@ -38,14 +39,14 @@ export function PaymentForm({ action, pendingCents, canRefund }: { action: A; pe
       <input name="notes" className="input" placeholder="Nota (opcional)" />
       <FormMessage state={state} />
       <SubmitButton className="btn-dark w-full">Registrar cobro</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 
 export function CancelForm({ action }: { action: A }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-3"
+    <KeepForm action={formAction} state={state} className="space-y-3"
       onSubmit={(e) => confirmSubmit(e, "¿Anular esta venta? Quedará registrado en la auditoría.")}>
       <input name="reason" required className="input" placeholder="Motivo de la anulación" />
       <select name="release" className="input" defaultValue="release" aria-label="Qué hacer con las participaciones">
@@ -54,7 +55,7 @@ export function CancelForm({ action }: { action: A }) {
       </select>
       <FormMessage state={state} />
       <SubmitButton className="btn w-full bg-white text-rojo ring-1 ring-rojo hover:bg-rojo/5">Anular venta</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 

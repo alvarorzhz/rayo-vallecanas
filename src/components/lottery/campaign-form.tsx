@@ -6,6 +6,7 @@ import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { TicketHead, TicketNumber } from "@/components/lottery/ticket";
 import { SubmitButton } from "@/components/submit-button";
+import { KeepForm } from "@/components/keep-form";
 
 const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
 
@@ -35,7 +36,7 @@ export function CampaignForm({
   };
   const unit = raffle ? "número" : "participación";
   return (
-    <form action={formAction} onInput={campaign ? undefined : (e) => readDraft(e.currentTarget)} className="space-y-6">
+    <KeepForm action={formAction} state={state} onInput={campaign ? undefined : (e) => readDraft(e.currentTarget)} className="space-y-6">
       {!campaign && (
         <section aria-label="Así queda el boleto" className="overflow-hidden rounded-2xl shadow-xl">
           <TicketHead eyebrow={[raffle ? "Rifa" : "Lotería", day].filter(Boolean).join(" · ")} title={draft.name || "Tu sorteo"}
@@ -193,6 +194,6 @@ export function CampaignForm({
       <div className="flex justify-end">
         <SubmitButton className="btn-primary w-full sm:w-auto">{campaign ? "Guardar cambios" : "Crear campaña"}</SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }

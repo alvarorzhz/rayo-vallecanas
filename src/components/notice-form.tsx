@@ -2,13 +2,14 @@
 import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
+import { KeepForm } from "@/components/keep-form";
 
 type S = { error?: string; ok?: string } | undefined;
 
 export function NoticeForm({ action }: { action: (s: S, f: FormData) => Promise<S> }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-4">
+    <KeepForm action={formAction} state={state} className="space-y-4">
       <div>
         <label className="label" htmlFor="to">¿A quién?</label>
         <select id="to" name="to" className="input" defaultValue="all">
@@ -27,6 +28,6 @@ export function NoticeForm({ action }: { action: (s: S, f: FormData) => Promise<
       </div>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Enviando…">Enviar aviso</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

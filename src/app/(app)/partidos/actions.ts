@@ -224,11 +224,15 @@ function rivalFromForm(f: FormData) {
 }
 
 const CREST_MIME = ["image/png", "image/jpeg", "image/webp"];
-async function uploadCrest(supabase: Awaited<ReturnType<typeof createClient>>, id: string, f: FormData) {
+/** El escudo que llega, ya comprobado. Se mira antes de guardar nada: así un escudo malo no deja el rival creado a medias. */
+function crestFromForm(f: FormData) {
   const file = f.get("crest");
-  if (!(file instanceof File) || file.size === 0) return;
+  if (!(file instanceof File) || file.size === 0) return null;
   if (!CREST_MIME.includes(file.type)) throw new Error("El escudo tiene que ser una imagen PNG, JPG o WebP");
   if (file.size > 1024 * 1024) throw new Error("El escudo pesa demasiado (máximo 1 MB)");
+  return file;
+}
+async function uploadCrest(supabase: Awaited<ReturnType<typeof createClient>>, id: string, f: FormData, file: File) {
   // 4.59.0: se le quita el fondo (salvo que se pida dejarlo), se recorta y se deja cuadrado en PNG
   const keepBackground = f.get("keep_background") === "on";
   const clean = await prepareCrest(await file.arrayBuffer(), { keepBackground });
@@ -245,9 +249,10 @@ async function uploadCrest(supabase: Awaited<ReturnType<typeof createClient>>, i
 
 export async function saveRival(id: string | null, _: MatchState, f: FormData): Promise<MatchState> {
   const supabase = await createClient();
+  let rid = id;
   try {
     const row = rivalFromForm(f);
-    let rid = id;
+    const crest = crestFromForm(f);
     if (rid) {
       const { error } = await supabase.from("rivals").update(row).eq("id", rid);
       if (error) throw error;
@@ -260,8 +265,13 @@ export async function saveRival(id: string | null, _: MatchState, f: FormData): 
       const { data: old } = await supabase.storage.from("rival-crests").list(rid);
       if (old?.length) await supabase.storage.from("rival-crests").remove(old.map((o) => `${rid}/${o.name}`));
       must(await supabase.from("rivals").update({ crest_url: null }).eq("id", rid), "No se ha podido quitar el escudo");
-    } else await uploadCrest(supabase, rid, f);
+    } else if (crest) await uploadCrest(supabase, rid, f, crest);
   } catch (e) {
+    // El formulario conserva lo escrito: que no lo vuelva a crear pensando que no se ha guardado nada
+    if (rid && !id) {
+      refresh();
+      return { error: `El rival ya está creado, pero su escudo no se ha podido subir (${errMsg(e)}). Ábrelo en la lista y vuelve a ponérselo.` };
+    }
     return { error: errMsg(e) };
   }
   refresh();

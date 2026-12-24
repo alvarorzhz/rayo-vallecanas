@@ -8,6 +8,8 @@ import { previewCrest } from "@/components/matches/crest-preview";
 import { COMPETITIONS, hhmm, CLUB_NAME, type Match, type Rival } from "@/lib/partidos/matches";
 import type { MatchState } from "@/app/(app)/partidos/actions";
 import { askConfirm } from "@/components/confirm-dialog";
+import { ImageInput } from "@/components/image-input";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: MatchState, f: FormData) => Promise<MatchState>;
 
@@ -171,7 +173,7 @@ export function ResultForm({ action, match, rivalName }: { action: A; match: Mat
     </div>
   );
   return (
-    <form action={formAction} className="space-y-4">
+    <KeepForm action={formAction} state={state} className="space-y-4">
       <div className="flex items-end justify-center gap-3">
         {match.is_home ? us : them}
         <span className="sport pb-5 text-4xl font-black text-negro/30">-</span>
@@ -180,7 +182,7 @@ export function ResultForm({ action, match, rivalName }: { action: A; match: Mat
       {match.status !== "played" && <Notify label="Avisar al equipo del resultado" />}
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full">{match.status === "played" ? "Corregir resultado" : "Guardar resultado final"}</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -189,7 +191,7 @@ export function StatusForm({ action, match }: { action: A; match: Match }) {
   const [state, formAction] = useActionState(action, undefined);
   const [mode, setMode] = useState<"" | "postponed" | "cancelled" | "date" | "scheduled">("");
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <div className="flex flex-wrap gap-2">
         {match.status !== "postponed" && <button type="button" onClick={() => setMode("postponed")} className={`btn-ghost ${mode === "postponed" ? "ring-2 ring-amber-500" : ""}`}>⏸️ Aplazar</button>}
         <button type="button" onClick={() => setMode("date")} className={`btn-ghost ${mode === "date" ? "ring-2 ring-negro" : ""}`}>📅 {match.status === "postponed" ? "Poner fecha nueva" : "Cambiar fecha"}</button>
@@ -215,7 +217,7 @@ export function StatusForm({ action, match }: { action: A; match: Match }) {
         </div>
       )}
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -256,7 +258,7 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
   const [name, setName] = useState(rival?.name ?? "");
   const [short, setShort] = useState(rival?.short_name ?? "");
   return (
-    <form action={formAction} className="space-y-4" key={rival?.id ?? "new"}>
+    <KeepForm action={formAction} state={state} className="space-y-4" key={rival?.id ?? "new"}>
       {/* 5.27.0 · El escudo se va dibujando con sus siglas y su color según se escribe */}
       <section aria-label="Así queda su escudo" className="franja-datos relative flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white">
         {preview ? (
@@ -295,9 +297,8 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
       </fieldset>
       <div>
         <div className="min-w-0 flex-1">
-          <label className="label" htmlFor={`crest-${rival?.id ?? "new"}`}>Escudo (PNG, JPG o WebP, máx. 1 MB)</label>
-          <input id={`crest-${rival?.id ?? "new"}`} name="crest" type="file" accept="image/png,image/jpeg,image/webp" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-negro file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
-            onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); void showPreview(f, keepBg); }} />
+          <label className="label" htmlFor={`crest-${rival?.id ?? "new"}`}>Escudo (PNG, JPG o WebP)</label>
+          <ImageInput id={`crest-${rival?.id ?? "new"}`} name="crest" accept="image/png,image/jpeg,image/webp" onPick={(f) => { setFile(f); void showPreview(f, keepBg); }} />
           {file && (
             <>
               <p className="mt-1 text-xs text-gray-500">
@@ -318,6 +319,6 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
       <div><label className="label" htmlFor={`notes-${rival?.id ?? "new"}`}>Notas</label><input id={`notes-${rival?.id ?? "new"}`} name="notes" maxLength={1000} defaultValue={rival?.notes ?? ""} placeholder="Cómo juegan, vestuarios, aparcamiento…" className="input" /></div>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary">{rival ? "Guardar rival" : "Añadir rival"}</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

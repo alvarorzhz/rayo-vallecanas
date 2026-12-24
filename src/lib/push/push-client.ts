@@ -1,10 +1,11 @@
 "use client";
+import { isAppleTouch } from "@/lib/push/device";
 import { getPushKey, removePushSubscription, savePushSubscription } from "@/app/(app)/perfil/push-actions";
 
 export const pushSupported = () =>
   typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
-export const isIOS = () => typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
+export const isIOS = () => typeof navigator !== "undefined" && isAppleTouch(navigator.userAgent, navigator.maxTouchPoints);
 export const isStandalone = () =>
   typeof window !== "undefined" &&
   (window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
