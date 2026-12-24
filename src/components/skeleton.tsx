@@ -29,7 +29,7 @@ function Header({ actions = false }: { actions?: boolean }) {
 /** Bloque negro con la franja (portada del partido, saldo…). */
 function DarkBlock({ className = "h-44" }: { className?: string }) {
   return (
-    <div className={`franja relative overflow-hidden rounded-3xl bg-negro ${className}`}>
+    <div className={`franja-datos relative overflow-hidden rounded-3xl bg-negro ${className}`}>
       <div className="skeleton-dark absolute inset-0" />
       <div className="absolute inset-x-5 bottom-5 space-y-2">
         <div className="h-4 w-1/3 rounded-lg bg-white/10" />

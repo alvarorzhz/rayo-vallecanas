@@ -14,7 +14,7 @@ type A = (s: ReportState, f: FormData) => Promise<ReportState>;
 function Toggle({ on, onClick, children, tone = "bg-negro text-white ring-negro", label }: { on: boolean; onClick: () => void; children: React.ReactNode; tone?: string; label?: string }) {
   return (
     <button type="button" aria-pressed={on} aria-label={label} onClick={onClick}
-      className={`sport inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-black ring-1 transition active:scale-95 ${on ? tone : "bg-white text-negro/60 ring-black/15 hover:ring-black/30"}`}>
+      className={`sport inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-black sm:gap-1.5 sm:px-2.5 sm:text-sm ring-1 transition active:scale-95 ${on ? tone : "bg-white text-negro/60 ring-black/15 hover:ring-black/30"}`}>
       {children}
     </button>
   );
@@ -107,16 +107,16 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
                           <input type="checkbox" checked={!!a} onChange={() => togglePlayed(p)} className="h-5 w-5 shrink-0 accent-[var(--color-negro)]" />
                           <Jersey number={p.number} goalkeeper={a ? a.goalkeeper : l.key === "GK"} size={30} dim={!a} />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-bold">{shirtName(p.player)}</span>
-                            <span className="block text-xs text-negro/65">{p.position}</span>
+                            <span className="font-bold">{shirtName(p.player)}</span>
+                            <span className="ml-1.5 text-xs text-negro/65">{p.position}</span>
                           </span>
                         </label>
                         {a && (
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-8">
+                          <div className="mt-2 flex flex-wrap items-center gap-1 sm:gap-1.5 sm:pl-8">
                             <Toggle on={a.started} onClick={() => setApp(p.player_id, { started: !a.started })}>Titular</Toggle>
                             <Toggle on={a.goalkeeper} tone="bg-dorado text-negro ring-dorado" onClick={() => setApp(p.player_id, { goalkeeper: !a.goalkeeper, conceded: a.goalkeeper ? 0 : a.conceded })}>Portero</Toggle>
                             {a.goalkeeper && (
-                              <label className="inline-flex items-center gap-1 text-xs font-bold">
+                              <label className="order-last inline-flex items-center gap-1.5 text-xs font-bold max-sm:w-full">
                                 Encajó
                                 <input type="number" min={0} max={99} inputMode="numeric" value={a.conceded} aria-label={`Goles encajados por ${shirtName(p.player)}`}
                                   onChange={(e) => setApp(p.player_id, { conceded: Math.max(0, Math.min(99, Number(e.target.value) || 0)) })}
@@ -188,7 +188,7 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
       </div>
 
       <aside className="space-y-4">
-        <section className="franja relative overflow-hidden rounded-2xl bg-negro p-4 text-white">
+        <section className="franja-datos relative overflow-hidden rounded-2xl bg-negro p-4 text-white">
           <div className="relative space-y-1.5">
             <h2 className="flex items-center gap-2 text-white"><Star size={18} className="fill-dorado text-dorado" /> MVP</h2>
             <p className="text-sm text-white/80">Lo vota el equipo. Al guardar el acta se abre la votación entre los que jugaron, hasta las 23:59 de hoy (si lo guardas pasadas las 18:00, hasta las 23:59 de mañana), y le llega un aviso a todos.</p>

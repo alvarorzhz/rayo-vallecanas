@@ -156,44 +156,45 @@ export function UserEditForm({
         {role === "player" && (
           <p className="mb-2 text-xs text-negro/65">Los jugadores no pueden acceder a Finanzas, a los patrocinios ni a los datos personales de otros en ningún caso.</p>
         )}
+        {/* 5.27.0 · Una ficha por apartado (antes, una tabla que en el móvil partía los nombres y se salía) */}
         {role === "superadmin" ? (
           <p className="rounded-xl bg-gris p-3 text-sm">El superadministrador tiene acceso completo a todo.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr><th>Módulo</th><th>Personalizar</th>{ACTIONS.map(([, l]) => <th key={l} className="text-center">{l}</th>)}</tr>
-              </thead>
-              <tbody>
-                {modules.filter((m) => !(PLAYER_BLOCKED.includes(m) && role === "player")).map((m) => {
-                  const isCustom = Boolean(custom[m]);
-                  const src = isCustom ? userPerms.find((p) => p.module === m) : base(m);
-                  return (
-                    <tr key={m}>
-                      <td className="font-medium">{MODULE_LABEL[m] ?? m}</td>
-                      <td>
-                        <input type="checkbox" name={`${m}.custom`} checked={isCustom} aria-label={`${MODULE_LABEL[m] ?? m}: personalizar`}
-                          onChange={(e) => setCustom((c) => ({ ...c, [m]: e.target.checked }))} className="h-4 w-4 accent-rojo" />
-                      </td>
-                      {ACTIONS.map(([a]) => (
-                        <td key={a} className="text-center">
-                          <input
-                            key={`${m}.${a}.${isCustom}.${key}`}
-                            type="checkbox"
-                            name={`${m}.${a}`}
-                            aria-label={`${MODULE_LABEL[m] ?? m}: ${ACTIONS.find(([x]) => x === a)?.[1] ?? a}`}
-                            defaultChecked={Boolean(src?.[`can_${a}` as keyof PermRow])}
-                            disabled={!isCustom}
-                            className="h-4 w-4 accent-rojo"
-                          />
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul className="grid gap-2 lg:grid-cols-2">
+            {modules.filter((m) => !(PLAYER_BLOCKED.includes(m) && role === "player")).map((m) => {
+              const isCustom = Boolean(custom[m]);
+              // Al personalizar se parte de lo que ya tiene por su perfil, no de cero
+              const src = (isCustom && userPerms.find((p) => p.module === m)) || base(m);
+              const label = MODULE_LABEL[m] ?? m;
+              return (
+                <li key={m} className={`rounded-2xl p-3 ring-1 transition ${isCustom ? "bg-dorado/10 ring-dorado" : "bg-gris/60 ring-black/5"}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 font-bold leading-tight">{label}</span>
+                    <label className="flex shrink-0 cursor-pointer items-center gap-2 py-1 text-xs font-bold text-negro/65">
+                      Personalizar
+                      <input type="checkbox" name={`${m}.custom`} checked={isCustom} aria-label={`${label}: personalizar`}
+                        onChange={(e) => setCustom((c) => ({ ...c, [m]: e.target.checked }))} />
+                    </label>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    {ACTIONS.map(([a, l]) => (
+                      <label key={a} className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-[13px] font-semibold ${isCustom ? "cursor-pointer bg-white ring-1 ring-black/10" : "text-negro/60"}`}>
+                        <input
+                          key={`${m}.${a}.${isCustom}.${key}`}
+                          type="checkbox"
+                          name={`${m}.${a}`}
+                          aria-label={`${label}: ${l}`}
+                          defaultChecked={Boolean(src?.[`can_${a}` as keyof PermRow])}
+                          disabled={!isCustom}
+                        />
+                        {l}
+                      </label>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </fieldset>
 

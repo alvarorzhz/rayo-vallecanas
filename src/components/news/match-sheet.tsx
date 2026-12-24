@@ -20,7 +20,7 @@ export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?
   return (
     <aside aria-label="Ficha técnica" className="match-sheet overflow-hidden rounded-sm text-[#141210]">
       {/* El marcador, en negro */}
-      <div className="franja relative bg-negro px-4 pb-4 pt-3 text-white">
+      <div className="franja-datos relative bg-negro px-4 pb-4 pt-3 text-white">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(213,175,50,0.2),transparent_70%)]" />
         <p className="relative flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
           <span>{f.competition}{f.round ? ` · ${f.round}` : ""}</span>

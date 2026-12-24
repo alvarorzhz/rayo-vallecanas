@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { SlidersHorizontal } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { fecha } from "@/lib/comun/format";
 import { ACTION_LABEL, ACTION_TONE, ADMIN_ACTIONS, ADMIN_TABLES, SECURITY_TABLES, TABLE_LABEL, changedFields, collectIds, madridDayRange, pgList, recordSummary, snapshotFields, tableGroupsFor, type AuditRow } from "@/lib/auditoria/audit";
 import { namesFor } from "@/lib/auditoria/audit-names";
 import { Empty, PageHeader } from "@/components/ui";
+import { FoldCard } from "@/components/squad/fold-card";
 import { Pager } from "@/components/pager";
 import { AuditTabs } from "@/components/audit/audit-tabs";
 import { UndoButton } from "@/components/audit/undo-button";
@@ -59,6 +61,7 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
   const params = new URLSearchParams(Object.entries(sp).filter(([k, v]) => k !== "p" && v) as [string, string][]);
   const href = (p: number) => `?${new URLSearchParams([...params, ["p", String(p)]])}`;
   const filtered = params.size > 0;
+  const active = [sp.t, sp.a, sp.u, sp.desde, sp.hasta].filter(Boolean).length;
   const recordLabel = sp.r && rows[0] ? `${TABLE_LABEL[rows[0].table_name] ?? rows[0].table_name} · ${recordSummary(rows[0], names) || sp.r}` : null;
 
   return (
@@ -72,7 +75,10 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
           <Link href={base} className="font-bold text-rojo">Ver todo</Link>
         </div>
       ) : (
-        <form className="card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        // 5.27.0 · Filtros plegados, para que lo primero sean los cambios
+        <FoldCard className="mb-4" title={<><SlidersHorizontal size={18} className="text-rojo" /> Filtros</>}
+          meta={active > 0 ? <span className="badge bg-negro text-white">{active} {active === 1 ? "puesto" : "puestos"}</span> : <span className="text-xs text-negro/60">Apartado, persona, fecha…</span>}>
+        <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <label className="block">
             <span className="label">Apartado</span>
             <select name="t" defaultValue={sp.t ?? ""} className="input">
@@ -112,6 +118,7 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
             {filtered && <Link href={base} className="btn-ghost">Quitar filtros</Link>}
           </div>
         </form>
+        </FoldCard>
       )}
 
       <div className="card ledger">
@@ -171,7 +178,7 @@ export async function AuditLogView({ kind, sp, base }: { kind: "funcional" | "ad
                   )}
 
                   {(() => {
-                    if (undone.has(String(r.id))) return <p className="mt-1.5 text-xs font-bold text-violet-700">↩ Deshecho</p>;
+                    if (undone.has(String(r.id))) return <p className="mt-1.5 text-xs font-bold text-amber-800">↩ Deshecho</p>;
                     const plan = planUndo(r);
                     if (!plan.ok) return null;
                     const label = plan.op === "update" ? "Volver a como estaba" : plan.op === "restore" ? "Recuperar lo borrado" : "Deshacer el alta";

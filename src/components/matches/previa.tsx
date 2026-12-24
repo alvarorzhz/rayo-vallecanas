@@ -96,7 +96,7 @@ export function InForm({ hot, top }: { hot: Hot[]; top: Top | null }) {
   const shown = list.slice(0, 3);
   if (!shown.length) return null;
   return (
-    <div className="franja relative overflow-hidden rounded-2xl bg-negro p-3 text-white">
+    <div className="franja-datos relative overflow-hidden rounded-2xl bg-negro p-3 text-white">
       <p className="relative mb-1.5 text-[11px] font-bold uppercase tracking-wider text-dorado">En forma</p>
       <ul className="relative space-y-1.5">
         {shown.map((x) => (

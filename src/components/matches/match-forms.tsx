@@ -235,6 +235,9 @@ export function DeleteButton({ action, label, confirmText }: { action: () => Pro
 }
 
 /** Alta y edición de un rival. */
+/** Colores de camiseta más habituales, para no tener que abrir el selector. */
+const KIT_COLORS = [["#D20D17", "Rojo"], ["#1D4ED8", "Azul"], ["#0EA5E9", "Celeste"], ["#15803D", "Verde"], ["#EAB308", "Amarillo"], ["#EA580C", "Naranja"], ["#7C3AED", "Morado"], ["#111111", "Negro"]] as const;
+
 export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival; onDone?: () => void }) {
   const [state, formAction] = useActionState(async (s: MatchState, f: FormData) => {
     const r = await action(s, f);
@@ -254,21 +257,43 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
   const [short, setShort] = useState(rival?.short_name ?? "");
   return (
     <form action={formAction} className="space-y-4" key={rival?.id ?? "new"}>
-      <div className="flex items-center gap-4">
-        <div className="shrink-0">
-          {preview ? (
-            <div className="flex gap-1" title="Así quedará sobre fondo claro y oscuro">
-              {["bg-white ring-1 ring-black/10", "bg-negro"].map((bg) => (
-                <div key={bg} className={`grid h-14 w-14 place-items-center rounded-lg ${bg}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={preview.url} alt="" className="h-11 w-11 object-contain" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <Crest rival={{ name: name || "Rival", short_name: short || null, color, crest_url: rival?.crest_url ?? null }} size={48} />
-          )}
+      {/* 5.27.0 · El escudo se va dibujando con sus siglas y su color según se escribe */}
+      <section aria-label="Así queda su escudo" className="franja-datos relative flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white">
+        {preview ? (
+          <div className="flex shrink-0 gap-1.5" title="Así quedará sobre fondo claro y oscuro">
+            {["bg-white", "bg-black ring-1 ring-white/20"].map((bg) => (
+              <div key={bg} className={`grid h-16 w-16 place-items-center rounded-xl ${bg}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={preview.url} alt="" className="h-13 w-13 object-contain" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Crest rival={{ name: name || "Rival", short_name: short || null, color, crest_url: rival?.crest_url ?? null }} size={68} />
+        )}
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">{rival ? "Rival" : "Nuevo rival"}</p>
+          <p className="sport truncate text-2xl font-black leading-tight">{name || "Sin nombre"}</p>
+          <p className="text-xs text-white/70">{rival?.crest_url || preview ? "Con su escudo" : "Escudo con sus siglas y su color"}</p>
         </div>
+      </section>
+      <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+        <div><label className="label" htmlFor={`name-${rival?.id ?? "new"}`}>Nombre *</label><input id={`name-${rival?.id ?? "new"}`} name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="input" /></div>
+        <div><label className="label" htmlFor={`short-${rival?.id ?? "new"}`}>Siglas</label><input id={`short-${rival?.id ?? "new"}`} name="short_name" maxLength={4} value={short} onChange={(e) => setShort(e.target.value.toUpperCase())} placeholder="SBL" className="input uppercase" /></div>
+      </div>
+      <fieldset>
+        <legend className="label">Color</legend>
+        <div className="flex flex-wrap items-center gap-2">
+          {KIT_COLORS.map(([hex, n]) => (
+            <button key={hex} type="button" aria-label={n} aria-pressed={color.toUpperCase() === hex} onClick={() => setColor(hex)}
+              style={{ backgroundColor: hex }} className={`h-9 w-9 rounded-full ring-1 ring-negro/30 transition active:scale-90 ${color.toUpperCase() === hex ? "outline-3 outline-offset-2 outline-dorado" : ""}`} />
+          ))}
+          <label className="flex items-center gap-2 text-xs font-bold text-negro/65">
+            <input id={`color-${rival?.id ?? "new"}`} name="color" type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Otro color" className="h-9 w-12 cursor-pointer rounded-lg border border-black/15 bg-white p-1" /> Otro
+          </label>
+        </div>
+      </fieldset>
+      <div>
         <div className="min-w-0 flex-1">
           <label className="label" htmlFor={`crest-${rival?.id ?? "new"}`}>Escudo (PNG, JPG o WebP, máx. 1 MB)</label>
           <input id={`crest-${rival?.id ?? "new"}`} name="crest" type="file" accept="image/png,image/jpeg,image/webp" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-negro file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white"
@@ -285,11 +310,6 @@ export function RivalForm({ action, rival, onDone }: { action: A; rival?: Rival;
           )}
           {rival?.crest_url && <label className="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="remove_crest" /> Quitar el escudo</label>}
         </div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-[1fr_6rem_5rem]">
-        <div><label className="label" htmlFor={`name-${rival?.id ?? "new"}`}>Nombre *</label><input id={`name-${rival?.id ?? "new"}`} name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="input" /></div>
-        <div><label className="label" htmlFor={`short-${rival?.id ?? "new"}`}>Siglas</label><input id={`short-${rival?.id ?? "new"}`} name="short_name" maxLength={4} value={short} onChange={(e) => setShort(e.target.value.toUpperCase())} placeholder="SBL" className="input uppercase" /></div>
-        <div><label className="label" htmlFor={`color-${rival?.id ?? "new"}`}>Color</label><input id={`color-${rival?.id ?? "new"}`} name="color" type="color" value={color} onChange={(e) => setColor(e.target.value)} className="input h-[42px] p-1" /></div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label className="label" htmlFor={`venue-${rival?.id ?? "new"}`}>Su campo</label><input id={`venue-${rival?.id ?? "new"}`} name="home_venue" maxLength={120} defaultValue={rival?.home_venue ?? ""} className="input" /></div>

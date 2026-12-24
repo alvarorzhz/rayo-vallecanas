@@ -3,6 +3,8 @@ import { useActionState, useState, useTransition } from "react";
 import { ArrowRightLeft, Ban } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
+import { CategoryIcon } from "@/components/finance/category-icon";
+import type { FinanceKind } from "@/lib/finanzas/finance";
 import type { ActionState } from "@/app/(app)/finanzas/actions";
 
 type Act = (s: ActionState, f: FormData) => Promise<ActionState>;
@@ -67,28 +69,50 @@ export function AddCategoryForm({ action, kind }: { action: Act; kind: "ingreso"
   );
 }
 
-export function CategoryRow({
-  name,
-  active,
-  rename,
-  toggle,
-}: {
+/** 5.27.0 · Categoría con su dibujo: al tocarla se cambia el nombre (y el dibujo con él) o se oculta. */
+export function CategoryRow({ name, kind, active, rename, toggle }: {
   name: string;
+  kind: FinanceKind;
   active: boolean;
   rename: Act;
   toggle: () => Promise<void>;
 }) {
-  const [state, formAction] = useActionState(rename, undefined);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(name);
+  const [state, formAction] = useActionState(async (s: ActionState, f: FormData) => {
+    const r = await rename(s, f);
+    if (r?.ok) setOpen(false);
+    return r;
+  }, undefined);
   const [pending, start] = useTransition();
+  if (!open)
+    return (
+      <li>
+        <button type="button" onClick={() => { setDraft(name); setOpen(true); }} aria-label={`Editar ${name}${active ? "" : " (oculta)"}`}
+          className={`flex h-full w-full flex-col items-center gap-1.5 rounded-2xl px-0.5 py-2.5 text-center ring-1 transition active:scale-[0.98] ${active ? "bg-white ring-black/10 hover:ring-negro/30" : "bg-gris ring-black/5"}`}>
+          <CategoryIcon name={name} kind={kind} size={38} muted={!active} />
+          <span className="max-w-full text-[11px] font-bold leading-tight min-[380px]:text-xs sm:text-sm">
+            <span className={active ? "" : "text-negro/60"}>{name}</span>
+            {!active && <span className="block text-[11px] font-semibold text-negro/60">Oculta</span>}
+          </span>
+        </button>
+      </li>
+    );
   return (
-    <li className={`py-2 ${active ? "" : "opacity-50"}`}>
-      <form action={formAction} className="flex items-center gap-2">
-        <input name="name" defaultValue={name} maxLength={60} className="input py-1.5" aria-label="Nombre de la categoría" />
-        <SubmitButton className="btn-ghost shrink-0 px-3 py-1.5 text-xs" pendingText="…">Guardar</SubmitButton>
-        <button type="button" disabled={pending} onClick={() => start(toggle)}
-          className="btn-ghost shrink-0 px-3 py-1.5 text-xs">{active ? "Ocultar" : "Recuperar"}</button>
+    <li className="col-span-full rounded-2xl bg-gris p-3 ring-2 ring-negro">
+      <form action={formAction} className="space-y-3">
+        <div className="flex items-center gap-2.5">
+          <CategoryIcon name={draft} kind={kind} size={42} />
+          <input name="name" value={draft} onChange={(e) => setDraft(e.target.value)} required maxLength={60} autoFocus className="input" aria-label="Nombre de la categoría" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <SubmitButton className="btn-primary px-4 py-2 text-sm" pendingText="…">Guardar</SubmitButton>
+          <button type="button" disabled={pending} onClick={() => start(async () => { await toggle(); setOpen(false); })}
+            className="btn-ghost px-4 py-2 text-sm">{active ? "Ocultar" : "Recuperar"}</button>
+          <button type="button" onClick={() => setOpen(false)} className="btn-ghost px-4 py-2 text-sm">Cancelar</button>
+        </div>
       </form>
-      {state?.error && <p className="mt-1 text-xs text-rojo">{state.error}</p>}
+      {state?.error && <p className="mt-2 text-xs font-semibold text-rojo">{state.error}</p>}
     </li>
   );
 }

@@ -56,7 +56,7 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
 
   return (
     <main className="min-h-dvh bg-gris pb-12">
-      <header className="franja bg-negro px-4 pb-8 pt-[calc(env(safe-area-inset-top)+1.5rem)] text-white">
+      <header className="franja-datos bg-negro px-4 pb-8 pt-[calc(env(safe-area-inset-top)+1.5rem)] text-white">
         <div className="mx-auto flex max-w-3xl items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/escudo.png" alt="Escudo del Rayo Vallecañas" width={56} height={66} className="relative shrink-0 drop-shadow" />

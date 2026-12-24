@@ -31,7 +31,7 @@ function Inner({ icon: Icon, label, badge }: Shortcut) {
         <span className="stub-head">
           <Icon size={20} className="relative transition group-hover:scale-110" />
         </span>
-        <span className="stub-label">{label}</span>
+        <span className={`stub-label ${label.length > 13 ? "!text-[10px] tracking-tight sm:!text-xs" : ""}`}>{label}</span>
       </span>
       {badge != null && badge > 0 && (
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-xs font-black text-[#080808] ring-2 ring-gris">{badge}</span>

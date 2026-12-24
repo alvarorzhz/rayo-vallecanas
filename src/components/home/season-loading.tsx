@@ -34,7 +34,7 @@ export function SeasonLoading({ greeting, title, kind }: { greeting: string; tit
   const big = gearPath(12, 46, 38, 13);
   const small = gearPath(8, 30, 23, 9);
   return (
-    <section aria-label={`Cargando ${title}`} className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl sm:p-8" data-testid="season-loading">
+    <section aria-label={`Cargando ${title}`} className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl sm:p-8" data-testid="season-loading">
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.10),transparent_55%)]" />
       <div className="relative flex items-center gap-4 sm:gap-6">
         {/* Los engranajes: el grande en dorado, el pequeño en rojo, engranados y girando al revés */}

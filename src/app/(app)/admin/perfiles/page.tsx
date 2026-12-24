@@ -82,7 +82,26 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
                 </div>
               </div>
 
-              <div className="mt-4 space-y-3">
+              {/* 5.27.0 · De un vistazo qué puede hacer en cada apartado; el detalle, plegado */}
+              <h3 className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-negro/65">Qué puede hacer</h3>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {modules.map(([m, g]) => {
+                  const manages = ACTS.some((a) => a !== "read" && g.acts[a] && can(role, m, a));
+                  return (
+                    <li key={m} className="flex items-center gap-2 rounded-xl bg-gris/70 px-3 py-2 text-sm">
+                      {manages ? <Wrench size={16} className="shrink-0 text-rojo" /> : <Eye size={16} className="shrink-0 text-negro/65" />}
+                      <span className="min-w-0 flex-1 font-semibold leading-tight">{g.title}</span>
+                      <span className="shrink-0 text-xs text-negro/65">{manages ? "Gestiona" : "Solo ve"}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <details className="group mt-4">
+                <summary className="btn-ghost w-full cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Ver el detalle</span><span className="hidden group-open:inline">Ocultar el detalle</span>
+                </summary>
+              <div className="mt-3 space-y-3">
                 {modules.map(([m, g]) => (
                   <div key={m} className="rounded-xl bg-gris/70 p-3">
                     <div className="mb-1.5 font-bold">{g.title}</div>
@@ -118,6 +137,7 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
                   </p>
                 )}
               </div>
+              </details>
             </section>
           );
         })}

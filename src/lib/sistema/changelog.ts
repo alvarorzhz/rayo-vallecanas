@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.27.0",
+    date: "2026-12-24",
+    title: "Todo más a mano",
+    changes: [
+      "El marcador de los partidos y la cápsula del tiempo se leen mejor: la franja roja ya no pasa por encima de la fecha ni del texto.",
+      "Si te quedas sin conexión, la pantalla que sale ya es del Rayo.",
+      { staff: "Acta: todos los botones de cada jugador caben en una fila. Cuotas: primero la lista de quién debe; la cuota general, plegada encima." },
+      { staff: "Rivales: el alta va en un botón, el escudo se dibuja mientras escribes y el color se elige de un toque. Ajustes de Finanzas: cada categoría con su dibujo; tócala para cambiarla u ocultarla." },
+      { staff: "Permisos de una persona: una ficha por apartado que se lee entera en el móvil. Al marcar «Personalizar» se parte de lo que ya podía hacer, no de cero. Perfiles, Liga y Auditoría, con lo largo plegado. Sin SQL." },
+    ],
+  },
+  {
     version: "5.26.0",
     date: "2026-12-24",
     title: "Más Rayo en cada rincón",

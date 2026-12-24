@@ -38,7 +38,7 @@ export function ReportSection({ m, report, canEdit, hideMvp = false }: { m: Matc
       </div>
 
       {report.mvp && !hideMvp && (
-        <div className="franja relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-3 text-white">
+        <div className="franja-datos relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-3 text-white">
           <span className="relative"><Jersey number={report.mvp.number} goalkeeper={lineOf(report.mvp.position) === "GK"} size={44} /></span>
           <div className="relative min-w-0">
             <p className="sport flex items-center gap-1 text-xs font-black tracking-widest text-dorado"><Star size={13} className="fill-dorado" /> MVP DEL PARTIDO</p>

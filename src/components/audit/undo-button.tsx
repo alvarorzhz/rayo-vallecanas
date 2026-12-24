@@ -14,7 +14,7 @@ export function UndoButton({ label, question, action }: { label: string; questio
   return (
     <div className="mt-1.5 space-y-1.5">
       <button type="button" disabled={pending} onClick={async () => { if ((await askConfirm(question))) start(async () => setState(await action())); }}
-        className="inline-flex items-center gap-1 text-xs font-bold text-violet-700 hover:text-violet-900 disabled:opacity-60">
+        className="inline-flex items-center gap-1 text-xs font-bold text-negro hover:text-rojo disabled:opacity-60">
         <Undo2 size={13} /> {pending ? "Deshaciendo…" : label}
       </button>
       <FormMessage state={state} />

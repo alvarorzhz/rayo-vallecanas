@@ -379,7 +379,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       ) : off ? (
         <SeasonLoading greeting={greeting} title={off.title} kind={off.kind} />
       ) : (
-        <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl sm:p-8">
+        <section className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl sm:p-8">
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.10),transparent_55%)]" />
           <div className="relative flex items-center gap-4 sm:gap-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -416,7 +416,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* Se acabó la liga: el resumen de cada uno */}
       {ended && (
-        <Link href={myPlayerId ? `/partidos/resumen/historias?de=c${ended.competition}` : `/partidos/resumen?de=c${ended.competition}`} className="group franja relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+        <Link href={myPlayerId ? `/partidos/resumen/historias?de=c${ended.competition}` : `/partidos/resumen?de=c${ended.competition}`} className="group franja-datos relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
           <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-dorado/15 ring-2 ring-dorado"><Award size={24} className="text-dorado" /></span>
           <span className="relative min-w-0 flex-1">
             <span className="sport block text-xs font-black tracking-[0.2em] text-dorado">¡SE ACABÓ EL {ended.name.toUpperCase()}!</span>
@@ -430,7 +430,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {/* 4.26.0 · Cápsula del tiempo */}
       {capsule && (
         <Link href={capsule.stage === "open" ? `/partidos/capsula/gala?temporada=${capsule.season.replace("/", "-")}` : `/partidos/capsula?temporada=${capsule.season.replace("/", "-")}`}
-          className="group franja relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+          className="group franja-datos relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
           <CapsuleVault state={capsule.stage === "open" ? "open" : "sealed"} size={56} className="relative" />
           <span className="relative min-w-0 flex-1">
             <span className="sport block text-xs font-black tracking-[0.2em] text-dorado">CÁPSULA DEL TIEMPO {capsule.season}</span>

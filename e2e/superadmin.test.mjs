@@ -85,9 +85,21 @@ describe("superadministrador", () => {
     await s.page.waitForURL((u) => u.pathname === "/");
   });
 
+  test("5.27.0 · al personalizar los permisos de alguien se parte de los de su perfil", async () => {
+    const { data: ruben } = await serviceDb().from("profiles").select("id").eq("email", "ruben@rayo.test").single();
+    await visit(s, `/admin/usuarios/${ruben.id}`);
+    const see = s.page.getByRole("checkbox", { name: "Finanzas: Consultar" });
+    assert.ok(await see.isDisabled(), "sin personalizar no se debería poder tocar");
+    const before = await see.isChecked();
+    await s.page.getByRole("checkbox", { name: "Finanzas: personalizar" }).check();
+    assert.ok(await see.isEnabled());
+    assert.equal(await see.isChecked(), before, "personalizar no puede quitarle de golpe lo que ya tenía");
+  });
+
   test("la pantalla de la liga explica qué datos se traen y deja buscar la competición", async () => {
     await visit(s, "/partidos/liga");
     const data = s.page.getByTestId("league-data");
+    await data.getByText("Qué datos se traen").click(); // 5.27.0 · viene plegado
     for (const what of ["Partidos del Rayo", "Rivales", "Clasificación", "Plantilla", "Totales de cada jugador", "Acta de un partido"]) {
       assert.ok(await data.getByText(what, { exact: true }).isVisible(), `falta «${what}» en la explicación`);
     }

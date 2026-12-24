@@ -186,7 +186,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
 
         <aside className="space-y-4">
           {canEdit && m.status === "scheduled" && m.match_date === today && (
-            <Link href={`/partidos/${m.id}/directo`} className="franja relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+            <Link href={`/partidos/${m.id}/directo`} className="franja-datos relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
               <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rojo"><Radio size={22} /></span>
               <span className="relative min-w-0 flex-1">
                 <span className="sport block text-xl font-black leading-tight">{m.live_started_at ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</span>
