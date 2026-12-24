@@ -33,20 +33,34 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
-  if (!user && !isPublic) {
+  // 4.30.4 · Tenía sesión y ya no vale (caducó o se cerró): se le dice en el login en vez de mandarle sin más
+  const hadSession = !user && request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+
+  // 5.17.0 · La portada es la web del club para quien nunca ha entrado (y para Google); quien ya usa la app va al login.
+  // 5.24.1 · Se enseña en la propia «/», sin saltar a /club: con aquel salto Google veía dos portadas y elegía él. Ahora
+  // /club manda a «/», menos a quien usa la app (en «/» tiene su Inicio), que la sigue viendo en /club.
+  // La comprobación del service worker (x-rv-check) no pide la web: sigue abajo, hacia el login.
+  if (!user && !hadSession && !request.cookies.has(APP_COOKIE) && request.headers.get("x-rv-check") !== "1") {
     const url = request.nextUrl.clone();
-    // 4.30.4 · Tenía sesión y ya no vale (caducó o se cerró): se le dice en el login en vez de mandarle sin más
-    const hadSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
-    // 5.17.0 · La portada es la web del club para quien nunca ha entrado (y para Google); quien ya usa la app va al login.
-    // «rv-portada» dura unos segundos: si es la app instalada, la web manda al login (src/app/club/page.tsx).
-    if (path === "/" && !hadSession && !request.cookies.has(APP_COOKIE)) {
+    if (path === "/") {
       url.pathname = "/club";
-      url.search = "";
-      const home = NextResponse.redirect(url);
-      home.headers.set("Cache-Control", "no-store");
-      home.cookies.set("rv-portada", "1", { maxAge: 15, path: "/club", sameSite: "lax" });
+      const home = NextResponse.rewrite(url, { request });
+      // Para que el service worker no la guarde como si fuera el Inicio de la app (public/sw.js)
+      home.headers.set("X-Rv-Web", "1");
       return home;
     }
+    if (path === "/club") {
+      url.pathname = "/";
+      url.search = "";
+      const home = NextResponse.redirect(url, 308);
+      // Sin guardar: si luego entra en la app, /club tiene que volver a abrirse
+      home.headers.set("Cache-Control", "no-store");
+      return home;
+    }
+  }
+
+  if (!user && !isPublic) {
+    const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
     if (hadSession) url.searchParams.set("error", "caducada");

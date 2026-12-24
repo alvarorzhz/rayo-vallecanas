@@ -38,7 +38,6 @@ export default function WebPrivacyPage() {
         <p>Solo usamos cookies propias. Ninguna es de publicidad ni se comparte con nadie, y por eso no te pedimos permiso con un aviso:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><b>rv-visita:</b> solo dice «ya he entrado hoy», para no contar dos veces a la misma persona. Se borra a medianoche.</li>
-          <li><b>rv-portada:</b> dura 15 segundos y sirve para abrir la página que toca al entrar.</li>
           <li><b>Si entras en la app del equipo:</b> las que mantienen tu sesión abierta y <b>rv-app</b>, que recuerda durante unos 13 meses que
             en ese navegador se ha usado la app, para llevarte directo a la entrada.</li>
         </ul>

@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.24.1",
+    date: "2026-12-24",
+    title: "Una sola portada para Google",
+    quiet: true,
+    changes: [
+      "La web del club se abre directamente en la dirección principal, sin saltos.",
+      { staff: "Sin SQL. Aviso de Search Console «Duplicada: Google ha elegido una versión canónica diferente». La portada saltaba a /club y eso daba a Google dos direcciones para la misma página. Ahora la web sale en «/», que es la que va en el mapa del sitio, y /club lleva a ella. Quien usa la app sigue viendo la web en /club y en «/» su Inicio." },
+    ],
+  },
+  {
     version: "5.24.0",
     date: "2026-12-24",
     title: "Dos políticas de privacidad",

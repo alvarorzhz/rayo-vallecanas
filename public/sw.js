@@ -88,15 +88,17 @@ function photo(req) {
 const STALE_MAX = 3 * 864e5;
 const NO_STALE = /^\/(login|auth|offline|privacidad|rifa|noticias|club|reparar|mantenimiento)(\/|$)/;
 const STALE_OK = (url) => !NO_STALE.test(url.pathname);
-// 5.17.0 · Sin sesión la portada manda al login o, si en este móvil no se ha entrado nunca, a la web del club
 const NO_SESSION = (path) => path === "/login" || path === "/club";
 const STALE_MARK = "<script>window.__rvStale=1</script>";
 // 5.11.2 · Next contesta 200 también cuando la pantalla ha fallado, no existe o te manda a otro sitio (sin permiso, la gala
 // antes de su hora…): va escrito dentro. Eso no se guarda nunca; si no, el móvil seguiría enseñando el fallo o echándote
 // durante días aunque ya estuviera arreglado.
 const NOT_A_PAGE = /E\{\\*"digest\\*":|id="__next-page-redirect"/;
+// 5.24.1 · Sin haber entrado, en «/» sale la web del club (src/proxy.ts): esa no es la pantalla de Inicio de la app
+const IS_WEB = (res) => res.headers.get("x-rv-web") === "1";
 /** Guarda la copia de una pantalla, solo si es buena. Si no lo es, quita también la que hubiera. */
 function keepPage(c, key, res) {
+  if (IS_WEB(res)) return c.delete(key);
   return res.clone().text().then((html) => (NOT_A_PAGE.test(html) ? c.delete(key) : c.put(key, res)));
 }
 // Resultado de la pantalla de verdad, por dirección, para cuando la página pregunte (se borra al contestar)
@@ -106,7 +108,7 @@ function quickOpen(req, event) {
   return caches.open(PAGES).then((c) =>
     c.match(req).then((hit) => {
       const age = hit ? Date.now() - new Date(hit.headers.get("date") || 0).getTime() : Infinity;
-      if (!hit || !(age >= 0 && age < STALE_MAX)) return navigate(req);
+      if (!hit || IS_WEB(hit) || !(age >= 0 && age < STALE_MAX)) return navigate(req);
       const page = hit.text().then((html) => {
         // Una copia mala guardada por una versión anterior: fuera, y a la red
         if (NOT_A_PAGE.test(html)) return c.delete(req).then(() => navigate(req));

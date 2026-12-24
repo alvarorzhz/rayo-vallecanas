@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     /* sin base de datos: solo la portada */
   }
   return [
-    { url: `${SITE_URL}/club`, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/club/partidos`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/club/clasificacion`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/noticias`, lastModified: items[0]?.updated_at ?? undefined, changeFrequency: "weekly", priority: 0.9 },

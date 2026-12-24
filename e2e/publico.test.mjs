@@ -1,7 +1,7 @@
 // Sin iniciar sesión: la entrada, las páginas públicas y las que piden entrar.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PEOPLE, anonymous, eventually, profileIds, serviceDb, withBrowser } from "./helpers.mjs";
+import { BASE, PASSWORD, PEOPLE, anonymous, eventually, profileIds, serviceDb, withBrowser } from "./helpers.mjs";
 
 const db = serviceDb();
 withBrowser();
@@ -43,24 +43,106 @@ describe("sin iniciar sesión", () => {
   });
 
   // 5.17.0 · La portada es la web del club, salvo para quien ya usa la app
-  test("la portada lleva a la web a quien no ha entrado nunca y al login a quien usa la app", async () => {
-    const to = async (cookie) => {
-      const r = await fetch(`${BASE}/`, { redirect: "manual", headers: cookie ? { cookie } : {} });
-      return new URL(r.headers.get("location"), BASE).pathname;
+  // 5.24.1 · Se ve en la propia «/», sin saltos: /club lleva a «/», menos a quien usa la app
+  test("la portada es la web para quien no ha entrado nunca y lleva al login a quien usa la app", async () => {
+    const get = async (path, headers = {}) => {
+      const r = await fetch(BASE + path, { redirect: "manual", headers });
+      const to = r.headers.get("location");
+      return to ? `${r.status} ${new URL(to, BASE).pathname}${new URL(to, BASE).search}` : r.status;
     };
-    assert.equal(await to(), "/club");
-    assert.equal(await to("rv-app=1"), "/login");
-    assert.equal(await to("sb-127-auth-token=caducada"), "/login");
-    // La app instalada, sin haber entrado todavía: al login
+    assert.equal(await get("/"), 200);
+    assert.equal(await get("/?utm_source=instagram"), 200);
+    assert.equal(await get("/club?utm_source=instagram"), "308 /");
+    assert.equal(await get("/club/"), "308 /club");
+    assert.equal(await get("/", { "x-rv-check": "1" }), "307 /login", "la comprobación del service worker no recibe la web");
+    for (const cookie of ["rv-app=1", "sb-127-auth-token=caducada"]) {
+      assert.match(String(await get("/", { cookie })), /^307 \/login/, cookie);
+      assert.equal(await get("/club", { cookie }), 200, `${cookie}: tiene que poder ver la web en /club`);
+    }
     const { ctx, page, errors } = await anonymous();
+    // Con el móvil en oscuro, la web sigue con sus colores aunque ahora esté en «/»
+    await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-    assert.equal(new URL(page.url()).pathname, "/club");
+    assert.equal(new URL(page.url()).pathname, "/");
     assert.ok(await page.getByRole("heading", { level: 1, name: "Rayo Vallecañas" }).isVisible());
+    const dark = () => page.evaluate(() => document.documentElement.classList.contains("oscuro"));
+    assert.equal(await dark(), false, "la web del club sale en oscuro");
+    // De La Voz se vuelve a la portada de la web
+    await page.goto(`${BASE}/noticias`, { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "Rayo Vallecañas: web del club" }).click();
+    await page.getByRole("heading", { name: "Quiénes somos" }).waitFor();
+    assert.equal(new URL(page.url()).pathname, "/");
+    // La app instalada, sin haber entrado todavía: al login
     await ctx.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
     await page.goto(`${BASE}/`);
     await page.waitForURL("**/login");
+    assert.equal(await dark(), true, "la entrada sí sigue el modo del móvil");
     assert.deepEqual(errors, []);
     await ctx.close();
+  });
+
+  // 5.24.1 · La web y el Inicio comparten «/»: lo visto antes de entrar no puede quedarse guardado como Inicio
+  test("quien ve la web y luego entra en la app tiene su Inicio en «/», también al volver a abrirla", async () => {
+    const { ctx, page, errors } = await anonymous();
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await eventually(() => page.evaluate(() => !!navigator.serviceWorker.controller), "el service worker no toma el mando");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "Soy del equipo" }).click();
+    await page.fill("#email", PEOPLE.javi);
+    await page.fill("#password", PASSWORD);
+    await page.click('button[type="submit"]');
+    const menu = page.locator('nav[aria-label="Menú principal"]:visible');
+    const inApp = async (when) => {
+      await menu.waitFor({ timeout: 20_000 });
+      assert.equal(new URL(page.url()).pathname, "/", when);
+      assert.equal(await page.locator("[data-rv-web]").count(), 0, `${when}: sale la web en vez de Inicio`);
+    };
+    await inApp("al entrar");
+    for (const when of ["al recargar", "al volver a abrir"]) {
+      await page.goto(`${BASE}/`);
+      await inApp(when);
+    }
+    // Y la web se sigue pudiendo ver, en /club
+    await page.goto(`${BASE}/club`, { waitUntil: "networkidle" });
+    assert.equal(new URL(page.url()).pathname, "/club");
+    assert.equal(await page.locator("[data-rv-web]").count(), 1);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  // 5.24.1 · Aviso de Search Console «Duplicada: Google ha elegido una versión canónica diferente»
+  test("el mapa del sitio solo lleva direcciones que se declaran a sí mismas como la buena", { skip: !db && "sin Supabase local" }, async () => {
+    const canonical = async (path) => {
+      const r = await fetch(BASE + path, { redirect: "manual" });
+      assert.equal(r.status, 200, `${path} no se abre a la primera`);
+      const html = await r.text();
+      assert.match(html, /<meta name="robots" content="index, follow"/, path);
+      const all = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(all.length, 1, `${path}: ${all.length} direcciones únicas`);
+      assert.match(all[0], /^https?:\/\//, `${path}: tiene que ser absoluta`);
+      return new URL(all[0]).href;
+    };
+    const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    const urls = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]));
+    assert.equal(new Set(urls.map(String)).size, urls.length, "direcciones repetidas");
+    const paths = urls.map((u) => u.pathname);
+    for (const path of ["/", "/club/partidos", "/club/clasificacion", "/noticias"]) assert.ok(paths.includes(path), `falta ${path}`);
+    const news = paths.filter((p) => /^\/noticias\/[a-z0-9-]+$/.test(p));
+    assert.deepEqual(paths.filter((p) => !["/", "/club/partidos", "/club/clasificacion", "/noticias", ...news].includes(p)), [], "sobran direcciones");
+    for (const u of urls) {
+      assert.equal(await canonical(u.pathname), u.href);
+      assert.equal(await canonical(`${u.pathname}?utm_source=instagram&fbclid=x`), u.href, "con añadidos, la limpia");
+    }
+    // Una crónica recién publicada (el mapa del sitio se guarda una hora: puede no llevarla todavía)
+    const slug = `cronica-e2e-${Date.now()}`;
+    const { error } = await db.from("news_articles").insert({ kind: "cronica", title: "Crónica de prueba", body: "Texto de prueba.", status: "published", published_at: new Date().toISOString(), is_public: true, public_slug: slug });
+    assert.equal(error, null);
+    try {
+      for (const extra of ["", "?utm_source=instagram"]) assert.equal(await canonical(`/noticias/${slug}${extra}`), new URL(`/noticias/${slug}`, urls[0]).href);
+    } finally {
+      await db.from("news_articles").delete().eq("public_slug", slug);
+    }
   });
 
   // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
@@ -72,15 +154,12 @@ describe("sin iniciar sesión", () => {
     const google = await fetch(`${BASE}/google647fdfc69151380f.html`, { redirect: "manual" });
     assert.equal(google.status, 200);
     assert.equal(await google.text(), "google-site-verification: google647fdfc69151380f.html");
-    const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
-    for (const path of ["/club", "/club/partidos", "/club/clasificacion"]) {
+    for (const path of ["/", "/club/partidos", "/club/clasificacion"]) {
       const html = await (await fetch(BASE + path)).text();
       assert.match(html, /<meta name="robots" content="index, follow"/, path);
       // 5.21.2 · El escudo que Google pone junto al nombre: anunciado una vez y sin nada que impida leerlo
       assert.equal(html.match(/<link rel="icon" href="\/favicon\.ico/g)?.length, 1, `${path}: icono repetido o sin anunciar`);
       assert.ok(html.includes('<link rel="icon" href="/icons/icon-192.png"'), `${path}: sin icono grande`);
-      assert.ok(html.includes(`${path}"/>`) && /rel="canonical"/.test(html), `${path} sin dirección única`);
-      assert.ok(map.includes(`${path}</loc>`), `${path} no está en el mapa del sitio`);
     }
   });
 
@@ -115,7 +194,7 @@ describe("sin iniciar sesión", () => {
     const before = await totals();
     const counted = (page) => page.waitForResponse((r) => r.url().endsWith("/api/visita"));
     const { ctx, page, errors } = await person();
-    await Promise.all([counted(page), page.goto(`${BASE}/club`, { referer: "https://www.google.com/" })]);
+    await Promise.all([counted(page), page.goto(`${BASE}/`, { referer: "https://www.google.com/" })]);
     await Promise.all([counted(page), page.getByRole("navigation", { name: "Web del club" }).getByRole("link", { name: "Partidos" }).click()]);
     // Recargar no suma
     await page.reload({ waitUntil: "networkidle" });

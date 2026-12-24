@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { WebVisitTracker } from "@/components/web-visit-tracker";
+import { TEMA_WEB } from "@/lib/sistema/tema";
 import { CalendarDays, Newspaper, Trophy } from "lucide-react";
 
 /** Apartados de la web del club. */
@@ -10,8 +12,10 @@ const PAGES = [
 ];
 
 /** 5.18.0 · Lo común de las páginas de la web del club: fondo de estadio, cabecera con los apartados y pie. */
-export function ClubShell({ path, children }: { path: "/club" | "/club/partidos" | "/club/clasificacion"; children: React.ReactNode }) {
-  const home = path === "/club";
+export async function ClubShell({ path, children }: { path: "/" | "/club/partidos" | "/club/clasificacion"; children: React.ReactNode }) {
+  const home = path === "/";
+  // 5.24.1 · Quien usa la app tiene en «/» su Inicio: para él la portada de la web está en /club (src/proxy.ts)
+  const homeHref = (await cookies()).has("rv-app") ? "/club" : "/";
   const Name = home ? "h1" : "p";
   const brand = (
     <>
@@ -24,7 +28,9 @@ export function ClubShell({ path, children }: { path: "/club" | "/club/partidos"
     </>
   );
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-negro text-white">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-negro text-white" {...{ [TEMA_WEB]: "" }}>
+      {/* 5.24.1 · En «/» el modo oscuro ya se ha puesto antes de saber que es la web: se quita antes de pintar */}
+      <script dangerouslySetInnerHTML={{ __html: "window.__rvTema&&window.__rvTema()" }} />
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.4),transparent_62%)]" />
         <span className="md-light md-light-l" /><span className="md-light md-light-r" />
@@ -35,7 +41,7 @@ export function ClubShell({ path, children }: { path: "/club" | "/club/partidos"
 
       <header className="relative mx-auto w-full max-w-5xl px-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] sm:px-6">
         <div className="flex items-center justify-between gap-3">
-          {home ? <div className="flex min-w-0 items-center gap-2.5">{brand}</div> : <Link href="/club" prefetch={false} className="flex min-w-0 items-center gap-2.5">{brand}</Link>}
+          {home ? <div className="flex min-w-0 items-center gap-2.5">{brand}</div> : <Link href={homeHref} prefetch={false} className="flex min-w-0 items-center gap-2.5">{brand}</Link>}
           <Link href="/login" prefetch={false} className="shrink-0 rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white/90 ring-1 ring-white/15 hover:text-dorado">Soy del equipo</Link>
         </div>
         <nav aria-label="Web del club" className="mt-3 flex border-y border-white/15">

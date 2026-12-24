@@ -13,6 +13,8 @@ export const WEB_PAGE_LABEL: Record<string, string> = {
 export function webPage(pathname: string): string | null {
   const [top, second, third] = pathname.split("?")[0].split("/").filter(Boolean);
   if (third) return null;
+  // 5.24.1 · La portada de la web es «/» (y /club para quien usa la app). La app no monta el contador: en «/» solo cuenta la web
+  if (!top) return "club";
   if (top === "club") return !second ? "club" : second === "partidos" || second === "clasificacion" ? second : null;
   if (top === "noticias") return !second ? "la_voz" : /^[a-z0-9-]{1,120}$/.test(second) ? second : null;
   return null;
