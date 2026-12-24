@@ -1,13 +1,16 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { saveSeenAction } from "@/app/account-actions";
 import { afterSplash } from "@/components/fx/play";
 import { madridDay } from "@/lib/comun/dates";
 import { seenField, type TurnData } from "@/lib/temporada/relevo";
 
-/** La animación solo se descarga el día que hay que enseñarla. */
-const TurnShow = dynamic(() => import("@/components/relevo/turn-show").then((m) => m.TurnShow), { ssr: false });
+/**
+ * La animación solo se descarga el día que hay que enseñarla. 5.31.2 · Mientras baja ya se la ve venir (#rv-relevo):
+ * con mala cobertura, los sobres de los fichajes o el aviso de notificaciones se le colaban debajo.
+ */
+const TurnShow = dynamic(() => import("@/components/relevo/turn-show").then((m) => m.TurnShow), { ssr: false, loading: () => <div id="rv-relevo" hidden /> });
 
 const KEY = "rv-relevo-visto";
 /** 5.31.0 · Como mucho una al día: si coinciden varias, sale la más importante y las demás esperan a otro. */
@@ -34,8 +37,11 @@ export function TurnOnEnter({ data, me }: { data: TurnData; me: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.key, me]);
 
+  const saved = useRef<string | null>(null);
   const close = useCallback(() => {
     setShow(null);
+    if (saved.current === data.key) return;
+    saved.current = data.key;
     const keys = data.kind === "fichaje" && data.also ? [data.key, data.also] : [data.key];
     try {
       for (const k of keys) localStorage.setItem(slot(k, me), k);

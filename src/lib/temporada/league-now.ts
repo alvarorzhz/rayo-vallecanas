@@ -24,8 +24,8 @@ export type LeagueNow = {
   start: string | null;
 };
 
-/** Si algo falla, como si la liga siguiera en juego. */
-const PLAYING: LeagueNow = { seasonMatches: 1, done: null, ended: null, turn: null, end: null, recentPlayed: 0, start: null };
+/** Si algo falla, como si la liga siguiera en juego y hubiera empezado hace mucho: sin fecha de inicio salía «Vuelve el Rayo». */
+const PLAYING: LeagueNow = { seasonMatches: 1, done: null, ended: null, turn: null, end: null, recentPlayed: 0, start: "2000-01-01" };
 const THREE_WEEKS = 21 * 86_400_000;
 const turnSince = () => madridDay(new Date(Date.now() - TURN_DAYS * 86_400_000));
 

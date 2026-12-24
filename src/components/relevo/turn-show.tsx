@@ -51,6 +51,7 @@ export function TurnShow({ data, onClose }: { data: TurnData; onClose: () => voi
   const stage = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLButtonElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const goodbye = useRef<(() => void) | null>(null);
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const times = timesOf(data);
   const last = times.length;
@@ -76,8 +77,12 @@ export function TurnShow({ data, onClose }: { data: TurnData; onClose: () => voi
     // El Apertura y la temporada se despiden apagando los focos
     if ((data.kind !== "cierre" && data.kind !== "temporada") || reducedMotion()) return onClose();
     setLeaving(true);
+    goodbye.current = onClose;
     timers.current.push(setTimeout(onClose, data.kind === "temporada" ? 3400 : 1500));
   }, [data.kind, onClose]);
+
+  // 5.31.2 · «Ver resumen» cambia de pantalla antes de que se apaguen los focos: se da por vista igual, o volvía a salir
+  useEffect(() => () => goodbye.current?.(), []);
 
   useEffect(() => { (done ? main.current : stage.current)?.focus({ preventScroll: true }); }, [done]);
   useEffect(() => {
