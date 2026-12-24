@@ -43,12 +43,13 @@ export async function logAppErrorAction(e: { kind: string; path: string; message
 }
 
 /** Guarda en la cuenta lo ya visto (tutorial y presentación de fichajes) y renueva la sesión para que se note ya. */
-export async function saveSeenAction(mark: { tutorial?: number; fichajes?: string; novedades?: string }) {
+export async function saveSeenAction(mark: { tutorial?: number; fichajes?: string; novedades?: string; relevo?: string }) {
   const data: Record<string, number | string> = {};
   // 4.52.2 · La última versión cuyas novedades ya vio: así no le vuelven a salir en otro móvil u ordenador
   if (typeof mark.novedades === "string" && /^\d+\.\d+\.\d+$/.test(mark.novedades)) data.novedades = mark.novedades;
   if (typeof mark.tutorial === "number" && Number.isFinite(mark.tutorial)) data.tutorial = Math.trunc(mark.tutorial);
   if (typeof mark.fichajes === "string" && mark.fichajes.length <= 40) data.fichajes = mark.fichajes;
+  if (typeof mark.relevo === "string" && /^(cierre|estreno)-\d{1,9}$/.test(mark.relevo)) data.relevo = mark.relevo;
   if (!Object.keys(data).length) return;
   try {
     const supabase = await createClient();

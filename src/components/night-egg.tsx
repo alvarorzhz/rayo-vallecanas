@@ -19,7 +19,7 @@ const DESCUENTO_MS = 5 * 60 * 1000;
 const MAX_VISITAS = 3;
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const busy = () => !!(document.getElementById("rv-tour") || document.getElementById("whats-new-title") || document.getElementById("rv-fichaje") || document.getElementById("rv-gala"));
+const busy = () => !!(document.getElementById("rv-tour") || document.getElementById("whats-new-title") || document.getElementById("rv-fichaje") || document.getElementById("rv-gala") || document.getElementById("rv-relevo"));
 
 /* ---------- Sonidos (solo después de tocar un botón) ---------- */
 type AC = AudioContext;

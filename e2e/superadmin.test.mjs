@@ -512,4 +512,40 @@ describe("superadministrador · mantenimiento y altas", () => {
     noJsErrors(s);
     await s.ctx.close();
   });
+
+  test("ensayo del relevo de liga: el final del Apertura y el principio de la Clausura", { timeout: 60_000 }, async () => {
+    const db = serviceDb();
+    // Liga propia mientras dura la prueba; al acabar vuelve la que hubiera (otras pruebas dejan una sin partidos)
+    const { data: had } = await db.from("league_sync").select("competition, competition_name, team").eq("id", 1).maybeSingle();
+    const { data: free } = await db.from("matches").select("id").eq("competition", "league").is("league_competition", null);
+    const ids = free.map((m) => m.id);
+    const league = { competition: "999999901", competition_name: "F7 - LIGA 4ª DIVISIÓN APERTURA | GRUPO I", team: "1" };
+    for (const r of [
+      await db.from("league_competitions").upsert({ competition: league.competition, name: league.competition_name, team: "1" }),
+      await db.from("league_sync").upsert({ id: 1, ...league }),
+      await db.from("matches").update({ league_competition: league.competition }).in("id", ids),
+    ]) assert.equal(r.error, null);
+    try {
+      const s = await signIn(PEOPLE.superadmin);
+      await visit(s, "/admin/ensayo");
+      const show = s.page.locator("#rv-relevo");
+      await s.page.getByRole("button", { name: "Se acabó el Apertura" }).click();
+      await show.waitFor();
+      assert.ok(await show.getByText("Más goles").isVisible(), "falta el máximo goleador");
+      await show.getByRole("button", { name: "Apagar los focos" }).click();
+      await show.waitFor({ state: "detached" });
+      await s.page.getByRole("button", { name: "Empieza la Clausura" }).click();
+      await show.getByText("Próximo partido").waitFor();
+      await show.getByRole("button", { name: "¡A por ella!" }).click();
+      await show.waitFor({ state: "detached" });
+      noJsErrors(s);
+      await s.ctx.close();
+    } finally {
+      for (const r of [
+        await db.from("matches").update({ league_competition: null }).in("id", ids),
+        had ? await db.from("league_sync").update(had).eq("id", 1) : await db.from("league_sync").delete().eq("id", 1),
+        await db.from("league_competitions").delete().eq("competition", league.competition),
+      ]) assert.equal(r.error, null);
+    }
+  });
 });

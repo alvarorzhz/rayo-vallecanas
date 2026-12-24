@@ -32,7 +32,7 @@ const musicWanted = () => { try { return localStorage.getItem(MUSIC_KEY) !== "of
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tourOpen = () => !!document.getElementById("rv-tour");
 /** ¿Hay algo a pantalla completa? Las sorpresas esperan su turno. */
-const busy = () => tourOpen() || !!document.getElementById("whats-new-title") || !!document.getElementById("rv-fichaje") || !!document.getElementById("rv-gala");
+const busy = () => tourOpen() || !!document.getElementById("whats-new-title") || !!document.getElementById("rv-fichaje") || !!document.getElementById("rv-gala") || !!document.getElementById("rv-relevo");
 
 /** Escudo de la cabecera que cuenta los toques. Va dentro del enlace a Inicio. */
 export function CrestEgg({ width, height, className = "", win = null }: {

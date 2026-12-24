@@ -11,7 +11,7 @@ import { NOSTRA_EXACT } from "@/lib/partidos/nostradamus";
  */
 
 const busy = () => !!(document.getElementById("rv-tour") || document.getElementById("whats-new-title") || document.getElementById("rv-fichaje")
-  || document.getElementById("rv-gala") || document.getElementById("rv-noche") || document.getElementById("rv-avisos"));
+  || document.getElementById("rv-gala") || document.getElementById("rv-relevo") || document.getElementById("rv-noche") || document.getElementById("rv-avisos"));
 
 export function OracleEgg({ oracle, name, photo }: { oracle: Oracle; name: string; photo: string | null }) {
   const [open, setOpen] = useState(false);
