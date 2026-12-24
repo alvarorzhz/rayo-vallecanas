@@ -49,10 +49,13 @@ describe("formularios", { skip: !db && "sin Supabase local" }, () => {
       ["doce", `${concept} 1`, "bizum", "Ferretería", "Con factura"], "el error ha vaciado el formulario");
     await page.fill("#amount", "12,50");
     await save();
+    await fill(4, "1.250,50"); await save();
+    await fill(5, "1.250"); await save();
     // Y otros dos seguidos sin fallos: ahí ya no cambian ni la dirección ni la respuesta
     for (const n of [2, 3]) { await fill(n, "12,50"); await save(); }
     const { data } = await db.from("finance_movements").select("amount_cents, method, notes").like("concept", `${concept}%`);
-    assert.deepEqual(data, Array(3).fill({ amount_cents: 1250, method: "bizum", notes: "Con factura" }));
+    assert.deepEqual(data.map((d) => d.amount_cents).sort((a, b) => a - b), [1250, 1250, 1250, 125000, 125050]);
+    assert.ok(data.every((d) => d.method === "bizum" && d.notes === "Con factura"));
     noJsErrors(s);
     await s.ctx.close();
   });

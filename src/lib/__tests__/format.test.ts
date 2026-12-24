@@ -21,6 +21,8 @@ test("un importe negativo o que no es un número se rechaza", () => {
   assert.throws(() => parseEuros("-5"), /no válido/);
   assert.throws(() => parseEuros("doce"), /no válido/);
   assert.throws(() => parseEuros("1,2,3"), /no válido/);
+  // Mal agrupados o que se leen de dos maneras: mejor preguntar que guardar otra cifra
+  for (const s of ["1,250", "1.25.0", "12.50,00", "1250.500", "1.250.50", "0.250", "1,250.50", ".", "1e3"]) assert.throws(() => parseEuros(s), /no válido/, s);
 });
 
 test("los números de las participaciones se agrupan en rangos y se vuelven a leer", () => {
@@ -60,4 +62,16 @@ test("la última conexión reciente se dice en minutos y la antigua con fecha", 
   assert.equal(ultimaConexion("2026-11-11T11:35:00Z", now), "Hace 25 min");
   assert.equal(ultimaConexion("2026-11-11T09:00:00Z", now), fecha("2026-11-11T09:00:00Z", true));
   assert.equal(ultimaConexion(null, now), "—");
+});
+
+test("5.28.1 · el punto de miles se entiende como se escribe aquí", () => {
+  assert.equal(parseEuros("1.250"), 125000);
+  assert.equal(parseEuros("1.250,50"), 125050);
+  assert.equal(parseEuros("1.250,5 €"), 125050);
+  assert.equal(parseEuros("12.000"), 1200000);
+  assert.equal(parseEuros("1.234.567,89"), 123456789);
+  assert.equal(parseEuros("1250"), 125000);
+  assert.equal(parseEuros("1250.5"), 125050);
+  assert.equal(parseEuros("0,5"), 50);
+  assert.equal(parseEuros(",50"), 50);
 });
