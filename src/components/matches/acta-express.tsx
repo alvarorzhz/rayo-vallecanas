@@ -114,7 +114,7 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
       {step === 0 && (
         <section className="space-y-3">
           <h2 className="sport text-2xl font-black uppercase">¿Cómo ha acabado?</h2>
-          <div className="franja relative overflow-hidden rounded-3xl bg-negro p-4 text-white">
+          <div className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-4 text-white">
             <div className="relative flex items-center justify-between gap-2">
               {(home ? [us, them] : [them, us]).map((t, i) => (
                 <div key={i} className={`flex w-20 flex-col items-center gap-1 ${i === 1 ? "order-3" : ""}`}>
@@ -191,7 +191,7 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
 
       {step === 4 && (
         <section className="space-y-3">
-          <div className="franja relative overflow-hidden rounded-3xl bg-negro p-4 text-white">
+          <div className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-4 text-white">
             <div className="relative space-y-2">
               <p className="sport text-3xl font-black uppercase leading-none">{scoreText}</p>
               <ul className="space-y-1 text-sm text-white/90">

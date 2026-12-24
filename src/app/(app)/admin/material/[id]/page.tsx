@@ -102,7 +102,7 @@ export default async function MaterialItemPage({ params, searchParams }: { param
         {short > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-200">
             <AlertTriangle size={16} className="shrink-0" />
-            <span className="min-w-0 flex-1">Faltan <b>{short}</b> para llegar al mínimo de {item.min_qty}.</span>
+            <span className="min-w-0 flex-1 basis-48">Faltan <b>{short}</b> para llegar al mínimo de {item.min_qty}.</span>
             {s.can("finances", "create") && (
               <Link href={purchaseHref(item, short)} prefetch={false} className="btn-ghost !bg-white !py-1.5 text-xs"><ShoppingCart size={14} /> Apuntar la compra en Finanzas</Link>
             )}

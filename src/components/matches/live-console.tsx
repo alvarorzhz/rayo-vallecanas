@@ -70,7 +70,7 @@ export function LiveConsole({ matchId, home, rival, view, players, keeper }: { m
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       {/* Marcador */}
-      <section className="franja relative overflow-hidden rounded-3xl bg-negro p-4 text-white shadow-xl sm:p-6">
+      <section className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-4 text-white shadow-xl sm:p-6">
         <div className="relative flex items-center justify-between gap-2">
           {[a, b].map((t, i) => (
             <div key={i} className={`flex min-w-0 flex-1 flex-col items-center gap-1 ${i === 1 ? "order-3" : ""}`}>

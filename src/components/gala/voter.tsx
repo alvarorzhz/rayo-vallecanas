@@ -121,7 +121,7 @@ export function RayosVoter({ year, lines, goals, votes, until }: { year: number;
 
   return (
     <div ref={top} className="scroll-mt-24">
-      <div className="franja relative overflow-hidden rounded-t-2xl bg-negro px-4 py-3 text-white">
+      <div className="franja-datos relative overflow-hidden rounded-t-2xl bg-negro px-4 py-3 text-white">
         <p className="relative text-xs font-bold uppercase tracking-[0.15em] text-dorado">{award ? `Premio ${step + 1} de ${AWARDS.length}` : "Tus votos"}</p>
         <div className="relative mt-2 flex gap-1.5">
           {AWARDS.map((a, i) => (

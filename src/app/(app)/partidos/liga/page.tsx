@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fecha } from "@/lib/comun/format";
 import { CalendarCheck, Flag, History, Info, Shield, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/ui";
+import { FoldCard } from "@/components/squad/fold-card";
 import { LEAGUE_DATA } from "@/lib/liga/league-plan";
 import { changesText, leagueOver } from "@/lib/liga/league-status";
 import { LeagueForm, SyncButton } from "@/components/matches/league-forms";
@@ -92,7 +93,9 @@ export default async function LeaguePage() {
               {sum?.at && sum.status !== "failed" && <p className="text-xs text-negro/65">Última lectura: {changesText(sum)}.</p>}
               <LeagueHealthy summary={sum} />
               <SyncButton action={runLeagueSync} className="btn-primary w-full py-3 text-base" />
-              <ul className="list-disc space-y-1 pl-5 text-xs text-negro/65">
+              <details>
+                <summary className="cursor-pointer text-sm font-bold text-negro/65">Qué hace al sincronizar</summary>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-negro/65">
                 <li>Añade los partidos nuevos y actualiza fechas, horas, campos y resultados.</li>
                 <li>No toca lo que hayáis escrito a mano: observaciones, enlaces del mapa ni partidos amistosos.</li>
                 <li>Si cambia un horario o entra un resultado, el equipo recibe el aviso en el móvil.</li>
@@ -100,6 +103,7 @@ export default async function LeaguePage() {
                 <li>Freno de seguridad: si la web enseña de repente bastantes menos partidos de los que ya había, no se guarda nada.</li>
                 <li>Cada lunes la app revisa que la web de la liga se siga entendiendo y, si la competición ha terminado, busca la siguiente.</li>
               </ul>
+              </details>
             </>
           ) : (
             <p className="text-sm text-negro/65">Guarda primero la competición.</p>
@@ -139,9 +143,9 @@ export default async function LeaguePage() {
         </div>
       </section>
 
-      <section className="card mt-6" data-testid="league-data">
-        <h2 className="flex items-center gap-2"><Info size={18} className="text-rojo" /> Qué datos se traen</h2>
-        <p className="mt-1 text-sm text-negro/70">Todo sale de las páginas públicas de futormes. La app solo lee: nunca escribe nada en la web de la liga.</p>
+      <div className="mt-6" data-testid="league-data">
+      <FoldCard title={<><Info size={18} className="text-rojo" /> Qué datos se traen</>}>
+        <p className=" text-sm text-negro/70">Todo sale de las páginas públicas de futormes. La app solo lee: nunca escribe nada en la web de la liga.</p>
         <dl className="mt-4 divide-y divide-black/5">
           {LEAGUE_DATA.map((d) => (
             <div key={d.what} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
@@ -156,7 +160,8 @@ export default async function LeaguePage() {
             </div>
           ))}
         </dl>
-      </section>
+      </FoldCard>
+      </div>
 
       {!!past?.length && (
         <section className="card mt-6" data-testid="league-history">

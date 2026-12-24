@@ -16,6 +16,7 @@ export const MODULE_LABEL: Record<string, string> = {
   squad_private: "Plantilla · datos personales",
   matches: "Partidos",
   sponsors: "Patrocinadores",
+  material: "Material",
   news: "La Voz del Rayo",
 };
 

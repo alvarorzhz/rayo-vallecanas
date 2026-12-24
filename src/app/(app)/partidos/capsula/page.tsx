@@ -56,7 +56,7 @@ export default async function CapsulePage({ searchParams }: { searchParams: Prom
           back={{ href: "/partidos", label: "Partidos" }} />
         {seasonNav}
         <div className="mx-auto max-w-2xl space-y-5">
-          <section className="franja relative overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl">
+          <section className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl">
             <div className="relative flex items-center gap-5">
               <CapsuleVault size={96} />
               <div className="min-w-0">
@@ -89,7 +89,7 @@ export default async function CapsulePage({ searchParams }: { searchParams: Prom
         <PageHeader title={`Cápsula ${capsule.season}`} subtitle={<>Abierta el <b>{fechaLarga(opensAt)}</b></>} back={{ href: "/partidos", label: "Partidos" }} />
         {seasonNav}
         <div className="mx-auto max-w-2xl space-y-6">
-          <Link href={galaHref} className="group franja relative flex items-center gap-4 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl transition hover:-translate-y-0.5">
+          <Link href={galaHref} className="group franja-datos relative flex items-center gap-4 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl transition hover:-translate-y-0.5">
             <CapsuleVault state="open" size={84} />
             <span className="relative min-w-0 flex-1">
               <span className="sport block text-xs font-black tracking-[0.25em] text-dorado">¡SE ABRIÓ LA CÁPSULA!</span>
@@ -176,7 +176,7 @@ export default async function CapsulePage({ searchParams }: { searchParams: Prom
       {seasonNav}
       <div className="mx-auto max-w-2xl space-y-6">
         {sp.creada && <BoardMessage>Cápsula creada. Ya puede escribir todo el equipo.</BoardMessage>}
-        <section className="franja relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
+        <section className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
           <div className="relative flex items-center gap-5">
             <CapsuleVault size={104} />
             <div className="min-w-0 flex-1">

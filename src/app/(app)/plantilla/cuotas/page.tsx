@@ -18,6 +18,7 @@ import { FeeReminder } from "@/components/squad/fee-reminder";
 import { madridDay } from "@/lib/comun/dates";
 import { ViewTabs } from "@/components/view-tabs";
 
+import { FoldCard } from "@/components/squad/fold-card";
 export const metadata = { title: "Cuotas de la plantilla" };
 
 const FILTERS: { key: FeeStatus | "debe" | "todos"; label: string }[] = [
@@ -96,12 +97,13 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       {(canPay || canEdit) && owing.length > 0 && season === seasonOf() && <FeeReminder action={remindFees.bind(null, season)} owing={owing.length} />}
 
       {canEdit && (
-        <section className="card mb-6">
-          <h2 className="mb-1">Cuota general de {season}</h2>
+        // 5.27.0 · Plegado: primero se ve quién debe (abierto solo si aún no hay cuota puesta)
+        <FoldCard className="mb-6" open={!fees.plan} title={<>Cuota general de {season}</>}
+          meta={<span className="text-xs font-bold text-negro/60">{fees.plan ? "Cambiar" : "Ponerla"}</span>}>
           <p className="mb-3 text-xs text-negro/65">La pagan todos, salvo a quien le pongas una cuota especial (descuento o exento) desde su fila.</p>
           <FeePlanForm action={saveFeePlan.bind(null, season)} plan={fees.plan} />
           {fees.plan?.notes && <p className="mt-2 text-sm text-negro/60">{fees.plan.notes}</p>}
-        </section>
+        </FoldCard>
       )}
 
       <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [scrollbar-width:none]">
