@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { MapPin, Trophy } from "lucide-react";
+import { CalendarPlus, MapPin, Trophy } from "lucide-react";
+import { CalendarLinks } from "@/components/calendar-links";
 import { Crest } from "@/components/matches/crest";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd, matchLd, splitSeason, type ClubMatch } from "@/lib/partidos/club-web";
+import { SITE_URL } from "@/lib/comun/site";
 import { COMPETITION_LABEL, OUTCOME_LABEL, OUTCOME_TONE, hhmm, mapsLink, outcomeOf, record, shortDay, sides, todayMadrid } from "@/lib/partidos/matches";
 import { ClubShell } from "../club-shell";
 import { clubMetadata, loadClubSeason } from "../club-data";
@@ -39,6 +41,22 @@ export default async function ClubMatchesPage() {
           <h2 className="sport text-2xl font-black">Próximos partidos</h2>
           {coming.length ? <List rows={coming} today={today} /> : <p className="mt-2 text-white/80">Ahora mismo no hay ninguno en el calendario. En cuanto se sepa, saldrá aquí.</p>}
         </section>
+
+        {/* 5.28.0 · La afición se suscribe una vez y los partidos le salen en su calendario (club/calendario.ics) */}
+        <details className="group mt-6 rounded-2xl bg-white/[0.08] ring-1 ring-white/15">
+          <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+            <CalendarPlus size={24} aria-hidden className="shrink-0 text-dorado" />
+            <span className="flex-1">
+              <span className="block font-bold">Llévate los partidos a tu calendario</span>
+              <span className="block text-sm text-white/75">Si cambia el día o la hora, se cambia solo</span>
+            </span>
+            <span aria-hidden className="text-dorado transition-transform duration-200 group-open:rotate-90">→</span>
+          </summary>
+          <div className="space-y-3 px-4 pb-4">
+            <CalendarLinks dark url={`${SITE_URL}/club/calendario.ics`} />
+            <p className="text-xs text-white/75">Solo hay que hacerlo una vez. Google tarda unas horas en poner al día los cambios; el iPhone, menos.</p>
+          </div>
+        </details>
 
         {played.length > 0 && (
           <section className="mt-9">

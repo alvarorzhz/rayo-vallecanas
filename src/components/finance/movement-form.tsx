@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { KIND_SLUG, isFeeCategory, isSponsorCategory, type Category, type FinanceKind, type Movement, type MovementLinks } from "@/lib/finanzas/finance";
 import type { ActionState } from "@/app/(app)/finanzas/actions";
+import { KeepForm } from "@/components/keep-form";
 
 const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
 
@@ -72,7 +73,7 @@ export function MovementForm({
   }
 
   return (
-    <form action={formAction} className="space-y-5">
+    <KeepForm action={formAction} state={state} className="space-y-5">
       <input type="hidden" name="kind" value={KIND_SLUG[kind]} />
       <input type="hidden" name="attachment_path" value={file?.path ?? ""} />
       <input type="hidden" name="attachment_name" value={file?.name ?? ""} />
@@ -176,6 +177,6 @@ export function MovementForm({
         )}
         <SubmitButton className="btn-primary" disabled={uploading}>{movement ? "Guardar cambios" : income ? "Guardar ingreso" : "Guardar gasto"}</SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }

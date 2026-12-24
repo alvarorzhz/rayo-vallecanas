@@ -8,6 +8,7 @@ import {
 } from "@/lib/material/material";
 import type { MaterialState } from "@/app/(app)/admin/material/actions";
 import { askConfirm } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: MaterialState, f: FormData) => Promise<MaterialState>;
 export type HolderOption = { id: string; name: string; number: number | null };
@@ -72,7 +73,7 @@ export function ItemForm({ action, item }: { action: A; item?: MaterialItem }) {
   const [category, setCategory] = useState(item?.category ?? "kit");
   const id = item?.id ?? "new";
   return (
-    <form action={formAction} className="space-y-4">
+    <KeepForm action={formAction} state={state} className="space-y-4">
       <div><label className="label" htmlFor={`name-${id}`}>Nombre *</label>
         <input id={`name-${id}`} name="name" required maxLength={60} defaultValue={item?.name ?? ""} placeholder="Camiseta de juego, Balones, Petos…" className="input" /></div>
       <div>
@@ -108,7 +109,7 @@ export function ItemForm({ action, item }: { action: A; item?: MaterialItem }) {
         <textarea id={`notes-${id}`} name="notes" rows={2} maxLength={500} defaultValue={item?.notes ?? ""} placeholder="Marca, color, dónde se guarda, tienda…" className="input" /></div>
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Guardando…">{item ? "Guardar artículo" : "Crear artículo"}</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -122,7 +123,7 @@ export function AddLotForm({ action, holders, numbered }: { action: A; holders: 
     return r;
   }, undefined);
   return (
-    <form action={formAction} className="space-y-4">
+    <KeepForm action={formAction} state={state} className="space-y-4">
       <div key={round} className="space-y-4">
       <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
         <div><label className="label" htmlFor="lot-qty">Piezas</label><input id="lot-qty" name="qty" inputMode="numeric" pattern="[0-9]*" defaultValue="1" className="input text-center text-lg font-black" /></div>
@@ -137,7 +138,7 @@ export function AddLotForm({ action, holders, numbered }: { action: A; holders: 
       </div>
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Añadiendo…">Añadir al inventario</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -170,7 +171,7 @@ export function LotEditor({ lot, holders, update, quick, remove, canDelete }: {
       )}
       <FormMessage state={side} />
       {/* El formulario se vuelve a pintar con los datos nuevos tras cada cambio; los mensajes se quedan */}
-      <form key={lot.updated_at} action={formAction} className="space-y-4">
+      <KeepForm key={lot.updated_at} action={formAction} state={state} className="space-y-4">
         <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
           <div><label className="label" htmlFor={`q-${id}`}>Piezas</label><input id={`q-${id}`} name="qty" inputMode="numeric" pattern="[0-9]*" defaultValue={lot.qty} className="input text-center text-lg font-black" /></div>
           <div><span className="label">Estado</span><ConditionPicker value={lot.condition} /></div>
@@ -196,7 +197,7 @@ export function LotEditor({ lot, holders, update, quick, remove, canDelete }: {
           )}
         </div>
         <FormMessage state={state} />
-      </form>
+      </KeepForm>
     </div>
   );
 }
@@ -205,7 +206,7 @@ export function LotEditor({ lot, holders, update, quick, remove, canDelete }: {
 export function FillFromSquadForm({ action, missing }: { action: A; missing: number[] }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <p className="text-sm text-negro/70">
         Faltan {missing.length === 1 ? "el dorsal" : "los dorsales"} <b>{missing.join(", ")}</b> de la plantilla. Se crea una pieza para cada uno; la talla de cada jugador la cambias luego tocando su camiseta.
       </p>
@@ -217,7 +218,7 @@ export function FillFromSquadForm({ action, missing }: { action: A; missing: num
       </label>
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Creando…">Crear {missing.length} {missing.length === 1 ? "pieza" : "piezas"}</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -230,7 +231,7 @@ export function StarterForm({ action }: { action: A }) {
     ["conos", "Conos", ""], ["botiquin", "Botiquín", ""],
   ];
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <div className="grid gap-1.5 sm:grid-cols-2">
         {items.map(([k, label, hint]) => (
           <label key={k} className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-black/10 has-[:checked]:ring-2 has-[:checked]:ring-negro">
@@ -242,7 +243,7 @@ export function StarterForm({ action }: { action: A }) {
       </div>
       <SubmitButton className="btn-primary w-full sm:w-auto" pendingText="Preparando…">Preparar el almacén</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 

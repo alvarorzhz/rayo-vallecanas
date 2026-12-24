@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Jersey } from "@/components/squad/jersey";
 import { LINE_TONE, lineOf } from "@/lib/plantilla/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
+import { KeepForm } from "@/components/keep-form";
 
 export type Candidate = { id: string; name: string; sub: string; number: number | null; position: string; photo: string | null; checked: boolean; group: "squad" | "left" | "former" };
 
@@ -22,7 +23,7 @@ export function PrepareSeasonForm({ action, from, to, candidates }: { action: (s
     setSel((s) => { const n = new Set(s); for (const c of candidates) if (c.group === g) { if (on) n.add(c.id); else n.delete(c.id); } return n; });
 
   return (
-    <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <KeepForm action={formAction} state={state} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <input type="hidden" name="from" value={from} />
       <input type="hidden" name="to" value={to} />
       <div className="space-y-6">
@@ -74,6 +75,6 @@ export function PrepareSeasonForm({ action, from, to, candidates }: { action: (s
           <SubmitButton disabled={!sel.size} className="btn-primary w-full py-3 text-lg" pendingText="Preparando…">Preparar temporada</SubmitButton>
         </section>
       </div>
-    </form>
+    </KeepForm>
   );
 }

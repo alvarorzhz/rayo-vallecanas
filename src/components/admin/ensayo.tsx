@@ -10,6 +10,7 @@ import { unlockLocutor } from "@/components/matches/locutor";
 import { goalCall } from "@/lib/partidos/commentator";
 import { shirtName, type RosterEntry } from "@/lib/plantilla/squad";
 import { rehearsePush, type EnsayoState } from "@/app/(app)/admin/ensayo/actions";
+import { KeepForm } from "@/components/keep-form";
 
 /**
  * 4.61.0 · Gestión → Control → Ensayo (solo superadministrador). Todo lo de aquí pasa solo en tu pantalla
@@ -37,7 +38,7 @@ export function PushRehearsal() {
   const [state, action] = useActionState<EnsayoState, FormData>(rehearsePush, undefined);
   const [p, setP] = useState<(typeof PRESETS)[number]>(PRESETS[0]);
   return (
-    <form action={action} className="card space-y-3" data-testid="ensayo-aviso">
+    <KeepForm action={action} state={state} className="card space-y-3" data-testid="ensayo-aviso">
       <Head icon={<BellRing size={18} />} title="Aviso de prueba">
         Mira cómo se ve un aviso en tu móvil antes de mandárselo a todos. Solo te llega a ti y no se apunta en el registro de avisos.
       </Head>
@@ -62,7 +63,7 @@ export function PushRehearsal() {
       </div>
       <FormMessage state={state} />
       <SubmitButton className="btn-dark" pendingText="Enviando…"><BellRing size={16} /> Mandármelo solo a mí</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 

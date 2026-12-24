@@ -5,6 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordInput } from "@/components/password-input";
 import { changePassword } from "@/app/login/actions";
+import { KeepForm } from "@/components/keep-form";
 
 /** 4.30.4 · Cambiar la contraseña desde Mi perfil (plegado hasta que se abre). */
 export function ChangePassword({ email }: { email: string | null }) {
@@ -23,7 +24,7 @@ export function ChangePassword({ email }: { email: string | null }) {
         </span>
         <span className="text-rojo transition-transform duration-200 group-open:rotate-90">→</span>
       </summary>
-      <form ref={form} action={action} className="mt-4 space-y-3">
+      <KeepForm ref={form} action={action} state={state} className="mt-4 space-y-3">
         {/* Para que el gestor de contraseñas del móvil sepa de qué cuenta es */}
         <input type="text" name="username" autoComplete="username" value={email ?? ""} hidden readOnly />
         <div>
@@ -41,7 +42,7 @@ export function ChangePassword({ email }: { email: string | null }) {
         <FormMessage state={state} />
         <SubmitButton pendingText="Cambiando…">Cambiar contraseña</SubmitButton>
         <p className="text-xs text-negro/60">¿No te acuerdas de la actual? Sal de la app y pulsa «¿Has olvidado la contraseña?».</p>
-      </form>
+      </KeepForm>
     </details>
   );
 }

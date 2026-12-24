@@ -4,6 +4,7 @@ import { Check, Copy, Search, ShieldCheck, ShieldX } from "lucide-react";
 import type { RaffleCheck } from "@/lib/loteria/public";
 import { fecha } from "@/lib/comun/format";
 import { SubmitButton } from "@/components/submit-button";
+import { KeepForm } from "@/components/keep-form";
 
 /** Copia un texto al portapapeles (enlace público o huella). */
 export function CopyButton({ text, label = "Copiar enlace", className = "btn-ghost" }: { text: string; label?: string; className?: string }) {
@@ -33,7 +34,7 @@ export function CheckNumberForm({ action, total }: { action: (s: CheckState, f: 
   const [state, formAction] = useActionState(action, undefined);
   const r = state?.result;
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[8rem_1fr_auto]">
         <div>
           <label className="label" htmlFor="number">Tu número</label>
@@ -71,7 +72,7 @@ export function CheckNumberForm({ action, total }: { action: (s: CheckState, f: 
           </div>
         )}
       </div>
-    </form>
+    </KeepForm>
   );
 }
 

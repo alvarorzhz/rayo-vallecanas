@@ -39,7 +39,7 @@ export function PushSettings({ isManager, notifySales }: { isManager: boolean; n
         )}
       </div>
       {state === "blocked" && <p className="text-sm text-negro/60">Tienes los avisos bloqueados para esta app. Actívalos en los ajustes del navegador o del móvil y vuelve aquí.</p>}
-      {state === "ios" && <p className="text-sm text-negro/60">En iPhone los avisos solo funcionan con la app instalada: pulsa <b>Compartir</b> → <b>Añadir a pantalla de inicio</b> y ábrela desde el icono.</p>}
+      {state === "ios" && <p className="text-sm text-negro/60">En el iPhone y el iPad los avisos solo funcionan con la app instalada: en Safari pulsa <b>Compartir</b> → <b>Añadir a pantalla de inicio</b> y ábrela desde el icono.</p>}
       {state === "unsupported" && <p className="text-sm text-negro/60">Este navegador no admite avisos. Prueba con Chrome, Safari o Edge actualizados.</p>}
       {isManager && (
         <label className="flex items-start gap-2 text-sm">
@@ -57,7 +57,7 @@ export function PushSettings({ isManager, notifySales }: { isManager: boolean; n
       )}
       <p className="text-xs text-negro/65">
         Cada dispositivo (móvil, ordenador…) se activa por separado. En Android y en el ordenador (Chrome o Edge) puedes
-        contestar a la convocatoria con los botones «Voy» y «No voy» del propio aviso; en iPhone, toca el aviso y contesta en la app.
+        contestar a la convocatoria con los botones «Voy» y «No voy» del propio aviso; en iPhone y iPad, toca el aviso y contesta en la app.
       </p>
       <FormMessage state={msg} />
     </div>

@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { AccessResult } from "@/components/admin-forms";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 import { confirmSubmit } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -15,7 +16,7 @@ export function MyContactForm({ action, data }: {
 }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label className="label" htmlFor="my-phone">Teléfono</label><input id="my-phone" name="phone" type="tel" inputMode="tel" defaultValue={data.phone ?? ""} className="input" /></div>
         <div><label className="label" htmlFor="my-email">Email</label><input id="my-email" name="email" type="email" defaultValue={data.email ?? ""} className="input" /></div>
@@ -25,7 +26,7 @@ export function MyContactForm({ action, data }: {
       </div>
       <FormMessage state={state} />
       <SubmitButton className="btn-primary">Guardar mis datos</SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -34,7 +35,7 @@ export function LinkUserForm({ action, users }: { action: A; users: { id: string
   const [state, formAction] = useActionState(action, undefined);
   if (!users.length) return <p className="text-sm text-negro/65">No hay usuarios sin ficha para vincular.</p>;
   return (
-    <form action={formAction} className="space-y-2">
+    <KeepForm action={formAction} state={state} className="space-y-2">
       <label className="label" htmlFor="user_id">Ya tiene usuario en la app</label>
       <div className="flex flex-wrap gap-2">
         <select id="user_id" name="user_id" className="input flex-1" defaultValue="">
@@ -44,7 +45,7 @@ export function LinkUserForm({ action, users }: { action: A; users: { id: string
         <SubmitButton className="btn-dark" pendingText="Vinculando…">Vincular</SubmitButton>
       </div>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -53,7 +54,7 @@ export function CreateAccessForm({ action, email }: { action: A; email: string |
   const [state, formAction] = useActionState(action, undefined);
   if (state?.password) return <AccessResult state={state} again="Cerrar" />;
   return (
-    <form action={formAction} className="space-y-2">
+    <KeepForm action={formAction} state={state} className="space-y-2">
       <label className="label" htmlFor="access-email">Darle acceso a la app</label>
       <div className="flex flex-wrap gap-2">
         <input id="access-email" name="email" type="email" required defaultValue={email ?? ""} placeholder="Su email (será su usuario)" className="input flex-1" />
@@ -61,7 +62,7 @@ export function CreateAccessForm({ action, email }: { action: A; email: string |
       </div>
       <p className="text-xs text-negro/65">Se crea con una contraseña provisional que le mandas por WhatsApp. Entrará con perfil Jugador.</p>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -86,7 +87,7 @@ export function RetireForm({ retire, rejoin, left, today }: { retire: A; rejoin:
       </form>
     );
   return (
-    <form action={retireAction} className="space-y-2"
+    <KeepForm action={retireAction} state={state} className="space-y-2"
       onSubmit={(e) => confirmSubmit(e, "¿Dar de baja definitiva a este jugador? Su historia y estadísticas se conservan.")}>
       <label className="label" htmlFor="left_on">Dar de baja definitiva</label>
       <div className="flex flex-wrap gap-2">
@@ -94,6 +95,6 @@ export function RetireForm({ retire, rejoin, left, today }: { retire: A; rejoin:
         <SubmitButton className="btn-dark" pendingText="Guardando…">Dar de baja</SubmitButton>
       </div>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }

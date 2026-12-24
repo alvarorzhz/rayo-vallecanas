@@ -4,6 +4,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 import { confirmSubmit } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -11,7 +12,7 @@ type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 export function SuspensionForm({ action }: { action: A }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-2">
+    <KeepForm action={formAction} state={state} className="space-y-2">
       <div className="flex flex-wrap gap-2">
         <label className="sr-only" htmlFor="susp_matches">Partidos</label>
         <select id="susp_matches" name="matches" defaultValue="1" className="input w-auto">
@@ -22,7 +23,7 @@ export function SuspensionForm({ action }: { action: A }) {
       </div>
       <SubmitButton className="btn-dark" pendingText="Guardando…">Apuntar sanción</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 

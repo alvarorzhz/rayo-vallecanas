@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/form-message";
 import { MAX_BODY, MAX_MESSAGES, QUESTIONS, type CapsuleMessage, type CapsulePrediction } from "@/lib/temporada/capsule";
 import { deleteCapsule, deleteMessage, saveCapsule, saveMessage, savePredictions, type CapsuleFormState } from "@/app/(app)/partidos/capsula/actions";
 import { askConfirm } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 export type Pick = { id: string; name: string; number: number | null; me?: boolean };
 
@@ -20,7 +21,7 @@ export function PredictionsForm({ season, players, mine }: { season: string; pla
     })));
   const field = (k: string) => ({ value: vals[k] ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setVals((v) => ({ ...v, [k]: e.target.value })) });
   return (
-    <form action={action} className="space-y-3">
+    <KeepForm action={action} state={state} className="space-y-3">
       <input type="hidden" name="season" value={season} />
       <ol className="grid gap-2.5 sm:grid-cols-2">
         {QUESTIONS.map((q, i) => (
@@ -43,7 +44,7 @@ export function PredictionsForm({ season, players, mine }: { season: string; pla
       <FormMessage state={state} />
       <SubmitButton pendingText="Guardando bajo llave…"><Lock size={17} /> Guardar mis predicciones</SubmitButton>
       <p className="text-center text-xs text-negro/60">3 puntos por acertar y 1 si te quedas cerca en los números. Nadie las ve hasta la gala.</p>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -58,7 +59,7 @@ export function MessageForm({ season, players, msg, onDone, count }: { season: s
   const full = !msg && (count ?? 0) >= MAX_MESSAGES;
   if (full) return <p className="rounded-xl bg-black/5 px-3 py-2 text-sm text-negro/70">Ya has guardado {MAX_MESSAGES} mensajes: es el máximo. Puedes cambiar o borrar alguno.</p>;
   return (
-    <form action={action} className="space-y-2">
+    <KeepForm action={action} state={state} className="space-y-2">
       <input type="hidden" name="season" value={season} />
       {msg && <input type="hidden" name="id" value={msg.id} />}
       <label className="label" htmlFor={`to-${msg?.id ?? "new"}`}>Para</label>
@@ -77,7 +78,7 @@ export function MessageForm({ season, players, msg, onDone, count }: { season: s
         </div>
       </div>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -113,7 +114,7 @@ export function CapsuleSettingsForm({ season, seasons, writeUntil, opensOn, fina
   const [pending, start] = useTransition();
   const [delErr, setDelErr] = useState<string | null>(null);
   return (
-    <form action={action} className="space-y-3">
+    <KeepForm action={action} state={state} className="space-y-3">
       {isNew && <input type="hidden" name="new" value="1" />}
       {isNew && seasons && seasons.length > 1 ? (
         <div>
@@ -162,6 +163,6 @@ export function CapsuleSettingsForm({ season, seasons, writeUntil, opensOn, fina
         )}
       </div>
       {delErr && <p role="alert" className="text-sm font-bold text-rojo">{delErr}</p>}
-    </form>
+    </KeepForm>
   );
 }

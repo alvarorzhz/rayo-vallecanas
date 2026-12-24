@@ -5,6 +5,7 @@ import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { euros, parseRanges, ranges } from "@/lib/comun/format";
+import { KeepForm } from "@/components/keep-form";
 
 function Step({ n, title, help, done }: { n: number; title: string; help: React.ReactNode; done?: boolean }) {
   return (
@@ -126,7 +127,7 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
   const total = quantity * priceCents;
 
   return (
-    <form action={formAction} className="space-y-5">
+    <KeepForm action={formAction} state={state} className="space-y-5">
       <input type="hidden" name="unit_price_cents" value={priceCents} />
       <input type="hidden" name="quantity" value={quantity} />
 
@@ -312,6 +313,6 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
           Registrar venta · {euros(total)}
         </SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }

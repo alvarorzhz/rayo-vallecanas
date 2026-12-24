@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { euros } from "@/lib/comun/format";
 import { askConfirm } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -13,7 +14,7 @@ export function ExternalSellerForm({ action, sponsors }: { action: A; sponsors: 
   const [state, formAction] = useActionState(action, undefined);
   const [f, setF] = useState({ sponsor_id: "", name: "", phone: "" });
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-6">
+    <KeepForm action={formAction} state={state} className="grid gap-3 sm:grid-cols-6">
       {sponsors.length > 0 && (
         <div className="sm:col-span-2">
           <label className="label" htmlFor="ext-sponsor">Patrocinador (opcional)</label>
@@ -41,7 +42,7 @@ export function ExternalSellerForm({ action, sponsors }: { action: A; sponsors: 
         <FormMessage state={state} />
         <SubmitButton className="btn-dark" pendingText="Añadiendo…">Añadir vendedor sin acceso</SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
@@ -75,7 +76,7 @@ export function SettleForm({ action, numbers, sold, sellerName, priceCents, acti
   const width = String(Math.max(...numbers, 1)).length;
 
   return (
-    <form action={formAction} className="space-y-4">
+    <KeepForm action={formAction} state={state} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-negro/70">
           Toca los números que ha vendido. <b>{picked.size}</b> {picked.size === 1 ? "marcado" : "marcados"}
@@ -153,7 +154,7 @@ export function SettleForm({ action, numbers, sold, sellerName, priceCents, acti
           <p className="rounded-xl bg-dorado/15 px-3 py-2 text-sm">Las ventas de este sorteo no están abiertas: no se pueden apuntar ventas nuevas.</p>
         </>
       )}
-    </form>
+    </KeepForm>
   );
 }
 

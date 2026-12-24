@@ -7,6 +7,7 @@ import { MODULE_GUIDE, type Act } from "@/lib/sistema/role-guide";
 import { ACTS, EDITABLE_MODULES, blocked, type Base, type PermSet, type ProfileDef } from "@/lib/sistema/roles";
 import type { ProfileState } from "@/app/(app)/admin/perfiles/actions";
 import { askConfirm } from "@/components/confirm-dialog";
+import { KeepForm } from "@/components/keep-form";
 
 const ACT_LABEL: Record<Act, string> = { read: "Ver", create: "Crear", update: "Modificar", delete: "Eliminar" };
 
@@ -50,7 +51,7 @@ export function ProfileEditor({ action, deleteAction, def, templates, count }: {
     });
 
   return (
-    <form action={formAction} className="space-y-6">
+    <KeepForm action={formAction} state={state} className="space-y-6">
       {showName && (
         <fieldset className="card grid gap-4 sm:grid-cols-2">
           <legend className="sr-only">Datos del perfil</legend>
@@ -146,6 +147,6 @@ export function ProfileEditor({ action, deleteAction, def, templates, count }: {
           <SubmitButton className="btn-primary">{isNew ? "Crear perfil" : "Guardar"}</SubmitButton>
         </div>
       </div>
-    </form>
+    </KeepForm>
   );
 }

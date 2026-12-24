@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import type { FeeOverride, FeePlan } from "@/lib/plantilla/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
+import { KeepForm } from "@/components/keep-form";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".", ",").replace(",00", "") : "");
@@ -13,7 +14,7 @@ const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".",
 export function FeePaymentForm({ action, suggested, today, compact = false }: { action: A; suggested: number | null; today: string; compact?: boolean }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className={compact ? "space-y-2" : "space-y-3"}>
+    <KeepForm action={formAction} state={state} className={compact ? "space-y-2" : "space-y-3"}>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <div>
           <label className="label">Importe (€)</label>
@@ -32,7 +33,7 @@ export function FeePaymentForm({ action, suggested, today, compact = false }: { 
       </div>
       <SubmitButton className="btn-primary w-full" pendingText="Apuntando…">Apuntar pago</SubmitButton>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -40,7 +41,7 @@ export function FeePaymentForm({ action, suggested, today, compact = false }: { 
 export function FeeOverrideForm({ action, current, general }: { action: A; current: FeeOverride | null; general: number | null }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="space-y-2">
+    <KeepForm action={formAction} state={state} className="space-y-2">
       <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
         <div>
           <label className="label">Cuota (€)</label>
@@ -58,7 +59,7 @@ export function FeeOverrideForm({ action, current, general }: { action: A; curre
       </div>
       <p className="text-xs text-negro/65">Pon 0 si está exento. Vacío = la cuota general de la temporada.</p>
       <FormMessage state={state} />
-    </form>
+    </KeepForm>
   );
 }
 
@@ -66,7 +67,7 @@ export function FeeOverrideForm({ action, current, general }: { action: A; curre
 export function FeePlanForm({ action, plan }: { action: A; plan: FeePlan | null }) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[9rem_11rem_minmax(0,1fr)_auto] sm:items-end">
+    <KeepForm action={formAction} state={state} className="grid gap-3 sm:grid-cols-[9rem_11rem_minmax(0,1fr)_auto] sm:items-end">
       <div>
         <label className="label">Cuota (€)</label>
         <input name="amount" aria-label="Cuota general en euros" inputMode="decimal" required defaultValue={eurosInput(plan?.amount_cents)} placeholder="0" className="input sport text-xl font-black" />
@@ -81,6 +82,6 @@ export function FeePlanForm({ action, plan }: { action: A; plan: FeePlan | null 
       </div>
       <SubmitButton className="btn-primary" pendingText="Guardando…">Guardar</SubmitButton>
       <div className="sm:col-span-4"><FormMessage state={state} /></div>
-    </form>
+    </KeepForm>
   );
 }

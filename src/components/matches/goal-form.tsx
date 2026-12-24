@@ -4,6 +4,7 @@ import { GOAL_KINDS, type GoalKind } from "@/lib/temporada/season-goals";
 import type { GoalState } from "@/app/(app)/partidos/goal-actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
+import { KeepForm } from "@/components/keep-form";
 
 /** 4.20.0 · Añadir un objetivo de temporada: se elige de la lista y, si hace falta, el número. */
 export function GoalForm({ action }: { action: (s: GoalState, f: FormData) => Promise<GoalState> }) {
@@ -11,7 +12,7 @@ export function GoalForm({ action }: { action: (s: GoalState, f: FormData) => Pr
   const [kind, setKind] = useState<GoalKind>("position");
   const def = GOAL_KINDS.find((k) => k.kind === kind)!;
   return (
-    <form action={formAction} className="space-y-3">
+    <KeepForm action={formAction} state={state} className="space-y-3">
       <div>
         <label className="label" htmlFor="goal-kind">Objetivo</label>
         <select id="goal-kind" name="kind" className="input" value={kind} onChange={(e) => setKind(e.target.value as GoalKind)}>
@@ -28,6 +29,6 @@ export function GoalForm({ action }: { action: (s: GoalState, f: FormData) => Pr
         <FormMessage state={state} />
         <SubmitButton className="btn-primary" pendingText="Añadiendo…">Añadir objetivo</SubmitButton>
       </div>
-    </form>
+    </KeepForm>
   );
 }

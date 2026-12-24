@@ -87,9 +87,9 @@ export async function proxy(request: NextRequest) {
 
 // 5.16.0 · google….html es el archivo con el que Google comprueba que la web es nuestra (Search Console), y el .txt de al lado hace lo mismo para Bing (indexnow.ts): no se borran.
 // 4.38.2 · Las consultas automáticas (marcas de los mandos y marcador en directo) no pasan por aquí: la de directo
-// ya comprueba la sesión ella sola, app-status es público y visita (5.22.0) solo suma una visita de la web. Cada paso por el proxy gasta CPU de Vercel.
+// ya comprueba la sesión ella sola, app-status es público visita (5.22.0) solo suma una visita de la web y el calendario de la afición (5.28.0) es igual para todos. Cada paso por el proxy gasta CPU de Vercel.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|api/app-status|api/visita|api/partidos/.+/directo|favicon.ico|robots.txt|sitemap.xml|google647fdfc69151380f.html|c6793c65a352934a7ac0787614d4db81.txt|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp|mp3)$).*)",
+    "/((?!_next/static|_next/image|api/app-status|api/visita|club/calendario.ics|api/partidos/.+/directo|favicon.ico|robots.txt|sitemap.xml|google647fdfc69151380f.html|c6793c65a352934a7ac0787614d4db81.txt|sw.js|manifest.webmanifest|icons/|escudo.png|apple-touch-icon.png|.*\\.(?:png|jpg|jpeg|svg|webp|mp3)$).*)",
   ],
 };

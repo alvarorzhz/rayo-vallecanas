@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchesCalendar, matchTitle } from "../partidos/ics.ts";
+import { clubCalendar, matchesCalendar, matchTitle } from "../partidos/ics.ts";
 import { readCalendarToken, signCalendarToken } from "../partidos/calendar-token.ts";
+import type { ClubMatch } from "../partidos/club-web.ts";
 import type { MatchRow } from "../partidos/matches.ts";
 
 const base = {
@@ -72,4 +73,23 @@ test("4.35.1 · el texto escapa punto y coma, comas, barras y saltos de línea",
   assert.equal(esc("Campo 1; vestuario 3, al fondo\\pasillo\nhora"), "Campo 1\x5c; vestuario 3\\, al fondo\\\\pasillo\\nhora");
   const ics = matchesCalendar([m({ venue: "Aldehuela; campo 2" })], "https://rayo.test", NOW);
   assert.match(ics, /LOCATION:Aldehuela\x5c; campo 2/);
+});
+
+const uids = (ics: string) => [...ics.replace(/\r\n /g, "").matchAll(/UID:(.+?)\r/g)].map((x) => x[1]);
+const LINK = "https://rayo.test/club/partidos";
+
+test("5.28.0 · el calendario de la afición lleva a la web y nunca enseña notas ni enlaces de la app", () => {
+  const ics = clubCalendar([m({ notes: "Pagar al árbitro" }) as ClubMatch], "2026/27", LINK, NOW).replace(/\r\n /g, "");
+  assert.match(ics, /DTSTART:20261206T173000Z/);
+  assert.match(ics, /DESCRIPTION:Liga · Jornada 9.*rayo\.test\/club\/partidos/);
+  assert.doesNotMatch(ics, /árbitro/);
+  assert.doesNotMatch(ics, /3ce3ae4b|\/partidos\/3/);
+});
+
+test("5.28.0 · un partido que cambia de día u hora conserva su identificador; los repetidos no se pisan", () => {
+  const [a] = uids(clubCalendar([base], "2026/27", LINK, NOW));
+  assert.equal(a, "web-2026-27-league-racing-puente-casa-1@rayo-vallecanas");
+  assert.deepEqual(uids(clubCalendar([m({ match_date: "2027-01-10", kickoff: null })], "2026/27", LINK, NOW)), [a]);
+  const all = uids(clubCalendar([base, m({ is_home: false }), m({ competition: "friendly" }), m({ match_date: "2027-02-07" })], "2026/27", LINK, NOW));
+  assert.equal(new Set(all).size, 4);
 });
