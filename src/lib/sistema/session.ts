@@ -24,6 +24,8 @@ export type Session = {
   temaAt: number;
   /** Alta del último fichaje que ya se le presentó (null: aún no se ha estrenado la presentación). */
   signingsSeen: string | null;
+  /** 5.30.0 · Última animación del relevo de liga que ya vio («cierre-15868», «estreno-…»). */
+  turnSeen: string | null;
   profile: { id: string; full_name: string; role: string; custom_role_id: string | null; role_label: string; email: string | null; phone: string | null; avatar_url: string | null; notify_sales: boolean };
   perms: Perms;
   can: (m: Module, a?: Action) => boolean;
@@ -95,7 +97,7 @@ export const getSession = cache(async (): Promise<Session> => {
   for (const r of permRows) {
     perms[r.module] = { read: r.can_read, create: r.can_create, update: r.can_update, delete: r.can_delete };
   }
-  const meta = (claims.user_metadata ?? {}) as { tutorial?: number; fichajes?: string; novedades?: string; tema?: string; tema_at?: number };
+  const meta = (claims.user_metadata ?? {}) as { tutorial?: number; fichajes?: string; novedades?: string; relevo?: string; tema?: string; tema_at?: number };
   let shown = {
     id: profile.id, full_name: profile.full_name, role: profile.role, custom_role_id: profile.custom_role_id, email: profile.email,
     phone: profile.phone, avatar_url: profile.avatar_url, notify_sales: profile.notify_sales,
@@ -119,6 +121,7 @@ export const getSession = cache(async (): Promise<Session> => {
     tema: isTema(meta.tema) ? meta.tema : "auto",
     temaAt: typeof meta.tema_at === "number" ? meta.tema_at : 0,
     signingsSeen: typeof meta.fichajes === "string" ? meta.fichajes : null,
+    turnSeen: typeof meta.relevo === "string" ? meta.relevo : null,
     profile: shown,
     perms,
     can: (m, a = "read") => Boolean(perms[m]?.[a]),

@@ -18,7 +18,7 @@ function gearPath(teeth: number, outer: number, inner: number, hole: number): st
   return `${ring} ${holePath}`;
 }
 
-function Ball({ className }: { className?: string }) {
+export function Ball({ className }: { className?: string }) {
   return (
     <svg viewBox="-10 -10 20 20" className={className} aria-hidden>
       <circle r="9.2" fill="#fff" stroke="#0b0b0b" strokeWidth="1" />

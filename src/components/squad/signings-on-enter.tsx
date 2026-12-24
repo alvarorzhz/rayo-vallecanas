@@ -51,7 +51,7 @@ export function SigningsOnEnter({ entries, init, now, me }: { entries: RosterEnt
     // Espera a que se cierren el tutorial y las novedades para no amontonar ventanas
     let t: ReturnType<typeof setTimeout>;
     const go = () => {
-      if (document.getElementById("rv-tour") || document.getElementById("whats-new-title")) t = setTimeout(go, 900);
+      if (document.getElementById("rv-tour") || document.getElementById("whats-new-title") || document.getElementById("rv-relevo")) t = setTimeout(go, 900);
       else setList(fresh);
     };
     t = setTimeout(go, 700);

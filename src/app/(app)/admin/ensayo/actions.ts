@@ -1,5 +1,9 @@
 "use server";
 import { getSession } from "@/lib/sistema/session";
+import { createClient } from "@/lib/supabase/server";
+import { seasonOf } from "@/lib/comun/season";
+import { rehearseTurnData } from "@/lib/temporada/relevo-server";
+import type { TurnData } from "@/lib/temporada/relevo";
 import { sendPush } from "@/lib/push/push";
 import { geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { pressCues, rateOf, speechScript, wavFile, type PressCues } from "@/lib/noticias/president";
@@ -38,4 +42,17 @@ export async function rehearseGalaVoice(text: string): Promise<GalaVoice> {
   // Vercel no deja contestar con más de 4,5 MB (en base64 ocupa un tercio más)
   if (cues.duration < 2 || v.pcm.byteLength > 3_200_000) return { ok: false, error: "la grabación ha salido mal" };
   return { ok: true, audio: Buffer.from(wavFile(v.pcm, rate)).toString("base64"), cues };
+}
+
+/** 5.30.0 · Ensayo del fin del Apertura o del principio de la Clausura. Solo lee. */
+export async function rehearseTurn(kind: TurnData["kind"]): Promise<{ data: TurnData } | { error: string }> {
+  const s = await getSession();
+  if (s.realRole !== "superadmin") return { error: "Solo un superadministrador puede ensayar" };
+  try {
+    const data = await rehearseTurnData(await createClient(), kind === "estreno" ? "estreno" : "cierre", seasonOf(), s.user.id);
+    return data ? { data } : { error: "Hace falta tener la liga guardada en Partidos → Liga y algún partido suyo." };
+  } catch (e) {
+    console.error("Ensayo del relevo:", e instanceof Error ? e.message : e);
+    return { error: "No se han podido leer los partidos. Prueba en un rato." };
+  }
 }

@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.30.0",
+    date: "2026-12-24",
+    title: "Del Apertura a la Clausura",
+    changes: [
+      "Cuando acabe el Apertura y cuando empiece la Clausura, entra en Inicio: la app tiene algo preparado para cada momento.",
+      { staff: "Son dos animaciones a pantalla completa que salen solas una vez por persona. Al acabar el Apertura: todos los goles del equipo entran en la portería con el nombre de quien los metió, el resumen y los focos que se apagan. Al salir los partidos de la Clausura: tu camiseta, el túnel, el campo, los rivales y el primer partido. El superadministrador puede verlas ya en Gestión → Control → Ensayo." },
+      { staff: "Sin SQL. Cuándo toca: lib/temporada/relevo.ts (con pruebas), dentro de la caché de league-now.ts. El cierre, desde el día siguiente al último partido y durante 21 días, si no queda ninguno pendiente o se da la liga por terminada; el estreno, en cuanto la liga nueva tiene partidos y hasta 21 días después del primero. «¡Hemos subido!» solo sale con la clasificación cerrada. Lo visto va en user_metadata.relevo. Los datos y la animación solo se descargan a quien aún no la ha visto." },
+    ],
+  },
+  {
     version: "5.29.0",
     date: "2026-12-24",
     title: "La liga, al día cada mañana",

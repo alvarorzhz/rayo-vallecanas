@@ -62,6 +62,9 @@ import { RaffleWinnerCard } from "@/components/lottery/winner-card";
 import type { RaffleDraw } from "@/lib/loteria/winner";
 import { getLeagueNow } from "@/lib/temporada/league-now";
 import { offSeason } from "@/lib/temporada/off-season";
+import { TurnOnEnter } from "@/components/relevo/turn-on-enter";
+import { fetchTurnData } from "@/lib/temporada/relevo-server";
+import type { LeagueTurn } from "@/lib/temporada/relevo";
 import { SeasonLoading } from "@/components/home/season-loading";
 
 
@@ -338,6 +341,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {oracle?.oracle && (
         <OracleEgg oracle={oracle.oracle} name={me ? shirtName(me.player) : firstName} photo={me?.player.photo_url ?? s.profile.avatar_url} />
       )}
+      {/* 5.30.0 · La primera vez que se entra al acabar el Apertura o al salir la Clausura */}
+      {league?.turn && !summer && league.turn.key !== s.turnSeen && (
+        <Suspense fallback={null}><HomeTurn turn={league.turn} season={season} me={s.user.id} /></Suspense>
+      )}
       {error === "permiso" && (
         <div className="mb-4 rounded-xl bg-rojo/10 p-3 text-sm font-medium text-rojo">No tienes permiso para acceder a esa sección.</div>
       )}
@@ -487,6 +494,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <Suspense fallback={null}><HomeSponsors list={sponsorsP} /></Suspense>
     </>
   );
+}
+
+/** 5.30.0 · Los datos de la animación llegan por detrás, sin frenar Inicio. Si fallan, no sale y se intenta la próxima vez. */
+async function HomeTurn({ turn, season, me }: { turn: LeagueTurn; season: string; me: string }) {
+  const data = await fetchTurnData(await createClient(), turn, season, me).catch((e) => {
+    console.error("Relevo de liga:", e instanceof Error ? e.message : e);
+    return null;
+  });
+  return data && <TurnOnEnter data={data} me={me} />;
 }
 
 /**
