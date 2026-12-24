@@ -128,7 +128,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       ]} />
 
       {/* Marcador de la plantilla */}
-      <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
+      <section className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.10),transparent_55%)]" />
         <span aria-hidden className="absolute right-5 top-7 hidden sm:block"><Ball size={34} className="anim-bounce-ball drop-shadow-[0_8px_6px_rgba(0,0,0,0.5)]" /></span>
         <div className="relative grid grid-cols-2 gap-4 sm:grid-cols-4">

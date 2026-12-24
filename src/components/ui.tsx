@@ -40,7 +40,7 @@ export function Hero({ children, className = "" }: { children: React.ReactNode; 
   return (
     <section className={`relative overflow-hidden rounded-3xl bg-negro text-white shadow-[0_18px_40px_-18px_rgba(0,0,0,0.65)] ${className}`}>
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.12),transparent_55%)]" />
-      <div aria-hidden className="anim-sweep franja pointer-events-none absolute inset-0 opacity-90" />
+      <div aria-hidden className="anim-sweep franja-datos pointer-events-none absolute inset-0 opacity-90" />
       <div className="relative">{children}</div>
     </section>
   );

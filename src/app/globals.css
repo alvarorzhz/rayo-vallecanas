@@ -122,6 +122,22 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
   background-size: 100% 100%, 100% min(100%, 300px);
   background-repeat: no-repeat;
 }
+/* 5.26.0 · La misma franja en las tarjetas con cifras o texto: viva solo en el filo de arriba (donde nunca hay letras,
+   por el margen de la tarjeta) y muy apagada detrás de los números, para que se lean igual a los dos lados. */
+@utility franja-datos {
+  background-image:
+    linear-gradient(to bottom, transparent 0 7px, color-mix(in srgb, var(--color-negro) 80%, transparent) 15px 170px, var(--color-negro) 300px),
+    linear-gradient(115deg, transparent 0 58%, var(--color-rojo) 58% 74%, var(--color-dorado) 74% 76%, transparent 76%);
+  background-size: 100% 100%, 100% min(100%, 300px);
+  background-repeat: no-repeat;
+}
+/* 5.26.0 · Recibo de taquilla (Finanzas): el borde de abajo va cortado en dientes, como el papel de la máquina */
+.recibo {
+  --d: 7px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--d) * 2) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--d) * 2) 100%;
+}
+.recibo-sombra { filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.14)); }
 /* 4.48.0 · Hoja de confirmación propia (components/confirm-dialog.tsx): sube desde abajo en el móvil */
 .confirm-sheet { animation: confirm-in 0.24s var(--ease-out) both; }
 @keyframes confirm-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }

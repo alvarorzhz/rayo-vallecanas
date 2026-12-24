@@ -48,7 +48,7 @@ export default async function AccountsPage({ params }: { params: Promise<{ id: s
         <div className="card text-sm text-negro/70">Las cuentas de vendedores todavía no están activadas en la base de datos. Hay que ejecutar el SQL de la versión 4.20.0.</div>
       ) : (
         <>
-          <section className="franja relative mb-5 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
+          <section className="franja-datos relative mb-5 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
             <div className="relative grid grid-cols-2 gap-4">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-white/65">Ya en la caja</div>

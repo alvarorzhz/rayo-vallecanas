@@ -106,7 +106,7 @@ describe("superadministrador", () => {
     await s.page.goto(BASE + "/finanzas/nuevo?tipo=gasto", { waitUntil: "networkidle" });
     await s.page.fill("#amount", "12,34");
     await s.page.fill("#concept", concept);
-    await s.page.selectOption("#category_id", { label: "Arbitrajes" });
+    await s.page.getByRole("radio", { name: "Arbitrajes" }).check();
     await s.page.click('button[type="submit"]:has-text("Guardar gasto")');
     await s.page.waitForURL((u) => !u.pathname.endsWith("/nuevo"), { timeout: 15_000 });
     await s.page.goto(BASE + "/finanzas/movimientos", { waitUntil: "networkidle" });
@@ -426,6 +426,7 @@ describe("superadministrador · mantenimiento y altas", () => {
     try {
       const s = await signIn(PEOPLE.superadmin);
       await s.page.goto(`${BASE}/admin/usuarios`, { waitUntil: "networkidle" });
+      await s.page.getByText("Dar de alta a alguien").click();
       const form = s.page.locator("form", { has: s.page.getByRole("button", { name: "Dar de alta" }) });
       await form.locator('input[name="full_name"]').fill("Fichaje De Prueba");
       await form.locator('input[name="email"]').fill(email);

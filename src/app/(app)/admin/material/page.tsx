@@ -90,7 +90,7 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
         </section>
       ) : (
         <>
-          <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
+          <section className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
             <div className="relative grid grid-cols-2 gap-4 sm:grid-cols-4">
               {([
                 ["Piezas", all.total, ""],

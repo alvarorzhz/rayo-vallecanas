@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UserPlus } from "lucide-react";
 import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import { seasonOf } from "@/lib/comun/season";
 import { requirePerm } from "@/lib/sistema/session";
@@ -52,14 +53,19 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader
         title="Usuarios"
-        subtitle="Gestores y jugadores con acceso a la aplicación. Pulsa en una persona para cambiar su perfil, sus permisos, deshabilitar su acceso o darle de baja. En «Perfiles» ves qué hace cada uno."
+        subtitle="Quién entra en la app. Toca un carnet para cambiar su perfil, sus permisos o su acceso."
       />
+      {/* 5.26.0 · Primero las personas: el alta va plegada tras su botón */}
       {s.can("users", "create") && (
-        <section className="card mb-6">
-          <h2 className="mb-1 font-bold">Dar de alta</h2>
-          <p className="mb-4 text-sm text-negro/65">Elige cómo le das acceso. Lo más sencillo es la contraseña provisional.</p>
-          <InviteForm action={inviteUser} profiles={profiles} />
-        </section>
+        <details className="group mb-6">
+          <summary className="btn-primary w-full cursor-pointer list-none sm:w-auto [&::-webkit-details-marker]:hidden">
+            <UserPlus size={18} aria-hidden /> Dar de alta a alguien
+          </summary>
+          <section className="card mt-3">
+            <h2 className="mb-3 font-bold">Nuevo carnet</h2>
+            <InviteForm action={inviteUser} profiles={profiles} />
+          </section>
+        </details>
       )}
       {/* 4.70.0 · Lupa en vez de barra fija */}
       <div className="mb-4 flex flex-wrap items-center gap-2">

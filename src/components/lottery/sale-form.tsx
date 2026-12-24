@@ -242,7 +242,7 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
           </div>
         )}
         <div className="relative flex items-center justify-between overflow-hidden rounded-xl bg-negro px-4 py-3 text-white">
-          <div aria-hidden className="franja pointer-events-none absolute inset-0 opacity-70" />
+          <div aria-hidden className="franja-datos pointer-events-none absolute inset-0 opacity-70" />
           <span className="relative text-sm text-white/70">{quantity} × {euros(priceCents)}</span>
           <span className="sport relative text-3xl leading-none font-black tabular-nums text-dorado">{euros(total)}</span>
         </div>

@@ -20,6 +20,43 @@ function Notify({ label, defaultChecked = true }: { label: string; defaultChecke
   );
 }
 
+type Draft = { date: string; time: string; competition: string; round: string; venue: string; newRival: string };
+/** Lo escrito hasta ahora en el formulario, para pintar el cartel. */
+function readDraft(form: HTMLFormElement): Draft {
+  const fd = new FormData(form);
+  const text = (k: string) => String(fd.get(k) ?? "").trim();
+  return { date: text("match_date"), time: text("kickoff"), competition: text("competition"), round: text("round"), venue: text("venue"), newRival: text("new_rival") };
+}
+// Fecha sin hora: a mediodía UTC y formateada en UTC, para que no baile de día
+const LONG_DAY = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const longDay = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? LONG_DAY.format(new Date(`${d}T12:00:00Z`)) : "");
+
+/** 5.26.0 · El cartel del partido, arriba y rellenándose mientras se escribe. */
+function MatchPreview({ draft, home, rival }: { draft: Draft; home: boolean; rival: Rival | null }) {
+  const them = rival ?? { name: draft.newRival || "Rival", short_name: draft.newRival ? draft.newRival.slice(0, 3).toUpperCase() : "?", color: "#374151", crest_url: null };
+  const competition = COMPETITIONS.find((c) => c.key === draft.competition)?.label;
+  const venue = draft.venue || (!home && rival?.home_venue) || "";
+  return (
+    <section aria-label="Así queda el partido" className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-5 text-center text-white shadow-xl">
+      <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-dorado">{[competition, draft.round].filter(Boolean).join(" · ")} <span className="text-white/70">| {home ? "En casa" : "Fuera"}</span></div>
+      <div className="mt-3 flex items-center justify-around gap-2">
+        {(home ? [true, false] : [false, true]).map((us, i) => (
+          <div key={String(us)} className={`flex min-w-0 flex-1 flex-col items-center gap-1 ${i ? "order-3" : "order-1"}`}>
+            <Crest us={us} rival={us ? null : them} size={60} />
+            <span className="sport line-clamp-2 w-full text-sm leading-tight font-black break-words">{us ? CLUB_NAME : them.name}</span>
+          </div>
+        ))}
+        <div className="order-2 shrink-0">
+          <div className="sport text-2xl font-black text-white/75">VS</div>
+          <div className="sport mt-1 rounded-lg bg-rojo px-2 py-0.5 text-lg font-black tabular-nums">{draft.time || "--:--"}</div>
+        </div>
+      </div>
+      <p className="mt-3 text-sm font-semibold first-letter:uppercase">{longDay(draft.date) || "Sin fecha"}</p>
+      {venue && <p className="mt-0.5 text-xs text-white/70 break-words">{venue}</p>}
+    </section>
+  );
+}
+
 /** Alta y edición de un partido. */
 export function MatchForm({ action, rivals, match, defaultDate }: { action: A; rivals: Rival[]; match?: Match; defaultDate?: string }) {
   const [state, formAction] = useActionState(action, undefined);
@@ -27,6 +64,10 @@ export function MatchForm({ action, rivals, match, defaultDate }: { action: A; r
   const [rivalId, setRivalId] = useState(match?.rival_id ?? (rivals.length ? "" : "new"));
   const [home, setHome] = useState(match?.is_home ?? true);
   const rival = rivals.find((r) => r.id === rivalId);
+  const [draft, setDraft] = useState<Draft>({
+    date: match?.match_date ?? defaultDate ?? "", time: hhmm(match?.kickoff) ?? "", competition: match?.competition ?? "league",
+    round: match?.round ?? "", venue: match?.venue ?? "", newRival: "",
+  });
   // Se envía a mano para que React no vacíe los campos si hay un error
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,8 +75,9 @@ export function MatchForm({ action, rivals, match, defaultDate }: { action: A; r
     start(() => formAction(fd));
   }
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="space-y-6">
+    <form onSubmit={onSubmit} onInput={(e) => setDraft(readDraft(e.currentTarget))} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+      <div className="lg:col-start-2"><MatchPreview draft={draft} home={home} rival={rivalId === "new" ? null : rival ?? null} /></div>
+      <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <section className="card space-y-4">
           <h2>Rival</h2>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -98,18 +140,7 @@ export function MatchForm({ action, rivals, match, defaultDate }: { action: A; r
         </section>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-        <div className="franja relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
-          <div className="relative flex items-center justify-around gap-2 text-center">
-            {(home ? [true, false] : [false, true]).map((us) => (
-              <div key={String(us)} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <Crest us={us} rival={us ? null : rival ?? { name: "Rival", short_name: "?", color: "#374151", crest_url: null }} size={52} />
-                <span className="sport block w-full truncate text-sm font-black">{us ? CLUB_NAME : rival?.name ?? "Rival"}</span>
-              </div>
-            ))}
-          </div>
-          <p className="sport relative mt-2 text-center text-2xl font-black italic text-white/70">VS</p>
-        </div>
+      <aside className="space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:self-start">
         <div className="card space-y-3">
           <Notify label={match ? "Avisar al equipo si cambia la fecha, la hora o el campo" : "Avisar al equipo del nuevo partido"} defaultChecked={!match} />
           {match?.callup_published_at && match.status !== "played" && <p className="text-xs text-negro/65">Si cambias el día, las respuestas a la convocatoria se vacían y se vuelve a preguntar a los convocados.</p>}

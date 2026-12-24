@@ -11,7 +11,7 @@ import { padNumber, type RaffleDraw } from "@/lib/loteria/winner";
 export function RaffleWinnerCard({ r }: { r: RaffleDraw }) {
   const num = padNumber(r.winning_number, r.total);
   return (
-    <section aria-label={`Número ganador de ${r.name}`} className="franja relative mb-6 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg">
+    <section aria-label={`Número ganador de ${r.name}`} className="franja-datos relative mb-6 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg">
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(213,175,50,0.25),transparent_60%)]" />
       <div className="relative flex items-center gap-4">
         {/* La bola del bombo */}

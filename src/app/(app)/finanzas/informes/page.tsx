@@ -2,7 +2,8 @@ import { FileSpreadsheet, FileText } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { euros } from "@/lib/comun/format";
-import { PageHeader, Stat } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
+import { CategoryIcon } from "@/components/finance/category-icon";
 import { BalanceLine, MonthlyBars, type MonthPoint } from "@/components/finance/charts";
 import { type FinanceSummary } from "@/lib/finanzas/finance";
 import { today } from "@/lib/comun/dates";
@@ -57,6 +58,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   });
   const sIncome = months.reduce((a, m) => a + m.income, 0);
   const sExpense = months.reduce((a, m) => a + m.expense, 0);
+  const result = sIncome - sExpense;
+  const played = months.filter((m) => m.income > 0 || m.expense > 0);
 
   // Balance por temporada
   const seasons = [...new Set([...rows.map((r) => r.season), seasonOf()])].sort().reverse();
@@ -79,7 +82,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title="Informes" subtitle={`Temporada ${season} (${range.from.slice(0, 4)}-09 a ${range.to.slice(0, 4)}-08)`} back={{ href: "/finanzas", label: "Finanzas" }}
+      <PageHeader title="Informes" subtitle={`De septiembre de ${range.from.slice(0, 4)} a agosto de ${range.to.slice(0, 4)}`} back={{ href: "/finanzas", label: "Finanzas" }}
         actions={
           <>
             <a href={exportQs("xlsx")} className="btn-ghost"><FileSpreadsheet size={16} /> Excel</a>
@@ -95,12 +98,42 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <button className="btn-ghost px-3 py-1.5 text-xs">Ver</button>
       </form>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Ingresos" value={euros(sIncome)} hint={`Temporada ${season}`} />
-        <Stat label="Gastos" value={euros(sExpense)} hint={`Temporada ${season}`} />
-        <Stat label="Resultado" value={euros(sIncome - sExpense)} tone={sIncome - sExpense >= 0 ? "gold" : "red"} />
-        <Stat label="Saldo actual" value={euros(s.balance_cents)} tone="dark" />
-      </div>
+      {/* 5.26.0 · El balance de la temporada, como el marcador de un partido entre lo que entra y lo que sale */}
+      <section aria-label={`Balance de la temporada ${season}`} className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-7">
+        <div className="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">Balance de la temporada {season}</div>
+        <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-end gap-2 text-center sm:gap-6">
+          <div className="min-w-0">
+            <div className="text-xs font-bold uppercase tracking-wider text-green-400">Ha entrado</div>
+            <div className="sport mt-1 text-2xl leading-none font-black tabular-nums min-[400px]:text-3xl sm:text-5xl">{euros(sIncome)}</div>
+          </div>
+          <span aria-hidden className="sport pb-0.5 text-xl font-black text-white/50 sm:text-3xl">–</span>
+          <div className="min-w-0">
+            <div className="text-xs font-bold uppercase tracking-wider text-red-400">Ha salido</div>
+            <div className="sport mt-1 text-2xl leading-none font-black tabular-nums min-[400px]:text-3xl sm:text-5xl">{euros(sExpense)}</div>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-sm">
+          <span className={`sport rounded-lg px-3 py-1 text-lg font-black tabular-nums ${result > 0 ? "bg-green-700" : result < 0 ? "rojo-fijo bg-rojo" : "bg-white/15"}`}>
+            {result > 0 ? "A favor" : result < 0 ? "En contra" : "Empate"} {result !== 0 && euros(Math.abs(result))}
+          </span>
+          <span className="text-white/75">En caja hoy: <b className="tabular-nums text-white">{euros(s.balance_cents)}</b></span>
+        </div>
+        {played.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2" role="list" aria-label="Resultado de cada mes">
+            {played.map((m) => {
+              const r = m.income - m.expense;
+              return (
+                <span key={m.label} role="listitem" title={`${m.long}: ${euros(r)}`} className="flex flex-col items-center gap-1">
+                  <span className={`sport flex h-8 w-8 items-center justify-center rounded-full text-sm font-black ${r > 0 ? "bg-green-700" : r < 0 ? "rojo-fijo bg-rojo" : "bg-white/20"}`}>
+                    <span aria-hidden>{r > 0 ? "+" : r < 0 ? "−" : "="}</span><span className="sr-only">{`${m.long}: ${euros(r)}`}</span>
+                  </span>
+                  <span aria-hidden className="text-[11px] uppercase text-white/70">{m.label}</span>
+                </span>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section className="card mb-6">
         <h2 className="sport mb-3 text-xl font-black">Ingresos y gastos por mes</h2>
@@ -139,15 +172,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             <section key={k} className="card">
               <h2 className="sport mb-3 text-xl font-black">{k === "income" ? "Ingresos" : "Gastos"} por categoría</h2>
               {list.length ? (
-                <ul className="space-y-2.5 text-sm">
+                <ul className="space-y-3.5 text-sm">
                   {list.map(([name, cents]) => (
-                    <li key={name}>
-                      <div className="flex justify-between gap-2">
-                        <span className="truncate">{name}</span>
-                        <span className="shrink-0 tabular-nums"><b>{euros(cents)}</b> <span className="text-negro/65">· {total ? Math.round((cents / total) * 100) : 0}%</span></span>
-                      </div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/10">
-                        <div className={`h-full rounded-full ${k === "income" ? "bg-green-600" : "rojo-fijo bg-rojo"}`} style={{ width: `${total ? (cents / total) * 100 : 0}%` }} />
+                    <li key={name} className="flex items-center gap-3">
+                      <CategoryIcon name={name} kind={k} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex justify-between gap-2">
+                          <span className="truncate font-semibold">{name}</span>
+                          <span className="shrink-0 tabular-nums"><b>{euros(cents)}</b> <span className="text-negro/65">· {total ? Math.round((cents / total) * 100) : 0} %</span></span>
+                        </div>
+                        <div className="mt-1.5 h-2 -skew-x-[20deg] overflow-hidden rounded-sm bg-black/10">
+                          <div className={`h-full ${k === "income" ? "bg-green-600" : "rojo-fijo bg-rojo"}`} style={{ width: `${total ? (cents / total) * 100 : 0}%` }} />
+                        </div>
                       </div>
                     </li>
                   ))}

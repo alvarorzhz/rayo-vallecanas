@@ -120,7 +120,7 @@ export default async function SalePage({
         {/* Justificante */}
         <article id="justificante" className={`${TICKET_CARD} self-start ${cancelled ? "opacity-70 grayscale" : ""}`}>
           <header className="relative overflow-hidden bg-negro px-5 pt-5 pb-6 text-center text-white">
-            <div aria-hidden className="franja pointer-events-none absolute inset-0 opacity-80" />
+            <div aria-hidden className="franja-datos pointer-events-none absolute inset-0 opacity-80" />
             {!cancelled && <PaidStamp id={`sale:${saleId}`} paid={sale.payment_status === "paid"} className="on-dark absolute right-3 top-4 z-10" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/escudo.png" alt="" width={56} height={66} className="relative mx-auto drop-shadow" />

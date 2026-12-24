@@ -68,7 +68,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       <ViewTabs label="Temporada" className="mb-4 w-max" items={seasons.map((t) => ({ key: t, href: link({ temporada: seasonSlug(t) }), label: t, on: t === season }))} />
 
       {/* Marcador de la recaudación */}
-      <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
+      <section className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
         <div className="relative grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             ["Cuota general", fees.plan ? euros(fees.plan.amount_cents) : "Sin poner", null],

@@ -88,7 +88,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
       ) : (
         <div className="mx-auto max-w-2xl space-y-5">
           {/* La portada del resumen */}
-          <section className="franja relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
+          <section className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
             <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(213,175,50,0.18),transparent_60%)]" />
             <div className="relative flex items-center gap-4">
               {who.player.photo_url ? (

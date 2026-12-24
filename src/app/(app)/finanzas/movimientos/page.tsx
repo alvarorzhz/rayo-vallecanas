@@ -105,11 +105,19 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
         </SearchResultLine>
       )}
 
-      <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm">
-        <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Ingresos</div><b className="tabular-nums text-green-700">{euros(inc)}</b></div>
-        <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Gastos</div><b className="tabular-nums text-rojo">−{euros(exp)}</b></div>
-        <div className="rounded-xl bg-white p-3 ring-1 ring-black/5"><div className="text-xs text-negro/65">Resultado</div><b className="tabular-nums">{euros(inc - exp)}</b></div>
-      </div>
+      {/* 5.26.0 · El resumen, como el marcador de la taquilla */}
+      <dl className="mb-4 grid grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-2xl border-t-4 border-rojo bg-negro text-white shadow-lg">
+        {[
+          { k: "Ingresos", v: euros(inc), tone: "text-green-400" },
+          { k: "Gastos", v: `−${euros(exp)}`, tone: "text-red-400" },
+          { k: "Resultado", v: euros(inc - exp), tone: inc >= exp ? "text-dorado" : "text-red-400" },
+        ].map((x) => (
+          <div key={x.k} className="min-w-0 px-3 py-3 sm:px-5">
+            <dt className={`text-[11px] font-bold uppercase tracking-wider ${x.tone}`}>{x.k}</dt>
+            <dd className="sport mt-0.5 text-lg leading-tight font-black tabular-nums sm:text-2xl">{x.v}</dd>
+          </div>
+        ))}
+      </dl>
 
       <section className="card">
         {rows?.length ? <MovementsTable rows={rows} /> : <Empty art="flag" title="El linier no ve nada">No hay movimientos con estos filtros.</Empty>}
