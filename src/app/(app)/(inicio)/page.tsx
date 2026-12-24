@@ -60,11 +60,11 @@ import { ensureBirthdayGreeting } from "@/lib/fiestas/birthday-greeting";
 import { readCues, splitSentences } from "@/lib/noticias/president";
 import { RaffleWinnerCard } from "@/components/lottery/winner-card";
 import type { RaffleDraw } from "@/lib/loteria/winner";
-import { getLeagueNow } from "@/lib/temporada/league-now";
+import { getLeagueNow, getPersonal } from "@/lib/temporada/league-now";
 import { offSeason } from "@/lib/temporada/off-season";
 import { TurnOnEnter } from "@/components/relevo/turn-on-enter";
-import { fetchTurnData } from "@/lib/temporada/relevo-server";
-import type { LeagueTurn } from "@/lib/temporada/relevo";
+import { diaData, fetchFichaje, fetchGol, fetchHito, fetchTemporada, fetchTurnData, fetchVuelta } from "@/lib/temporada/relevo-server";
+import { dayKey, GOAL_KEY, isSigning, milestoneTime, openingKey, seasonKey, seasonOpening, WELCOME_KEY, type TurnData } from "@/lib/temporada/relevo";
 import { SeasonLoading } from "@/components/home/season-loading";
 
 
@@ -333,6 +333,27 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const frases = me && navidad ? frasesNavidad(lineOf(me.position), navidad) : [];
   const greeting = oracle?.nostradamus ? "¡Hola, Nostradamus! 🔮" : `¡Hola, ${firstName}! ⚡`;
   const recentForm = form(matchday?.recent ?? []);
+  // 5.31.0 · Animaciones de una sola vez: solo se prepara la más importante de las que toquen y no se hayan visto
+  const seen = s.scenesSeen;
+  const player = me && me.status !== "left" ? me : null;
+  const turn = league?.turn && !summer && league.turn.key !== seen.relevo ? league.turn : null;
+  const closing = !!league?.end && (league.end === "auto" || s.settings.season_closed === season) && seen.temporada !== seasonKey(season);
+  const opening = !!league && seasonOpening({ start: league.start, hasNext: !!matchday?.next, squad: squad.length }, today) && seen.vuelta !== openingKey(season);
+  const playsToday = player && md?.phase === "day" && md.m.match_date === today && md.m.status === "scheduled" && seen.dia !== dayKey(today)
+    && md.callups.some((c) => c.player_id === player.player_id && c.reply === "yes") ? md.m : null;
+  const scene: (() => Promise<TurnData | null>) | null =
+    player && isSigning(player.player.created_at, today) && seen.bienvenida !== WELCOME_KEY ? () => fetchFichaje(supabase, roster, player.player_id, league?.turn?.key ?? null)
+    : player && playsToday ? async () => diaData(playsToday, player)
+    : closing ? () => fetchTemporada(supabase, season, s.user.id)
+    : opening ? () => fetchVuelta(supabase, roster, season, s.user.id)
+    : turn ? () => fetchTurnData(supabase, turn, season, s.user.id)
+    : player && league?.recentPlayed ? async () => {
+        const p = await getPersonal(player.player_id, league.recentPlayed);
+        const h = p.milestone && seen.partidos !== `partidos-${p.milestone.step}` ? await fetchHito(supabase, player, p.milestone, today) : null;
+        return h ?? (p.goal && seen.gol !== GOAL_KEY && milestoneTime(p.goal, today) ? fetchGol(supabase, player, p.goal) : null);
+      }
+    : null;
+
   const sellNow = campaign && campaign.status === "active" && canSell;
 
 
@@ -341,10 +362,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {oracle?.oracle && (
         <OracleEgg oracle={oracle.oracle} name={me ? shirtName(me.player) : firstName} photo={me?.player.photo_url ?? s.profile.avatar_url} />
       )}
-      {/* 5.30.0 · La primera vez que se entra al acabar el Apertura o al salir la Clausura */}
-      {league?.turn && !summer && league.turn.key !== s.turnSeen && (
-        <Suspense fallback={null}><HomeTurn turn={league.turn} season={season} me={s.user.id} /></Suspense>
-      )}
+      {/* 5.30.0 · Animaciones que se ven una vez: fin del Apertura, Clausura, fichaje, primer gol… */}
+      {scene && <Suspense fallback={null}><HomeScene load={scene} me={s.user.id} /></Suspense>}
       {error === "permiso" && (
         <div className="mb-4 rounded-xl bg-rojo/10 p-3 text-sm font-medium text-rojo">No tienes permiso para acceder a esa sección.</div>
       )}
@@ -496,10 +515,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   );
 }
 
-/** 5.30.0 · Los datos de la animación llegan por detrás, sin frenar Inicio. Si fallan, no sale y se intenta la próxima vez. */
-async function HomeTurn({ turn, season, me }: { turn: LeagueTurn; season: string; me: string }) {
-  const data = await fetchTurnData(await createClient(), turn, season, me).catch((e) => {
-    console.error("Relevo de liga:", e instanceof Error ? e.message : e);
+/** 5.30.0 · Los datos de la animación llegan por detrás: Inicio no los espera. */
+async function HomeScene({ load, me }: { load: () => Promise<TurnData | null>; me: string }) {
+  const data = await load().catch((e) => {
+    console.error("Animación de Inicio:", e instanceof Error ? e.message : e);
     return null;
   });
   return data && <TurnOnEnter data={data} me={me} />;

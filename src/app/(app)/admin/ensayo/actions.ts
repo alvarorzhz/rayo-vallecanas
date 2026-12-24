@@ -2,7 +2,7 @@
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
-import { rehearseTurnData } from "@/lib/temporada/relevo-server";
+import { rehearseScene, rehearseTurnData } from "@/lib/temporada/relevo-server";
 import type { TurnData } from "@/lib/temporada/relevo";
 import { sendPush } from "@/lib/push/push";
 import { geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
@@ -44,13 +44,20 @@ export async function rehearseGalaVoice(text: string): Promise<GalaVoice> {
   return { ok: true, audio: Buffer.from(wavFile(v.pcm, rate)).toString("base64"), cues };
 }
 
-/** 5.30.0 · Ensayo del fin del Apertura o del principio de la Clausura. Solo lee. */
+const NOTHING: Partial<Record<TurnData["kind"], string>> = {
+  fichaje: "Hace falta alguien en la plantilla.", vuelta: "Hace falta alguien en la plantilla.", temporada: "Aún no hay partidos jugados esta temporada.",
+  hito: "Aún no hay partidos con acta.", gol: "Aún no hay goles apuntados a nadie.", dia: "No hay ningún partido programado.",
+};
+
+/** 5.30.0 · Ensayo de las animaciones que se ven una sola vez. Solo lee. */
 export async function rehearseTurn(kind: TurnData["kind"]): Promise<{ data: TurnData } | { error: string }> {
   const s = await getSession();
   if (s.realRole !== "superadmin") return { error: "Solo un superadministrador puede ensayar" };
   try {
-    const data = await rehearseTurnData(await createClient(), kind === "estreno" ? "estreno" : "cierre", seasonOf(), s.user.id);
-    return data ? { data } : { error: "Hace falta tener la liga guardada en Partidos → Liga y algún partido suyo." };
+    const supabase = await createClient();
+    const data = kind === "cierre" || kind === "estreno"
+      ? await rehearseTurnData(supabase, kind, seasonOf(), s.user.id) : await rehearseScene(supabase, kind, seasonOf(), s.user.id);
+    return data ? { data } : { error: NOTHING[kind] ?? "Hace falta tener la liga guardada en Partidos → Liga y algún partido suyo." };
   } catch (e) {
     console.error("Ensayo del relevo:", e instanceof Error ? e.message : e);
     return { error: "No se han podido leer los partidos. Prueba en un rato." };

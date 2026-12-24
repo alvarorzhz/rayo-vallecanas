@@ -48,8 +48,9 @@ with p(n, fn, ln, nick, pos, st, arm, apps, starts, goals, assists, y, mv, email
   (9, 'Raúl', 'Fuentes', 'Fuentes', 'DC', 'active', null, 5, 5, 5, 1, 1, 1, null),
   (19, 'Mario', 'Romero', 'Romero', 'DC', 'away', null, 1, 0, 0, 0, 0, 0, null)
 ), ins as (
-  insert into public.players (first_name, last_name, nickname, foot, height_cm, joined_club_on, user_id)
-  select fn, ln, nick, 'right', 170 + n, make_date((select y from _season) - 2, 9, 1), (select id from public.profiles where profiles.email = p.email)
+  insert into public.players (first_name, last_name, nickname, foot, height_cm, joined_club_on, user_id, created_at)
+  -- Con la ficha de hace tiempo: si no, serían todos fichajes recién llegados (5.31.0)
+  select fn, ln, nick, 'right', 170 + n, make_date((select y from _season) - 2, 9, 1), (select id from public.profiles where profiles.email = p.email), timestamptz '2026-09-01 12:00+02'
   from p returning id, nickname
 )
 insert into public.squad_members (player_id, season, number, position, status, armband, apps, starts, goals, assists, yellows, mvps)

@@ -1,6 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { logDbError } from "@/lib/comun/db-result";
+import { seenField } from "@/lib/temporada/relevo";
 import { isTema } from "@/lib/sistema/tema";
 
 /*
@@ -43,13 +44,14 @@ export async function logAppErrorAction(e: { kind: string; path: string; message
 }
 
 /** Guarda en la cuenta lo ya visto (tutorial y presentación de fichajes) y renueva la sesión para que se note ya. */
-export async function saveSeenAction(mark: { tutorial?: number; fichajes?: string; novedades?: string; relevo?: string }) {
+export async function saveSeenAction(mark: { tutorial?: number; fichajes?: string; novedades?: string; escenas?: string[] }) {
   const data: Record<string, number | string> = {};
   // 4.52.2 · La última versión cuyas novedades ya vio: así no le vuelven a salir en otro móvil u ordenador
   if (typeof mark.novedades === "string" && /^\d+\.\d+\.\d+$/.test(mark.novedades)) data.novedades = mark.novedades;
   if (typeof mark.tutorial === "number" && Number.isFinite(mark.tutorial)) data.tutorial = Math.trunc(mark.tutorial);
   if (typeof mark.fichajes === "string" && mark.fichajes.length <= 40) data.fichajes = mark.fichajes;
-  if (typeof mark.relevo === "string" && /^(cierre|estreno)-\d{1,9}$/.test(mark.relevo)) data.relevo = mark.relevo;
+  // 5.31.0 · Animaciones de una sola vez (relevo de liga, bienvenida, fin de temporada, 50 y 100 partidos)
+  if (Array.isArray(mark.escenas)) for (const key of mark.escenas.slice(0, 4)) { const f = seenField(key); if (f) data[f] = key; }
   if (!Object.keys(data).length) return;
   try {
     const supabase = await createClient();

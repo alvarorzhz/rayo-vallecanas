@@ -45,7 +45,8 @@ export function SigningsOnEnter({ entries, init, now, me }: { entries: RosterEnt
       return;
     }
     const local = read(me);
-    const fresh = entries.filter((e) => later(e.player.created_at, local))
+    // 5.31.0 · A uno mismo no se le presenta: tiene su propia bienvenida en Inicio
+    const fresh = entries.filter((e) => later(e.player.created_at, local) && e.player.user_id !== me)
       .sort((a, b) => a.player.created_at.localeCompare(b.player.created_at)).slice(-MAX);
     if (!fresh.length) return;
     // Espera a que se cierren el tutorial y las novedades para no amontonar ventanas

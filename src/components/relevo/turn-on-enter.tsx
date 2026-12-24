@@ -3,23 +3,26 @@ import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { saveSeenAction } from "@/app/account-actions";
 import { afterSplash } from "@/components/fx/play";
-import type { TurnData } from "@/lib/temporada/relevo";
+import { madridDay } from "@/lib/comun/dates";
+import { seenField, type TurnData } from "@/lib/temporada/relevo";
 
 /** La animación solo se descarga el día que hay que enseñarla. */
 const TurnShow = dynamic(() => import("@/components/relevo/turn-show").then((m) => m.TurnShow), { ssr: false });
 
 const KEY = "rv-relevo-visto";
+/** 5.31.0 · Como mucho una al día: si coinciden varias, sale la más importante y las demás esperan a otro. */
+const DAY = "rv-relevo-dia";
+const slot = (key: string, me: string) => `${KEY}:${seenField(key)}:${me}`;
 
 /**
- * 5.30.0 · «Se acabó el Apertura» y «Empieza la Clausura»: salen solas la primera vez que cada uno entra en Inicio, una
+ * 5.30.0 · «Se acabó el Apertura», «Empieza la Clausura» y (5.31.0) las demás escenas: salen solas la primera vez que cada uno entra en Inicio, una
  * vez por persona. Lo visto se apunta en el móvil y en su cuenta, para que no le vuelva a salir en otro.
  */
 export function TurnOnEnter({ data, me }: { data: TurnData; me: string }) {
   // Se guarda lo que se está viendo: al apuntarlo, Inicio se vuelve a pintar ya sin ella
   const [show, setShow] = useState<TurnData | null>(null);
   useEffect(() => {
-    const k = `${KEY}:${me}`;
-    try { if (localStorage.getItem(k) === data.key) return; } catch {}
+    try { if (localStorage.getItem(slot(data.key, me)) === data.key || localStorage.getItem(`${DAY}:${me}`) === madridDay()) return; } catch {}
     let t: ReturnType<typeof setTimeout>;
     // Espera a que se vaya el escudo y a que no haya otra ventana encima (tutorial, novedades, fichajes, gala…)
     const go = () => {
@@ -33,9 +36,13 @@ export function TurnOnEnter({ data, me }: { data: TurnData; me: string }) {
 
   const close = useCallback(() => {
     setShow(null);
-    try { localStorage.setItem(`${KEY}:${me}`, data.key); } catch {}
-    saveSeenAction({ relevo: data.key }).catch(() => {});
-  }, [data.key, me]);
+    const keys = data.kind === "fichaje" && data.also ? [data.key, data.also] : [data.key];
+    try {
+      for (const k of keys) localStorage.setItem(slot(k, me), k);
+      localStorage.setItem(`${DAY}:${me}`, madridDay());
+    } catch {}
+    saveSeenAction({ escenas: keys }).catch(() => {});
+  }, [data, me]);
 
   return show && <TurnShow data={show} onClose={close} />;
 }
