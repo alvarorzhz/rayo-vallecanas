@@ -21,6 +21,30 @@ const heavyPng = (page, side) => page.evaluate(async (side) => {
 }, side).then((b64) => Buffer.from(b64, "base64"));
 
 describe("formularios", { skip: !db && "sin Supabase local" }, () => {
+  test("5.31.2 · guardar dos veces los permisos de una persona no deshace lo guardado la primera", async (t) => {
+    const { data, error } = await db.auth.admin.createUser({ email: `permisos-${Date.now()}@rayo.test`, password: crypto.randomUUID(), email_confirm: true, user_metadata: { full_name: "Prueba Permisos" } });
+    assert.equal(error, null);
+    const uid = data.user.id;
+    t.after(() => db.auth.admin.deleteUser(uid));
+    const s = await signIn(PEOPLE.superadmin);
+    const page = s.page;
+    await page.goto(`${BASE}/admin/usuarios/${uid}`, { waitUntil: "networkidle" });
+    const perms = async () => (await db.from("user_permissions").select("module, can_read, can_create").eq("user_id", uid)).data;
+    const save = () => page.getByRole("button", { name: "Guardar", exact: true }).click();
+    await page.check('input[name="material.custom"]');
+    await page.check('input[name="material.create"]');
+    await save();
+    await eventually(async () => (await perms()).length, "no se han guardado los permisos");
+    await page.getByRole("status").first().waitFor();
+    assert.ok(await page.isChecked('input[name="material.custom"]'), "la casilla se ha desmarcado sola al guardar");
+    await page.fill("#phone", "600111222");
+    await save();
+    await eventually(async () => (await db.from("profiles").select("phone").eq("id", uid).single()).data.phone === "600111222", "no se ha guardado el teléfono");
+    assert.deepEqual(await perms(), [{ module: "material", can_read: false, can_create: true }], "el segundo guardado ha quitado el permiso");
+    noJsErrors(s);
+    await s.ctx.close();
+  });
+
   test("un gasto con el importe mal escrito conserva lo demás, y «Guardar y apuntar otro» sí vacía", async (t) => {
     const s = await signIn(PEOPLE.gestor);
     const page = s.page;

@@ -92,7 +92,7 @@ La afición tiene el suyo, igual para todos y sin firma: `/club/calendario.ics` 
 
 ### Formularios (5.28.0)
 
-React vacía los campos de un `<form action={…}>` al acabar, también si el servidor contesta con un error. Por eso los formularios con `useActionState` usan `<KeepForm action={…} state={…}>` (`src/components/keep-form.tsx`), que solo los vacía si han ido bien. Los logos y escudos se eligen con `ImageInput` (`src/components/image-input.tsx`), que los reduce para que quepan en el envío (Next corta en 1 MB).
+React vacía los campos de un `<form action={…}>` al acabar, también si el servidor contesta con un error. Por eso los formularios con `useActionState` usan `<KeepForm action={…} state={…}>` (`src/components/keep-form.tsx`), que solo los vacía si han ido bien (y lo hace montándolos de nuevo, no con `reset()`, para que casillas y desplegables enseñen lo recién guardado). Los logos y escudos se eligen con `ImageInput` (`src/components/image-input.tsx`), que los reduce para que quepan en el envío (Next corta en 1 MB).
 
 ### Modo oscuro (5.0.0)
 

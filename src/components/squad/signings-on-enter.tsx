@@ -8,8 +8,9 @@ import type { RosterEntry } from "@/lib/plantilla/squad";
 /**
  * 4.46.2 · Lo que va en todas las pantallas es solo esta comprobación (¿hay fichajes sin presentar?).
  * La presentación (cromo, camiseta, confeti…) se descarga únicamente cuando hay alguno que enseñar.
+ * 5.31.2 · Mientras baja ya deja su marca (#rv-fichaje), para que ninguna otra animación se le ponga encima.
  */
-const SigningShow = dynamic(() => import("@/components/squad/signing-reveal").then((m) => m.SigningShow), { ssr: false });
+const SigningShow = dynamic(() => import("@/components/squad/signing-reveal").then((m) => m.SigningShow), { ssr: false, loading: () => <div id="rv-fichaje" hidden /> });
 
 const KEY = "rv-fichajes-vistos";
 /** Como mucho se presentan seguidos estos fichajes (si llegan muchos de golpe, el resto está en Plantilla). */

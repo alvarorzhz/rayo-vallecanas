@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.31.2",
+    date: "2026-12-24",
+    title: "Puesta a punto",
+    changes: [
+      "La animación de fin del Apertura ya no vuelve a salir si tocas «Ver resumen».",
+      "Con mala cobertura, una animación de Inicio y la presentación de un fichaje ya no salen una encima de la otra.",
+      { staff: "Al guardar unos permisos personalizados o el nivel de un patrocinador, la pantalla volvía a enseñar lo de antes, y al guardar otra vez se deshacía el cambio. Arreglado. Si has guardado dos veces seguidas los permisos de alguien, échales un vistazo." },
+      { staff: "Sin SQL. Revisión de todo lo publicado desde la 5.11.2. KeepForm vuelve a montar el formulario en vez de usar reset(), que devolvía casillas y desplegables a su valor inicial. Si fallan los datos de la liga, ya no puede salir «Vuelve el Rayo» a mitad de temporada." },
+    ],
+  },
+  {
     version: "5.31.1",
     date: "2026-12-24",
     title: "Actualizar sin sobresaltos",
