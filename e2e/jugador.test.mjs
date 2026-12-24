@@ -376,7 +376,10 @@ describe("jugador · cambio de pantalla", () => {
     const ctx = await s.ctx.browser().newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", storageState: await s.ctx.storageState() });
     try {
       const page = await ctx.newPage();
-      await page.route("**/_next/static/**/*.js", () => {});
+      // Lo retenido se queda retenido: al quitar la ruta (unroute) Playwright suelta esas peticiones, la app arrancaba
+      // sola y a veces quitaba el aviso justo antes de pulsar «Recargar»
+      let open = false;
+      await page.route("**/_next/static/**/*.js", (route) => { if (open) return route.continue(); });
       const logged = page.waitForRequest((r) => r.url().endsWith("/api/fallo-carga"), { timeout: 20_000 });
       page.goto(`${BASE}/partidos`).catch(() => {});
       await logged;
@@ -384,7 +387,7 @@ describe("jugador · cambio de pantalla", () => {
       await notice.waitFor();
       const box = await notice.boundingBox();
       assert.ok(box.width >= 390 && box.height >= 844, "ocupa la pantalla entera");
-      await page.unroute("**/_next/static/**/*.js");
+      open = true;
       await notice.getByText("Recargar", { exact: true }).click();
       await page.locator("main h1").first().waitFor();
       await notice.waitFor({ state: "detached" });

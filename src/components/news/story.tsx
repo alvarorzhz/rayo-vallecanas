@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Crest } from "@/components/matches/crest";
-import { KIND_LABEL, readingMinutes, teaser, plainText } from "@/lib/noticias/news";
+import { leadSize } from "@/lib/noticias/news-front";
+import { KIND_LABEL, type NewsKind, readingMinutes, teaser, plainText } from "@/lib/noticias/news";
 import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
 import { shirtName } from "@/lib/plantilla/squad";
 import type { ArticleCard } from "@/lib/noticias/news-queries";
@@ -13,17 +14,26 @@ export const newsDate = (s: string | null) => (s ? when.format(new Date(s)).repl
 /** Antetítulo: el que se escribió o, si no, el tipo de pieza. */
 export const kickerOf = (a: ArticleCard) => a.kicker?.trim() || KIND_LABEL[a.kind];
 
+/** El color de cada sección: la etiqueta lo lleva para que cada tipo de pieza se distinga a simple vista. */
+export const KIND_TAG: Record<NewsKind, string> = {
+  cronica: "rojo-fijo bg-rojo text-white",
+  previa: "bg-dorado text-[#080808]",
+  entrevista: "bg-white text-[#080808] ring-1 ring-inset ring-[#080808]",
+  comunicado: "bg-white text-rojo ring-1 ring-inset ring-rojo",
+  promocion: "bg-dorado text-[#080808]",
+};
+
 /** 5.3.0 · El fondo sale del titular: la misma noticia se ve igual dentro de la app y en la web pública (allí el id es el slug). */
 const artKey = (a: ArticleCard) => `${a.kind}:${a.title}`;
 
 /** Imagen de la pieza: la foto de portada o, si no hay, una portada hecha con los datos (marcador, jugador o sello). */
-export function StoryArt({ a, tall = false }: { a: ArticleCard; tall?: boolean }) {
-  const ratio = tall ? "aspect-[4/3] sm:aspect-[16/9]" : "aspect-[16/10]";
+export function StoryArt({ a, tall = false, fill = false }: { a: ArticleCard; tall?: boolean; /** En ordenador, la foto ocupa todo el alto que quede. */ fill?: boolean }) {
+  const ratio = fill ? "aspect-[4/3] sm:aspect-[16/9] xl:aspect-auto xl:min-h-[21rem]" : tall ? "aspect-[4/3] sm:aspect-[16/9]" : "aspect-[16/10]";
   if (a.cover_url)
     return (
       <div className={`news-photo ${ratio}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.cover_url} alt={a.cover_caption || a.title} className="h-full w-full object-cover" />
+        <img src={a.cover_url} alt={a.cover_caption || a.title} className={`h-full w-full object-cover ${fill ? "xl:absolute xl:inset-0" : ""}`} />
       </div>
     );
   const m = a.match;
@@ -70,7 +80,7 @@ export function StoryArt({ a, tall = false }: { a: ArticleCard; tall?: boolean }
     return (
       <div className={`news-photo ${ratio} bg-negro`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.player.photo_url} alt={shirtName(a.player)} className="h-full w-full object-cover object-top" />
+        <img src={a.player.photo_url} alt={shirtName(a.player)} className={`h-full w-full object-cover object-top ${fill ? "xl:absolute xl:inset-0" : ""}`} />
       </div>
     );
   // 5.3.0 · Sin foto ni marcador: el escudo sobre uno de varios fondos (papel, rayos, rojo o red de portería)
@@ -117,26 +127,43 @@ function MatchBackdrop({ art }: { art: MatchArt }) {
   return <div aria-hidden className="va-bg" />;
 }
 
-function Meta({ a, read = false }: { a: ArticleCard; read?: boolean }) {
+function Meta({ a, read = false, className = "" }: { a: ArticleCard; read?: boolean; className?: string }) {
   return (
-    <p className="news-meta mt-2">
-      {a.byline} · {newsDate(a.published_at ?? a.updated_at)}{read ? ` · ${readingMinutes(a.summary, plainText(a.body))} min` : ""}
+    <p className={`news-meta mt-2 ${className}`}>
+      {a.byline}, {newsDate(a.published_at ?? a.updated_at)}{read ? ` (${readingMinutes(a.summary, plainText(a.body))} min de lectura)` : ""}
     </p>
   );
 }
 
-/** La noticia grande de la portada. */
+/** La noticia grande de la portada: la foto (o el marcador) y el titular encima, como en los diarios deportivos. */
 export function LeadStory({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
-    <Link href={href} className="group block">
-      <article className="grid gap-4 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-6">
-        <div className="press-in-2 transition duration-300 group-hover:brightness-105"><StoryArt a={a} tall /></div>
-        <div className="press-in-3">
-          <p className="news-kicker text-sm">{kickerOf(a)}</p>
-          <h2 className="news-head mt-1 text-[2rem] font-black leading-[1.02] group-hover:underline group-hover:decoration-rojo group-hover:decoration-2 group-hover:underline-offset-4 sm:text-5xl">{a.title}</h2>
-          {(a.summary || a.body) && <p className="news-body mt-3 text-lg leading-snug text-[#141210]/80">{teaser(a, 220)}</p>}
-          <Meta a={a} read />
+    <Link href={href} className="group block min-w-0">
+      <article className="lead h-full">
+        <div className="press-in-2 grid flex-1"><StoryArt a={a} tall fill /></div>
+        <div className="lead-text press-in-3">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className={`news-tag ${KIND_TAG[a.kind]}`}>{KIND_LABEL[a.kind]}</span>
+            {a.kicker?.trim() && <span className="news-kicker !text-dorado">{a.kicker}</span>}
+          </p>
+          <h2 className={`news-head lead-title mt-2 ${leadSize(a.title)} group-hover:underline group-hover:decoration-dorado group-hover:decoration-4 group-hover:underline-offset-4`}>{a.title}</h2>
+          {(a.summary || a.body) && <p className="news-deck mt-2.5 max-w-[60ch] text-[17px] leading-snug text-white/90">{teaser(a, 220)}</p>}
+          <Meta a={a} read className="!text-white/70" />
         </div>
+      </article>
+    </Link>
+  );
+}
+
+/** Titular con entradilla y sin foto: los que acompañan a la noticia grande. */
+export function StoryHeadline({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
+  return (
+    <Link href={href} className="group block py-3">
+      <article>
+        <p className="news-kicker text-[15px] leading-none">{kickerOf(a)}</p>
+        <h3 className="news-head mt-1 text-[1.75rem] leading-[0.98] text-balance group-hover:text-rojo">{a.title}</h3>
+        {(a.summary || a.body) && <p className="news-deck mt-1.5 text-[15px] leading-snug text-[#141210]/80">{teaser(a, 110)}</p>}
+        <Meta a={a} />
       </article>
     </Link>
   );
@@ -145,24 +172,24 @@ export function LeadStory({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hre
 /** Pieza mediana (con foto). */
 export function StoryCard({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
-    <Link href={href} className="group block">
+    <Link href={href} className="group block min-w-0">
       <article>
         <StoryArt a={a} />
-        <p className="news-kicker mt-3 text-xs">{kickerOf(a)}</p>
-        <h3 className="news-head mt-0.5 text-xl font-extrabold leading-tight group-hover:underline group-hover:decoration-rojo group-hover:underline-offset-4">{a.title}</h3>
-        {(a.summary || a.body) && <p className="news-body mt-1.5 text-[15px] leading-snug text-[#141210]/75">{teaser(a, 130)}</p>}
+        <p className="news-kicker mt-2.5 text-sm leading-none">{kickerOf(a)}</p>
+        <h3 className="news-head mt-1 text-[1.4rem] leading-none group-hover:text-rojo sm:text-[1.6rem]">{a.title}</h3>
+        {(a.summary || a.body) && <p className="news-deck mt-1.5 hidden text-[15px] leading-snug text-[#141210]/80 sm:block">{teaser(a, 110)}</p>}
         <Meta a={a} />
       </article>
     </Link>
   );
 }
 
-/** Pieza pequeña, solo texto (la columna de «Más noticias»). */
+/** Pieza pequeña, solo texto (la hemeroteca). */
 export function StoryLine({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; href?: string }) {
   return (
     <Link href={href} className="group block py-3">
-      <p className="news-kicker text-xs">{kickerOf(a)}</p>
-      <h3 className="news-head text-lg font-bold leading-tight group-hover:text-rojo">{a.title}</h3>
+      <p className="news-kicker text-sm leading-none">{kickerOf(a)}</p>
+      <h3 className="news-head mt-1 text-[1.35rem] leading-none group-hover:text-rojo">{a.title}</h3>
       <Meta a={a} />
     </Link>
   );
@@ -174,8 +201,8 @@ export function StoryThumb({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hr
     <Link href={href} className="group grid grid-cols-[7.5rem_1fr] items-center gap-3 py-3 sm:grid-cols-[9rem_1fr]">
       <div className="overflow-hidden transition duration-300 group-hover:brightness-105"><StoryArt a={a} /></div>
       <div className="min-w-0">
-        <p className="news-kicker text-xs">{kickerOf(a)}</p>
-        <h3 className="news-head text-[17px] font-bold leading-tight group-hover:text-rojo">{a.title}</h3>
+        <p className="news-kicker text-sm leading-none">{kickerOf(a)}</p>
+        <h3 className="news-head mt-1 text-[1.35rem] leading-none group-hover:text-rojo">{a.title}</h3>
         <Meta a={a} />
       </div>
     </Link>

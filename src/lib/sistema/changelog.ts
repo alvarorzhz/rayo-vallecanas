@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.25.0",
+    date: "2026-12-24",
+    title: "La Voz, como un diario deportivo",
+    changes: [
+      "La Voz del Rayo estrena portada: cabecera roja, la noticia del día con la foto a lo grande y el titular encima, y debajo más noticias de un vistazo.",
+      "En la portada sale también cómo va la liga, con el Rayo y los equipos que tiene alrededor.",
+      "Las noticias por dentro, con titulares más grandes y las frases destacadas bien visibles.",
+      { staff: "Sin SQL. Mismo aspecto en la app, en la web (/noticias y el recuadro de /club), en Inicio, en el editor y en la imagen «Portada de La Voz» para compartir. La clasificación es la misma que ya se lee de la liga; si la web de la liga no contesta, la portada sale sin ella." },
+      { staff: "Los titulares usan una letra que la app ya tenía: se deja de bajar la Playfair. Arreglado de paso: los escudos cortados en las miniaturas de los partidos y la letra capital que se montaba en las entrevistas que empiezan con una pregunta." },
+    ],
+  },
+  {
     version: "5.24.1",
     date: "2026-12-24",
     title: "Una sola portada para Google",

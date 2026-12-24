@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { seasonOf } from "@/lib/comun/season";
 import { COMPETITION_LABEL, form, hhmm, longDay, outcomeOf, relativeDay, shortDay, type MatchRow } from "@/lib/partidos/matches";
 import { fetchCallups, fetchMatch, fetchMatchday, fetchReport } from "@/lib/partidos/match-queries";
-import { getStandings } from "@/lib/liga/league-table";
+import { getStandings, type StandingRow } from "@/lib/liga/league-table";
 import { rivalRow } from "@/lib/liga/standings";
 import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/plantilla/squad";
 import type { ReportView } from "@/lib/partidos/reports";
@@ -248,6 +248,8 @@ export async function fetchMyPendingInterviews(supabase: DB, userId: string): Pr
 export type NewsStrip = {
   last: { id: string; score: string; outcome: "W" | "D" | "L"; rival: string } | null;
   league: { pos: number; points: number } | null;
+  /** 5.25.0 · La clasificación entera, para el recuadro de la portada (null si nuestro equipo no sale en ella). */
+  table: { rows: StandingRow[]; us: string } | null;
   next: { id: string; day: string; time: string | null; rival: string; home: boolean } | null;
 };
 
@@ -262,6 +264,7 @@ export async function fetchNewsStrip(supabase: DB): Promise<NewsStrip | null> {
       ? { id: l.id, score: l.is_home ? `${l.goals_for}-${l.goals_against}` : `${l.goals_against}-${l.goals_for}`, outcome: lastOutcome, rival: l.rival.name }
       : null,
     league: us ? { pos: us.pos, points: us.points } : null,
+    table: standings && us ? { rows: standings.table.rows, us: standings.us } : null,
     // «Hoy», «Mañana» o «lun 16» (corto, para que quepa en el móvil)
     next: next ? { id: next.id, day: ["Hoy", "Mañana"].includes(relativeDay(next.match_date) ?? "") ? relativeDay(next.match_date)! : shortDay(next.match_date).replace(/\s\S+$/, "").replace(",", ""), time: hhmm(next.kickoff), rival: next.rival.name, home: next.is_home } : null,
   };

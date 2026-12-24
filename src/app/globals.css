@@ -977,66 +977,94 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 
 /* =====================================================================
    La Voz del Rayo 4.0.0: el periódico del club
-   Papel crema, tinta negra, filetes rojos y letra de periódico.
+   5.25.0: con aire de diario deportivo. Cabecera roja, papel de prensa,
+   titulares condensados y rectos (la app va en cursiva: aquí se nota que es otra cosa).
    ===================================================================== */
 .paper {
   --ink: #141210;
-  --paper: #f8f4ea;
+  --paper: #f7f6f2;
+  --paper-x: 1rem;
+  --news-head: var(--nf-display-recta), "Arial Narrow", Impact, sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
-    repeating-linear-gradient(0deg, rgba(60, 40, 10, 0.018) 0 1px, transparent 1px 3px),
-    var(--paper);
+  background: var(--paper);
 }
-.news-head { font-family: var(--nf-news-head), Georgia, "Times New Roman", serif; letter-spacing: -0.01em; }
+@media (min-width: 640px) { .paper { --paper-x: 2rem; } }
+@media (min-width: 1024px) { .paper { --paper-x: 2.5rem; } }
+.news-head { font-family: var(--nf-display-recta), "Arial Narrow", Impact, sans-serif; font-weight: 900; letter-spacing: -0.005em; }
 .news-body { font-family: var(--nf-news-body), Georgia, "Times New Roman", serif; }
-.news-kicker { font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-rojo); }
-.news-meta { font-family: var(--font-sans); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(20, 18, 16, 0.6); }
+.news-kicker { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; color: var(--color-rojo); }
+.news-meta { font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: rgba(20, 18, 16, 0.66); }
+.news-deck { font-family: var(--font-sans); font-weight: 500; }
 
-/* Cabecera: el nombre entre dos filetes dobles */
-.masthead-rule { border-top: 3px solid var(--ink, #141210); border-bottom: 1px solid var(--ink, #141210); height: 7px; }
-.masthead-title { font-family: var(--nf-news-head), Georgia, serif; font-weight: 900; line-height: 0.88; letter-spacing: -0.02em; text-transform: uppercase; }
-.masthead-title .bolt { color: var(--color-rojo); }
+/* Cabecera: el nombre en blanco sobre rojo, de lado a lado del papel */
+.masthead { margin-inline: calc(-1 * var(--paper-x)); padding: 0.55rem var(--paper-x) 0.5rem; background: var(--color-rojo); color: #fff; container-type: inline-size; }
+.masthead-title {
+  display: flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 0.92; text-transform: uppercase;
+  font-family: var(--font-display); font-style: italic; font-weight: 900; letter-spacing: -0.015em; font-size: clamp(2rem, 13.4cqi, 7rem);
+}
+.masthead.sm .masthead-title { font-size: clamp(2rem, 13.4cqi, 4rem); }
+.masthead-title .bolt { height: 0.86em; width: auto; margin: 0 0.1em 0 0.14em; fill: var(--color-dorado); }
+.masthead-date { border-bottom: 3px solid var(--ink, #141210); }
+
+/* Portada: la foto y, encima, el titular */
+.lead { position: relative; display: flex; flex-direction: column; background: #080808; color: #fff; }
+.lead-text { position: relative; margin-top: -3.5rem; padding: 3rem 1rem 1.1rem; background: linear-gradient(to bottom, transparent, rgb(8 8 8 / 0.82) 2.9rem, #080808 4.4rem); }
+.lead-title { text-transform: uppercase; line-height: 0.9; text-wrap: balance; }
+.lead-title.s { font-size: 3.5rem; } .lead-title.m { font-size: 2.75rem; } .lead-title.l { font-size: 2.1rem; line-height: 0.94; }
+@media (min-width: 640px) {
+  .lead-text { padding-inline: 1.5rem; padding-bottom: 1.5rem; }
+  .lead-title.s { font-size: 5.25rem; } .lead-title.m { font-size: 4.25rem; } .lead-title.l { font-size: 3.1rem; }
+}
+
+/* Etiqueta de sección */
+.news-tag { display: inline-block; padding: 0.2em 0.5em 0.16em; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 13px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.03em; }
 
 /* Filetes entre columnas y piezas */
-.news-rule { border-top: 1px solid rgba(20, 18, 16, 0.85); }
+.news-rule { border-top: 3px solid var(--ink, #141210); }
 .news-rule-thin { border-top: 1px solid rgba(20, 18, 16, 0.18); }
-@media (min-width: 1024px) {
-  .news-cols > * + * { border-left: 1px solid rgba(20, 18, 16, 0.18); padding-left: 1.5rem; }
+@media (min-width: 1280px) {
+  .news-cols > * + * { border-left: 1px solid rgba(20, 18, 16, 0.18); padding-left: 1.25rem; }
 }
+
+/* Secciones: la que está abierta, con la raya roja pegada al filete */
+.news-tabs a { position: relative; padding: 0.7rem 0.1rem 0.6rem; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 17px; line-height: 1; text-transform: uppercase; color: rgba(20, 18, 16, 0.7); }
+.news-tabs a:hover { color: var(--color-rojo); }
+.news-tabs a[aria-current] { color: var(--ink, #141210); }
+.news-tabs a[aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--color-rojo); }
+
+/* La clasificación de la portada */
+.news-table { width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.news-table td, .news-table th { padding: 0.4rem 0.35rem; white-space: nowrap; }
+.news-table tbody tr { border-top: 1px solid rgba(20, 18, 16, 0.12); }
+.news-table tr.us { background: var(--color-rojo); color: #fff; font-weight: 700; }
 
 /* Texto de la noticia: letra capital, ladillos, citas, preguntas */
 .article-text { font-size: 1.075rem; line-height: 1.7; }
 .article-text > p { margin-top: 1em; text-wrap: pretty; hyphens: auto; }
-.article-text.drop > p:first-of-type::first-letter {
-  float: left; margin: 0.08em 0.12em 0 0; font-family: var(--nf-news-head), Georgia, serif; font-weight: 900;
-  font-size: 3.6em; line-height: 0.8; color: var(--color-rojo);
+.article-text.drop > p:first-of-type:not(.qa-q, .qa-a)::first-letter {
+  float: left; margin: 0.08em 0.12em 0 0; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900;
+  font-size: 4em; line-height: 0.78; color: var(--color-rojo);
 }
-.article-text h2 { margin-top: 1.6em; font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 1.1rem; letter-spacing: 0.04em; }
-.article-text h2::before { content: ""; display: inline-block; width: 1.4rem; height: 0.35rem; margin-right: 0.5rem; transform: skewX(-25deg) translateY(-0.15em); background: var(--color-rojo); }
-/* 4.3.0: cita a toda anchura, entre filetes dorados, con comillas grandes */
-.article-text blockquote {
-  position: relative; margin: 1.8em 0; padding: 1.1em 0.5rem 0.9em; text-align: center;
-  border-top: 3px double var(--color-dorado); border-bottom: 3px double var(--color-dorado);
-  font-family: var(--nf-news-head), Georgia, serif; font-style: italic; font-weight: 800; font-size: 1.6rem; line-height: 1.2; text-wrap: balance;
+.article-text h2 { margin-top: 1.25em; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.75rem; line-height: 1; color: var(--color-rojo); }
+.article-text h2 + p { margin-top: 0.35em; }
+/* 5.25.0: la frase destacada, en grande bajo un filete negro y con la comilla roja */
+.article-text blockquote, .folio-cita {
+  position: relative; margin: 1.5em 0; padding: 0.55em 0 0.55em 1.35em; border-top: 6px solid #141210; border-bottom: 1px solid rgba(20, 18, 16, 0.3);
+  font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.9rem; line-height: 1.02; text-wrap: balance;
 }
-.article-text blockquote::before {
-  content: "“"; position: absolute; left: 50%; top: -0.62em; transform: translateX(-50%); padding: 0 0.25em;
-  background: var(--paper, #f8f4ea); color: var(--color-rojo); font-size: 2.6em; line-height: 1; font-style: normal;
-}
+.article-text blockquote::before, .folio-cita::after { content: "“"; position: absolute; left: -0.03em; top: 0.12em; color: var(--color-rojo); font-size: 2.6em; line-height: 1; }
 /* Entrevista: la pregunta en una franja, la respuesta con sangría */
 .article-text .qa-q { margin-top: 1.6em; padding: 0.55em 0.8em; background: #141210; color: #fff; font-family: var(--font-sans); font-weight: 700; font-size: 0.98rem; line-height: 1.4; border-left: 5px solid var(--color-rojo); }
 .article-text .qa-q::before { content: "P. "; color: var(--color-dorado); font-family: var(--font-display); font-style: italic; font-weight: 900; }
 .article-text .qa-a { margin-top: 0.6em; padding-left: 0.9em; border-left: 2px solid rgba(20, 18, 16, 0.15); }
 .article-text .qa-a::before { content: "R. "; color: var(--color-rojo); font-family: var(--font-display); font-style: italic; font-weight: 900; }
 /* El primer párrafo, un poco más grande; y el cuadradito rojo de fin de noticia */
-.article-text.drop > p:first-of-type { font-size: 1.12em; }
+.article-text.drop > p:first-of-type:not(.qa-q, .qa-a) { font-size: 1.12em; }
 .article-text > p:last-child::after { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-left: 0.35em; background: var(--color-rojo); vertical-align: 0.05em; }
 .article-text figure { margin: 1.5em 0; }
 
 /* Foto con marco de periódico */
-.news-photo { position: relative; overflow: hidden; background: #e9e3d4; box-shadow: 0 0 0 1px rgba(20, 18, 16, 0.12); }
-.news-photo img { filter: saturate(0.92) contrast(1.04); }
+.news-photo { position: relative; overflow: hidden; background: #dedcd6; }
 .news-caption { font-family: var(--font-sans); font-size: 12px; line-height: 1.35; color: rgba(20, 18, 16, 0.65); }
 
 /* Sello del comunicado oficial */
@@ -1047,7 +1075,7 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 .read-bar { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 60; transform-origin: 0 50%; transform: scaleX(var(--read, 0)); background: linear-gradient(90deg, var(--color-rojo), var(--color-dorado)); pointer-events: none; }
 
 /* Ficha técnica, como el recuadro de la prensa deportiva */
-.match-sheet { background: #fffdf7; box-shadow: 0 0 0 1px rgba(20, 18, 16, 0.85), 4px 4px 0 0 rgba(20, 18, 16, 0.85); }
+.match-sheet { background: #fff; box-shadow: 0 0 0 1px rgba(20, 18, 16, 0.85); }
 
 /* Entrada: la portada se «imprime» de arriba abajo */
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -1065,27 +1093,18 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 /* 4.13.2: lo que asoma al girar no puede ensanchar la página (el iPhone la alejaba el primer segundo) */
 .rotativa-frame { overflow-x: hidden; overflow-x: clip; }
 .rotativa.rotativa-quick { --rot-delay: 0.3s; }
-.news-strip { border-top: 1px solid var(--ink, #141210); border-bottom: 1px solid var(--ink, #141210); }
+.news-strip { border-bottom: 1px solid rgba(20, 18, 16, 0.18); }
 .news-strip > * + * { border-left: 1px solid rgba(20, 18, 16, 0.18); }
 .news-stamp {
-  position: absolute; z-index: 2; pointer-events: none; white-space: nowrap;
-  padding: 0.15em 0.6em; border: 2px solid var(--color-rojo); border-radius: 3px; color: var(--color-rojo);
-  background: rgba(248, 244, 234, 0.88); box-shadow: inset 0 0 0 1px rgba(210, 13, 23, 0.22);
-  font-family: var(--font-display); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
-  transform: rotate(-8deg);
+  display: inline-block; white-space: nowrap; padding: 0.12em 0.55em; background: var(--color-dorado); color: #080808;
+  font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 14px; text-transform: uppercase; letter-spacing: 0.02em;
+  transform: rotate(-3deg);
 }
-.news-stamp.lg { right: 0; bottom: 2.35rem; font-size: 13px; }
-/* En Inicio el título cabe en una línea: el sello va arriba, entre el número y «Salamanca» */
-.news-stamp.sm { top: -0.4rem; left: 0; right: 0; margin: 0 auto; width: max-content; font-size: 11px; }
-@media (min-width: 640px) {
-  .news-stamp.lg { bottom: -0.35rem; font-size: 14px; }
-  .news-stamp.sm { top: auto; left: auto; bottom: -0.35rem; font-size: 13px; }
-}
-.bolt-on { display: inline-block; filter: drop-shadow(0 0 6px rgba(213, 175, 50, 0.65)); }
+.bolt-on { filter: drop-shadow(0 0 6px rgba(255, 226, 130, 0.55)); }
 @media screen and (prefers-reduced-motion: no-preference) {
   .rotativa { animation: rotativa-in 1.1s cubic-bezier(0.2, 0.85, 0.25, 1) both; transform-origin: 50% 260px; }
   .rotativa.rotativa-quick { animation: none; }
-  .news-stamp { animation: stamp-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) var(--rot-delay, 0.3s) both; }
+  .news-stamp { animation: news-stamp-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) var(--rot-delay, 0.3s) both; }
   .bolt-on { animation: bolt-flash 1.4s ease-out var(--rot-delay, 0.3s) both; }
 }
 @keyframes rotativa-in {
@@ -1098,6 +1117,11 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
   0% { opacity: 0; transform: rotate(-8deg) scale(2.6); }
   55% { opacity: 1; transform: rotate(-8deg) scale(0.9); }
   100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+@keyframes news-stamp-in {
+  0% { opacity: 0; transform: rotate(-3deg) scale(2.6); }
+  55% { opacity: 1; transform: rotate(-3deg) scale(0.9); }
+  100% { opacity: 1; transform: rotate(-3deg) scale(1); }
 }
 @keyframes bolt-flash {
   0% { filter: none; transform: none; }
@@ -1367,11 +1391,11 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 .donrayo-tile { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 13px; letter-spacing: 0.12em; fill: #fff; }
 .donrayo-tile-gold { fill: var(--color-dorado); }
 .donrayo-badge { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 20px; letter-spacing: 0.06em; fill: #fff; }
-.donrayo-voz { font-family: var(--nf-news-head), Georgia, serif; font-weight: 900; font-size: 15px; letter-spacing: 0.02em; fill: rgba(255, 255, 255, 0.85); }
+.donrayo-voz { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 15px; letter-spacing: 0.02em; fill: rgba(255, 255, 255, 0.85); }
 .donrayo-score { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 28px; fill: #fff; }
 .donrayo-final { font-family: var(--font-sans); font-weight: 700; font-size: 10px; letter-spacing: 0.16em; fill: var(--color-dorado); }
 .donrayo-mic { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 10px; letter-spacing: 0.06em; fill: #fff; }
-.donrayo-plate { font-family: var(--nf-news-head), Georgia, serif; font-weight: 900; font-size: 24px; fill: #141210; }
+.donrayo-plate { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 24px; fill: #141210; }
 .donrayo-plate-sub { font-family: var(--font-sans); font-weight: 800; font-size: 11px; letter-spacing: 0.3em; fill: var(--color-rojo); }
 .donrayo-sub {
   position: absolute; left: 4.7cqw; right: 4.7cqw; bottom: 7cqw; margin: 0;
@@ -1827,6 +1851,10 @@ body:has(#splash:not(.splash-out):not(.splash-gone)) .matchday :is(.md-title, .m
 .va-bg { z-index: -1; overflow: hidden; }
 .va-bg::before, .va-bg::after { content: ""; }
 .va-chalk { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / 0.32); stroke-width: 2; stroke-linecap: round; }
+/* 5.25.0 · En las columnas estrechas el marcador encoge: antes se cortaban los escudos */
+.va { container-type: inline-size; }
+@container (max-width: 215px) { .va-l, .va-r { scale: 0.8; margin-inline: -0.35rem; } .va-score { font-size: 1.9rem; } }
+@container (max-width: 150px) { .va-l, .va-r { scale: 0.62; margin-inline: -0.75rem; } .va-score { font-size: 1.5rem; } .va-name { display: none; } }
 .va-label { box-shadow: 3px 0 0 var(--color-rojo); }
 .va-score { display: inline-block; transform: rotate(var(--va-tilt, 0deg)); text-shadow: 0 3px 14px rgb(0 0 0 / 0.45); }
 /* El brillo que cruza una vez, como el flash de una cámara de prensa */
@@ -1945,10 +1973,7 @@ body:has(#splash:not(.splash-out):not(.splash-gone)) .va :is(.va-l, .va-r, .va-s
 .folio-linea[data-vacio="1"]::before { content: attr(data-placeholder); position: absolute; pointer-events: none; color: rgba(20, 18, 16, 0.42); }
 .folio-linea b, .folio-linea strong { font-weight: 700; }
 .folio-p { margin-top: 1em; }
-.folio-h { margin-top: 1.6em; padding-left: 1.9rem; font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-.folio-h::after { content: ""; position: absolute; left: 0; top: 0.75em; width: 1.4rem; height: 0.35rem; transform: skewX(-25deg); background: var(--color-rojo); }
-.folio-cita { margin: 1.5em 0; padding: 0.8em 0.5rem; min-height: 3.2em; text-align: center; border-top: 3px double var(--color-dorado); border-bottom: 3px double var(--color-dorado); font-family: var(--nf-news-head), Georgia, serif; font-style: italic; font-weight: 800; font-size: 1.45rem; line-height: 1.25; }
-.folio-cita[data-vacio="1"]::before { inset-inline: 0; }
+.folio-h { margin-top: 1.25em; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.75rem; line-height: 1; min-height: 1em; color: var(--color-rojo); }
 .folio-q { margin-top: 1.6em; padding: 0.55em 0.8em; background: #141210; color: #fff; font-family: var(--font-sans); font-weight: 700; font-size: 1rem; line-height: 1.4; border-left: 5px solid var(--color-rojo); }
 .folio-q[data-vacio="1"]::before { color: rgba(255, 255, 255, 0.6); }
 .folio-a { margin-top: 0.6em; padding-left: 0.9em; border-left: 2px solid rgba(20, 18, 16, 0.15); }
