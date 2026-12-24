@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.24.0",
+    date: "2026-12-24",
+    title: "Dos políticas de privacidad",
+    quiet: true,
+    changes: [
+      "La protección de datos se ha partido en dos: una para el equipo, con todo lo que la app guarda de ti, y otra para la web del club y para quien compra lotería o rifas.",
+      { staff: "Sin SQL. La del equipo está en /privacidad/equipo (pie de la app, entrada y enlace de la convocatoria) y se puede leer sin entrar; la de la web sigue en /privacidad (web del club, La Voz pública, rifas, formulario de venta y justificantes). Las dos van fuera de Google." },
+      { staff: "Puesto al día lo que faltaba: cookies, contacto de patrocinadores, sanciones, material, cápsula, registro de fallos, qué pasa al darse de baja y que las respuestas de las entrevistas pasan por la IA de Google." },
+    ],
+  },
+  {
     version: "5.22.0",
     date: "2026-12-24",
     title: "Las visitas de la web",

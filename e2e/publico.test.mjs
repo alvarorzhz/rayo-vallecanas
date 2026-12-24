@@ -13,7 +13,7 @@ describe("sin iniciar sesión", () => {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(new URL(page.url()).pathname, "/login", `${path} debería pedir entrar`);
     }
-    for (const path of ["/login", "/privacidad", "/noticias", "/club", "/club/partidos", "/club/clasificacion"]) {
+    for (const path of ["/login", "/privacidad", "/privacidad/equipo", "/noticias", "/club", "/club/partidos", "/club/clasificacion"]) {
       const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(res?.status(), 200, path);
     }
@@ -21,6 +21,17 @@ describe("sin iniciar sesión", () => {
     const res = await page.goto(BASE + "/noticias/no-existe-esta-noticia", { waitUntil: "networkidle" });
     assert.equal(res?.status(), 404);
     assert.ok(await page.getByText("Fuera de juego").isVisible(), "la noticia que no existe no enseña la pantalla del club");
+    await ctx.close();
+  });
+
+  test("5.24.0 · cada política de privacidad se enlaza desde su sitio", async () => {
+    const { ctx, page } = await anonymous();
+    for (const [path, href, title] of [["/club", "/privacidad", "Política de privacidad"], ["/noticias", "/privacidad", "Política de privacidad"], ["/login", "/privacidad/equipo", "Privacidad del equipo"]]) {
+      await page.goto(BASE + path, { waitUntil: "networkidle" });
+      await page.locator(`a[href="${href}"]`).first().click();
+      await page.waitForURL(BASE + href);
+      assert.ok(await page.getByRole("heading", { level: 1, name: title, exact: true }).isVisible(), `${path} no lleva a «${title}»`);
+    }
     await ctx.close();
   });
 
@@ -56,7 +67,7 @@ describe("sin iniciar sesión", () => {
   test("solo la web del club y las noticias se abren a los buscadores", async () => {
     const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
     for (const path of ["/club", "/club/partidos", "/club/clasificacion", "/noticias", "/", "/escudo.png", "/icons/icon-192.png", "/favicon.ico"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
-    for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/club/partidos/otra", "/rifa/x", "/privacidad"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
+    for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/club/partidos/otra", "/rifa/x", "/privacidad", "/privacidad/equipo"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
     // El archivo de Search Console se lee sin pasar por la entrada
     const google = await fetch(`${BASE}/google647fdfc69151380f.html`, { redirect: "manual" });
     assert.equal(google.status, 200);

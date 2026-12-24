@@ -114,8 +114,8 @@ describe("jugador", () => {
       await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
       assert.ok(await dark(), "con el móvil en oscuro, la app no se pone oscura");
       await s.page.evaluate(() => { window.__sinRecargar = true; });
-      await s.page.locator('a[href="/privacidad"]').first().click();
-      await s.page.waitForURL(/\/privacidad$/);
+      await s.page.locator('a[href="/privacidad/equipo"]').first().click();
+      await s.page.waitForURL(/\/privacidad\/equipo$/);
       await eventually(async () => !(await dark()), "Protección de datos sale en oscuro");
       assert.ok(await s.page.evaluate(() => window.__sinRecargar === true), "se ha recargado la página: la prueba no vale");
       await s.page.goBack();
