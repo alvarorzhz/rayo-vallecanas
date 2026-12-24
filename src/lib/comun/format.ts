@@ -3,13 +3,18 @@ const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" 
 
 export const euros = (cents: number | null | undefined) => eur.format((cents ?? 0) / 100);
 
-/** "12,50" | "12.5" | "12" -> 1250 */
+/**
+ * Un importe escrito a mano, en céntimos: "12,50" | "12.5" | "12" -> 1250 / 1250 / 1200.
+ * 5.28.1 · El punto con tres cifras detrás es de miles, como se escribe aquí: "1.250" -> 125000 y "1.250,50" -> 125050
+ * (antes "1.250" se guardaba como 1,25 €). Lo que se puede leer de dos maneras ("1,250") no se adivina: es un error.
+ */
 export function parseEuros(value: FormDataEntryValue | null): number {
-  const s = String(value ?? "").trim().replace(/\s|€/g, "").replace(",", ".");
+  const s = String(value ?? "").trim().replace(/\s|€/g, "");
   if (!s) return 0;
-  const n = Number(s);
-  if (!Number.isFinite(n) || n < 0) throw new Error("Importe no válido");
-  return Math.round(n * 100);
+  // Con los puntos de miles bien puestos se quitan; si no los hay, vale una coma o un punto con hasta dos decimales
+  const plain = /^[1-9]\d{0,2}(\.\d{3})+(,\d{0,2})?$/.test(s) ? s.replace(/\./g, "") : s;
+  if (!/^(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/.test(plain)) throw new Error("Importe no válido. Escríbelo así: 1.250,50");
+  return Math.round(Number(plain.replace(",", ".")) * 100);
 }
 
 /** "lunes, 22 de diciembre de 2026" (para fechas sin hora, como la del sorteo). */
