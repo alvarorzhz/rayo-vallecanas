@@ -21,6 +21,16 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.21.2",
+    date: "2026-12-24",
+    title: "El nombre y el escudo, más claros para Google",
+    quiet: true,
+    changes: [
+      "Arreglos por dentro para que Google enseñe el nombre y el escudo del equipo junto a la web del club.",
+      { staff: "Sin SQL. El icono se anuncia una sola vez (favicon.ico pasa de src/app a public, misma dirección) y la dirección de la web va como nombre alternativo del sitio. Google tarda de días a semanas en recoger las dos cosas." },
+    ],
+  },
+  {
     version: "5.21.1",
     date: "2026-12-23",
     title: "Los partidos, bien contados a Google",

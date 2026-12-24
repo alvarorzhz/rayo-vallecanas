@@ -45,12 +45,16 @@ export const CLUB_LD = {
   location: HOME_GROUND,
 };
 
-/** 5.17.0 · El sitio entero: de aquí saca Google el nombre que pone encima de cada resultado. */
+/**
+ * 5.17.0 · El sitio entero: de aquí saca Google el nombre que pone encima de cada resultado.
+ * 5.21.2 · Con la dirección como último nombre alternativo, que es lo que pide Google para cuando duda del nombre: si no,
+ * al colgar de vercel.app ponía «Vercel».
+ */
 export const SITE_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Rayo Vallecañas",
-  alternateName: ["Rayo Vallecanas", "Rayo Vallecañas F7"],
+  alternateName: ["Rayo Vallecanas", "Rayo Vallecañas F7", new URL(SITE_URL).host],
   url: `${SITE_URL}/`,
   inLanguage: "es-ES",
   publisher: { "@id": CLUB_ID },

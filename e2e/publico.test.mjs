@@ -55,7 +55,7 @@ describe("sin iniciar sesión", () => {
   // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
   test("solo la web del club y las noticias se abren a los buscadores", async () => {
     const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
-    for (const path of ["/club", "/club/partidos", "/club/clasificacion", "/noticias", "/", "/escudo.png", "/icons/icon-192.png"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
+    for (const path of ["/club", "/club/partidos", "/club/clasificacion", "/noticias", "/", "/escudo.png", "/icons/icon-192.png", "/favicon.ico"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
     for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/club/partidos/otra", "/rifa/x", "/privacidad"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
     // El archivo de Search Console se lee sin pasar por la entrada
     const google = await fetch(`${BASE}/google647fdfc69151380f.html`, { redirect: "manual" });
@@ -65,6 +65,9 @@ describe("sin iniciar sesión", () => {
     for (const path of ["/club", "/club/partidos", "/club/clasificacion"]) {
       const html = await (await fetch(BASE + path)).text();
       assert.match(html, /<meta name="robots" content="index, follow"/, path);
+      // 5.21.2 · El escudo que Google pone junto al nombre: anunciado una vez y sin nada que impida leerlo
+      assert.equal(html.match(/<link rel="icon" href="\/favicon\.ico/g)?.length, 1, `${path}: icono repetido o sin anunciar`);
+      assert.ok(html.includes('<link rel="icon" href="/icons/icon-192.png"'), `${path}: sin icono grande`);
       assert.ok(html.includes(`${path}"/>`) && /rel="canonical"/.test(html), `${path} sin dirección única`);
       assert.ok(map.includes(`${path}</loc>`), `${path} no está en el mapa del sitio`);
     }
