@@ -4,6 +4,7 @@
  * Varias veces al día (ver vercel.json) se mira si hay un partido de liga de hoy, o de ayer,
  * que ya debería haber acabado y aún no tiene resultado. Solo entonces se lee la web de la
  * liga: en cuanto aparece el resultado se guarda y sale el aviso «Ya están los datos del partido».
+ * 5.29.0 · Además, una vez cada mañana se lee aunque no haya partido, para traer cambios de hora y de campo.
  * Sin dependencias, para poder probarlo con `npm test`.
  */
 import { madridNow } from "../comun/dates.ts";
@@ -45,6 +46,17 @@ export function awaitingResult(matches: WatchMatch[], now = madridNow()) {
     const from = m.kickoff ? addMinutes(m.match_date, m.kickoff.slice(0, 5), WAIT_AFTER_KICKOFF) : `${m.match_date} ${NO_KICKOFF_FROM}`;
     return now >= from;
   });
+}
+
+/**
+ * 5.29.0 · Qué toca en esta vuelta. Con un partido esperando resultado se lee la liga siempre. La vuelta de cada
+ * mañana la lee también sin partido, salvo que la competición esté terminada: leerla otra vez desharía el
+ * «Dar por terminada» puesto a mano.
+ */
+export function syncTurn(o: { waiting: number; daily: boolean; finished: boolean }): "sincronizar" | "nada-que-mirar" | "liga-terminada" {
+  if (o.waiting > 0) return "sincronizar";
+  if (!o.daily) return "nada-que-mirar";
+  return o.finished ? "liga-terminada" : "sincronizar";
 }
 
 /** Texto del aviso cuando entra el resultado. */

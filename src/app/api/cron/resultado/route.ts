@@ -1,10 +1,11 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { cronDenied } from "@/lib/sistema/cron";
 import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncLeague } from "@/lib/liga/league-sync";
 import { refreshHeader } from "@/lib/sistema/header-cache";
-import { awaitingResult, type WatchMatch } from "@/lib/liga/result-watch";
+import { awaitingResult, syncTurn, type WatchMatch } from "@/lib/liga/result-watch";
 import { madridNow } from "@/lib/comun/dates";
 
 export const dynamic = "force-dynamic";
@@ -14,13 +15,14 @@ export const maxDuration = 60;
  * Vigilancia del resultado (v3.19.0). La lanza Vercel Cron varias veces al día (vercel.json).
  * Si hay un partido de liga de hoy (ya acabado) o de ayer sin resultado, sincroniza con la web
  * de la liga. Si el resultado ya está, la sincronización lo guarda y avisa a todo el equipo.
- * Los demás días no hace nada: no se toca la web de la liga.
+ * 5.29.0 · La primera vuelta de la mañana (?vuelta=diaria) sincroniza todos los días, haya partido o no:
+ * así los cambios de hora y de campo entran solos. Las demás, sin partido, no tocan la web de la liga.
  */
 async function run(req: Request) {
   const denied = cronDenied(req);
   if (denied) return denied;
   const admin = createAdminClient();
-  const { data: cfg } = await admin.from("league_sync").select("id").eq("id", 1).maybeSingle();
+  const { data: cfg } = await admin.from("league_sync").select("competition").eq("id", 1).maybeSingle();
   if (!cfg) return NextResponse.json({ status: "sin-liga" });
 
   const now = madridNow();
@@ -28,13 +30,18 @@ async function run(req: Request) {
     .eq("status", "scheduled").eq("competition", "league").lte("match_date", now.slice(0, 10)).order("match_date", { ascending: false }).limit(5)
     .returns<WatchMatch[]>();
   const waiting = awaitingResult(matches ?? [], now);
-  if (!waiting.length) return NextResponse.json({ status: "nada-que-mirar", now });
+  const daily = new URL(req.url).searchParams.get("vuelta") === "diaria";
+  const { data: comp } = await admin.from("league_competitions").select("finished").eq("competition", cfg.competition).maybeSingle();
+  const turn = syncTurn({ waiting: waiting.length, daily, finished: !!comp?.finished });
+  if (turn !== "sincronizar") return NextResponse.json({ status: turn, now });
 
   try {
     const summary = await syncLeague();
     // 4.56.0 · Si ha llegado el resultado, la tira «Hoy jugamos» de la cabecera lo enseña ya
     if (summary.matchesNew || summary.matchesUpdated) refreshHeader();
-    return NextResponse.json({ status: "sincronizado", now, waiting: waiting.length, results: summary.results, sync: summary.status });
+    // La clasificación, con lo recién publicado
+    revalidateTag("league-table", { expire: 0 });
+    return NextResponse.json({ status: "sincronizado", now, waiting: waiting.length, matches: summary.matchesNew + summary.matchesUpdated, results: summary.results, sync: summary.status });
   } catch (e) {
     // syncLeague ya ha avisado a los gestores del problema
     return NextResponse.json({ status: "error", now, error: e instanceof Error ? e.message : String(e) }, { status: 500 });

@@ -452,7 +452,10 @@ async function runSync(admin: ReturnType<typeof createAdminClient>, cfg: Cfg, op
   // 5.7.2 · Si un día falta un partido en el calendario de la liga, se recuerda lo último que dijo de él (al cambiar de liga se vacía)
   // Se conservan la última revisión semanal, el último aviso enviado y la liga siguiente ya encontrada
   // y la lista de jugadores nuevos por revisar (si esta vez no se ha podido leer la plantilla, se queda la anterior)
-  const keep = Object.fromEntries(Object.entries(cfg.last_summary ?? {}).filter(([k]) => ["health", "alert", "next", "newcomers", "ignoredPlayers"].includes(k)));
+  // 5.29.0 · Se vuelve a leer justo antes de guardar: la revisión de los lunes corre a la misma hora y puede haber apuntado algo
+  const { data: fresh } = await admin.from("league_sync").select("last_summary").eq("id", 1).maybeSingle();
+  const latest = (fresh?.last_summary ?? cfg.last_summary ?? {}) as Record<string, unknown>;
+  const keep = Object.fromEntries(Object.entries(latest).filter(([k]) => ["health", "alert", "next", "newcomers", "ignoredPlayers"].includes(k)));
   const name = league.competitionName?.slice(0, 160) ?? cfg.competition_name;
   const teamName = league.teams.find((t) => t.id === cfg.team)?.name.slice(0, 120) ?? cfg.team_name;
   logDbError(await admin.from("league_sync").update({ last_synced_at: summary.at, last_summary: { ...keep, ...summary, seen: { ...before, ...seen }, ...(newcomers ? { newcomers } : {}) }, competition_name: name, team_name: teamName }).eq("id", 1), "liga (resumen)");
@@ -472,7 +475,7 @@ export type HealthReport = { status: LeagueStatus; issues: string[]; at: string;
 /**
  * Abre las mismas páginas que la sincronización (portada, calendario, clasificación,
  * plantilla, una ficha de jugador y la ficha de nuestro último partido) y comprueba que
- * se leen. No guarda partidos ni jugadores: la sincronización sigue siendo con el botón.
+ * se leen. No guarda partidos ni jugadores: de eso se encargan la sincronización de cada mañana y el botón.
  */
 export async function checkLeagueHealth(competition: string, team: string): Promise<HealthReport> {
   const issues: string[] = [];

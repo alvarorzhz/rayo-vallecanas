@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.29.0",
+    date: "2026-12-24",
+    title: "La liga, al día cada mañana",
+    changes: [
+      "La app mira la liga todas las mañanas, haya partido o no. Si cambian la hora o el campo de un partido, lo verás sin esperar a la siguiente jornada.",
+      { staff: "Partidos → Liga: «Última vez» ya no se queda parada entre jornadas. El botón de sincronizar sigue ahí por si no queréis esperar. Con la liga terminada, la app deja de leerla cada mañana." },
+      { staff: "Va en la vuelta de las 8:00 de la tarea «Liga al día y resultados» (Gestión → Salud). Se respeta lo corregido a mano, como siempre. Sin SQL." },
+    ],
+  },
+  {
     version: "5.28.1",
     date: "2026-12-24",
     title: "Los miles, en su sitio",

@@ -57,7 +57,7 @@ export default async function LeaguePage() {
             <p className="text-sm text-negro/80">
               {next
                 ? <>El Rayo aparece en <b>{next.name}</b> ({next.matches} {next.matches === 1 ? "partido" : "partidos"}). Ya está escrita abajo: pulsa «Comprobar» y, si es la buena, «Usar esta liga».</>
-                : "No nos queda ningún partido por jugar. Cuando futormes publique la siguiente, pulsa «Buscar al Rayo en futormes» o pega su dirección. Cada lunes la app la busca sola y os avisa."}
+                : "No nos queda ningún partido por jugar. Cuando futormes publique la siguiente, pulsa «Buscar al Rayo en futormes» o pega su dirección. Cada mañana la app la busca sola y os avisa."}
             </p>
           </div>
         </section>
@@ -92,10 +92,14 @@ export default async function LeaguePage() {
               )}
               {sum?.at && sum.status !== "failed" && <p className="text-xs text-negro/65">Última lectura: {changesText(sum)}.</p>}
               <LeagueHealthy summary={sum} />
+              <p className="text-xs text-negro/65" data-testid="league-auto">
+                {current?.finished ? "Como esta liga está terminada, la app ya no la lee cada mañana." : "La app se pone al día sola cada mañana. El botón es por si no quieres esperar."}
+              </p>
               <SyncButton action={runLeagueSync} className="btn-primary w-full py-3 text-base" />
               <details>
                 <summary className="cursor-pointer text-sm font-bold text-negro/65">Qué hace al sincronizar</summary>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-negro/65">
+                <li>Se hace solo cada mañana, entre las 8 y las 9 (en verano, entre las 9 y las 10). El día del partido mira más veces, hasta que sale el resultado.</li>
                 <li>Añade los partidos nuevos y actualiza fechas, horas, campos y resultados.</li>
                 <li>No toca lo que hayáis escrito a mano: observaciones, enlaces del mapa ni partidos amistosos.</li>
                 <li>Si cambia un horario o entra un resultado, el equipo recibe el aviso en el móvil.</li>
