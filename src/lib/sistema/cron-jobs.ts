@@ -17,7 +17,7 @@ export type CronJob = {
 };
 
 export const CRON_JOBS: CronJob[] = [
-  { key: "resultado", label: "Resultado del partido", what: "Mira la web de la liga el día del partido y avisa cuando sale el resultado", when: "Cada día a las 8:00, 14:00, 17:00, 20:00 y 22:30", path: "/api/cron/resultado?vuelta=manual", maxGapHours: 12 },
+  { key: "resultado", label: "Liga al día y resultados", what: "Cada mañana trae de la liga horarios, campos y resultados. El día del partido mira más veces y avisa cuando sale el resultado", when: "Cada día a las 8:00; con partido, también a las 14:00, 17:00, 20:00 y 22:30", path: "/api/cron/resultado?vuelta=diaria", maxGapHours: 12 },
   { key: "mvp", label: "Cierre del MVP", what: "Hace el recuento de las votaciones del MVP que ya han cerrado y avisa del ganador", when: "Cada día a las 0:15", path: "/api/cron/mvp", maxGapHours: 26 },
   { key: "mvp-recordatorio", label: "Recordatorio del MVP", what: "Si la votación del MVP cierra mañana, avisa a quien aún no ha votado", when: "Cada noche entre las 23:00 y las 23:59", path: "/api/cron/mvp-recordatorio?turno=manual", maxGapHours: 26 },
   { key: "convocatorias", label: "Convocatorias y plazos", what: "Recuerda la convocatoria, los plazos de patrocinio y los cumpleaños de mañana; el 24 de diciembre, felicita la Navidad", when: "Cada día a las 9:00", path: "/api/cron/convocatorias", maxGapHours: 26 },
@@ -62,7 +62,7 @@ const DETAIL_LABEL: Record<string, string> = {
   madrid_hour: "hora en Madrid", due: "votaciones por recordar", script: "guion de Don Rayo", review: "frases por revisar", reminded: "recordadas",
 };
 const DETAIL_VALUE: Record<string, string> = {
-  "true": "sí", "false": "no", "nada-que-mirar": "nada que mirar", "sin-liga": "sin liga configurada", sincronizado: "sincronizado", ok: "bien",
+  "true": "sí", "false": "no", "nada-que-mirar": "nada que mirar", "liga-terminada": "liga terminada", "sin-liga": "sin liga configurada", sincronizado: "sincronizado", ok: "bien",
 };
 
 export function cronDetail(body: unknown): string | null {

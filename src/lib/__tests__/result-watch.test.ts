@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { awaitingResult, resultNotice, type WatchMatch } from "../liga/result-watch.ts";
+import { readFileSync } from "node:fs";
+import { awaitingResult, resultNotice, syncTurn, type WatchMatch } from "../liga/result-watch.ts";
 import { madridNow } from "../comun/dates.ts";
 
 const m = (o: Partial<WatchMatch>): WatchMatch => ({
@@ -34,6 +35,17 @@ test("no se mira si ya hay resultado, si es otro día o si no viene de la liga",
   assert.equal(awaitingResult([m({ match_date: "2026-11-09" })], now).length, 0);
   assert.equal(awaitingResult([m({ competition: "friendly" })], now).length, 0);
   assert.equal(awaitingResult([m({ ext_id: null })], now).length, 0);
+});
+
+test("5.29.0 · cada mañana se lee la liga aunque no haya partido; el resto del día, solo con partido", () => {
+  assert.equal(syncTurn({ waiting: 0, daily: true, finished: false }), "sincronizar");
+  assert.equal(syncTurn({ waiting: 0, daily: false, finished: false }), "nada-que-mirar");
+  assert.equal(syncTurn({ waiting: 1, daily: false, finished: false }), "sincronizar");
+  // Terminada (sola o a mano): no se vuelve a leer, salvo que falte un resultado
+  assert.equal(syncTurn({ waiting: 0, daily: true, finished: true }), "liga-terminada");
+  assert.equal(syncTurn({ waiting: 1, daily: true, finished: true }), "sincronizar");
+  // La vuelta diaria está de verdad en vercel.json
+  assert.equal(readFileSync(new URL("../../../vercel.json", import.meta.url), "utf8").split("resultado?vuelta=diaria").length, 2);
 });
 
 test("el aviso pone el marcador en el orden de casa y fuera", () => {
