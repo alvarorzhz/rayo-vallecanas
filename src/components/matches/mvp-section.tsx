@@ -16,7 +16,7 @@ export type GalaInfo = { entry: RosterEntry; me: string; rival: string; auto: bo
 /** El ganador, en grande. */
 function Winner({ p, votes, picked, gala, matchId, stamp }: { p: ReportPlayer; votes: number; picked: boolean; gala?: GalaInfo | null; matchId: string; stamp: string }) {
   return (
-    <div className="franja relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-3 text-white">
+    <div className="franja-datos relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-3 text-white">
       <span className="relative"><Jersey number={p.number} goalkeeper={lineOf(p.position) === "GK"} size={48} /></span>
       <div className="relative min-w-0">
         <p className="sport flex items-center gap-1 text-xs font-black tracking-widest text-dorado"><Star size={13} className="fill-dorado" /> MVP DEL PARTIDO</p>
@@ -76,7 +76,7 @@ export function MvpSection({ m, board, pool, canEdit, canClose = false, gala = n
   if (stage === "open" || stage === "counting") {
     const choices = board.candidates.map(choice).filter((c): c is MvpChoice => !!c);
     return (
-      <section id="mvp" className="franja relative scroll-mt-24 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg sm:p-5">
+      <section id="mvp" className="franja-datos relative scroll-mt-24 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg sm:p-5">
         <div className="relative space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-dorado"><Star size={15} className="fill-dorado" /> Votación del MVP</span>

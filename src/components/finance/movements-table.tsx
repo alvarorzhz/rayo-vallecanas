@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Paperclip } from "lucide-react";
 import { euros, fecha } from "@/lib/comun/format";
+import { CategoryIcon } from "@/components/finance/category-icon";
 import type { MovementRow } from "@/lib/finanzas/finance";
 
 export function Amount({ kind, cents, voided }: { kind: string; cents: number; voided?: boolean }) {
@@ -19,7 +20,7 @@ export function MovementsTable({ rows }: { rows: MovementRow[] }) {
         {rows.map((m) => (
           <li key={m.id}>
             <Link href={`/finanzas/${m.id}`} prefetch={false} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition active:scale-[0.99] active:bg-gris">
-              <span className={`h-9 w-1.5 shrink-0 -skew-x-[15deg] rounded ${m.kind === "income" ? "bg-green-600" : "rojo-fijo bg-rojo"}`} />
+              <CategoryIcon name={m.category?.name} kind={m.kind} muted={!!m.voided_at} />
               <span className="min-w-0 flex-1">
                 <span className={`block truncate font-semibold ${m.voided_at ? "text-negro/60 line-through" : ""}`}>{m.concept}</span>
                 <span className="block truncate text-xs text-negro/65">
@@ -48,7 +49,7 @@ export function MovementsTable({ rows }: { rows: MovementRow[] }) {
                   </Link>
                   {m.voided_at && <span className="badge bg-black/10 text-negro/60">Anulado</span>}
                 </td>
-                <td className="whitespace-nowrap">{m.category?.name}</td>
+                <td className="whitespace-nowrap"><span className="flex items-center gap-2"><CategoryIcon name={m.category?.name} kind={m.kind} size={30} muted={!!m.voided_at} /> {m.category?.name}</span></td>
                 <td className="hidden max-w-[12rem] truncate text-negro/60 xl:table-cell">{m.counterparty ?? "—"}</td>
                 <td className="whitespace-nowrap text-right"><Amount kind={m.kind} cents={m.amount_cents} voided={!!m.voided_at} /></td>
               </tr>

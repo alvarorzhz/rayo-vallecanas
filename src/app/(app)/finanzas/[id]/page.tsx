@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { Paperclip, Pencil, Shirt, Ticket } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
-import { fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
+import { euros, fecha, PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
 import { PageHeader } from "@/components/ui";
-import { Amount } from "@/components/finance/movements-table";
+import { CategoryIcon } from "@/components/finance/category-icon";
+import { TicketCut } from "@/components/lottery/ticket";
 import { VoidMovementForm } from "@/components/finance/client-forms";
 import { KIND_LABEL, MOVEMENT_SELECT, type MovementRow } from "@/lib/finanzas/finance";
 import { voidMovement } from "../actions";
@@ -30,10 +31,9 @@ export default async function MovementPage({ params, searchParams }: { params: P
   const rows: [string, React.ReactNode][] = [
     ["Fecha", fecha(m.op_date)],
     ["Temporada", m.season],
-    ["Categoría", m.category?.name],
     [income ? "Método de cobro" : "Método de pago", PAYMENT_METHOD_LABEL[m.method] ?? m.method],
     [income ? "Persona o entidad" : "Proveedor o destinatario", m.counterparty ?? "—"],
-    ["Observaciones", m.notes ? <span className="whitespace-pre-line">{m.notes}</span> : "—"],
+    ...(m.notes ? [["Observaciones", <span key="n" className="whitespace-pre-line">{m.notes}</span>] as [string, React.ReactNode]] : []),
     ["Apuntado por", `${m.author?.full_name ?? "—"} · ${fecha(m.created_at, true)}`],
   ];
   if (m.updated_at !== m.created_at && !m.voided_at) rows.push(["Última modificación", fecha(m.updated_at, true)]);
@@ -52,14 +52,45 @@ export default async function MovementPage({ params, searchParams }: { params: P
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <section className="card">
-          <div className="mb-4 text-4xl [font-family:var(--font-display)] italic"><Amount kind={m.kind} cents={m.amount_cents} voided={!!m.voided_at} /></div>
-          <dl className="divide-y divide-black/5 text-sm">
-            {rows.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 py-2.5"><dt className="text-negro/65">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>
-            ))}
-          </dl>
-        </section>
+        {/* 5.26.0 · Recibo de taquilla: matriz negra con el importe y el sello, línea de corte y los datos debajo */}
+        <div className="recibo-sombra self-start">
+          <section aria-label={income ? "Recibo de ingreso" : "Recibo de gasto"} className="recibo rounded-t-2xl bg-white pb-6">
+            <div className="relative overflow-hidden rounded-t-2xl bg-negro p-5 text-white">
+              <div aria-hidden className="franja-datos pointer-events-none absolute inset-0" />
+              <div className="relative flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/escudo.png" alt="" className="h-11 w-auto drop-shadow" />
+                <div className="min-w-0">
+                  <div className="sport text-lg leading-tight font-black">Rayo Vallecañas</div>
+                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-dorado">{income ? "Recibo de ingreso" : "Recibo de gasto"}</div>
+                </div>
+              </div>
+              <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className={`sport text-4xl leading-none font-black tabular-nums sm:text-5xl ${m.voided_at ? "text-white/60 line-through" : ""}`}>
+                  {income ? "+" : "−"}{euros(m.amount_cents)}
+                </div>
+                {m.voided_at
+                  ? <span className="paid-stamp border-red-400! text-red-400!">Anulado</span>
+                  : <span className="paid-stamp on-dark">{income ? "Cobrado" : "Pagado"}</span>}
+              </div>
+            </div>
+            <TicketCut />
+            <div className="px-5 pt-4">
+              <div className="mb-2 flex items-center gap-3">
+                <CategoryIcon name={m.category?.name} kind={m.kind} size={44} muted={!!m.voided_at} />
+                <div className="min-w-0">
+                  <div className="text-xs text-negro/65">Categoría</div>
+                  <div className="font-bold">{m.category?.name}</div>
+                </div>
+              </div>
+              <dl className="divide-y divide-dashed divide-black/15 text-sm">
+                {rows.map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-3 py-2.5"><dt className="text-negro/65">{k}</dt><dd className="min-w-0 break-words text-right font-semibold">{v}</dd></div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        </div>
         <aside className="space-y-4">
           {m.attachment_path && (
             <a href={`/api/finanzas/justificante/${m.id}`} target="_blank" rel="noopener" className="btn-ghost w-full">

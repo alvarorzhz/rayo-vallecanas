@@ -48,7 +48,7 @@ export function MySeason({ entry, squad, log, season }: { entry: RosterEntry; sq
   };
 
   return (
-    <section aria-labelledby="mi-temporada" className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-xl">
+    <section aria-labelledby="mi-temporada" className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-xl">
       <div aria-hidden className={`absolute inset-0 ${gk ? "bg-[linear-gradient(150deg,#3a2f0b_0%,#080808_65%)]" : "bg-[linear-gradient(150deg,#3b0609_0%,#080808_65%)]"}`} />
       {entry.number != null && (
         <span aria-hidden className="sport pointer-events-none absolute -bottom-8 right-2 select-none text-[10rem] font-black leading-none text-white/[0.05] sm:text-[13rem]">{entry.number}</span>

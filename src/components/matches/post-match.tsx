@@ -83,7 +83,7 @@ function JornadaCard({ j }: { j: Jornada }) {
 function HitosCard({ hitos }: { hitos: Hito[] }) {
   const shown = hitos.slice(0, 6);
   return (
-    <section className="franja anim-rise relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg" aria-label="Hitos del partido" style={{ animationDelay: "80ms" }}>
+    <section className="franja-datos anim-rise relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg" aria-label="Hitos del partido" style={{ animationDelay: "80ms" }}>
       <h2 className="sport relative mb-2 flex items-center gap-2 text-lg font-black"><Sparkles size={18} className="text-dorado" /> Hitos del partido</h2>
       <ul className="relative space-y-1.5">
         {shown.map((h) => (

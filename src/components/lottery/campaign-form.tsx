@@ -4,9 +4,13 @@ import type { Campaign } from "@/lib/loteria/types";
 import { madridDay } from "@/lib/comun/dates";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
+import { TicketHead, TicketNumber } from "@/components/lottery/ticket";
 import { SubmitButton } from "@/components/submit-button";
 
 const eurosInput = (c?: number | null) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
+
+// Fecha sin hora: a mediodía UTC y formateada en UTC, para que no baile de día
+const DRAW_DAY = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 export function CampaignForm({
   action,
@@ -21,9 +25,26 @@ export function CampaignForm({
   const year = Number(madridDay().slice(0, 4));
   const [kind, setKind] = useState<"lottery" | "raffle">(campaign?.kind ?? "lottery");
   const raffle = kind === "raffle";
+  // 5.26.0 · El boleto de arriba se rellena con lo escrito
+  const [draft, setDraft] = useState({ name: `Lotería de Navidad ${year}`, number: "", price: "", date: `${year}-12-22`, total: "500" });
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(draft.date) ? DRAW_DAY.format(new Date(`${draft.date}T12:00:00Z`)) : "";
+  const readDraft = (form: HTMLFormElement) => {
+    const fd = new FormData(form);
+    const text = (k: string) => String(fd.get(k) ?? "").trim();
+    setDraft({ name: text("name"), number: text("lottery_number"), price: text("price"), date: text("draw_date"), total: text("total_shares") });
+  };
   const unit = raffle ? "número" : "participación";
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onInput={campaign ? undefined : (e) => readDraft(e.currentTarget)} className="space-y-6">
+      {!campaign && (
+        <section aria-label="Así queda el boleto" className="overflow-hidden rounded-2xl shadow-xl">
+          <TicketHead eyebrow={[raffle ? "Rifa" : "Lotería", day].filter(Boolean).join(" · ")} title={draft.name || "Tu sorteo"}
+            sub={draft.total ? `${draft.total} ${raffle ? "números" : "participaciones"}` : undefined}
+            aside={<div className="text-right"><div className="text-[11px] font-bold uppercase tracking-widest text-dorado">Cada {raffle ? "número" : "una"}</div><div className="sport text-xl font-black tabular-nums">{draft.price ? `${draft.price} €` : "– €"}</div></div>}>
+            <TicketNumber label={raffle ? "NÚMEROS" : "NÚMERO"}>{raffle ? `1–${draft.total || "?"}` : draft.number || "00000"}</TicketNumber>
+          </TicketHead>
+        </section>
+      )}
       {!campaign && (
         <p className="rounded-2xl bg-dorado/15 p-4 text-sm text-negro/80">
           Elige si es una <b>lotería</b> o una <b>rifa</b>, rellena los datos y pulsa <b>Crear campaña</b>. Se crea como borrador:

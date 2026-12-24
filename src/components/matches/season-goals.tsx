@@ -23,7 +23,7 @@ export function SeasonGoals({ goals, season, canEdit, editHref }: { goals: GoalC
         <Empty art="trophy" title="Sin objetivos todavía">Elige unos cuantos y la app los irá midiendo sola con las actas.</Empty>
       ) : (
         <>
-          <div className="franja relative mb-2.5 overflow-hidden rounded-2xl bg-negro px-4 py-3 text-white">
+          <div className="franja-datos relative mb-2.5 overflow-hidden rounded-2xl bg-negro px-4 py-3 text-white">
             <div className="relative flex items-center gap-3">
               <span className="sport text-4xl font-black leading-none text-dorado">{done}/{goals.length}</span>
               <span className="text-sm text-white/80">{done === goals.length ? "¡Todos cumplidos! 🏆" : `${done === 1 ? "objetivo cumplido" : "objetivos cumplidos"}`}</span>

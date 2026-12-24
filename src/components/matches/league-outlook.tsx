@@ -23,7 +23,7 @@ export function LeagueOutlook({ table, us }: { table: LeagueTable; us: string })
   if (!o || o.left === 0) return null;
   return (
     <section className="mt-5 space-y-2.5" aria-labelledby="lo-que-queda">
-      <div className="franja relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg">
+      <div className="franja-datos relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg">
         <div className="relative">
           <h2 id="lo-que-queda" className="sport text-sm font-black tracking-[0.18em] text-dorado">LO QUE QUEDA</h2>
           <div className="mt-1.5 flex gap-6">

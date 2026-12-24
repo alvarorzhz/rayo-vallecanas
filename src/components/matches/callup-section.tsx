@@ -36,7 +36,7 @@ export function MeetLine({ m, className = "" }: { m: MatchRow; className?: strin
  */
 export function MyCallupCard({ m, mine, meet = true, withMatch = false }: { m: MatchRow; mine: CallupRow; meet?: boolean; withMatch?: boolean }) {
   return (
-    <div className="franja relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg">
+    <div className="franja-datos relative overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg">
       <div className="relative space-y-3">
         <div className="flex items-center gap-3">
           <Jersey number={mine.number} goalkeeper={lineOf(mine.position) === "GK"} size={40} />

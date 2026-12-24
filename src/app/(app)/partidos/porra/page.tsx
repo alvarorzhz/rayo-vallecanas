@@ -38,7 +38,7 @@ export default async function PorraPage({ searchParams }: { searchParams: Promis
 
       <div className="mx-auto max-w-2xl space-y-6">
         {podium.length > 0 && (
-          <section className="franja relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
+          <section className="franja-datos relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl">
             <p className="sport relative text-xs font-black tracking-[0.2em] text-dorado">EL PODIO DE LA PORRA</p>
             <ol className="relative mt-3 grid grid-cols-3 items-end gap-2 text-center">
               {[podium[1], podium[0], podium[2]].map((r, i) => r ? (

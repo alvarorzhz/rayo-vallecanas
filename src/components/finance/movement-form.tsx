@@ -3,6 +3,7 @@ import { useActionState, useRef, useState } from "react";
 import { Paperclip, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage as shrink } from "@/lib/comun/shrink-image";
+import { CategoryGlyph } from "@/components/finance/category-icon";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { PAYMENT_METHOD_LABEL } from "@/lib/comun/format";
@@ -76,25 +77,38 @@ export function MovementForm({
       <input type="hidden" name="attachment_path" value={file?.path ?? ""} />
       <input type="hidden" name="attachment_name" value={file?.name ?? ""} />
       {income && links && <input type="hidden" name="links" value="1" />}
-      <section className="card grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label className="label" htmlFor="amount">Importe (€)</label>
+      {/* 5.26.0 · El importe, en la ventanilla de la taquilla */}
+      <section className="relative overflow-hidden rounded-3xl bg-negro p-5 text-center text-white shadow-xl">
+        <div aria-hidden className="franja-datos pointer-events-none absolute inset-0" />
+        <div className="relative">
+          <label className="block text-[11px] font-bold uppercase tracking-[0.2em] text-dorado" htmlFor="amount">{income ? "¿Cuánto entra?" : "¿Cuánto sale?"} (€)</label>
           <input id="amount" name="amount" required inputMode="decimal" autoFocus={!movement} placeholder="0,00"
             defaultValue={eurosInput(movement?.amount_cents)}
-            className={`input text-center text-3xl font-black tabular-nums ${income ? "text-green-700" : "text-rojo"}`} />
+            className="sport mt-2 w-full rounded-xl border-2 border-dashed border-dorado/60 bg-black/60 px-3 py-2 text-center text-5xl font-black tabular-nums text-white outline-none placeholder:text-white/40 focus:border-solid focus:border-dorado" />
         </div>
+      </section>
+      <section className="card grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className="label" htmlFor="concept">Concepto</label>
           <input id="concept" name="concept" required maxLength={200} className="input" defaultValue={movement?.concept ?? prefill?.concept}
             placeholder={income ? "Ej.: Venta de bocadillos del torneo" : "Ej.: Arbitraje jornada 5"} />
         </div>
-        <div>
-          <label className="label" htmlFor="category_id">Categoría</label>
-          <select id="category_id" name="category_id" required className="input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            <option value="" disabled>Elige…</option>
-            {options.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </div>
+        <fieldset className="min-w-0 sm:col-span-2">
+          <legend className="label">Categoría</legend>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {options.map((c) => {
+              const on = c.id === categoryId;
+              return (
+                <label key={c.id} className={`relative flex min-h-20 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-center text-xs font-semibold leading-tight transition has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-dorado ${on ? "bg-negro text-white ring-2 ring-dorado" : "bg-gris text-negro/80 ring-1 ring-black/5 hover:ring-black/25"}`}>
+                  {/* Transparente y encima de todo: el aviso de «elige una opción» del navegador sale en su sitio */}
+                  <input type="radio" name="category_id" value={c.id} required checked={on} onChange={() => setCategoryId(c.id)} className="absolute inset-0 m-0! h-full! w-full! cursor-pointer opacity-0" />
+                  <span className={on ? "text-dorado" : ""}><CategoryGlyph name={c.name} kind={kind} size={24} /></span>
+                  <span className="w-full break-words">{c.name}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
         {fee && links && (
           <div className="sm:col-span-2 rounded-xl bg-dorado/10 p-3 ring-1 ring-dorado/30">
             <label className="label" htmlFor="fee_player_id">¿De quién es la cuota?</label>

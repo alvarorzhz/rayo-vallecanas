@@ -44,7 +44,7 @@ export default async function DocsPage({ searchParams }: { searchParams: Promise
       <PageHeader title="Documentos" subtitle={<>Papeles de la plantilla <b>{season}</b>: DNI, ficha federativa, certificado médico… Privado: solo gestores con permiso de datos personales.</>}
         back={{ href: "/plantilla", label: "Plantilla" }} />
 
-      <section className="franja relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
+      <section className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-xl sm:p-6">
         <div className="relative grid grid-cols-3 gap-4">
           {[
             ["Al día", `${complete}/${rows.length}`],

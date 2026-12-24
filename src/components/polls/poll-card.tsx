@@ -122,7 +122,7 @@ export function PollCard({ p, canManage, compact = false, superVotes = null }: {
 
   if (p.open) {
     return (
-      <article id={p.id} className="franja relative scroll-mt-24 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg sm:p-5">
+      <article id={p.id} className="franja-datos relative scroll-mt-24 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg sm:p-5">
         <div className="relative space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-dorado"><Vote size={15} /> Votación</span>

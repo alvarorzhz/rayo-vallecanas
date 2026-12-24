@@ -2,7 +2,9 @@
 import { useActionState, useState, useTransition } from "react";
 import { FormMessage } from "@/components/form-message";
 import { Ball } from "@/components/squad/ball";
-import { LINE_TONE, POSITIONS, POSITION_LABEL, STATUSES, STAT_KEYS, STAT_LABEL, lineOf, type Membership, type Player, type PlayerPrivate } from "@/lib/plantilla/squad";
+import { FutCard } from "@/components/squad/player-card";
+import { Jersey } from "@/components/squad/jersey";
+import { LINE_TONE, POSITIONS, POSITION_LABEL, STATUSES, STAT_KEYS, STAT_LABEL, lineOf, shirtName, type Membership, type Player, type PlayerPrivate, type RosterEntry, type SquadStatus, type Stats } from "@/lib/plantilla/squad";
 import type { ActionState } from "@/app/(app)/plantilla/actions";
 
 /** Situación de cada posición en el campo (en %, atacando hacia arriba). */
@@ -50,6 +52,72 @@ function PositionPicker({ value, onChange }: { value: string; onChange: (v: stri
   );
 }
 
+/** Dorsales que se enseñan de entrada; los demás (hasta el 99) se escriben. */
+const SHIRTS = 24;
+
+/** 5.26.0 · El dorsal se elige tocando una camiseta libre. Las que ya tienen dueño salen apagadas y con su nombre. */
+function NumberPicker({ value, onPick, used, goalkeeper }: { value: string; onPick: (n: string) => void; used: { number: number; name: string }[]; goalkeeper: boolean }) {
+  const owner = new Map(used.map((u) => [u.number, u.name]));
+  const numbers = [...Array.from({ length: SHIRTS }, (_, i) => i + 1), ...used.map((u) => u.number).filter((n) => n > SHIRTS)];
+  return (
+    <div role="group" aria-label="Elegir dorsal" className="grid grid-cols-6 gap-1 sm:grid-cols-8">
+      {numbers.map((n) => {
+        const name = owner.get(n);
+        const on = String(n) === value;
+        return (
+          <button key={n} type="button" disabled={!!name} aria-pressed={on} onClick={() => onPick(on ? "" : String(n))}
+            aria-label={name ? `Camiseta ${n}, de ${name}` : `Camiseta ${n}, libre`}
+            className={`flex min-w-0 flex-col items-center rounded-xl px-0.5 pb-1 pt-1.5 transition ${on ? "bg-dorado/25 ring-2 ring-dorado" : name ? "cursor-not-allowed" : "hover:bg-gris active:scale-95"}`}>
+            <Jersey number={n} goalkeeper={goalkeeper} size={38} dim={!!name} />
+            <span className="mt-0.5 block w-full truncate text-center text-[11px] leading-4 text-negro/65">{on ? "Elegido" : name ?? "Libre"}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const ZERO: Stats = { apps: 0, starts: 0, goals: 0, assists: 0, yellows: 0, reds: 0, mvps: 0, conceded: 0, clean_sheets: 0 };
+type Draft = Pick<RosterEntry, "status" | "armband"> & { stats: Stats; first_name: string; last_name: string; nickname: string };
+const EMPTY_DRAFT: Draft = { status: "active", armband: null, stats: ZERO, first_name: "", last_name: "", nickname: "" };
+
+/** Lo escrito hasta ahora en el formulario, para pintar el cromo. */
+function readDraft(form: HTMLFormElement): Draft {
+  const fd = new FormData(form);
+  const text = (k: string) => String(fd.get(k) ?? "").trim();
+  return {
+    status: (text("status") || "active") as SquadStatus,
+    armband: (text("armband") || null) as Draft["armband"],
+    stats: Object.fromEntries(STAT_KEYS.map((k) => [k, Math.max(0, Number(text(k)) || 0)])) as Stats,
+    first_name: text("first_name"), last_name: text("last_name"), nickname: text("nickname"),
+  };
+}
+
+/** 5.26.0 · El cromo del fichaje, rellenándose mientras se escribe. */
+function LiveCard({ draft, number, position, season }: { draft: Draft; number: string; position: string; season: string }) {
+  const named = !!(draft.first_name || draft.last_name || draft.nickname);
+  const entry: RosterEntry = {
+    id: "nuevo", player_id: "nuevo", season, number: number ? Number(number) : null, position: position || "–", joined_on: null, left_on: null,
+    status: draft.status, armband: draft.armband, ...draft.stats,
+    player: {
+      id: "nuevo", first_name: named ? draft.first_name : "Tu fichaje", last_name: draft.last_name, nickname: draft.nickname || null,
+      photo_url: null, foot: null, height_cm: null, joined_club_on: null, user_id: null, created_at: "",
+    },
+  };
+  const name = shirtName(entry.player);
+  return (
+    <section aria-label="Así queda su cromo" className="franja-datos relative flex items-center gap-4 overflow-hidden rounded-3xl bg-negro p-4 text-white shadow-xl lg:flex-col lg:p-6">
+      <div className="w-36 shrink-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.6)] lg:w-44"><FutCard entry={entry} /></div>
+      <div className="min-w-0 flex-1 lg:w-full lg:text-center">
+        <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-dorado">Nuevo fichaje</div>
+        <div className="sport mt-1 text-2xl leading-tight font-black break-words">{name}</div>
+        <div className="mt-1 text-sm text-white/75">{position ? POSITION_LABEL[position] : "Sin posición"} · {number ? `Dorsal ${number}` : "Sin dorsal"}</div>
+        <p className="mt-2 text-xs text-white/60">El cromo se rellena según escribes.</p>
+      </div>
+    </section>
+  );
+}
+
 export function PlayerForm({
   action,
   season,
@@ -81,12 +149,14 @@ export function PlayerForm({
   const [number, setNumber] = useState(member?.number?.toString() ?? "");
   const taken = usedNumbers.find((u) => String(u.number) === number);
   const isNew = !player;
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <form onSubmit={onSubmit} onInput={isNew ? (e) => setDraft(readDraft(e.currentTarget)) : undefined} className={`grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] ${isNew ? "lg:grid-rows-[auto_1fr]" : ""}`}>
       <input type="hidden" name="season" value={season} />
       <input type="hidden" name="position" value={position} />
-      <div className="space-y-6">
+      {isNew && <div className="lg:col-start-2"><LiveCard draft={draft} number={number} position={position} season={season} /></div>}
+      <div className={`min-w-0 space-y-6 ${isNew ? "lg:col-start-1 lg:row-span-2 lg:row-start-1" : ""}`}>
         <section className="card space-y-4">
           <h2>Jugador</h2>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -123,16 +193,10 @@ export function PlayerForm({
               </select>
             </div>
           </div>
-          {usedNumbers.length > 0 && (
-            <div>
-              <p className="mb-1.5 text-xs font-semibold text-negro/65">Dorsales ocupados esta temporada</p>
-              <div className="flex flex-wrap gap-1">
-                {usedNumbers.map((u) => (
-                  <span key={u.number} title={u.name} className="sport flex h-7 min-w-7 items-center justify-center rounded-md bg-negro px-1 text-sm font-black text-white">{u.number}</span>
-                ))}
-              </div>
-            </div>
-          )}
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-negro/65">Toca una camiseta libre, o escribe arriba otro número hasta el 99</p>
+            <NumberPicker value={number} onPick={setNumber} used={usedNumbers} goalkeeper={lineOf(position) === "GK"} />
+          </div>
         </section>
 
         <section className="card space-y-4">
@@ -171,7 +235,7 @@ export function PlayerForm({
         </>}
       </div>
 
-      <div className="space-y-6">
+      <div className={`space-y-6 ${isNew ? "lg:col-start-2" : ""}`}>
         <section className="card space-y-4">
           <h2>Posición *</h2>
           <PositionPicker value={position} onChange={setPosition} />

@@ -23,7 +23,7 @@ export function TicketHead({ eyebrow, title, sub, aside, children }: {
 }) {
   return (
     <div className="relative overflow-hidden bg-negro p-4 text-white sm:p-5">
-      <div aria-hidden className="franja pointer-events-none absolute inset-0 opacity-80" />
+      <div aria-hidden className="franja-datos pointer-events-none absolute inset-0 opacity-80" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">{eyebrow}</div>

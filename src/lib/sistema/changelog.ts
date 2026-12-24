@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.26.0",
+    date: "2026-12-24",
+    title: "Más Rayo en cada rincón",
+    changes: [
+      "La franja roja ya no se cruza con los números: Plantilla, Mis ventas, las votaciones y tu ficha se leen mejor.",
+      { staff: "Fichar jugador: el cromo se rellena mientras escribes y el dorsal se elige tocando una camiseta libre. En Nuevo partido, Nueva campaña y Nuevo gasto o ingreso, el cartel, el boleto y el importe van arriba, y la categoría se elige tocando su dibujo." },
+      { staff: "Finanzas: cada movimiento es un recibo de taquilla con su sello, y la lista lleva un dibujo por categoría. Informes abre con el balance de la temporada como un marcador, y los gráficos caben enteros en el móvil." },
+      { staff: "Usuarios: primero los carnets; el alta está en el botón «Dar de alta a alguien». Sin SQL." },
+    ],
+  },
+  {
     version: "5.25.0",
     date: "2026-12-24",
     title: "La Voz, como un diario deportivo",

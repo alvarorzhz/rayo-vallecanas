@@ -191,7 +191,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       {/* Cabecera de la ficha */}
       <section className="relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl">
         <div aria-hidden className={`absolute inset-0 ${line === "GK" ? "bg-[linear-gradient(150deg,#3a2f0b_0%,#080808_60%)]" : "bg-[linear-gradient(150deg,#3b0609_0%,#080808_60%)]"}`} />
-        <div aria-hidden className="anim-sweep absolute inset-0 bg-[linear-gradient(115deg,transparent_0_60%,var(--color-rojo)_60%_73%,var(--color-dorado)_73%_75%,transparent_75%)] opacity-80" />
+        <div aria-hidden className="anim-sweep absolute inset-0 bg-[linear-gradient(115deg,transparent_0_60%,var(--color-rojo)_60%_73%,var(--color-dorado)_73%_75%,transparent_75%)] opacity-80 max-sm:[mask-image:linear-gradient(to_bottom,black_17rem,rgb(0_0_0/0.2)_21rem)]" />
         {member?.number != null && (
           <span aria-hidden className="anim-number-in sport pointer-events-none absolute -bottom-10 right-2 select-none text-[13rem] font-black leading-none text-white/[0.07] sm:right-8 sm:text-[17rem]">
             {member.number}

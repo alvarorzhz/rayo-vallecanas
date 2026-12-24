@@ -78,7 +78,7 @@ export default async function LotteryPage({ searchParams }: { searchParams: Prom
               <div key={c.id} className="reveal lift flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_1px_rgba(0,0,0,0.03),0_10px_30px_-14px_rgba(0,0,0,0.18)] ring-1 ring-black/[0.06]">
                 {/* Matriz del boleto: nombre, sorteo y número en negro con la franja */}
                 <div className="relative overflow-hidden bg-negro p-4 text-white sm:p-5">
-                  <div aria-hidden className="franja pointer-events-none absolute inset-0 opacity-80" />
+                  <div aria-hidden className="franja-datos pointer-events-none absolute inset-0 opacity-80" />
                   <div className="relative flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-dorado">{c.kind === "raffle" ? "Rifa" : "Lotería"} · {fecha(c.draw_date)}</div>
