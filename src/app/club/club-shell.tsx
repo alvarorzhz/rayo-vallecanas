@@ -53,7 +53,7 @@ export function ClubShell({ path, children }: { path: "/club" | "/club/partidos"
       <WebVisitTracker />
       <footer className="relative mt-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-center text-xs text-white/60">
         <p>Rayo Vallecañas, equipo de fútbol 7 de Salamanca</p>
-        <Link href="/privacidad" prefetch={false} className="inline-block py-2 hover:text-dorado">Protección de datos</Link>
+        <Link href="/privacidad" prefetch={false} className="inline-block py-2 hover:text-dorado">Política de privacidad</Link>
       </footer>
     </div>
   );

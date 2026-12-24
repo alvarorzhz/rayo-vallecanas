@@ -10,7 +10,7 @@ test("isDark: Automático sigue al sistema; Claro y Oscuro mandan", () => {
 });
 
 test("isDark: las páginas públicas para gente de fuera siempre en claro", () => {
-  for (const p of ["/rifa/navidad", "/noticias", "/club", "/noticias/cronica-x", "/convocatoria/abc", "/privacidad"]) assert.equal(isDark("oscuro", true, p), false, p);
+  for (const p of ["/rifa/navidad", "/noticias", "/club", "/noticias/cronica-x", "/convocatoria/abc", "/privacidad", "/privacidad/equipo"]) assert.equal(isDark("oscuro", true, p), false, p);
   for (const p of ["/", "/partidos", "/login", "/perfil", "/la-voz", "/rifas-raras"]) assert.equal(isDark("oscuro", true, p), true, p);
 });
 

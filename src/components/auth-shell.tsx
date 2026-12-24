@@ -15,7 +15,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         </div>
         <div className="auth-card rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-white/20">{children}</div>
         <p className="mt-6 text-center text-xs text-white/60">⚡ Un equipo. Una plataforma. Todo bajo control.</p>
-        <p className="mt-2 text-center text-xs"><a href="/privacidad" className="text-white/50 underline hover:text-dorado">Protección de datos</a></p>
+        <p className="mt-2 text-center text-xs"><a href="/privacidad/equipo" className="text-white/50 underline hover:text-dorado">Protección de datos</a></p>
       </div>
     </main>
   );

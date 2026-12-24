@@ -24,7 +24,7 @@ export default async function PublicNewsLayout({ children }: { children: React.R
       <main className="mx-auto w-full max-w-5xl px-4 pb-12 pt-5 sm:px-6 sm:pt-8">{children}</main>
       <WebVisitTracker />
       <footer className="pb-8 text-center text-xs text-negro/60">
-        {NEWS_NAME} · el periódico del <Link href="/club" className="hover:text-rojo">Rayo Vallecañas</Link>, equipo de fútbol 7 de Salamanca · <a href={CLUB.instagram} target="_blank" rel="me noopener" className="hover:text-rojo">Instagram</a> · <Link href="/privacidad" className="hover:text-rojo">Protección de datos</Link>
+        {NEWS_NAME} · el periódico del <Link href="/club" className="hover:text-rojo">Rayo Vallecañas</Link>, equipo de fútbol 7 de Salamanca · <a href={CLUB.instagram} target="_blank" rel="me noopener" className="hover:text-rojo">Instagram</a> · <Link href="/privacidad" className="hover:text-rojo">Política de privacidad</Link>
       </footer>
     </div>
   );

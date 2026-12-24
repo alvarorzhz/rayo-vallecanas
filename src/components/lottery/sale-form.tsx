@@ -155,7 +155,7 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
           <Lock size={14} className="mt-0.5 shrink-0 text-negro/40" />
           <span>
             Hace falta un teléfono o un email. Díselo al comprador: sus datos solo se usan para su compra y su justificante
-            (<a href="/privacidad" target="_blank" className="font-semibold text-rojo underline">Protección de datos</a>).
+            (<a href="/privacidad#compras" target="_blank" className="font-semibold text-rojo underline">Protección de datos</a>).
           </span>
         </p>
       </section>

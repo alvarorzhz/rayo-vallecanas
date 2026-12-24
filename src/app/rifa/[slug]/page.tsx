@@ -222,7 +222,7 @@ export default async function PublicRafflePage({ params }: { params: Promise<{ s
 
         <footer className="space-y-1 pt-2 text-center text-xs text-negro/60">
           <p>Página informativa del Rayo Vallecañas. No muestra datos personales de compradores ni vendedores.</p>
-          <p>¿Dudas? Habla con cualquier gestor del club · <Link href="/privacidad" className="font-semibold text-rojo">Protección de datos</Link></p>
+          <p>¿Dudas? Habla con cualquier gestor del club · <Link href="/privacidad#compras" className="font-semibold text-rojo">Política de privacidad</Link></p>
         </footer>
       </div>
     </main>

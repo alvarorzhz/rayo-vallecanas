@@ -98,7 +98,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Stage>{children}</Stage>
           <footer className="mt-10 text-center text-xs text-negro/60">
             <Link href="/novedades" className="hover:text-rojo lg:hidden">Rayo Vallecañas · v{APP_VERSION} · Novedades · </Link>
-            <Link href="/privacidad" className="hover:text-rojo">Protección de datos</Link>
+            <Link href="/privacidad/equipo" className="hover:text-rojo">Protección de datos</Link>
           </footer>
         </main>
       </div>
