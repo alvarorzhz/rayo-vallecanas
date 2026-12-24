@@ -77,7 +77,7 @@ describe("gestor", () => {
 
     await page.getByRole("button", { name: "Publicar", exact: true }).click();
     const sheet = page.getByRole("dialog");
-    await sheet.getByRole("switch", { name: /Avisar al equipo/ }).click();
+    await sheet.getByText("Avisar al equipo").click();
     await sheet.getByRole("button", { name: "Publicar", exact: true }).click();
     await page.waitForURL((u) => u.pathname === `/la-voz/${draft.id}`, { timeout: 20_000 });
     assert.equal((await read()).status, "published");
