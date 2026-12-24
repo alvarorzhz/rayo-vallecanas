@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { coverReload } from "@/components/splash";
 import { needsReload, needsVersionReload } from "@/lib/sistema/app-settings";
 
 const KEY = "rv_reload_seen";
@@ -27,11 +28,16 @@ if (typeof document !== "undefined") {
  */
 const KEEP_CACHE = "rv-fotos";
 
-/** Borra las cachés de la app y recarga con la última versión. */
+/**
+ * Borra las cachés de la app y recarga con la última versión.
+ * 5.31.1 · Tapada con el escudo desde el principio: antes, al volver a la app con versión nueva, la pantalla se quedaba
+ * vacía y el contador con rayas a la vista. Buscar el service worker nuevo no espera más de 3 s.
+ */
 async function hardReload() {
+  coverReload();
   try {
     const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-    await Promise.all(regs.map((r) => r.update().catch(() => undefined)));
+    await Promise.race([Promise.all(regs.map((r) => r.update().catch(() => undefined))), new Promise((ok) => setTimeout(ok, 3000))]);
     if ("caches" in window) await Promise.all((await caches.keys()).filter((k) => k !== KEEP_CACHE).map((k) => caches.delete(k)));
   } catch { /* recarga igualmente */ }
   location.reload();

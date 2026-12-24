@@ -39,6 +39,56 @@ describe("jugador", () => {
     assert.equal(goals, Math.max(...data.map((r) => r.goals)));
   });
 
+  test("5.31.1 · al abrir con versión nueva no se ve la antigua: un solo escudo hasta la nueva", async () => {
+    const page = await s.ctx.newPage();
+    try {
+      await page.goto(BASE + "/", { waitUntil: "networkidle" });
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.reload({ waitUntil: "networkidle" });
+      // La copia del móvil pasa a ser de «otra versión», y el servidor tarda en dar la página nueva
+      const marked = await page.evaluate(async () => {
+        const c = await caches.open("rv-v2-pages");
+        const hit = await c.match("/");
+        if (!hit) return false;
+        const headers = new Headers(hit.headers);
+        headers.set("x-rv-build", "vieja");
+        await c.put("/", new Response(await hit.text(), { status: 200, headers }));
+        localStorage.removeItem("e2e-escudo");
+        sessionStorage.clear();
+        return true;
+      });
+      assert.ok(marked, "la portada está guardada en el móvil");
+      await s.ctx.route(BASE + "/", async (route) => {
+        if (!route.request().headers()["x-rv-check"]) await new Promise((ok) => setTimeout(ok, 2500));
+        await route.continue().catch(() => {});
+      });
+      // Apunta, página a página, si el escudo se ha ido
+      await page.addInitScript(() => {
+        const log = JSON.parse(localStorage.getItem("e2e-escudo") ?? "[]");
+        const me = { fuera: false };
+        log.push(me);
+        const look = () => {
+          const el = document.getElementById("splash");
+          if (el && (el.classList.contains("splash-out") || el.classList.contains("splash-gone"))) me.fuera = true;
+          localStorage.setItem("e2e-escudo", JSON.stringify(log));
+          if (!me.fuera) requestAnimationFrame(look);
+        };
+        look();
+      });
+      await page.goto(BASE + "/");
+      const log = () => page.evaluate(() => JSON.parse(localStorage.getItem("e2e-escudo") ?? "[]")).catch(() => []);
+      let seen = [];
+      for (let i = 0; i < 60 && !(seen.length === 2 && seen[1].fuera); i++) {
+        await page.waitForTimeout(250);
+        seen = await log();
+      }
+      assert.deepEqual(seen, [{ fuera: false }, { fuera: true }], "la copia vieja no se destapa; la nueva sí");
+    } finally {
+      await s.ctx.unroute(BASE + "/");
+      await page.close();
+    }
+  });
+
   test("5.11.2 · el móvil no guarda como pantalla una redirección, un «no existe» ni un fallo", async () => {
     const saved = () => s.page.evaluate(async () => (await (await caches.open("rv-v2-pages")).keys()).map((r) => new URL(r.url).pathname));
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });

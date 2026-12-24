@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.31.1",
+    date: "2026-12-24",
+    title: "Actualizar sin sobresaltos",
+    changes: [
+      "Cuando la app se actualiza ya no se ve la pantalla antigua, ni una vacía, antes de la nueva: sale el escudo una sola vez y luego Inicio completo.",
+      "La ventana de Novedades espera a que la pantalla esté lista.",
+      { staff: "Sin SQL. El escudo que tapa la recarga ya no lo quita el temporizador de la página vieja (coverReload en components/splash.tsx) y tapa también la recarga al volver a la app (force-update.tsx). Al abrir con la copia del móvil, el escudo espera como mucho 2,5 s a saber si hay versión nueva. Novedades pregunta a la cuenta por /api/novedades/vista en vez de con una acción de servidor, que dejaba Inicio a medio arrancar mientras contestaba." },
+    ],
+  },
+  {
     version: "5.31.0",
     date: "2026-12-24",
     title: "Momentos que se viven una vez",

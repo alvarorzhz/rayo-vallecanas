@@ -2,28 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RunBar } from "@/components/run-bar";
-import { SPLASH_KEEP } from "@/components/splash";
-
-declare global {
-  interface Window { __rvStale?: number; __rvQuick?: boolean }
-}
-
-/**
- * 4.70.1 · Hay versión nueva: en vez de recargar a la vista (la pantalla parpadeaba y se repintaba entera), se tapa
- * con la pantalla de carga del escudo y se recarga debajo; la página nueva la mantiene sin repetir la animación de
- * entrada (components/splash.tsx, clave rv-splash-sigue) y la quita en cuanto está lista.
- */
-function reloadBehindSplash() {
-  try {
-    sessionStorage.setItem(SPLASH_KEEP, "1");
-  } catch {}
-  const el = document.getElementById("splash");
-  if (el) {
-    el.classList.add("splash-sigue");
-    el.classList.remove("splash-gone", "splash-out");
-  }
-  location.reload();
-}
+import { coverReload } from "@/components/splash";
 
 /** 4.70.4 · Cuándo se guarda la copia nueva de la pantalla tras ponerse al día. */
 const SAVE_MS = 8000;
@@ -35,7 +14,7 @@ const WAIT_MS = 15000;
  * guardada de la pantalla y marca la página con window.__rvStale. Aquí se le pregunta cómo ha ido la de verdad:
  * misma versión → se piden los datos nuevos sin recargar; versión nueva → se recarga; el servidor manda a otro
  * sitio (sesión caducada, mantenimiento) → se va allí. Mientras, rueda el balón de carga arriba.
- * 4.70.1 · La recarga por versión nueva va tapada por la pantalla de carga (reloadBehindSplash).
+ * 4.70.1 · La recarga por versión nueva va tapada por la pantalla de carga (coverReload, en splash.tsx).
  */
 export function QuickOpen() {
   const router = useRouter();
@@ -59,7 +38,10 @@ export function QuickOpen() {
       sw?.removeEventListener("message", onMessage);
       clearTimeout(timer);
       window.__rvQuick = false;
-      if (result === "build") return reloadBehindSplash();
+      if (result === "build") {
+        coverReload();
+        return location.reload();
+      }
       if (result === "go" && url && url.startsWith("/")) return location.replace(url);
       setWaiting(false);
       start(() => router.refresh());
