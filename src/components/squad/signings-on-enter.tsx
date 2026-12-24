@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { saveSeenAction } from "@/app/account-actions";
+import { afterSplash } from "@/components/fx/play";
 import type { RosterEntry } from "@/lib/plantilla/squad";
 
 /**
@@ -50,13 +51,14 @@ export function SigningsOnEnter({ entries, init, now, me }: { entries: RosterEnt
       .sort((a, b) => a.player.created_at.localeCompare(b.player.created_at)).slice(-MAX);
     if (!fresh.length) return;
     // Espera a que se cierren el tutorial y las novedades para no amontonar ventanas
-    let t: ReturnType<typeof setTimeout>;
+    let t: ReturnType<typeof setTimeout> | undefined;
     const go = () => {
       if (document.getElementById("rv-tour") || document.getElementById("whats-new-title") || document.getElementById("rv-relevo")) t = setTimeout(go, 900);
       else setList(fresh);
     };
-    t = setTimeout(go, 700);
-    return () => clearTimeout(t);
+    // 5.31.1 · Y a que se vaya el escudo: si no, la presentación empezaba debajo
+    const stop = afterSplash(() => { t = setTimeout(go, 700); });
+    return () => { stop(); clearTimeout(t); };
   }, [entries, init, now, me, save]);
 
   const close = useCallback(() => {

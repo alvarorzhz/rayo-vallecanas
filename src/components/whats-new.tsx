@@ -3,9 +3,23 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
 import { laterVersion, pickRelease, type Release } from "@/lib/sistema/changelog-core";
-import { freshSeenNovedadesAction, saveSeenAction } from "@/app/account-actions";
+import { afterSplash } from "@/components/fx/play";
+import { saveSeenAction } from "@/app/account-actions";
 
 const KEY = "rv-version-vista";
+/** 5.31.1 · Lo que se deja ver la pantalla, ya sin el escudo, antes de abrir la ventana. */
+const PAUSE_MS = 700;
+
+/** Lo visto según la cuenta, en el momento. null si no se sabe (sin red, o tarda más de 5 s). */
+async function freshSeen(): Promise<string | null> {
+  try {
+    const r = await fetch("/api/novedades/vista", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    const { seen } = (await r.json()) as { seen?: unknown };
+    return typeof seen === "string" ? seen : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * 4.69.1 · Apuntar en la cuenta lo ya visto, una sola vez por versión mientras la app está abierta. La acción
@@ -27,10 +41,13 @@ function saveSeenOnce(version: string) {
  * 4.52.2 · Lo ya visto se guarda también en la cuenta (`seen`): cerrada en un dispositivo, no sale en los demás.
  * Manda la marca más reciente entre la del móvil y la de la cuenta; y antes de abrir la ventana se pregunta
  * a la cuenta en el momento, porque la copia de la sesión puede tener hasta una hora.
+ * 5.31.1 · La ventana sale cuando ya se ha ido el escudo y se ha visto la pantalla. Mientras se decide, deja puesto su
+ * título escondido para que las demás ventanas (fichajes, animaciones de Inicio, avisos…) esperen su turno.
  */
 export function WhatsNew({ log, seen = null, skip = false }: { log: Release[]; seen?: string | null; skip?: boolean }) {
   const APP_VERSION = log[0]?.version ?? "";
   const [release, setRelease] = useState<Release | null>(null);
+  const [deciding, setDeciding] = useState(false);
   const open = release !== null;
   useEffect(() => {
     let alive = true;
@@ -44,15 +61,30 @@ export function WhatsNew({ log, seen = null, skip = false }: { log: Release[]; s
       if (!skip && mark === APP_VERSION && seen !== APP_VERSION) saveSeenOnce(APP_VERSION);
       return;
     }
-    freshSeenNovedadesAction().then((fresh) => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    let stop = () => {};
+    setDeciding(true);
+    freshSeen().then((fresh) => {
       if (!alive) return;
       const news = pickRelease(laterVersion(mark, fresh), log);
-      if (news) setRelease(news);
-      else remember(APP_VERSION);
-    }, () => {
-      if (alive) setRelease(pickRelease(mark, log));
+      if (!news) {
+        remember(APP_VERSION);
+        setDeciding(false);
+        return;
+      }
+      stop = afterSplash(() => {
+        t = setTimeout(() => {
+          setRelease(news);
+          setDeciding(false);
+        }, PAUSE_MS);
+      });
     });
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+      stop();
+      clearTimeout(t);
+      setDeciding(false);
+    };
   }, [skip, log, seen, APP_VERSION]);
   useEffect(() => {
     if (!open) return;
@@ -67,7 +99,7 @@ export function WhatsNew({ log, seen = null, skip = false }: { log: Release[]; s
     } catch {}
     saveSeenOnce(APP_VERSION);
   }
-  if (!release) return null;
+  if (!release) return deciding ? <span id="whats-new-title" hidden /> : null;
   const r = release;
   return (
     <div className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">

@@ -1,6 +1,10 @@
 "use client";
 import { useEffect } from "react";
 
+declare global {
+  interface Window { __rvStale?: number; __rvQuick?: boolean; __rvReloading?: boolean }
+}
+
 const KEY = "rv-splash-visto";
 /** 4.70.1 · Recarga por versión nueva (quick-open.tsx): la pantalla de carga sigue puesta, sin volver a animarse. */
 export const SPLASH_KEEP = "rv-splash-sigue";
@@ -9,9 +13,31 @@ export const SPLASH_KEEP = "rv-splash-sigue";
 const MIN_MS = 1200;
 /** …y hasta que llega la pantalla de verdad, pero nunca más de esto desde que se abrió (globals.css la quita a los 9 s por si acaso). */
 const MAX_MS = 8000;
+/**
+ * 5.31.1 · Si la pantalla sale de la copia del móvil, el escudo espera también a saber si hay versión nueva (la
+ * comprobación de quick-open.tsx), pero no más de esto: así no se ve la versión vieja entre dos escudos.
+ */
+const CHECK_MS = 2500;
 /** 4.70.5 · Las páginas públicas (rifa, noticias, entrada…) no esperan a Inicio: el escudo, lo justo, como antes de la 4.70.3. */
 const MIN_PUBLIC_MS = 400;
 const PUBLIC = /^\/(rifa|noticias|privacidad|login|auth|mantenimiento|convocatoria|offline|reparar)(\/|$)/;
+
+/**
+ * 4.70.1 · Pone el escudo para tapar una recarga por versión nueva: la página nueva lo mantiene, sin repetir la animación
+ * de entrada, y lo quita cuando está lista.
+ * 5.31.1 · Desde aquí ya no lo quita nadie en esta página: el temporizador de SplashHide que quedaba pendiente lo
+ * escondía y se veía la versión vieja hasta que llegaba la nueva.
+ */
+export function coverReload() {
+  window.__rvReloading = true;
+  try {
+    sessionStorage.setItem(SPLASH_KEEP, "1");
+  } catch {}
+  const el = document.getElementById("splash");
+  if (!el) return;
+  el.classList.add("splash-sigue");
+  el.classList.remove("splash-gone", "splash-out");
+}
 
 /**
  * Oculta la pantalla de carga cuando la app ya está lista.
@@ -34,19 +60,25 @@ function SplashHide() {
     let t: ReturnType<typeof setTimeout> | undefined;
     let gone = false;
     const hide = () => {
-      if (gone) return;
+      if (gone || window.__rvReloading) return;
       gone = true;
       obs?.disconnect();
       clearTimeout(cap);
       el.classList.add("splash-out");
-      setTimeout(() => el.classList.add("splash-gone"), 450);
+      setTimeout(() => {
+        if (!window.__rvReloading) el.classList.add("splash-gone");
+      }, 450);
       try {
         sessionStorage.setItem(KEY, "1");
       } catch {}
     };
     // Lista = sin silueta y sin nada esperando a arrancar (la cuenta atrás sale con rayas hasta entonces: data-rv-espera)
     const ready = () => !document.querySelector("[data-rv-silueta], [data-rv-espera]");
-    const soon = () => (t = setTimeout(hide, Math.max(0, min - performance.now())));
+    // 5.31.1 · ¿Se está mirando aún si la copia del móvil es de la última versión?
+    const checking = () => !!(window.__rvStale || window.__rvQuick) && performance.now() < CHECK_MS;
+    const soon = () => {
+      t = setTimeout(() => (checking() ? soon() : hide()), Math.max(checking() ? 50 : 0, min - performance.now()));
+    };
     const cap = setTimeout(hide, Math.max(0, MAX_MS - performance.now()));
     if (ready()) soon();
     else {

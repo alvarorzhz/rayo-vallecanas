@@ -61,24 +61,6 @@ export async function saveSeenAction(mark: { tutorial?: number; fichajes?: strin
 }
 
 /**
- * 4.52.2 · Qué novedades consta en la cuenta que ya vio, preguntado a Supabase Auth en el momento.
- * La sesión de cada pantalla lleva una copia que puede tener hasta una hora (el token), así que antes
- * de enseñar la ventana se mira aquí por si las cerró hace un rato en otro dispositivo. Solo se llama
- * cuando hay algo que anunciar. Nunca lanza error: si falla, devuelve null y manda lo del propio móvil.
- */
-export async function freshSeenNovedadesAction(): Promise<string | null> {
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.getUser();
-    if (error) return null;
-    const v = (data.user?.user_metadata as { novedades?: unknown } | undefined)?.novedades;
-    return typeof v === "string" ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
  * 5.0.0 · Guarda en la cuenta el modo elegido (Automático, Claro u Oscuro) para todos sus dispositivos y renueva la
  * sesión para que la siguiente pantalla ya lo sepa. Devuelve si se guardó (el móvil ya lo ha aplicado igualmente).
  */

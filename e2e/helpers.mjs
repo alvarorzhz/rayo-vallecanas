@@ -87,6 +87,8 @@ export async function confirmInApp(page) {
 /** Cierra el tutorial, las novedades y el aviso de notificaciones si aparecen. */
 export async function dismissOverlays(page) {
   await page.waitForLoadState("networkidle");
+  // 5.31.1 · Novedades sale un momento después de irse el escudo; mientras lo decide deja su título escondido
+  await page.waitForFunction(() => !document.querySelector("#whats-new-title[hidden]"), null, { timeout: 12_000 }).catch(() => {});
   for (const sel of ['button[aria-label="Saltar el tutorial"]', 'button:has-text("Entendido")', 'button:has-text("Ahora no")']) {
     const el = page.locator(sel).first();
     if (await el.isVisible().catch(() => false)) await el.click().catch(() => {});
