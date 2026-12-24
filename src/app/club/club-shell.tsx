@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WebVisitTracker } from "@/components/web-visit-tracker";
 import { CalendarDays, Newspaper, Trophy } from "lucide-react";
 
 /** Apartados de la web del club. */
@@ -49,6 +50,7 @@ export function ClubShell({ path, children }: { path: "/club" | "/club/partidos"
 
       {children}
 
+      <WebVisitTracker />
       <footer className="relative mt-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-center text-xs text-white/60">
         <p>Rayo Vallecañas, equipo de fútbol 7 de Salamanca</p>
         <Link href="/privacidad" prefetch={false} className="inline-block py-2 hover:text-dorado">Protección de datos</Link>
