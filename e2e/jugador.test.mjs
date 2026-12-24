@@ -227,11 +227,13 @@ describe("jugador · contesta, vota y puntúa", () => {
     await s.page.reload({ waitUntil: "networkidle" });
     const show = s.page.locator("#rv-relevo");
     await show.getByRole("heading", { name: /Bienvenido/ }).waitFor({ timeout: 15_000 });
+    // Al cerrarla se apunta en la cuenta y la respuesta trae la sesión renovada: recargar antes la perdía (fallaba a veces en CI)
+    const noted = s.page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().postData()?.includes("escenas"), { timeout: 15_000 });
     await show.getByRole("button", { name: "¡Aúpa Rayo!" }).click();
     await show.waitFor({ state: "detached" });
+    await (await noted).finished();
     // Aunque el móvil lo olvide (o entre con otro), lo recuerda su cuenta
     await eventually(async () => (await db.auth.admin.getUserById(ids[PEOPLE.dani])).data.user?.user_metadata.bienvenida === "fichaje-1", "la cuenta no recuerda la bienvenida");
-    await s.page.waitForLoadState("networkidle"); // y la sesión se renueva con ello
     await forget();
     await s.page.reload({ waitUntil: "networkidle" });
     await s.page.waitForTimeout(2500);
