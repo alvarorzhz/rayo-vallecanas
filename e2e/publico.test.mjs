@@ -84,6 +84,41 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
+  // 5.22.0 · Las visitas de la web se cuentan sin saber de quién son
+  test("la web cuenta la visita una vez, con lo que mira y de dónde viene, y no al equipo", { skip: !db && "sin Supabase local" }, async () => {
+    const totals = async () => {
+      const { data } = await db.from("web_visits").select("page, source, views, visits, people");
+      const sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
+      return { views: sum(data, "views"), visits: sum(data, "visits"), people: sum(data, "people"), google: sum(data.filter((r) => r.source === "google"), "visits"), partidos: sum(data.filter((r) => r.page === "partidos"), "views") };
+    };
+    const person = async (cookies = []) => {
+      const { ctx, page, errors } = await anonymous();
+      await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { value: false }));
+      await ctx.setExtraHTTPHeaders({ "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1" });
+      await ctx.addCookies(cookies);
+      return { ctx, page, errors };
+    };
+    const before = await totals();
+    const counted = (page) => page.waitForResponse((r) => r.url().endsWith("/api/visita"));
+    const { ctx, page, errors } = await person();
+    await Promise.all([counted(page), page.goto(`${BASE}/club`, { referer: "https://www.google.com/" })]);
+    await Promise.all([counted(page), page.getByRole("navigation", { name: "Web del club" }).getByRole("link", { name: "Partidos" }).click()]);
+    // Recargar no suma
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForTimeout(1500);
+    assert.deepEqual(await totals(), { views: before.views + 2, visits: before.visits + 1, people: before.people + 1, google: before.google + 1, partidos: before.partidos + 1 });
+    const cookie = (await ctx.cookies()).find((c) => c.name === "rv-visita");
+    assert.equal(cookie?.value, "1", "la cookie no lleva ningún identificador");
+    assert.ok(cookie.expires > 0 && cookie.expires * 1000 - Date.now() <= 24 * 3600_000 + 5000, "caduca a medianoche");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+    // Quien usa la app no cuenta
+    const team = await person([{ name: "rv-app", value: "1", url: BASE }]);
+    await Promise.all([counted(team.page), team.page.goto(`${BASE}/club`)]);
+    assert.equal((await totals()).views, before.views + 2);
+    await team.ctx.close();
+  });
+
   test("con una contraseña mala no entra y se lo dice", async () => {
     const { ctx, page, errors } = await anonymous();
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });

@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.22.0",
+    date: "2026-12-24",
+    title: "Las visitas de la web",
+    quiet: true,
+    changes: [
+      { staff: "Gestión → Uso → Web (solo superadministrador): cuánta gente entra cada día en la web del club, qué páginas y noticias abre, desde dónde llega (Google, Instagram, directo…) y si es móvil u ordenador." },
+      { staff: "Con SQL: 20261224000510_web_visits.sql (tabla web_visits con sumas por día y track_web_visit()). Sin IP ni identificadores; una cookie propia que caduca a medianoche evita contar dos veces a la misma persona. No cuentan los robots ni los navegadores donde se ha entrado en la app. Protección de datos, actualizada." },
+    ],
+  },
+  {
     version: "5.21.1",
     date: "2026-12-23",
     title: "Los partidos, bien contados a Google",
