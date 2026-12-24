@@ -35,7 +35,7 @@ function refresh(id?: string) {
 
 /** 5.17.0 · Avisa a los buscadores, ya contestada la petición, de que una noticia pública ha entrado, cambiado o salido. */
 const pingNews = (slug: string | null | undefined) => {
-  if (slug) after(() => pingSearchEngines([`/noticias/${slug}`, "/noticias", "/club", "/club/partidos", "/club/clasificacion"]));
+  if (slug) after(() => pingSearchEngines([`/noticias/${slug}`, "/noticias", "/", "/club/partidos", "/club/clasificacion"]));
 };
 
 /** La portada solo puede ser una foto subida a la carpeta de La Voz del Rayo. */

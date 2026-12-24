@@ -10,7 +10,7 @@ const ENDPOINT = "https://api.indexnow.org/indexnow";
 
 /** Lo que se manda. Solo páginas públicas nuestras: la web del club y La Voz abierta. */
 export function indexNowBody(paths: string[], site = SITE_URL) {
-  const open = [...new Set(paths)].filter((p) => /^\/club(\/partidos|\/clasificacion)?$/.test(p) || p === "/noticias" || /^\/noticias\/[a-z0-9-]+$/.test(p));
+  const open = [...new Set(paths)].filter((p) => p === "/" || /^\/club\/(partidos|clasificacion)$/.test(p) || p === "/noticias" || /^\/noticias\/[a-z0-9-]+$/.test(p));
   return { host: new URL(site).host, key: INDEXNOW_KEY, keyLocation: `${site}/${INDEXNOW_KEY}.txt`, urlList: open.map((p) => site + p) };
 }
 

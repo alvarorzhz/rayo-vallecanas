@@ -5,8 +5,8 @@ import { INDEXNOW_KEY, indexNowBody } from "../noticias/indexnow.ts";
 import { matchLd, type ClubMatch } from "../partidos/club-web.ts";
 
 test("a los buscadores solo se les mandan páginas públicas, sin repetir", () => {
-  const b = indexNowBody(["/noticias/una-noticia", "/club", "/club", "/club/partidos", "/club/otra", "/la-voz/123", "/finanzas", "/noticias/../admin"], "https://ejemplo.test");
-  assert.deepEqual(b.urlList, ["https://ejemplo.test/noticias/una-noticia", "https://ejemplo.test/club", "https://ejemplo.test/club/partidos"]);
+  const b = indexNowBody(["/noticias/una-noticia", "/", "/", "/club", "/club/partidos", "/club/otra", "/la-voz/123", "/finanzas", "/noticias/../admin"], "https://ejemplo.test");
+  assert.deepEqual(b.urlList, ["https://ejemplo.test/noticias/una-noticia", "https://ejemplo.test/", "https://ejemplo.test/club/partidos"]);
   assert.equal(b.host, "ejemplo.test");
 });
 

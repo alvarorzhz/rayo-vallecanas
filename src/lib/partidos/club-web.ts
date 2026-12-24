@@ -52,7 +52,7 @@ export function nextMoment(m: Pick<ClubMatch, "match_date" | "kickoff" | "status
  */
 export function matchLd(m: ClubMatch) {
   if (!m.venue) return null;
-  const [home, away] = sides(m, m.rival).map((t) => ({ "@type": "SportsTeam", name: t.name, ...(t.us ? { "@id": `${SITE_URL}/club#club` } : {}) }));
+  const [home, away] = sides(m, m.rival).map((t) => ({ "@type": "SportsTeam", name: t.name, ...(t.us ? { "@id": `${SITE_URL}/#club` } : {}) }));
   return {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
@@ -62,7 +62,7 @@ export function matchLd(m: ClubMatch) {
     startDate: m.kickoff ? kickoffDate(m).toISOString() : m.match_date,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    url: `${SITE_URL}/club`,
+    url: `${SITE_URL}/`,
     image: `${SITE_URL}/escudo.png`,
     homeTeam: home,
     awayTeam: away,
@@ -78,7 +78,7 @@ export function breadcrumbLd(name: string, path: string) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Rayo Vallecañas", item: `${SITE_URL}/club` },
+      { "@type": "ListItem", position: 1, name: "Rayo Vallecañas", item: `${SITE_URL}/` },
       { "@type": "ListItem", position: 2, name, item: SITE_URL + path },
     ],
   };

@@ -6,7 +6,7 @@ test("solo cuentan las páginas de la web del club", () => {
   const cases: Record<string, string | null> = {
     "/club": "club", "/club/partidos": "partidos", "/club/clasificacion": "clasificacion", "/noticias": "la_voz",
     "/noticias/gana-el-rayo-1a2b": "gana-el-rayo-1a2b",
-    "/club/otra": null, "/noticias/Con%20Espacios": null, "/noticias/a/b": null, "/login": null, "/": null, "/rifa/x": null,
+    "/club/otra": null, "/noticias/Con%20Espacios": null, "/noticias/a/b": null, "/login": null, "/": "club", "/rifa/x": null,
   };
   for (const [path, page] of Object.entries(cases)) assert.equal(webPage(path), page, path);
 });

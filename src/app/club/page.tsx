@@ -24,15 +24,16 @@ const DESCRIPTION = "Web oficial del Rayo Vallecañas, equipo de fútbol 7 de Sa
 export const metadata: Metadata = {
   title: { absolute: "Rayo Vallecañas · Equipo de fútbol 7 de Salamanca" },
   description: DESCRIPTION,
+  // 5.24.1 · Su dirección es la portada, «/»: /club enseña lo mismo a quien usa la app (src/proxy.ts)
   // 5.16.0 · Es la página del club en Google (además de aquí: next.config.ts, robots.ts y sitemap.ts)
   robots: { index: true, follow: true },
-  alternates: { canonical: "/club" },
-  openGraph: { type: "website", url: "/club", title: "Rayo Vallecañas", description: DESCRIPTION, siteName: "Rayo Vallecañas", locale: "es_ES" },
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: "/", title: "Rayo Vallecañas", description: DESCRIPTION, siteName: "Rayo Vallecañas", locale: "es_ES" },
   twitter: { card: "summary_large_image", title: "Rayo Vallecañas", description: DESCRIPTION },
 };
 
-/** 5.17.0 · Quien abre la app instalada sin haber entrado cae aquí desde la portada («rv-portada», src/proxy.ts): quiere el login, no la web. */
-const INSTALLED = `if(/(^|; )rv-portada=1/.test(document.cookie)&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("/login")`;
+/** 5.17.0 · Quien abre la app instalada sin haber entrado cae aquí en la portada (src/proxy.ts): quiere el login, no la web. */
+const INSTALLED = `if(location.pathname==="/"&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))location.replace("/login")`;
 
 /** 5.15.0 · Web pública del club, mínima: el próximo partido y, durante un día, el resultado del último. 5.16.0 · Y el acceso a La Voz. 5.18.0 · Calendario, resultados y clasificación van en sus páginas. */
 export default async function ClubPage() {
@@ -46,7 +47,7 @@ export default async function ClubPage() {
   const { next, last } = data as ClubWeb;
 
   return (
-    <ClubShell path="/club">
+    <ClubShell path="/">
       <script dangerouslySetInnerHTML={{ __html: INSTALLED }} />
       <JsonLd data={[SITE_LD, CLUB_LD, ...[next && matchLd(next)].filter((x) => !!x)]} />
 

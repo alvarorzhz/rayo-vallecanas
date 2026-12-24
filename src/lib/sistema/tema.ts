@@ -20,6 +20,9 @@ export function isTema(v: unknown): v is Tema {
   return typeof v === "string" && (TEMAS as string[]).includes(v);
 }
 
+/** 5.24.1 · La web del club también sale en «/» a quien no ha entrado: la dirección no basta y se mira esta marca (club-shell.tsx). */
+export const TEMA_WEB = "data-rv-web";
+
 /** ¿Va en oscuro? Automático sigue al sistema del móvil u ordenador. */
 export function isDark(tema: Tema, systemDark: boolean, path = "/"): boolean {
   if (TEMA_PUBLIC.test(path)) return false;
@@ -32,5 +35,5 @@ export function isDark(tema: Tema, systemDark: boolean, path = "/"): boolean {
  */
 export const TEMA_SCRIPT = `(function(){try{var d=document.documentElement,m=window.matchMedia("(prefers-color-scheme: dark)");
 function t(){var v=localStorage.getItem("${TEMA_KEY}")||"auto";return v}
-function a(){var v=t(),p=${TEMA_PUBLIC.toString()}.test(location.pathname),o=!p&&(v==="oscuro"||(v==="auto"&&m.matches));d.classList.toggle("${TEMA_CLASS}",o);d.style.colorScheme=o?"dark":"light"}
+function a(){var v=t(),p=${TEMA_PUBLIC.toString()}.test(location.pathname)||!!document.querySelector("[${TEMA_WEB}]"),o=!p&&(v==="oscuro"||(v==="auto"&&m.matches));d.classList.toggle("${TEMA_CLASS}",o);d.style.colorScheme=o?"dark":"light"}
 a();window.__rvTema=a;m.addEventListener&&m.addEventListener("change",a)}catch(e){}})()`;
