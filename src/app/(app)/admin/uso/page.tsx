@@ -11,6 +11,8 @@ import {
   callupInsights, driftingAway, hourGrid, matchdayStats, pushStats, weeklyStats,
   type CallupMatch, type CallupRow, type HourRow, type PushLogRow, type PushOpenRow, type WeekRow,
 } from "@/lib/auditoria/usage-insights";
+import { webStats, type WebRow } from "@/lib/auditoria/web-visits";
+import { WebView } from "./web";
 import { FallosHash } from "./fallos-hash";
 import { CallupsCard, DriftCard, HoursCard, MatchdayCard, PushCard, ButtonsCard, WeeksCard } from "./sections";
 import { Empty, PageHeader, Stat } from "@/components/ui";
@@ -24,6 +26,7 @@ const PERIODS = [7, 30, 90] as const;
 /** 4.69.0 · Apartados de la pestaña. */
 const VIEWS = [
   { key: "general", label: "General" },
+  { key: "web", label: "Web" },
   { key: "equipo", label: "Equipo" },
   { key: "cuando", label: "Cuándo" },
   { key: "avisos", label: "Avisos y botones" },
@@ -63,12 +66,12 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
 
   const header = (
     <>
-      <PageHeader title="Uso de la app" subtitle="Qué pantallas abre el equipo y quién entra. Sirve para saber qué se usa de verdad y qué sobra." />
+      <PageHeader title="Uso de la app" subtitle="Qué pantallas abre el equipo y quién entra, y en «Web» las visitas de la web del club." />
       <ViewTabs label="Apartado" className="mb-2 w-max" items={VIEWS.map((v) => ({ key: v.key, href: href({ v: v.key }), label: v.label, on: v.key === view }))} />
       <ViewTabs label="Periodo" className="mb-4 w-max" items={PERIODS.map((p) => ({ key: String(p), href: href({ d: p }), label: `Últimos ${p} días`, on: p === days }))} />
     </>
   );
-  const footer = <p className="mt-3 text-center text-xs text-negro/60">Se guarda una cuenta por persona, pantalla y día, durante un año (las horas, sin nombres). Los fallos, 90 días; los avisos, 90 días. Solo lo ve el superadministrador.</p>;
+  const footer = view === "web" ? <p className="mt-2 text-center text-xs text-negro/60">Se guardan solo sumas por día, durante un año, sin saber quién entra. Solo lo ve el superadministrador.</p> : <p className="mt-3 text-center text-xs text-negro/60">Se guarda una cuenta por persona, pantalla y día, durante un año (las horas, sin nombres). Los fallos, 90 días; los avisos, 90 días. Solo lo ve el superadministrador.</p>;
 
   if (view !== "general") {
     return (
@@ -328,6 +331,19 @@ async function UsageView({ view, days, today, fromDay, fromTs }: { view: Exclude
   const pending = (what: string) => (
     <div className="card text-sm text-negro/70">{what} todavía no está activado en la base de datos. Hay que ejecutar el SQL de la versión 4.69.0.</div>
   );
+
+  if (view === "web") {
+    // 5.22.0 · Visitas de la web del club
+    const [visits, { data: first }] = await Promise.all([
+      all<WebRow>((a, b) => supabase.from("web_visits").select("day, page, source, device, views, visits, people").gte("day", fromDay).order("day").order("page").order("source").order("device").range(a, b)),
+      supabase.from("web_visits").select("day").order("day").limit(1).maybeSingle(),
+    ]);
+    if (visits.error) return <div className="card text-sm text-negro/70">Las visitas de la web todavía no están activadas en la base de datos. Hay que ejecutar el SQL de la versión 5.22.0.</div>;
+    const since = (first?.day as string | undefined) ?? null;
+    const stats = webStats(visits.data, today, days, since);
+    const { data: news } = await supabase.from("news_articles").select("public_slug, title").eq("is_public", true).in("public_slug", stats.pages.map((p) => p.key));
+    return <WebView stats={stats} since={since} titles={new Map((news ?? []).map((n) => [n.public_slug as string, n.title as string]))} />;
+  }
 
   if (view === "fallos") {
     // 4.19.0 · Fallos que ha tenido el equipo
