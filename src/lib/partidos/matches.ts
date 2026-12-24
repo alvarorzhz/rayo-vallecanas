@@ -23,6 +23,8 @@ export type Match = {
   kickoff: string | null; // "18:30:00"
   season: string;
   competition: Competition;
+  /** Liga de futormes a la que pertenece (null en amistosos, copa y partidos metidos a mano) */
+  league_competition?: string | null;
   round: string | null;
   rival_id: string;
   is_home: boolean;

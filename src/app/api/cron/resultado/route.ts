@@ -4,6 +4,7 @@ import { cronDenied } from "@/lib/sistema/cron";
 import { cronRoute } from "@/lib/sistema/cron-log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncLeague } from "@/lib/liga/league-sync";
+import { saveSeasonTables } from "@/lib/liga/league-table";
 import { refreshHeader } from "@/lib/sistema/header-cache";
 import { awaitingResult, syncTurn, type WatchMatch } from "@/lib/liga/result-watch";
 import { madridNow } from "@/lib/comun/dates";
@@ -33,6 +34,8 @@ async function run(req: Request) {
   const daily = new URL(req.url).searchParams.get("vuelta") === "diaria";
   const { data: comp } = await admin.from("league_competitions").select("finished").eq("competition", cfg.competition).maybeSingle();
   const turn = syncTurn({ waiting: waiting.length, daily, finished: !!comp?.finished });
+  // 5.32.0 · Terminada para nosotros, pero a otros equipos les puede quedar algún partido: su clasificación se sigue guardando
+  if (turn === "liga-terminada") return NextResponse.json({ status: turn, now, tables: await saveSeasonTables() });
   if (turn !== "sincronizar") return NextResponse.json({ status: turn, now });
 
   try {
@@ -41,7 +44,7 @@ async function run(req: Request) {
     if (summary.matchesNew || summary.matchesUpdated) refreshHeader();
     // La clasificación, con lo recién publicado
     revalidateTag("league-table", { expire: 0 });
-    return NextResponse.json({ status: "sincronizado", now, waiting: waiting.length, matches: summary.matchesNew + summary.matchesUpdated, results: summary.results, sync: summary.status });
+    return NextResponse.json({ status: "sincronizado", now, waiting: waiting.length, matches: summary.matchesNew + summary.matchesUpdated, results: summary.results, sync: summary.status, tables: await saveSeasonTables() });
   } catch (e) {
     // syncLeague ya ha avisado a los gestores del problema
     return NextResponse.json({ status: "error", now, error: e instanceof Error ? e.message : String(e) }, { status: 500 });

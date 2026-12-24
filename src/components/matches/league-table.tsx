@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ChevronRight, Minus, Trophy } from "lucide-react";
 import { CLUB_NAME, OUTCOME_LABEL, OUTCOME_TONE, type Rival } from "@/lib/partidos/matches";
 import type { LeagueTable, StandingRow } from "@/lib/liga/league-table";
 import { gapLabel, ordinal as ord, rivalOfRow as rivalOf, situation, zones, type MatchRanks, type Rank } from "@/lib/liga/standings";
+import { fecha } from "@/lib/comun/format";
 import { Crest } from "./crest";
 import { LiveStandings } from "./live-standings";
 
@@ -38,6 +39,11 @@ export function StandingsTable({ table, us, rivals }: Props) {
   const sit = situation(table.rows, us);
   return (
     <div className="space-y-4">
+      {table.saved && (
+        <p className="rounded-xl bg-dorado/15 px-3 py-2 text-sm text-negro/80 ring-1 ring-dorado/40" data-testid="tabla-guardada">
+          La web de la liga no contesta. Esta es la última clasificación que guardamos, del <b>{fecha(table.fetchedAt)}</b>.
+        </p>
+      )}
       {sit && (
         <section className="relative overflow-hidden rounded-3xl bg-negro p-5 text-white shadow-lg">
           <span aria-hidden className="absolute -right-6 top-0 h-full w-16 -skew-x-[20deg] bg-rojo" />

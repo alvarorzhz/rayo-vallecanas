@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { StandingsTable } from "@/components/matches/league-table";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getLeagueTableQuick } from "@/lib/liga/league-table";
+import { getTableOrSaved } from "@/lib/liga/league-table";
 import { breadcrumbLd } from "@/lib/partidos/club-web";
 import { ClubShell } from "../club-shell";
 import { clubMetadata, loadClubSeason } from "../club-data";
@@ -15,7 +15,7 @@ export const metadata = clubMetadata("/club/clasificacion", "Clasificación",
 /** 5.18.0 · La clasificación de nuestra liga (la misma que en la app, sin previsiones ni «Lo que queda»). */
 export default async function ClubStandingsPage() {
   const { league, rivals } = await loadClubSeason();
-  const table = league ? await getLeagueTableQuick(league.competition, 10_000) : null;
+  const table = league ? await getTableOrSaved(league.competition, 10_000) : null;
   return (
     <ClubShell path="/club/clasificacion">
       <JsonLd data={[breadcrumbLd("Clasificación", "/club/clasificacion")]} />

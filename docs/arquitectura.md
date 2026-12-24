@@ -108,7 +108,7 @@ Las horas de Vercel Cron van en **UTC** (en invierno, una hora menos que en Madr
 | `/api/cron/convocatorias` | todos los días 08:00 | Recordatorio a quien no ha respondido a la convocatoria (dos días antes, la víspera y el mismo día; `src/lib/convocatorias/callup-remind.ts`), plazos de patrocinio que vencen y cumpleaños (el día y la víspera). El 24 de diciembre, aviso de la felicitación de Navidad (`src/lib/fiestas/navidad-push.ts`) |
 | `/api/cron/liga` | lunes 07:00 | Comprueba que la web de la liga se sigue leyendo bien (no guarda nada) |
 | `/api/cron/fichajes` | todos los días 09:00 | Avisa si hay jugadores nuevos del Rayo en futormes |
-| `/api/cron/resultado?vuelta=diaria` | todos los días 07:00 | Sincroniza con futormes haya partido o no: horarios, campos, resultados y estadísticas (5.29.0). Si la competición está terminada, no la lee |
+| `/api/cron/resultado?vuelta=diaria` | todos los días 07:00 | Sincroniza con futormes haya partido o no: horarios, campos, resultados y estadísticas (5.29.0). Si la competición está terminada, no la sincroniza. Siempre guarda la clasificación de las ligas de la temporada en `league_tables` (5.32.0) |
 | `/api/cron/resultado?vuelta=1…4` | 13:00, 16:00, 19:00 y 21:30 | El día del partido, busca el resultado en futormes y avisa «Ya están los datos del partido» |
 | `/api/cron/mvp` | todos los días 23:15 | Cierra la votación del MVP y las notas |
 | `/api/cron/mvp-recordatorio?turno=verano·invierno` | 21:00 y 22:00 | Si la votación del MVP cierra mañana, a las 23:xx de Madrid avisa a quien aún no ha votado (solo actúa la que cae en las 23 de Madrid; una vez por votación) |

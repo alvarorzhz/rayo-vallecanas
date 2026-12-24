@@ -105,6 +105,7 @@ erDiagram
 - `squad_members` es «el jugador en una temporada»: dorsal, posición, estado y estadísticas de liga (`league_stats_by` por competición).
 - `squad_fee_plans` (cuota de cada temporada) no apunta a nadie; `squad_fee_overrides` son las cuotas especiales por jugador.
 - `league_competitions` y `league_sync` guardan qué competiciones de futormes se siguen y la última sincronización. `matches.league_competition` dice a qué liga pertenece cada partido (Apertura, Clausura…).
+- `league_tables` (5.32.0): la última clasificación leída de cada liga (filas y calendario en `data`), una fila por competición. La escribe solo el servidor (`src/lib/liga/league-table.ts`) y la lee quien ve Partidos; sirve cuando la web de la liga no contesta o quita una competición antigua.
 - `season_goals`: objetivos de la temporada.
 - `player_suspensions` (4.38.1): sanciones del comité apuntadas a mano en la ficha; la app descuenta los partidos de liga y copa jugados después. Solo gestores y superadmin escriben (`is_manager_role()`).
 

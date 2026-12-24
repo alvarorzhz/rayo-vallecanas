@@ -2,6 +2,10 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import type { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { logDbError } from "@/lib/comun/db-result";
+import { seasonOf } from "@/lib/comun/season";
+import { keepSaved } from "@/lib/liga/saved-table";
 import { openSession } from "@/lib/liga/league-sync";
 import { parseCalendar, parseCompetitionName, parseTable } from "@/lib/liga/league-parse";
 import { teamGames } from "@/lib/liga/standings";
@@ -12,15 +16,48 @@ import { leagueForecast, type Forecast } from "@/lib/liga/league-forecast";
 export type { StandingRow } from "@/lib/liga/league-parse";
 
 /**
- * Clasificación de la liga (futormes · table.aspx). Solo se lee: no se guarda en
- * la base de datos. Se guarda en caché media hora y se refresca al sincronizar.
+ * Clasificación de la liga (futormes · table.aspx). Se guarda en caché media hora y se refresca al sincronizar.
+ * 5.32.0 · Cada lectura buena queda además en league_tables: si la web no contesta o la liga quita una competición
+ * antigua, las pantallas de clasificación enseñan la última guardada (getTableOrSaved).
  */
 
-export type LeagueTable = { competition: string | null; rows: StandingRow[]; round: string | null; fetchedAt: string; /** 4.20.0 · si se pudo leer el calendario (para «Lo que queda») */ withCalendar?: boolean; /** 4.25.0 · partidos de la liga (jugados y por jugar), para la previsión */ games?: LeagueRow[] };
+export type LeagueTable = { competition: string | null; rows: StandingRow[]; round: string | null; fetchedAt: string; /** 4.20.0 · si se pudo leer el calendario (para «Lo que queda») */ withCalendar?: boolean; /** 4.25.0 · partidos de la liga (jugados y por jugar), para la previsión */ games?: LeagueRow[]; /** 5.32.0 · no es de ahora: es la última que se guardó */ saved?: boolean };
 
 const TABLE_TAG = "league-table";
 
+/** Última clasificación guardada de una liga, o null si no hay. */
+async function savedTable(competition: string): Promise<LeagueTable | null> {
+  const { data } = await createAdminClient().from("league_tables").select("data").eq("competition", competition).maybeSingle<{ data: LeagueTable }>();
+  return data ? { ...data.data, saved: true } : null;
+}
+
+/** Lee la clasificación de la web de la liga y la guarda. */
 async function load(competition: string): Promise<LeagueTable> {
+  const fresh = await read(competition);
+  const saved = await savedTable(competition);
+  if (saved && keepSaved(saved, fresh)) return saved;
+  logDbError(await createAdminClient().from("league_tables").upsert({ competition, data: fresh, saved_at: fresh.fetchedAt }), "liga (clasificación guardada)");
+  return fresh;
+}
+
+/**
+ * Guarda la clasificación de todas las ligas de la temporada (la llama la tarea de cada mañana): así la del Apertura
+ * recoge también los partidos de otros equipos que se jueguen después de cambiar a la Clausura. Devuelve cuántas.
+ */
+export async function saveSeasonTables(): Promise<number> {
+  const { data } = await createAdminClient().from("league_competitions").select("competition").eq("season", seasonOf()).returns<{ competition: string }[]>();
+  let n = 0;
+  for (const c of data ?? []) {
+    try {
+      if (!(await load(c.competition)).saved) n++;
+    } catch (e) {
+      console.error("No se ha podido guardar la clasificación:", e instanceof Error ? e.message : e);
+    }
+  }
+  return n;
+}
+
+async function read(competition: string): Promise<LeagueTable> {
   const sess = await openSession(competition);
   const [table, calendar] = await Promise.all([sess.get("table.aspx"), sess.get("calendar.aspx").catch(() => "")]);
   const base = parseTable(table);
@@ -95,6 +132,15 @@ export async function getLeagueTable(competition: string): Promise<LeagueTable |
   }
 }
 
+/**
+ * 5.32.0 · Para las pantallas que enseñan la tabla entera: la de la web de la liga y, si no contesta (en `ms`, si se
+ * da), la última guardada, que lo dice en pantalla. Lo que compara posiciones de ahora sigue sin usar la guardada.
+ */
+export async function getTableOrSaved(competition: string, ms?: number): Promise<LeagueTable | null> {
+  if (!/^\d{1,9}$/.test(competition)) return null;
+  return (await (ms ? getLeagueTableQuick(competition, ms) : getLeagueTable(competition))) ?? savedTable(competition);
+}
+
 async function within<T>(competition: string, run: () => Promise<T | null>, ms: number): Promise<T | null> {
   if (ms <= SCREEN_MS && (down.get(competition) ?? 0) > Date.now()) return null;
   const p = run();
@@ -141,7 +187,8 @@ export async function getCompetitionStandings(
   ]);
   const us = cur?.competition === competition && cur.team ? cur.team : past?.team;
   if (!us) return null;
-  const table = await getLeagueTableQuick(competition, ms);
+  // Una liga anterior ya no cambia: vale la guardada
+  const table = cur?.competition === competition ? await getLeagueTableQuick(competition, ms) : await getTableOrSaved(competition, ms);
   return table ? { table, us, competition } : null;
 }
 

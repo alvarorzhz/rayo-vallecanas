@@ -36,6 +36,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["mvp_votes", "Partidos · votos MVP"],
   ["player_ratings", "Partidos · notas de los jugadores"],
   ["league_competitions", "Liga · competiciones"],
+  ["league_tables", "Liga · clasificaciones"],
   ["league_sync", "Liga · sincronización"],
   ["sponsors", "Patrocinadores"],
   ["sponsor_agreements", "Patrocinadores · acuerdos"],
