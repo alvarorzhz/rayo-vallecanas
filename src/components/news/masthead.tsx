@@ -13,30 +13,32 @@ export function editionStamp(lastPublished: string | null | undefined, now = Dat
   return `Edición del ${shortFmt.format(at).replace(".", "")}`;
 }
 
-/** La cabecera del periódico: nombre entre filetes, número y fecha. Con `stamp`, el sello de la edición y el rayo que se enciende. */
-export function Masthead({ count, size = "lg", href, stamp }: { count?: number; size?: "lg" | "sm"; href?: string; stamp?: string | null }) {
-  const date = dayFmt.format(new Date());
-  const title = (
-    <span className={`masthead-title block text-center ${size === "lg" ? "text-[2.6rem] sm:text-6xl lg:text-7xl" : "text-[2rem] sm:text-5xl"}`}>
-      La Voz <span className={`bolt${stamp !== undefined ? " bolt-on" : ""}`}>⚡</span> del Rayo
+/** El nombre del periódico con su rayo (en rojo y blanco: el color lo pone la cabecera). */
+export function MastheadTitle({ lit = false }: { lit?: boolean }) {
+  return (
+    <span className="masthead-title">
+      La Voz
+      <svg aria-hidden viewBox="0 0 60 100" className={`bolt${lit ? " bolt-on" : ""}`}><path d="M42 0 4 56h22L14 100 58 38H34z" /></svg>
+      del Rayo
     </span>
   );
+}
+
+/**
+ * La cabecera del periódico: el nombre sobre rojo, de lado a lado, y debajo la fecha y el número. Con `stamp`, el sello
+ * de la edición y el rayo que se enciende. 5.25.0 · Va pegada arriba del todo del papel (`paper` sin relleno por arriba).
+ */
+export function Masthead({ count, size = "lg", href, stamp }: { count?: number; size?: "lg" | "sm"; href?: string; stamp?: string | null }) {
+  const title = <MastheadTitle lit={stamp !== undefined} />;
   return (
-    <div className="relative">
-      <header className="press-in">
-        <div className="news-meta flex items-center justify-between gap-2 pb-1.5">
-          <span>{count ? `Nº ${count}` : "Edición digital"}</span>
-          <span className="hidden sm:inline">Periódico del Rayo Vallecañas</span>
-          <span>Salamanca</span>
-        </div>
-        <div className="masthead-rule" />
-        <div className="py-2.5 sm:py-3">
-          {href ? <Link href={href} aria-label={NEWS_NAME} className="block hover:opacity-90">{title}</Link> : <h1>{title}</h1>}
-        </div>
-        <div className="masthead-rule" />
-        <p className="news-meta pt-1.5 text-center first-letter:uppercase">{date}</p>
+    <div>
+      <header className={`masthead press-in ${size}`}>
+        {href ? <Link href={href} aria-label={NEWS_NAME} className="block hover:opacity-90">{title}</Link> : <h1>{title}</h1>}
       </header>
-      {stamp && <span className={`news-stamp ${size === "lg" ? "lg" : "sm"}`}>{stamp}</span>}
+      <div className="masthead-date news-meta flex items-center justify-between gap-3 py-1.5">
+        <span className="first-letter:uppercase">{dayFmt.format(new Date())}</span>
+        {stamp ? <span className="news-stamp">{stamp}</span> : <span className="shrink-0">{count ? `Nº ${count}` : "Salamanca"}</span>}
+      </div>
     </div>
   );
 }

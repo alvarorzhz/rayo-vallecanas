@@ -1,25 +1,16 @@
 import { ExternalLink, Shirt } from "lucide-react";
-import { KIND_LABEL, NEWS_NAME, plainText, readingMinutes, type NewsKind } from "@/lib/noticias/news";
+import { KIND_LABEL, NEWS_NAME, plainText, readingMinutes } from "@/lib/noticias/news";
 import type { ArticleCard, MatchSheet } from "@/lib/noticias/news-queries";
 import { ArticleBody } from "@/components/news/article-body";
 import { MatchSheetBox } from "@/components/news/match-sheet";
 import { Masthead } from "@/components/news/masthead";
 import { ReadBar } from "@/components/news/read-bar";
-import { StoryArt, StoryThumb } from "@/components/news/story";
+import { KIND_TAG, StoryArt, StoryThumb } from "@/components/news/story";
 import { madridFormat } from "@/lib/comun/dates";
 
 const longDate = madridFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export type PlayerLine = { name: string; number: number | null; position: string; apps: number; goals: number };
-
-/** El color de cada sección: la etiqueta de arriba lo lleva para que cada tipo de pieza se distinga a simple vista. */
-const KIND_TAG: Record<NewsKind, string> = {
-  cronica: "bg-rojo text-white",
-  previa: "bg-dorado text-negro",
-  entrevista: "bg-negro text-white",
-  comunicado: "bg-white text-rojo ring-2 ring-rojo",
-  promocion: "bg-gradient-to-r from-dorado to-[#ecd37a] text-negro",
-};
 
 /** La noticia entera, igual dentro de la app que en su página pública. */
 export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, share, notice, reactions, press, pressTeaser, sheetLink = true }: {
@@ -46,7 +37,7 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
   // Sin foto, la portada ya es el marcador: en el móvil la ficha va al final para no repetir el resultado
   const sheetFirst = !!a.cover_url;
   return (
-    <div className="paper -mx-4 -mt-5 px-4 pb-8 pt-5 sm:mx-0 sm:mt-0 sm:rounded-sm sm:px-8 sm:pt-6 sm:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)] lg:px-10">
+    <div className="paper -mx-4 -mt-5 px-[var(--paper-x)] pb-8 sm:mx-0 sm:mt-0 sm:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)]">
       <ReadBar target="noticia" />
       <Masthead size="sm" href={home} />
       {notice}
@@ -54,15 +45,16 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
       <article id="noticia" className="mx-auto mt-6 max-w-3xl">
         <header className="press-in-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`sport rounded-sm px-2 py-0.5 text-xs font-black uppercase italic tracking-[0.12em] ${KIND_TAG[a.kind]}`}>{KIND_LABEL[a.kind]}</span>
-            {a.kicker && <p className="news-kicker text-sm">{a.kicker}</p>}
+            <span className={`news-tag ${KIND_TAG[a.kind]}`}>{KIND_LABEL[a.kind]}</span>
+            {a.kicker && <p className="news-kicker text-base leading-none">{a.kicker}</p>}
             {official && <span className="news-seal ml-auto rounded-md px-2 py-0.5 text-xs">Comunicado oficial</span>}
           </div>
-          <h1 className="news-head mt-3 text-[2.2rem] font-black leading-[1.02] text-balance sm:text-5xl">{a.title}</h1>
-          {a.summary && <p className="news-body mt-3 border-l-4 border-dorado pl-3 text-xl leading-snug text-[#141210]/80">{a.summary}</p>}
+          <h1 className="news-head mt-2.5 text-[2.9rem] leading-[0.93] text-balance sm:text-[4.5rem]">{a.title}</h1>
+          {a.summary && <p className="news-deck mt-3 text-[1.2rem] !font-semibold leading-snug text-[#141210]/80 sm:text-[1.35rem]">{a.summary}</p>}
           <div className="news-rule-thin mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
             <p className="news-meta min-w-0 flex-1 basis-full sm:basis-0">
-              Por <span className="text-[#141210]">{a.byline}</span> · {a.published_at ? longDate.format(new Date(a.published_at)) : "Sin publicar"} · {readingMinutes(a.summary, plainText(a.body))} min de lectura
+              <span className="block text-sm font-bold text-[#141210]">{a.byline}</span>
+              <span className="inline-block first-letter:uppercase">{a.published_at ? longDate.format(new Date(a.published_at)) : "Sin publicar"}</span> ({readingMinutes(a.summary, plainText(a.body))} min de lectura)
             </p>
             {actions}
           </div>
@@ -70,9 +62,9 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
         </header>
 
         {showArt && (
-          <figure className="press-in-3 mt-5">
+          <figure className="press-in-3 -mx-[var(--paper-x)] mt-5 sm:mx-0">
             <StoryArt a={a} tall />
-            {a.cover_url && a.cover_caption && <figcaption className="news-caption mt-1.5">{a.cover_caption}</figcaption>}
+            {a.cover_url && a.cover_caption && <figcaption className="news-caption mt-1.5 px-[var(--paper-x)] sm:px-0">{a.cover_caption}</figcaption>}
           </figure>
         )}
 
@@ -108,8 +100,8 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
 
       {others.length > 0 && (
         <section aria-label={`Más de ${NEWS_NAME}`} className="news-rule mx-auto mt-10 max-w-3xl pt-3">
-          <p className="news-kicker text-xs">Más de {NEWS_NAME}</p>
-          <div className="divide-y divide-[#141210]/10">{others.map((x) => <StoryThumb key={x.id} a={x} href={hrefOf(x)} />)}</div>
+          <h2 className="news-head text-2xl leading-none">Más de {NEWS_NAME}</h2>
+          <div className="divide-y divide-[#141210]/15">{others.map((x) => <StoryThumb key={x.id} a={x} href={hrefOf(x)} />)}</div>
         </section>
       )}
     </div>

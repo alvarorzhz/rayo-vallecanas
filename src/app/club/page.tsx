@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AtSign, CalendarClock, MapPin, Newspaper } from "lucide-react";
 import { Countdown } from "@/components/matches/countdown";
 import { Crest } from "@/components/matches/crest";
+import { MastheadTitle } from "@/components/news/masthead";
 import { StoryThumb } from "@/components/news/story";
 import { JsonLd } from "@/components/seo/json-ld";
 import { NEXT_TITLE, matchLd, nextMoment, type ClubMatch, type ClubWeb } from "@/lib/partidos/club-web";
@@ -174,9 +175,9 @@ function Where({ m, pending = false }: { m: ClubMatch; pending?: boolean }) {
 function Paper({ news }: { news: ArticleCard[] }) {
   return (
     <section aria-labelledby="la-voz" className="relative mx-auto mb-8 w-full max-w-3xl px-4">
-      <div className="paper rounded-sm px-4 pb-4 pt-5 text-[#141210] sm:px-7">
-        <h2 id="la-voz" className="masthead-title text-center text-3xl sm:text-4xl">{NEWS_NAME}</h2>
-        <div className="news-rule mt-3 divide-y divide-[#141210]/10 pt-1">
+      <div className="paper px-[var(--paper-x)] pb-4 text-[#141210]">
+        <h2 id="la-voz" aria-label={NEWS_NAME} className="masthead sm"><MastheadTitle /></h2>
+        <div className="divide-y divide-[#141210]/15 pt-1">
           {news.map((a) => <StoryThumb key={a.id} a={a} href={`/noticias/${a.id}`} />)}
         </div>
         <Link href="/noticias" prefetch={false} className="btn-primary mt-3 w-full justify-center"><Newspaper size={17} /> Leer el periódico</Link>

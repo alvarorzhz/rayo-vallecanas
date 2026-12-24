@@ -115,9 +115,9 @@ export function PageSkeleton({ kind = "lista", label = "la página" }: { kind?: 
   if (kind === "periodico")
     return (
       <Wrap label="La Voz del Rayo">
-        <div className="paper rounded-2xl p-4 ring-1 ring-black/10">
-          <Bone className="mx-auto h-9 w-3/4" />
-          <div className="my-3 h-px bg-black/15" />
+        <div className="paper px-[var(--paper-x)] pb-4">
+          <div aria-hidden className="masthead h-16" />
+          <div className="mb-3 h-7 border-b-[3px] border-[#141210]" />
           <Bone className="aspect-[16/9] w-full rounded-lg" />
           <Bone className="mt-3 h-6 w-5/6" />
           <Bone className="mt-2 h-4 w-full" />

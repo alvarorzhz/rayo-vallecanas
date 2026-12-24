@@ -1,6 +1,4 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { Backdrop, Bolt, CrestImg, NEGRO, ORO, PosterFooter, ROJO, SIZES, drawTree, type Format, type Pic } from "@/lib/imagenes/result-image";
 
 /**
@@ -25,21 +23,19 @@ export type NewsPosterData = {
 };
 export type NewsSide = { name: string; short: string; color: string; crest: Pic | string | null };
 
-const PAPER = "#f8f4ea", INK = "#141210";
+const PAPER = "#f7f6f2", INK = "#141210";
 const PAD = 52;
-let serif: Promise<Buffer> | null = null;
-const loadSerif = () => (serif ??= readFile(join(process.cwd(), "src/assets/fonts/PlayfairDisplay-Black.ttf")));
 
 /** Alto del hueco de la foto: lo que deja libre el titular. Lo usan la ruta (para recortarla) y el dibujo. */
 export function newsLayout(title: string, summary: string | null, format: Format) {
   const story = format === "story";
   const width = SIZES[format].w - PAD * 2;
   const n = title.length;
-  const size = (n <= 28 ? 104 : n <= 50 ? 84 : n <= 80 ? 68 : n <= 110 ? 58 : 50) * (story ? 1.1 : 1);
-  const lines = Math.max(1, Math.ceil((n * size * 0.53) / (width * 0.94)));
+  const size = (n <= 28 ? 136 : n <= 50 ? 108 : n <= 80 ? 88 : n <= 110 ? 74 : 64) * (story ? 1.1 : 1);
+  const lines = Math.max(1, Math.ceil((n * size * 0.48) / (width * 0.92)));
   const sumSize = story ? 34 : 28;
   const sumLines = summary ? Math.ceil((summary.length * sumSize * 0.53) / (width - 30)) : 0;
-  const used = (story ? 90 : 34) + 205 + 62 + lines * size * 1.04 + (sumLines ? sumLines * sumSize * 1.3 + 22 : 0) + (story ? 70 : 52) + (story ? 200 : 128) + (story ? 70 : 36);
+  const used = (story ? 90 : 34) + 195 + 62 + lines * size * 0.98 + (sumLines ? sumLines * sumSize * 1.3 + 22 : 0) + (story ? 70 : 52) + (story ? 200 : 128) + (story ? 70 : 36);
   return { size, sumSize, photo: { w: width, h: Math.round(Math.max(300, SIZES[format].h - used)) } };
 }
 
@@ -48,7 +44,6 @@ export async function drawNewsPoster(d: NewsPosterData, format: Format) {
   const story = format === "story";
   const { size, sumSize, photo: box } = newsLayout(d.title, d.summary, format);
   const meta: React.CSSProperties = { fontSize: 19, letterSpacing: 3, color: "rgba(20,18,16,0.65)" };
-  const rule = <div style={{ display: "flex", height: 9, borderTop: `4px solid ${INK}`, borderBottom: `2px solid ${INK}` }} />;
   const side = (t: NewsSide) => (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 300 }}>
       <CrestImg crest={t.crest} short={t.short} color={t.color} size={Math.min(210, box.h * 0.5)} />
@@ -86,13 +81,12 @@ export async function drawNewsPoster(d: NewsPosterData, format: Format) {
   );
   const tree = (
     <div style={{ display: "flex", flexDirection: "column", width: W, height: H, background: PAPER, color: INK, fontFamily: "Text" }}>
-      <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, padding: `${story ? 90 : 34}px ${PAD}px 0` }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, ...meta }}><span>PERIÓDICO DEL RAYO VALLECAÑAS</span><span>SALAMANCA</span></div>
-        {rule}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 118, fontFamily: "News", fontSize: 92, lineHeight: 1, letterSpacing: -2 }}>
-          LA VOZ<div style={{ display: "flex", margin: "0 6px" }}><Bolt size={74} color={ROJO} /></div>DEL RAYO
-        </div>
-        {rule}
+      {/* 5.25.0 · Cabecera roja de lado a lado, como la de la app */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: (story ? 90 : 34) + 128, paddingTop: story ? 74 : 18, background: ROJO, color: "white", fontFamily: "Display", fontSize: 128, lineHeight: 1, letterSpacing: -2 }}>
+        <div style={{ display: "flex", alignItems: "center", transform: "skewX(-9deg)" }}>LA VOZ<div style={{ display: "flex", margin: "0 10px" }}><Bolt size={92} color={ORO} /></div>DEL RAYO</div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, padding: `0 ${PAD}px` }}>
+        <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 8px", borderBottom: `5px solid ${INK}`, ...meta, letterSpacing: 0 }}><span>{d.date}</span><span>Salamanca</span></div>
         <div style={{ display: "flex", flexGrow: 1, flexDirection: "column", justifyContent: "space-around" }}>
           {art}
           <div style={{ display: "flex", flexDirection: "column" }}>
@@ -100,9 +94,9 @@ export async function drawNewsPoster(d: NewsPosterData, format: Format) {
               <span style={{ background: ROJO, color: "white", padding: "6px 16px", fontFamily: "Display", fontSize: 26, lineHeight: 1, letterSpacing: 3 }}>{d.kind}</span>
               {d.kicker && <span style={{ marginLeft: 16, fontFamily: "Display", fontSize: 30, lineHeight: 1, letterSpacing: 2, color: ROJO }}>{d.kicker.toUpperCase()}</span>}
             </div>
-            <div style={{ display: "flex", marginTop: 14, fontFamily: "News", fontSize: size, lineHeight: 1.04, letterSpacing: -1 }}>{d.title}</div>
-            {d.summary && <div style={{ display: "flex", marginTop: 20, paddingLeft: 20, borderLeft: `6px solid ${ORO}`, fontSize: sumSize, lineHeight: 1.3, color: "rgba(20,18,16,0.82)" }}>{d.summary}</div>}
-            <div style={{ display: "flex", marginTop: 18, ...meta, letterSpacing: 1 }}>{`Por ${d.byline} · ${d.date}`}</div>
+            <div style={{ display: "flex", marginTop: 14, fontFamily: "Display", fontSize: size, lineHeight: 0.96, letterSpacing: -1 }}>{d.title.toUpperCase()}</div>
+            {d.summary && <div style={{ display: "flex", marginTop: 18, fontSize: sumSize, lineHeight: 1.3, color: "rgba(20,18,16,0.82)" }}>{d.summary}</div>}
+            <div style={{ display: "flex", marginTop: 18, ...meta, letterSpacing: 1 }}>{`Por ${d.byline}`}</div>
           </div>
         </div>
       </div>
@@ -111,5 +105,5 @@ export async function drawNewsPoster(d: NewsPosterData, format: Format) {
       </div>
     </div>
   );
-  return drawTree(tree, W, H, [{ name: "News", data: await loadSerif() }]);
+  return drawTree(tree, W, H);
 }

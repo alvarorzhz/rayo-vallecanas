@@ -633,9 +633,9 @@ function Desk({ action, autosave, assist, promptFor, draftWithAi, suggestQuestio
               )}
 
               <div className="mt-5">
-                <PaperField id="kicker" label="Antetítulo" value={kicker} onChange={setKicker} maxLength={60} placeholder={kind === "cronica" ? "Antetítulo: Jornada 6" : "Antetítulo"} className="news-kicker text-[15px]" />
-                <PaperField id="title" label="Titular" value={title} onChange={setTitle} maxLength={140} placeholder="El titular" className="news-head mt-1 text-[2rem] font-black leading-[1.08] sm:text-5xl" />
-                <PaperField id="summary" label="Entradilla" value={summary} onChange={setSummary} maxLength={500} placeholder="Una o dos frases que resuman la noticia" className="news-body mt-2.5 text-lg leading-snug" />
+                <PaperField id="kicker" label="Antetítulo" value={kicker} onChange={setKicker} maxLength={60} placeholder={kind === "cronica" ? "Antetítulo: Jornada 6" : "Antetítulo"} className="news-kicker text-base !text-rojo" />
+                <PaperField id="title" label="Titular" value={title} onChange={setTitle} maxLength={140} placeholder="El titular" className="news-head mt-1 text-[2.6rem] leading-[0.98] sm:text-[4rem]" />
+                <PaperField id="summary" label="Entradilla" value={summary} onChange={setSummary} maxLength={500} placeholder="Una o dos frases que resuman la noticia" className="news-deck mt-2.5 text-[1.2rem] !font-semibold leading-snug" />
               </div>
 
               <div className="mt-4">
@@ -727,12 +727,12 @@ function Preview({ kindLabel, kicker, title, summary, byline, minutes, cover, ca
   return (
     <article>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="sport rounded-sm bg-rojo px-2 py-0.5 text-xs font-black tracking-[0.12em] text-white">{kindLabel}</span>
-        {kicker && <p className="news-kicker text-sm">{kicker}</p>}
+        <span className="news-tag bg-rojo text-white">{kindLabel}</span>
+        {kicker && <p className="news-kicker text-base leading-none">{kicker}</p>}
       </div>
-      <h1 className="news-head mt-3 text-[2.2rem] font-black leading-[1.02] text-balance sm:text-5xl">{title || UNTITLED}</h1>
-      {summary && <p className="news-body mt-3 border-l-4 border-dorado pl-3 text-xl leading-snug text-[#141210]/80">{summary}</p>}
-      <p className="news-rule-thin news-meta mt-4 pt-3">Por <span className="text-[#141210]">{byline}</span> · {minutes} min de lectura</p>
+      <h1 className="news-head mt-2.5 text-[2.9rem] leading-[0.93] text-balance sm:text-[4.5rem]">{title || UNTITLED}</h1>
+      {summary && <p className="news-deck mt-3 text-[1.2rem] !font-semibold leading-snug text-[#141210]/80 sm:text-[1.35rem]">{summary}</p>}
+      <p className="news-rule-thin news-meta mt-4 pt-3"><span className="block text-sm font-bold text-[#141210]">{byline}</span>{minutes} min de lectura</p>
       {cover ? (
         <figure className="mt-5">
           <div className="news-photo aspect-[4/3] sm:aspect-[16/9]">
