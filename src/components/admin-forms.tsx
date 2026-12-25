@@ -5,6 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { phoneE164 } from "@/lib/comun/format";
 import { MODULE_LABEL, PLAYER_BLOCKED } from "@/lib/sistema/roles";
+import { accessLevel } from "@/lib/sistema/people";
 import { confirmSubmit } from "@/components/confirm-dialog";
 import { KeepForm } from "@/components/keep-form";
 
@@ -151,7 +152,7 @@ export function UserEditForm({
       <fieldset disabled={!canEdit || self} className="card">
         <h2 className="mb-1 font-bold">Permisos</h2>
         <p className="mb-4 text-sm text-negro/65">
-          Por defecto se aplican los de su perfil{selected && selected.key !== selected.base ? ` (${selected.name})` : ""}. Marca “Personalizar” para fijar permisos concretos en un módulo solo para esta persona.{" "}
+          Tiene los de su perfil{selected ? ` (${selected.name})` : ""}. Marca «Personalizar» en un apartado para que esta persona pueda hacer más o menos que el resto.{" "}
           <Link href="/admin/perfiles" className="font-semibold text-rojo">¿Qué hace cada perfil?</Link>
         </p>
         {role === "player" && (
@@ -165,33 +166,38 @@ export function UserEditForm({
             {modules.filter((m) => !(PLAYER_BLOCKED.includes(m) && role === "player")).map((m) => {
               const isCustom = Boolean(custom[m]);
               // Al personalizar se parte de lo que ya tiene por su perfil, no de cero
-              const src = (isCustom && userPerms.find((p) => p.module === m)) || base(m);
+              const src = userPerms.find((p) => p.module === m) || base(m);
               const label = MODULE_LABEL[m] ?? m;
               return (
-                <li key={m} className={`rounded-2xl p-3 ring-1 transition ${isCustom ? "bg-dorado/10 ring-dorado" : "bg-gris/60 ring-black/5"}`}>
+                <li key={m} className={`rounded-2xl px-3 py-2 ring-1 transition ${isCustom ? "bg-dorado/10 ring-dorado" : "bg-gris/60 ring-black/5"}`}>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 font-bold leading-tight">{label}</span>
-                    <label className="flex shrink-0 cursor-pointer items-center gap-2 py-1 text-xs font-bold text-negro/65">
+                    <span className="min-w-0 leading-tight">
+                      <span className="block font-bold">{label}</span>
+                      {/* 5.34.0 · Lo que le da su perfil, en dos palabras; las casillas, solo al personalizar */}
+                      {!isCustom && <span className="text-xs text-negro/65">{accessLevel(selected?.perms[m])}</span>}
+                    </span>
+                    <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2 text-xs font-bold text-negro/65">
                       Personalizar
                       <input type="checkbox" name={`${m}.custom`} checked={isCustom} aria-label={`${label}: personalizar`}
                         onChange={(e) => setCustom((c) => ({ ...c, [m]: e.target.checked }))} />
                     </label>
                   </div>
-                  <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                    {ACTIONS.map(([a, l]) => (
-                      <label key={a} className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-[13px] font-semibold ${isCustom ? "cursor-pointer bg-white ring-1 ring-black/10" : "text-negro/60"}`}>
-                        <input
-                          key={`${m}.${a}.${isCustom}.${key}`}
-                          type="checkbox"
-                          name={`${m}.${a}`}
-                          aria-label={`${label}: ${l}`}
-                          defaultChecked={Boolean(src?.[`can_${a}` as keyof PermRow])}
-                          disabled={!isCustom}
-                        />
-                        {l}
-                      </label>
-                    ))}
-                  </div>
+                  {isCustom && (
+                    <div className="mb-1 mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                      {ACTIONS.map(([a, l]) => (
+                        <label key={a} className="flex cursor-pointer items-center gap-2 rounded-xl bg-white px-2.5 py-2 text-[13px] font-semibold ring-1 ring-black/10">
+                          <input
+                            key={`${m}.${a}.${key}`}
+                            type="checkbox"
+                            name={`${m}.${a}`}
+                            aria-label={`${label}: ${l}`}
+                            defaultChecked={Boolean(src?.[`can_${a}` as keyof PermRow])}
+                          />
+                          {l}
+                        </label>
+                      ))}
+                    </div>
+                  )}
                 </li>
               );
             })}
