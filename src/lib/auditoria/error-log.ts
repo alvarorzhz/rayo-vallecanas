@@ -91,8 +91,10 @@ export const ERROR_KIND_LABEL: Record<ErrorKind, string> = {
  * 5.21.0 · Dentro de la app ya no es un cartelito abajo, sino la pantalla entera, y a los 12 s en vez de 15. En las
  * páginas públicas sigue abajo: esas se leen aunque no arranque nada. Si al final arranca, se quita sola.
  * Si la app sí ha arrancado pero lo que no llega es una pantalla, avisa components/last-view.tsx.
+ * 5.36.3 · window.__rvStuck la saca también cuando lo que no llega es la recarga por versión nueva (coverReload, en
+ * components/splash.tsx): ahí la app ya había arrancado y el vigía callaba.
  */
-export const STUCK_SCRIPT = `(function(){setTimeout(function(){if(window.__rvReady||document.getElementById("rv-atasco"))return;
+export const STUCK_SCRIPT = `(function(){function s(){if(document.getElementById("rv-atasco"))return;
 try{var er=(window.__rvErr||[]).slice(0,3).map(function(e){return e.message}).join(" | ");navigator.sendBeacon&&navigator.sendBeacon("/api/fallo-carga",new Blob([JSON.stringify({path:location.pathname,errors:er,online:navigator.onLine})],{type:"application/json"}));}catch(e){}
 var pub=/^\\/(rifa|noticias|club|privacidad|convocatoria)(\\/|$)/.test(location.pathname),off=navigator.onLine===false;
 var d=document.createElement("div");d.id="rv-atasco";d.setAttribute("role","alert");
@@ -100,4 +102,4 @@ var f="z-index:2147483647;background-color:#080808;color:#fff;font:16px/1.4 syst
 d.setAttribute("style",pub?"position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:420px;margin:0 auto;"+f:"position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background-image:linear-gradient(115deg,transparent 0 62%,rgba(210,13,23,.45) 62% 76%,rgba(213,175,50,.45) 76% 78%,transparent 78%);"+f);
 var b="display:inline-block;margin:14px 5px 0;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;";
 d.innerHTML=(pub?"":'<img src="/escudo.png" alt="" width="96" height="114" style="margin-bottom:18px">')+'<b style="display:block;font-size:'+(pub?16:24)+'px">'+(off?"Sin conexi\\u00f3n":"La app est\\u00e1 tardando demasiado")+'</b><span style="display:block;max-width:330px;margin-top:8px;opacity:.8">'+(off?"Parece que no tienes cobertura. Cuando vuelva, dale a \\u00abRecargar\\u00bb.":"Suele ser la cobertura. Dale a \\u00abRecargar\\u00bb. Si vuelve a pasar, rep\\u00e1rala: no se borra nada tuyo.")+'</span><div><a href="" style="'+b+'background:#d20d17;color:#fff">Recargar</a><a href="/reparar" style="'+b+'background:#fff;color:#080808">Reparar la app</a></div>';
-(document.body||document.documentElement).appendChild(d);},12000);})();`;
+(document.body||document.documentElement).appendChild(d);}window.__rvStuck=s;setTimeout(function(){if(!window.__rvReady)s()},12000);})();`;

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { RunBar } from "@/components/run-bar";
+import { NAV_CANCEL } from "@/lib/sistema/nav-cancel";
 
 /** Barra de carga arriba del todo mientras se abre otra página (por debajo de la hora y la batería en la app instalada del iPhone). */
 export function NavProgress() {
@@ -25,9 +26,12 @@ export function NavProgress() {
       clearTimeout(timer);
       timer = setTimeout(() => setActive(false), 15000);
     };
+    const onCancel = () => setActive(false);
     document.addEventListener("click", onClick, true);
+    window.addEventListener(NAV_CANCEL, onCancel);
     return () => {
       document.removeEventListener("click", onClick, true);
+      window.removeEventListener(NAV_CANCEL, onCancel);
       clearTimeout(timer);
     };
   }, []);

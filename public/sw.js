@@ -82,6 +82,8 @@ function photo(req) {
 // llega, se guarda y se le dice a la página qué hacer (components/quick-open.tsx):
 //   - «same»: mismo despliegue → la página pide sus datos nuevos sin recargarse (router.refresh).
 //   - «build»: hay versión nueva → se recarga (la copia guardada ya es la nueva).
+//   - «fail»: el servidor no contesta → se queda la copia, con un aviso para recargar (5.36.3; antes «same», y la app
+//     sin cobertura se recargaba sin parar).
 //   - «go»: el servidor manda a otro sitio (sesión caducada → login, mantenimiento…) → se va allí.
 // La copia guardada lleva window.__rvStale = 1 para que la página sepa que es una copia y enseñe «Actualizando».
 // Nunca para el login ni para las páginas públicas, y nunca con una copia de más de 3 días.
@@ -143,7 +145,7 @@ function refreshPage(req, hit, c) {
       if (NO_SESSION(to.pathname)) caches.delete(PAGES);
       return { type: "go", url: to.pathname + to.search };
     }
-    if (!res.ok || res.type !== "basic") return { type: "same" };
+    if (!res.ok || res.type !== "basic") return { type: "fail" };
     const build = (hit.headers.get("x-rv-build") || "") !== (res.headers.get("x-rv-build") || "-");
     // Servidor sin la comprobación rápida (versión anterior): ha mandado la pantalla entera, se guarda como antes
     if (res.status !== 204) return keepPage(c, req, res).then(() => ({ type: build ? "build" : "same" }));
@@ -171,7 +173,7 @@ self.addEventListener("message", (event) => {
     pending.delete(d.key);
     for (const [k, v] of pending) if (Date.now() - v.at > 60000) pending.delete(k);
     const reply = (r) => event.source.postMessage({ type: "rv-fresh", key: d.key, result: r.type, url: r.url || null });
-    event.waitUntil((p ? p.result : Promise.resolve({ type: "unknown" })).then(reply, () => reply({ type: "same" })));
+    event.waitUntil((p ? p.result : Promise.resolve({ type: "unknown" })).then(reply, () => reply({ type: "fail" })));
   }
   // 4.70.4 · La app ya se ha puesto al día tras abrir con la copia: se guarda la copia nueva sin prisa
   if (d.type === "rv-guardar" && typeof d.key === "string" && d.key.startsWith("/")) {
@@ -186,8 +188,13 @@ self.addEventListener("message", (event) => {
 // para reintentar) en vez de dejar la pantalla en blanco esperando.
 const NAV_TIMEOUT = 10000;
 
+// 5.36.3 · Lo último de lo último: ni red, ni copia, ni «Sin conexión» guardada (justo después de una actualización se
+// borra todo). Antes se quedaba esperando para siempre, sin nada que tocar.
+const LAST_RESORT = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080808"><title>Rayo Vallecañas</title><style>body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;color:#fff;font:16px/1.4 system-ui,-apple-system,sans-serif;background:#080808 linear-gradient(115deg,transparent 0 62%,rgba(210,13,23,.45) 62% 76%,rgba(213,175,50,.45) 76% 78%,transparent 78%)}h1{margin:0;font-size:24px}p{max-width:330px;margin:8px 0 0;opacity:.8}a{display:inline-block;margin:18px 5px 0;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;background:#d20d17;color:#fff}</style></head><body><h1>La app no acaba de cargar</h1><p>Suele ser la cobertura. Dale a «Recargar» y, si sigue igual, prueba en un rato.</p><a href="">Recargar</a><script>addEventListener("online",function(){location.reload()})</script></body></html>`;
+const lastResort = () => new Response(LAST_RESORT, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+
 function navigate(req) {
-  const fromCache = () => caches.match(req).then((hit) => hit || caches.match("/offline"));
+  const fromCache = () => caches.match(req).then((hit) => hit || caches.match("/offline")).then((hit) => hit || lastResort());
   const net = fetch(req).then((res) => {
     // Safari (la app instalada del iPhone) no acepta que el service worker le dé una página que llegó tras
     // una redirección (p. ej. «/» → «/login» con la sesión caducada) y se queda en blanco: se rehace como
@@ -208,8 +215,8 @@ function navigate(req) {
     timer = setTimeout(() => resolve(null), NAV_TIMEOUT);
   });
   return Promise.race([net, slow])
-    .then((res) => res || fromCache().then((hit) => hit || net))
-    .catch(() => fromCache().then((hit) => hit || Response.error()))
+    .then((res) => res || fromCache())
+    .catch(() => fromCache())
     .finally(() => clearTimeout(timer));
 }
 
