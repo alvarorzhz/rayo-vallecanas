@@ -15,6 +15,7 @@ import { OracleEgg } from "@/components/matches/oracle-egg";
 import { fetchMyOracle, fetchPorra, preloadPorra } from "@/lib/partidos/porra-queries";
 import { porraOpen } from "@/lib/partidos/porra";
 import { MyStatusLine, TeToca, type TeTocaItem } from "@/components/home/te-toca";
+import { PushCard } from "@/components/home/push-card";
 import { AppBadge } from "@/components/app-badge";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
@@ -326,7 +327,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       porra={porraFor?.id === statusFor.id ? porraBoard?.mine ?? null : null} />
   ) : null;
   // 4.46.0 · El mismo número, en el icono de la app (src/lib/sistema/pending-server.ts lo cuenta igual para el resto de pantallas)
-  const teToca = <><AppBadge count={toca.length} /><TeToca items={toca} openPolls={polls.length} />{statusLine}</>;
+  const teToca = <><AppBadge count={toca.length} /><TeToca items={toca} openPolls={polls.length} />{statusLine}<PushCard /></>;
 
   // La Voz del Rayo: si hay una noticia destacada (2 días), Inicio se abre como la portada del periódico
   const featured = news.find((a) => isFeaturedNow(a)) ?? null;
