@@ -21,6 +21,18 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.35.0",
+    date: "2026-12-25",
+    title: "El tiempo se mete en el partido",
+    changes: [
+      "La portada del partido cambia con el tiempo que va a hacer: llueve sobre el césped, la niebla tapa los focos, la helada blanquea la hierba, sale el sol o la luna y, si hay viento, se mueven los banderines.",
+      "En Estadísticas, «Según el tiempo»: cómo se nos da jugar con lluvia, con frío, con niebla… Y la víspera, la portada te lo recuerda si ya hemos jugado así.",
+      "En la ficha de cada partido jugado sale el tiempo que hizo.",
+      { staff: "Con SQL: tabla nueva match_weather. La tarea «Liga al día y resultados» guarda el tiempo de cada partido (Open-Meteo); la primera vez rellena también los ya jugados. Los partidos sin hora no llevan tiempo." },
+      { staff: "Los superadministradores pueden ver cada cielo sin esperar: abre Inicio con ?cielo=lluvia al final de la dirección (también sol, noche, nublado, tormenta, nieve, niebla, helada y viento)." },
+    ],
+  },
+  {
     version: "5.34.0",
     date: "2026-12-25",
     title: "El equipo, de un vistazo",
