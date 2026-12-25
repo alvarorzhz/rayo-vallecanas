@@ -162,7 +162,7 @@ src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__)
 src/components/        Componentes de pantalla compartidos
 tests/db/              Pruebas contra el Supabase local
 e2e/                   La app entera con Playwright, un fichero por perfil (helpers.mjs = lo común)
-scripts/               Datos simulados de futormes y restauración de copias
-public/                Escudo, iconos de la PWA, logos y service worker
+scripts/               Datos simulados de futormes, restauración de copias e imágenes de arranque del iPhone
+public/                Escudo, iconos de la PWA, imágenes de arranque del iPhone (arranque/), logos y service worker
 docs/                  Esta documentación
 ```
