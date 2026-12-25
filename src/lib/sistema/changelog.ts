@@ -23,6 +23,15 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.32.2",
+    date: "2026-12-25",
+    title: "El escudo, desde que tocas el icono",
+    changes: [
+      "En el iPhone, la app se abre directamente con el escudo en vez de con una pantalla en blanco. Si ya la tenías instalada y sigue saliendo en blanco, quita el icono y vuelve a añadirla a la pantalla de inicio (tendrás que entrar otra vez y activar los avisos).",
+      { staff: "Sin SQL. Imágenes de arranque en public/arranque, una por medida de iPhone (lista en lib/sistema/startup-images.ts; se hacen con scripts/imagenes-arranque.mjs). El iPhone puede quedarse con lo que guardó al instalar la app: por eso puede hacer falta volver a añadirla. En la app instalada del iPhone, la pantalla de carga ya no repite la animación de entrada." },
+    ],
+  },
+  {
     version: "5.32.1",
     date: "2026-12-25",
     title: "El escudo, quieto al actualizar",
