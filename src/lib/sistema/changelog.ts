@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.40.0",
+    date: "2026-12-25",
+    title: "La web del club, con más vida",
+    changes: [
+      "La portada de la web se abre con la foto del equipo y el tiempo que hace ahora mismo en Salamanca: si llueve, llueve; si hay niebla, se ve la niebla.",
+      "Salen siempre los cinco últimos resultados, con las victorias en dorado, y el máximo goleador con su mote, su dorsal y sus goles.",
+      "«Juega con nosotros»: quien quiera probar con el equipo, pedir un amistoso o patrocinarnos puede escribirnos desde la web. Pásalo a quien busque equipo.",
+      { staff: "Los mensajes llegan con un aviso y se contestan desde Gestión → Avisos → Mensajes de la web, por WhatsApp o por email. Los ve quien puede editar usuarios y se borran solos a los 3 meses." },
+      { staff: "Con SQL: 20261225000540_web_viva.sql. Un jugador sin mote en su ficha no sale nunca como goleador. La política de privacidad está al día." },
+    ],
+  },
+  {
     version: "5.39.0",
     date: "2026-12-25",
     title: "Salta al campo",

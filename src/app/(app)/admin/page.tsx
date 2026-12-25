@@ -30,13 +30,14 @@ export default async function OfficeDesk() {
   const isSuper = s.profile.role === "superadmin";
   const canUsers = s.can("users");
   const canNotices = s.can("users", "update") || s.can("lottery_admin", "update");
+  const canInbox = s.can("users", "update");
   const canMaterial = s.can("material");
   if (!canUsers && !canNotices && !canMaterial && !isSuper) redirect(s.can("sponsors") ? "/finanzas/patrocinadores" : "/?error=permiso");
 
   const supabase = await createClient();
   const admin = createAdminClient();
   const none = Promise.resolve(null);
-  const [people, defs, custom, subs, lastNotice, openPolls, todayLog, lastBackup, usage7, material, cronRuns] = await Promise.all([
+  const [people, defs, custom, subs, lastNotice, openPolls, todayLog, lastBackup, usage7, material, cronRuns, webOpen] = await Promise.all([
     canUsers ? supabase.from("profiles").select("active").is("removed_at", null).or("email.is.null,email.not.like.*@externos.invalid") : none,
     canUsers ? fetchProfileDefs(supabase) : none,
     canUsers ? supabase.from("user_permissions").select("user_id") : none,
@@ -48,6 +49,7 @@ export default async function OfficeDesk() {
     isSuper ? supabase.from("usage_daily").select("user_id").gte("day", madridDay(new Date(Date.now() - 6 * 86400_000))) : none,
     canMaterial ? fetchMaterialDesk(supabase) : none,
     isSuper ? supabase.from("cron_runs").select("job, started_at, ok").order("started_at", { ascending: false }).limit(200) : none,
+    canInbox ? supabase.from("web_messages").select("id", { count: "exact", head: true }).is("answered_at", null) : none,
   ]);
 
   const folders: Folder[] = [];
@@ -65,7 +67,9 @@ export default async function OfficeDesk() {
     const last = lastNotice?.data;
     const polls = openPolls?.count ?? 0;
     folders.push({ href: "/admin/avisos", title: "Avisos", icon: BellRing, tab: "var(--color-rojo)", value: withPush, unit: withPush === 1 ? "persona con avisos" : "personas con avisos activados",
-      detail: last ? `Último: ${last.title}` : "Manda un aviso o lanza una votación", parts: ["Aviso", "Votación"] });
+      detail: last ? `Último: ${last.title}` : "Manda un aviso o lanza una votación", parts: ["Aviso", "Votación", ...(canInbox ? ["Mensajes de la web"] : [])] });
+    const mail = webOpen?.count ?? 0;
+    if (mail) todo.push({ href: "/admin/mensajes", text: mail === 1 ? "Un mensaje de la web sin contestar" : `${mail} mensajes de la web sin contestar` });
     if (polls) todo.push({ href: "/votaciones", text: `${polls} ${polls === 1 ? "votación abierta" : "votaciones abiertas"}` });
   }
   if (canMaterial && material) {

@@ -85,5 +85,6 @@ export const BACKUP_SEALED = ["capsule_predictions", "capsule_messages"];
 /**
  * Tablas que NO se copian a propósito: claves privadas del servidor, los dispositivos de los avisos y (5.4.0) los
  * votos de los Rayos de Oro con el guion de la gala: el voto y las frases son anónimos también para quien abre el Excel.
+ * 5.40.0 · Tampoco los mensajes de la web: se prometen borrados a los 3 meses y en una copia durarían más.
  */
-export const BACKUP_SKIPPED = ["app_secrets", "push_subscriptions", "gala_votes", "gala_scripts"];
+export const BACKUP_SKIPPED = ["app_secrets", "push_subscriptions", "gala_votes", "gala_scripts", "web_messages"];
