@@ -17,7 +17,7 @@ const contacto = CLUB.contact
 export default function WebPrivacyPage() {
   return (
     <PolicyShell title="Política de privacidad" subtitle="Web, lotería y rifas"
-      summary={<>puedes ver la web sin darnos ningún dato. Si compras lotería o una rifa, guardamos solo lo necesario para tu compra.
+      summary={<>puedes ver la web sin darnos ningún dato. Si nos escribes, usamos tus datos solo para contestarte y se borran a los 3 meses. Si compras lotería o una rifa, guardamos solo lo necesario para tu compra.
         No vendemos tus datos ni te mandamos publicidad.</>}
       back={{ href: "/club", label: "Volver a la web" }}>
       <p className="text-[15px] text-negro/80">¿Eres del equipo y usas la app? Lo tuyo está
@@ -55,21 +55,33 @@ export default function WebPrivacyPage() {
           se entrega el premio, el club puede publicar una foto de la entrega.</p>
       </S>
 
-      <S title="5. Si sales en una noticia">
+      <S title="5. Si nos escribes desde «Juega con nosotros»" id="mensajes">
+        <p><b>Qué guardamos:</b> tu nombre, el teléfono o el email que nos dejes y lo que nos cuentes: de qué juegas, tu equipo o tu negocio, y
+          el mensaje. Para probar con el equipo hay que ser mayor de edad; si no lo eres, tiene que escribirnos tu madre, tu padre o tu tutor.</p>
+        <p><b>Para qué:</b> contestarte, por WhatsApp, por teléfono o por email. Nada más.</p>
+        <p><b>Quién lo ve:</b> los gestores del club que llevan los usuarios de la app. Les llega un aviso al móvil con tu nombre y lo que pides. El resto del equipo no lo ve.</p>
+        <p><b>Contra los envíos masivos:</b> guardamos como mucho hasta el día siguiente una huella de tu conexión (no la dirección IP), solo para
+          limitar cuántos mensajes seguidos se pueden mandar.</p>
+      </S>
+
+      <S title="6. Si sales en la web o en una noticia">
+        <p>La portada de la web lleva una foto del equipo y el apodo, el dorsal y los goles de nuestro máximo goleador.</p>
         <p>Las noticias públicas de La Voz del Rayo pueden llevar el nombre deportivo, la foto y los datos del partido de nuestros jugadores,
           como cualquier crónica deportiva. La web y las noticias pueden aparecer en buscadores como Google. Si sales en una y no
           quieres, dínoslo y lo retiramos.</p>
       </S>
 
-      <S title="6. Si eres patrocinador o colaboras con el club">
+      <S title="7. Si eres patrocinador o colaboras con el club">
         <p>Guardamos el nombre, el teléfono y el email de la persona de contacto y lo acordado con el club, para llevar el patrocinio y sus
           cobros. Solo lo ven los gestores con permiso. En público solo sale el nombre y el logo del patrocinador y, si vende
           papeletas de una rifa, su nombre como punto de venta.</p>
       </S>
 
-      <S title="7. Por qué podemos tratarlos (base jurídica)">
+      <S title="8. Por qué podemos tratarlos (base jurídica)">
         <ul className="list-disc space-y-1 pl-5">
           <li><b>Compras de lotería y rifas:</b> es necesario para gestionar la compra que nos pides (art. 6.1.b RGPD).</li>
+          <li><b>Mensajes desde la web:</b> contestar a lo que nos pides antes de llegar a un acuerdo (art. 6.1.b).</li>
+          <li><b>Mensajes seguidos desde una conexión:</b> el interés legítimo en evitar envíos masivos (art. 6.1.f).</li>
           <li><b>Justificar las cuentas y evitar errores o fraudes:</b> el interés legítimo del club (art. 6.1.f).</li>
           <li><b>Patrocinios:</b> el acuerdo con el club y el interés legítimo en poder hablar con vosotros (art. 6.1.b y 6.1.f).</li>
           <li><b>Noticias e imágenes:</b> el interés legítimo del club en contar su actividad deportiva (art. 6.1.f). Puedes oponerte cuando quieras.</li>
@@ -77,25 +89,26 @@ export default function WebPrivacyPage() {
         </ul>
       </S>
 
-      <S title="8. Con quién se comparten">
+      <S title="9. Con quién se comparten">
         <p>No cedemos tus datos a nadie. Usamos estos proveedores:</p>
         <ul className="list-disc space-y-1 pl-5">
           <HostingProviders />
-          <li><b>WhatsApp</b>, si quien te vende te manda el justificante desde su propio WhatsApp.</li>
+          <li><b>WhatsApp</b>, si quien te vende te manda el justificante, o un gestor contesta a tu mensaje, desde su propio WhatsApp.</li>
         </ul>
         <p>Si sigues un enlace a Instagram o a otra web, allí valen sus propias normas de privacidad.</p>
       </S>
 
-      <S title="9. Cuánto tiempo los guardamos">
+      <S title="10. Cuánto tiempo los guardamos">
         <p><b>Compras y patrocinios:</b> mientras dura la campaña o el acuerdo y, después, el tiempo necesario para justificar las cuentas del
           club y atender posibles reclamaciones (como máximo 6 años).</p>
+        <p><b>Mensajes desde la web:</b> 3 meses como mucho, y después se borran solos. No van en las copias de seguridad.</p>
         <p><b>Cifras de visitas:</b> un año, y después se borran solas.</p>
         <p><b>Copias de seguridad:</b> se hace una cada lunes, en un almacén privado de Frankfurt, y se conservan las 8 últimas (unos dos meses).</p>
       </S>
 
-      <Rights title="10. Tus derechos" contact={contacto} />
+      <Rights title="11. Tus derechos" contact={contacto} />
 
-      <S title="11. Seguridad">
+      <S title="12. Seguridad">
         <p>Las comunicaciones van cifradas (HTTPS). Los datos de las compras no están en la parte pública de la web: solo se ven entrando en la app con
           usuario y contraseña, y cada persona ve solo lo que le corresponde.</p>
       </S>

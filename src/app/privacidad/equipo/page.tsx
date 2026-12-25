@@ -80,7 +80,8 @@ export default function TeamPrivacyPage() {
       </S>
 
       <S title="6. Lo que se ve fuera de la app">
-        <p><b>Web del club:</b> los partidos de la temporada y la clasificación. No sale ningún jugador ni la convocatoria.</p>
+        <p><b>Web del club:</b> los partidos de la temporada y la clasificación. En la portada salen también una foto del equipo y
+          el apodo, el dorsal y los goles del máximo goleador de la temporada, sin su nombre ni su foto. La convocatoria no sale.</p>
         <p><b>Noticias públicas:</b> algunas noticias de La Voz del Rayo se publican en abierto, con tu nombre deportivo, tu foto y tus datos del
           partido, y pueden aparecer en buscadores como Google.</p>
         <p><b>Imágenes para compartir:</b> la convocatoria, el resultado o el resumen de temporada pueden llevar tu nombre deportivo y tu foto, y

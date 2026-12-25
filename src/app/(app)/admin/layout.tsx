@@ -10,7 +10,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const s = await getSession();
   const drawers: DeskDrawer[] = [];
   if (s.can("users")) drawers.push({ key: "equipo", pages: [{ href: "/admin/usuarios", label: "Personas" }, { href: "/admin/perfiles", label: "Perfiles" }] });
-  if (s.can("users", "update") || s.can("lottery_admin", "update")) drawers.push({ key: "avisos", pages: [{ href: "/admin/avisos", label: "Avisos" }] });
+  if (s.can("users", "update") || s.can("lottery_admin", "update")) drawers.push({ key: "avisos", pages: [{ href: "/admin/avisos", label: "Avisos" },
+    // 5.40.0 · Lo que llega de «Juega con nosotros»
+    ...(s.can("users", "update") ? [{ href: "/admin/mensajes", label: "Mensajes de la web" }] : [])] });
   if (s.can("material")) drawers.push({ key: "material", pages: [{ href: "/admin/material", label: "Material" }] });
   if (s.profile.role === "superadmin")
     drawers.push({ key: "control", pages: [

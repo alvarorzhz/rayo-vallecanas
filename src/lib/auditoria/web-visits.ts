@@ -6,7 +6,7 @@
 export type WebRow = { day: string; page: string; source: string; device: string; views: number; visits: number; people: number };
 
 export const WEB_PAGE_LABEL: Record<string, string> = {
-  club: "Portada", partidos: "Partidos", clasificacion: "Clasificación", la_voz: "Portada de La Voz",
+  club: "Portada", partidos: "Partidos", clasificacion: "Clasificación", juega: "Juega con nosotros", la_voz: "Portada de La Voz",
 };
 
 /** Página a la que cuenta una dirección de la web (las noticias, por su dirección pública), o null si no se cuenta. */
@@ -15,7 +15,7 @@ export function webPage(pathname: string): string | null {
   if (third) return null;
   // 5.24.1 · La portada de la web es «/» (y /club para quien usa la app). La app no monta el contador: en «/» solo cuenta la web
   if (!top) return "club";
-  if (top === "club") return !second ? "club" : second === "partidos" || second === "clasificacion" ? second : null;
+  if (top === "club") return !second ? "club" : second === "partidos" || second === "clasificacion" || second === "juega" ? second : null;
   if (top === "noticias") return !second ? "la_voz" : /^[a-z0-9-]{1,120}$/.test(second) ? second : null;
   return null;
 }

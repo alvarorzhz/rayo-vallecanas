@@ -1,6 +1,6 @@
 # Arquitectura
 
-> Actualizado en la versión 5.35.0. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
+> Actualizado en la versión 5.40.0. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
 
 ## De un vistazo
 
@@ -29,7 +29,7 @@ flowchart LR
   subgraph Fuera["Servicios de fuera"]
     FUT["futormes.com<br/>calendario, resultados, clasificación"]
     GEM["Google Gemini<br/>borradores de La Voz y voz de Don Rayo"]
-    MET["Open-Meteo<br/>tiempo del partido"]
+    MET["Open-Meteo<br/>tiempo del partido<br/>y de ahora en la web"]
     IDX["IndexNow (Bing y otros)<br/>noticias públicas nuevas"]
     PUSH["Servicios push del navegador<br/>(Apple, Google, Mozilla)"]
   end
@@ -63,8 +63,9 @@ flowchart LR
 | **Storage** | Cajones de archivos. Públicos (se ven con el enlace): `avatars`, `player-photos`, `rival-crests`, `sponsor-logos`, `news-photos`, `news-press` (voz de Don Rayo, en MP3 desde la 5.11.1: `src/lib/noticias/voice-store.ts`). Privados (solo con permiso): `finance-docs`, `player-docs`, `sponsor-docs` y `backups` (lo crea la primera copia). | migraciones (`insert into storage.buckets`) |
 | **Última vista** | Al cambiar de pantalla se enseña al momento lo último que se vio en ella (el HTML ya pintado, sin poder tocarse salvo los enlaces) mientras llega la de verdad, que se pide igual que siempre. En memoria, 25 pantallas; las pestañas de la barra, además, en la caché `rv-v2-pages` del móvil, marcadas con la persona y la versión, 3 días como mucho, y se borran en el login. Si una pantalla no llega en 12 s, «Está tardando demasiado» con «Recargar»; si lo que no arranca es la app, lo mismo desde un script del `<head>` (`STUCK_SCRIPT`). Los dos se apuntan en `/api/fallo-carga` (5.21.0). También sale si no llega la recarga por versión nueva; si la app se abrió con la copia guardada y el servidor no contesta, se queda la copia con el aviso «No se ha podido poner al día» (`quick-open.tsx`), y sin red ni copia el service worker da su propia pantalla con «Recargar» (5.36.3). | `src/components/last-view.tsx`, `src/lib/sistema/last-view.ts`, `src/lib/auditoria/error-log.ts` |
 | **Web Push** | Avisos al móvil. Las claves VAPID se generan solas la primera vez y se guardan en `app_secrets`. | `src/lib/push/push.ts`, `public/sw.js` |
-| **Buscadores** | Solo la portada `/` (la web del club), `/club/partidos`, `/club/clasificacion` y `/noticias` se indexan; cada una declara su dirección única y el mapa del sitio lleva solo esas (5.24.1) (`robots.ts`, `sitemap.ts`, `next.config.ts`). Al hacer pública, cambiar o cerrar una noticia se avisa a Bing y otros con IndexNow (5.17.0). La clave es el `.txt` de `public/`: no es secreta y no se borra. | `src/lib/noticias/indexnow.ts`, `src/lib/noticias/seo.ts` |
+| **Buscadores** | Solo la portada `/` (la web del club), `/club/partidos`, `/club/clasificacion`, `/club/juega` y `/noticias` se indexan; cada una declara su dirección única y el mapa del sitio lleva solo esas (5.24.1) (`robots.ts`, `sitemap.ts`, `next.config.ts`). Al hacer pública, cambiar o cerrar una noticia se avisa a Bing y otros con IndexNow (5.17.0). La clave es el `.txt` de `public/`: no es secreta y no se borra. | `src/lib/noticias/indexnow.ts`, `src/lib/noticias/seo.ts` |
 | **Visitas de la web** | La web pública suma cada página abierta en `web_visits` (5.22.0), sin servicios de fuera ni datos de la persona. La cookie `rv-visita` caduca a medianoche y solo dice que ese navegador ya ha entrado hoy; con `rv-app` (equipo) o si es un robot, no cuenta. | `src/components/web-visit-tracker.tsx`, `src/app/api/visita/route.ts`, `src/lib/auditoria/web-visits.ts` |
+| **Mensajes de la web** | «Juega con nosotros» (`/club/juega`, 5.40.0) guarda el mensaje con `send_web_message()` y avisa a quien puede editar usuarios; se leen en *Gestión → Avisos → Mensajes de la web*. Contra el spam: casilla trampa y topes en la base de datos. | `src/app/club/juega/`, `src/lib/web/web-messages.ts`, `src/app/(app)/admin/mensajes/` |
 | **Vercel Cron** | Tareas programadas (abajo). Cada una comprueba la cabecera `Authorization: Bearer CRON_SECRET`; si falta `CRON_SECRET` en el servidor, todas se rechazan (503) en lugar de quedar abiertas (4.32.1). | `vercel.json`, `src/app/api/cron/`, `src/lib/sistema/cron.ts` |
 | **Copias** | Copia completa cada lunes (tablas + archivos) en Vercel Blob o, si no hay, en el cajón `backups`; se guardan 8. | `src/lib/sistema/backup.ts`, ver [recuperacion.md](recuperacion.md) |
 
@@ -125,7 +126,7 @@ Las horas de Vercel Cron van en **UTC** (en invierno, una hora menos que en Madr
 | Ruta | Cuándo (UTC) | Qué hace |
 |---|---|---|
 | `/api/cron/cumple` | todos los días 07:30 | Don Rayo graba la felicitación de quien cumple años hoy (texto y voz de Gemini, una vez por jugador y año) |
-| `/api/cron/convocatorias` | todos los días 08:00 | Recordatorio a quien no ha respondido a la convocatoria (dos días antes, la víspera y el mismo día; `src/lib/convocatorias/callup-remind.ts`), plazos de patrocinio que vencen y cumpleaños (el día y la víspera). El 24 de diciembre, aviso de la felicitación de Navidad (`src/lib/fiestas/navidad-push.ts`) |
+| `/api/cron/convocatorias` | todos los días 08:00 | Recordatorio a quien no ha respondido a la convocatoria (dos días antes, la víspera y el mismo día; `src/lib/convocatorias/callup-remind.ts`), plazos de patrocinio que vencen y cumpleaños (el día y la víspera). El 24 de diciembre, aviso de la felicitación de Navidad (`src/lib/fiestas/navidad-push.ts`). También borra los mensajes de la web de hace 3 meses (5.40.0) |
 | `/api/cron/liga` | lunes 07:00 | Comprueba que la web de la liga se sigue leyendo bien (no guarda nada) |
 | `/api/cron/fichajes` | todos los días 09:00 | Avisa si hay jugadores nuevos del Rayo en futormes |
 | `/api/cron/resultado?vuelta=diaria` | todos los días 07:00 | Sincroniza con futormes haya partido o no: horarios, campos, resultados y estadísticas (5.29.0). Si la competición está terminada, no la sincroniza. Siempre guarda la clasificación de las ligas de la temporada en `league_tables` (5.32.0). En todas las vueltas guarda además en `match_weather` el tiempo que hizo en los partidos jugados que aún no lo tengan (5.35.0, Open-Meteo) |
@@ -155,7 +156,7 @@ src/app/(app)/         Pantallas con sesión: (inicio), partidos, plantilla, lot
 src/app/login, auth/   Entrar, salir, invitaciones y recuperar contraseña
 src/app/rifa/          Página pública de las rifas
 src/app/noticias/      Noticias públicas de La Voz del Rayo
-src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado; /partidos (calendario y resultados), /calendario.ics (para suscribirse), /clasificacion; quiénes somos y acceso a La Voz (sale en Google)
+src/app/club/          Web pública del club: foto con el cielo de ahora, próximo partido (o, durante un día, el resultado), últimos resultados y goleador; /juega (escribir al club), /partidos (calendario y resultados), /calendario.ics (para suscribirse), /clasificacion; quiénes somos y acceso a La Voz (sale en Google)
 src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de WhatsApp
 src/app/privacidad/    Política de la web y de quien compra lotería; /equipo, la del equipo
 src/app/mantenimiento, reparar, offline/   Pantalla de obras, reparación de la app en el móvil y sin conexión
@@ -179,6 +180,7 @@ src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__)
   finanzas/            Movimientos, filtros, cuotas, patrocinadores
   push/                Avisos al móvil y tokens de sus botones
   votaciones/          Votaciones y su aviso
+  web/                 Mensajes de «Juega con nosotros»
   imagenes/            Imágenes para compartir (partido, cromo, clasificación, noticia, rifa, gala) y su caché
   material/            Inventario de material
   auditoria/           Auditoría, accesos, uso, visitas de la web y registro de fallos

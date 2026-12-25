@@ -7,7 +7,7 @@ import { madridNow } from "../../src/lib/comun/dates.ts";
 
 type Card = Record<string, unknown> & { match_date: string; goals_for: number | null };
 const anon = createClient(URL_, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-const web = async () => ok(await anon.rpc("club_public")) as { next: Card | null; last: Card | null };
+const web = async () => ok(await anon.rpc("club_public")) as { next: Card | null; last: Card | null; recent: Card[]; scorers: Record<string, unknown>[] };
 /** Día y hora de Madrid de hace (o dentro de) N horas. */
 const at = (hours: number) => {
   const [match_date, kickoff] = madridNow(new Date(Date.now() + hours * 3600_000)).split(" ");
@@ -44,6 +44,26 @@ describe("web pública del club", () => {
     assert.deepEqual(Object.keys(w.last!).sort(), ["competition", "goals_against", "goals_for", "is_home", "kickoff", "maps_url", "match_date", "rival", "round", "status", "venue"]);
     assert.deepEqual(Object.keys(w.last!.rival as object).sort(), ["color", "crest_url", "name", "short_name"]);
     assert.ok(!JSON.stringify(w).includes("secreto"));
+  });
+
+  test("5.40.0 · los cinco últimos resultados, del más antiguo al más reciente, y nada de dentro", async () => {
+    ok(await admin.from("matches").update({ ...at(-3), status: "played", goals_for: 9, goals_against: 8 }).eq("id", id));
+    const w = await web();
+    assert.deepEqual(Object.keys(w).sort(), ["last", "next", "recent", "scorers"]);
+    assert.ok(w.recent.length > 1 && w.recent.length <= 5);
+    assert.equal(w.recent.at(-1)!.goals_for, 9);
+    assert.deepEqual(w.recent.map((m) => m.match_date), w.recent.map((m) => m.match_date).sort());
+    assert.deepEqual(Object.keys(w.recent[0]).sort(), Object.keys(w.last!).sort());
+  });
+
+  test("5.40.0 · el goleador sale con su mote, dorsal y goles; sin mote no sale nadie", async () => {
+    const [top] = (await web()).scorers;
+    assert.deepEqual(Object.keys(top).sort(), ["goals", "nickname", "number"]);
+    const who = ok(await admin.from("players").select("id, nickname").eq("nickname", top.nickname as string).single()) as { id: string; nickname: string };
+    try {
+      ok(await admin.from("players").update({ nickname: null }).eq("id", who.id));
+      assert.deepEqual((await web()).scorers, []);
+    } finally { ok(await admin.from("players").update({ nickname: who.nickname }).eq("id", who.id)); }
   });
 
   test("la temporada: están los jugados y los aplazados, no los cancelados, y nada de dentro", async () => {

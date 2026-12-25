@@ -1,13 +1,27 @@
 /** 5.15.0 · Web pública del club (/club): lo que devuelve club_public() y en qué momento del partido estamos. */
 import { SITE_URL } from "../comun/site.ts";
-import { kickoffDate, sides, type MatchRow, type Rival } from "./matches.ts";
+import { COMPETITION_LABEL, kickoffDate, sides, type MatchRow, type Rival } from "./matches.ts";
 import { matchdayPhase } from "./matchday.ts";
 
 export type ClubMatch = Pick<MatchRow, "match_date" | "kickoff" | "is_home" | "competition" | "round" | "venue" | "maps_url" | "status" | "goals_for" | "goals_against"> & {
   rival: Pick<Rival, "name" | "short_name" | "crest_url" | "color">;
 };
 /** last: solo durante un día desde que acaba el partido (lo decide la base de datos). */
-export type ClubWeb = { next: ClubMatch | null; last: ClubMatch | null };
+export type ClubWeb = {
+  next: ClubMatch | null;
+  last: ClubMatch | null;
+  /** 5.40.0 · Los cinco últimos jugados, del más antiguo al más reciente. */
+  recent: ClubMatch[];
+  /** 5.40.0 · Quien más goles lleva esta temporada (varios si empatan): solo mote, dorsal y goles. */
+  scorers: ClubScorer[];
+};
+export type ClubScorer = { nickname: string; number: number | null; goals: number };
+
+/** «Jornada 11 de liga, en casa», «Copa, Semifinal, fuera»… */
+export function matchMeta(m: Pick<ClubMatch, "competition" | "round" | "is_home">): string {
+  const what = m.competition === "league" && m.round ? `${m.round} de liga` : [COMPETITION_LABEL[m.competition], m.round].filter(Boolean).join(", ");
+  return `${what}, ${m.is_home ? "en casa" : "fuera"}`;
+}
 
 /** 5.18.0 · club_season_public(): la temporada entera y la liga de la que se lee la clasificación. */
 export type ClubSeason = {

@@ -3,6 +3,8 @@
  * Previsión de Open-Meteo (gratis y sin clave). Si falla, la previa sale igual, sin el tiempo.
  */
 
+import { madridNow } from "../comun/dates.ts";
+
 /** Salamanca capital. */
 export const SALAMANCA = { lat: 40.9701, lon: -5.6635 };
 
@@ -138,4 +140,12 @@ export async function fetchMatchWeather(date: string, kickoff: string | null): P
   } catch {
     return null;
   }
+}
+
+/** 5.40.0 · El tiempo que hace ahora mismo en Salamanca, para la portada de la web. Sin dato, null. */
+export async function fetchWeatherNow(now: Date = new Date()): Promise<MatchWeather | null> {
+  const [day, time] = madridNow(now).split(" ");
+  const w = await fetchMatchWeather(day, time);
+  // Sin la hora (respuesta a medias) vendría el resumen del día, que no es lo de ahora
+  return w?.hour ? w : null;
 }

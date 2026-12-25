@@ -29,6 +29,7 @@ Primera comparación (2026-12-03, antes de la 4.46.6): de 1.391 piezas, todas ig
 
 | Migración | Versión | Qué cambia | Toca datos | En producción |
 |---|---|---|---|---|
+| `20261225000540_web_viva.sql` | 5.40.0 | La web del club con más vida: `club_public()` devuelve también los cinco últimos resultados y el máximo goleador (mote, dorsal y goles); tabla `web_messages` para «Juega con nosotros», con `send_web_message()` y `purge_web_messages()` (solo clave de servicio) y `answer_web_message()`; `track_web_visit()` cuenta la página `juega` | Tabla nueva + funciones | 2026-12-25 |
 | `20261225000530_match_weather.sql` | 5.35.0 | El tiempo que hizo en cada partido: tabla `match_weather` (una fila por partido jugado con hora; la escribe solo el servidor con datos de Open-Meteo y la lee quien puede ver Partidos) | Tabla nueva | 2026-12-25 |
 | `20261225000520_league_tables.sql` | 5.32.0 | La clasificación de cada liga, guardada en la app: tabla `league_tables` (una fila por competición; la escribe solo el servidor al leer futormes y la lee quien puede ver Partidos) | Tabla nueva | 2026-12-24 |
 | `20261224000510_web_visits.sql` | 5.22.0 | Visitas de la web del club: tabla `web_visits` (sumas por día, página, procedencia y dispositivo; sin persona ni IP; solo la lee el superadministrador) y `track_web_visit()`, que solo llama la clave de servicio desde `/api/visita` | Tabla nueva | 2026-12-24 |
