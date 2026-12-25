@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Check, Eye, Lock, Pencil, Plus, Wrench } from "lucide-react";
+import { Check, ChevronDown, Eye, Lock, Pencil, Plus, Wrench } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui";
 import { bandOf } from "@/components/admin-office";
 import { MENU_BY_MODULE, MODULE_GUIDE, ROLE_INFO } from "@/lib/sistema/role-guide";
-import { ROLE_LABEL, ACTS, allows, fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
+import { MODULE_LABEL, ROLE_LABEL, ACTS, allows, fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
+import { Avatar } from "@/components/avatar";
 import { BoardMessage } from "@/components/board-message";
 
 export const metadata = { title: "Perfiles y permisos" };
@@ -17,32 +18,30 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
   const supabase = await createClient();
   const [defs, { data: people }, { data: custom }] = await Promise.all([
     fetchProfileDefs(supabase),
-    supabase.from("profiles").select("role, custom_role_id, active"),
+    supabase.from("profiles").select("id, full_name, avatar_url, role, custom_role_id").eq("active", true).is("removed_at", null).or("email.is.null,email.not.like.*@externos.invalid").order("created_at"),
     supabase.from("user_permissions").select("user_id"),
   ]);
   const byKey = new Map(defs.map((d) => [d.key, d]));
   const can = (key: string, module: string, act: (typeof ACTS)[number]) => { const d = byKey.get(key); return d ? allows(d, module, act) : false; };
-  const count = (key: string) => (people ?? []).filter((p) => profileKey(p) === key && p.active).length;
+  const withProfile = (key: string) => (people ?? []).filter((p) => profileKey(p) === key);
   const customUsers = new Set((custom ?? []).map((c) => c.user_id)).size;
 
   return (
     <>
       <PageHeader
         title="Perfiles y permisos"
-        subtitle="Qué hace y qué ve cada perfil en la app. Se lee directamente de los permisos configurados, así que siempre está al día."
+        subtitle="Qué ve y qué puede hacer en la app cada tipo de persona."
         actions={isSuper && <Link href="/admin/perfiles/nuevo" className="btn-primary"><Plus size={18} /> Nuevo perfil</Link>}
       />
       {sp.guardado && <BoardMessage className="mb-4">Perfil guardado. Los cambios ya se aplican a todas sus personas.</BoardMessage>}
       {sp.error === "permiso" && <p className="mb-4 rounded-lg bg-rojo/10 px-3 py-2 text-sm font-medium text-rojo">Solo el superadministrador puede cambiar o crear perfiles. Aquí puedes ver qué hace cada uno.</p>}
       {sp.borrado && <BoardMessage className="mb-4">Perfil eliminado. Sus personas han vuelto a su perfil base.</BoardMessage>}
 
-      <div className="mb-6 rounded-2xl bg-dorado/15 p-4 text-sm text-negro/80">
-        Cada persona tiene un <b>perfil</b> que decide lo que puede hacer. {isSuper
-          ? <>Puedes cambiar lo que permite cada perfil con <b>Editar</b>, o crear perfiles nuevos (Entrenador, Delegado, Tesorero…) con <b>Nuevo perfil</b>. </>
-          : <>Solo el superadministrador puede cambiar los perfiles o crear otros nuevos. </>}
-        Si una persona concreta necesita algo distinto, en su ficha de Usuarios puedes <b>personalizar</b> sus permisos sin cambiarle el perfil.
-        {customUsers > 0 && <> Ahora mismo hay <b>{customUsers}</b> {customUsers === 1 ? "persona" : "personas"} con permisos personalizados.</>}
-      </div>
+      <p className="mb-5 max-w-prose text-sm text-negro/70">
+        {!isSuper && "Solo el superadministrador puede cambiar los perfiles o crear otros. "}
+        ¿Alguien necesita algo distinto? <Link href="/admin/usuarios" className="font-semibold text-rojo">Abre su carnet</Link> y personaliza sus permisos, sin cambiarle el perfil.
+        {customUsers > 0 && <> Ahora hay <Link href="/admin/usuarios?ver=a-medida" className="font-semibold text-rojo">{customUsers} {customUsers === 1 ? "persona" : "personas"} con permisos a medida</Link>.</>}
+      </p>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {defs.map(({ key: role, name, description, base, custom: isCustom }) => {
@@ -53,6 +52,9 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
           const soon = Object.entries(MODULE_GUIDE).filter(([m, g]) => g.soon && ACTS.some((a) => can(role, m, a)));
           const menu = MENU_BY_MODULE.filter((x) => can(role, x.module, x.act)).map((x) => x.label);
           const menuUnique = menu.includes("Sorteos (todas las campañas)") ? menu.filter((l) => l !== "Sorteos (sus campañas)") : menu;
+          const manages = modules.filter(([m, g]) => ACTS.some((a) => a !== "read" && g.acts[a] && can(role, m, a)));
+          const looks = modules.filter((x) => !manages.includes(x));
+          const members = withProfile(role);
           return (
             <section key={role} className={`card overflow-hidden ${role === "superadmin" ? "ring-2 ring-rojo/30" : ""}`}>
               {/* Acreditación: banda del color del perfil con la ranura del cordón */}
@@ -64,44 +66,42 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
                 <h2 className="text-2xl">{name}</h2>
                 <div className="flex items-center gap-2">
                   {isCustom && <span className="badge bg-dorado/25">A medida</span>}
-                  <span className="badge bg-negro text-white">{count(role)} {count(role) === 1 ? "persona" : "personas"}</span>
+                  <span className="text-sm font-semibold text-negro/65">{members.length} {members.length === 1 ? "persona" : "personas"}</span>
                   {isSuper && role !== "superadmin" && (
                     <Link href={`/admin/perfiles/${role}`} className="btn-ghost px-3 py-1.5 text-sm" aria-label={`Editar el perfil ${name}`}><Pencil size={15} /> Editar</Link>
                   )}
                 </div>
               </div>
-              <p className="text-sm text-negro/60">{info.who}</p>
-              <p className="mt-2 text-sm font-medium">{info.summary}</p>
-
-              <div className="mt-4">
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/65">Ve en el menú</h3>
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="badge bg-gris">Inicio</span>
-                  {menuUnique.map((l) => <span key={l} className="badge bg-gris">{l}</span>)}
-                  <span className="badge bg-gris">Novedades</span>
+              <p className="text-sm text-negro/70">{info.who}</p>
+              {/* 5.34.0 · Quién lo tiene */}
+              {members.length > 0 && (
+                <div className="mt-3 flex items-center gap-2">
+                  <span className="flex -space-x-2">
+                    {members.slice(0, 6).map((p) => <span key={p.id} className="rounded-full ring-2 ring-white"><Avatar name={p.full_name} url={p.avatar_url} size={32} /></span>)}
+                  </span>
+                  <span className="min-w-0 truncate text-xs font-semibold text-negro/65">
+                    {members.slice(0, 2).map((p) => p.full_name.split(" ")[0]).join(members.length === 2 ? " y " : ", ")}{members.length > 2 && ` y ${members.length - 2} más`}
+                  </span>
                 </div>
-              </div>
+              )}
 
-              {/* 5.27.0 · De un vistazo qué puede hacer en cada apartado; el detalle, plegado */}
-              <h3 className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-negro/65">Qué puede hacer</h3>
-              <ul className="grid gap-1.5 sm:grid-cols-2">
-                {modules.map(([m, g]) => {
-                  const manages = ACTS.some((a) => a !== "read" && g.acts[a] && can(role, m, a));
-                  return (
-                    <li key={m} className="flex items-center gap-2 rounded-xl bg-gris/70 px-3 py-2 text-sm">
-                      {manages ? <Wrench size={16} className="shrink-0 text-rojo" /> : <Eye size={16} className="shrink-0 text-negro/65" />}
-                      <span className="min-w-0 flex-1 font-semibold leading-tight">{g.title}</span>
-                      <span className="shrink-0 text-xs text-negro/65">{manages ? "Gestiona" : "Solo ve"}</span>
-                    </li>
-                  );
-                })}
-              </ul>
+              {[{ list: manages, title: "Gestiona", icon: <Wrench size={15} className="text-rojo" aria-hidden /> }, { list: looks, title: "Solo ve", icon: <Eye size={15} className="text-negro/65" aria-hidden /> }]
+                .filter((x) => x.list.length).map((x) => (
+                  <div key={x.title} className="mt-4">
+                    <h3 className="mb-1.5 flex items-center gap-1.5 text-sm font-bold">{x.icon} {x.title}</h3>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {x.list.map(([m, g]) => <li key={m} className="rounded-full bg-gris px-2.5 py-1 text-[13px] font-semibold">{MODULE_LABEL[m] ?? g.title}</li>)}
+                    </ul>
+                  </div>
+                ))}
 
               <details className="group mt-4">
                 <summary className="btn-ghost w-full cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden">
                   <span className="group-open:hidden">Ver el detalle</span><span className="hidden group-open:inline">Ocultar el detalle</span>
                 </summary>
               <div className="mt-3 space-y-3">
+                <p className="text-sm font-medium">{info.summary}</p>
+                <p className="text-sm text-negro/70"><b>En el menú:</b> Inicio, {[...menuUnique, "Novedades"].join(", ")}.</p>
                 {modules.map(([m, g]) => (
                   <div key={m} className="rounded-xl bg-gris/70 p-3">
                     <div className="mb-1.5 font-bold">{g.title}</div>
@@ -143,9 +143,12 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
         })}
       </div>
 
-      <section className="card mt-6 min-w-0">
-        <h2 className="mb-3">Tabla resumen</h2>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de permisos (desliza para ver más)">
+      <details className="card group mt-6 min-w-0">
+        <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+          <h2 className="flex-1">Comparar perfiles</h2>
+          <ChevronDown aria-hidden size={20} className="shrink-0 text-negro/40 transition-transform duration-200 group-open:rotate-180" />
+        </summary>
+        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de permisos (desliza para ver más)">
           <table className="table">
             <thead>
               <tr><th>Sección</th>{defs.map((d) => <th key={d.key} className="text-center">{d.name}</th>)}</tr>
@@ -164,10 +167,7 @@ export default async function ProfilesGuide({ searchParams }: { searchParams: Pr
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-negro/65">
-          Para cambiar lo que puede hacer una persona concreta, ve a <Link href="/admin/usuarios" className="font-semibold text-rojo">Usuarios</Link>, pulsa en ella y personaliza sus permisos.
-        </p>
-      </section>
+      </details>
     </>
   );
 }
