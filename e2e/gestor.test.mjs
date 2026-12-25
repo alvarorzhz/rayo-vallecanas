@@ -3,7 +3,7 @@
 // y lo que no puede tocar. Cada prueba prepara sus datos con la clave de servicio y los borra al acabar.
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PEOPLE, anonymous, confirmInApp, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser } from "./helpers.mjs";
+import { BASE, PEOPLE, PHONE, anonymous, confirmInApp, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser } from "./helpers.mjs";
 
 withBrowser();
 
@@ -42,7 +42,7 @@ describe("gestor", () => {
     const top = await page.locator('section[aria-labelledby^="linea-"] a').first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     assert.ok(top < 400, `el primer cromo queda a ${Math.round(top)} px de arriba`);
     await page.click('summary[aria-label="Más de la plantilla"]');
-    const tools = page.locator('nav[aria-label="Herramientas de la plantilla"]');
+    const tools = page.locator('nav[aria-label="Más de la plantilla"]');
     for (const name of ["Fichar", "Historia", "Documentos", "Excel de la plantilla"])
       assert.ok(await tools.getByRole("link", { name, exact: true }).isVisible(), `falta ${name}`);
     await page.click('summary[aria-label="Más de la plantilla"]');
@@ -51,6 +51,19 @@ describe("gestor", () => {
     await page.waitForURL(/linea=/);
     await page.waitForFunction(() => document.querySelectorAll('section[aria-labelledby^="linea-"]').length === 1);
     assert.ok(await page.locator('[role="group"][aria-label="Línea"]').isVisible(), "los filtros se cierran al elegir");
+    // 5.36.1 · En iPad y ordenador, las herramientas a la vista junto al título, sin bajar los cromos
+    try {
+      for (const width of [744, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(BASE + "/plantilla", { waitUntil: "networkidle" });
+        assert.ok(await page.locator('nav[aria-label="Herramientas de la plantilla"]').getByRole("link", { name: "Historia" }).isVisible(), `a ${width} px no se ven las herramientas`);
+        assert.ok(!(await page.locator('summary[aria-label="Más de la plantilla"]').isVisible()), `a ${width} px sobra el botón «···»`);
+        const y = await page.locator('section[aria-labelledby^="linea-"] a').first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+        assert.ok(y < 400, `a ${width} px el primer cromo queda a ${Math.round(y)} px de arriba`);
+      }
+    } finally {
+      await page.setViewportSize(PHONE);
+    }
   });
 
   test("escribe una noticia: se guarda sola, se retoma donde estaba y se publica", { skip }, async () => {
