@@ -67,13 +67,18 @@ export const QUOTE_DAYS = 21;
 /** Lo que se dijo en la zona mixta de una pieza (el nombre ya con su dorsal). */
 type ZoneOf<T> = (item: T) => { text: string; by: string }[];
 
+/** Las piezas de las que puede salir la frase de la portada: las tres crónicas, previas o entrevistas más recientes, aunque
+ * delante haya un comunicado o una promoción. La portada pide el texto y la zona mixta justo de estas (5.42.1). */
+export function quoteItems<T extends FrontItem>(items: T[], now = Date.now()): T[] {
+  return items.filter((a) => ["cronica", "previa", "entrevista"].includes(a.kind) && a.published_at && now - Date.parse(a.published_at) < QUOTE_DAYS * DAY).slice(0, 3);
+}
+
 /**
  * La frase de la portada: la primera cita de las piezas recientes; mejor una con nombre.
  * 5.42.0 · Si en esa pieza hay zona mixta, la frase sale de ahí: es lo que han dicho de verdad. La más corta, que se lee más grande.
  */
 export function frontQuote<T extends FrontItem>(items: T[], now = Date.now(), zone: ZoneOf<T> = () => []): { item: T; text: string; by: string | null; label: string; zone: boolean } | null {
-  const fresh = items.filter((a) => ["cronica", "previa", "entrevista"].includes(a.kind) && a.published_at && now - Date.parse(a.published_at) < QUOTE_DAYS * DAY).slice(0, 3);
-  const all = fresh.flatMap((item) => [
+  const all = quoteItems(items, now).flatMap((item) => [
     ...zone(item).map((q) => ({ item, ...q, zone: true })).sort((a, b) => a.text.length - b.text.length),
     ...quotesOf(item.body).map((q) => ({ item, text: q.text, by: q.by, zone: false })),
   ])

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fixtureTitle, frontNumber, frontQuote, layoutBody, planFront, pressColumn, quotesOf, shirtOf, splitKey, who } from "../noticias/news-layout.ts";
+import { fixtureTitle, frontNumber, frontQuote, layoutBody, planFront, pressColumn, quoteItems, quotesOf, shirtOf, splitKey, who } from "../noticias/news-layout.ts";
 import { parseBody, plainText, splitQuote } from "../noticias/news.ts";
 
 test("5.41.0 · quién dice la cita, sin confundir una raya en mitad de la frase", () => {
@@ -86,3 +86,8 @@ test("lo dicho en la zona mixta va por delante de las citas, y la más corta", (
   assert.deepEqual([q.text, q.by, q.zone, q.item.id], ["Frase corta", "Iván, dorsal 14", true, "b"]);
 });
 test("sin zona mixta, como siempre", () => assert.equal(frontQuote(zoneItems, zoneNow)!.zone, false));
+test("5.42.1 · un comunicado o una promoción por delante no dejan sin frase a la crónica", () => {
+  const front = [piece("Oficial", "Texto", "2026-12-21", "comunicado"), piece("Oferta", "Texto", "2026-12-21", "promocion"), piece("Otro", "Texto", "2026-12-21", "comunicado"), piece("La chilena", "Sin citas")];
+  assert.deepEqual(quoteItems(front, now).map((a) => a.title), ["La chilena"]);
+  assert.equal(frontQuote(front, now, () => [{ text: "Frase corta", by: "Iván" }])?.item.title, "La chilena");
+});

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PRIVATE, changedFields, collectIds, formatValue, madridDayRange, recordSummary, snapshotFields } from "../auditoria/audit.ts";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { PRIVATE, TABLE_LABEL, changedFields, collectIds, formatValue, madridDayRange, recordSummary, snapshotFields } from "../auditoria/audit.ts";
 import { parseDevice } from "../auditoria/device.ts";
 
 const U = "11111111-2222-3333-4444-555555555555";
@@ -89,4 +91,12 @@ test("4.32.2 · con la lista de cambios de la base de datos: datos privados ocul
   // Aunque los dos textos recortados se vean iguales, cuenta como cambio
   const t = changedFields({ table_name: "news_articles", old_data: { title: "T", body: "aaa… (900 caracteres)" }, new_data: { title: "T", body: "aaa… (900 caracteres)" }, changed: ["body"] });
   assert.deepEqual(t.map((x) => x.key), ["body"]);
+});
+
+test("5.42.1 · toda tabla que se apunta en la auditoría tiene su nombre en español y sale en el filtro", () => {
+  const dir = join(import.meta.dirname, "../../../supabase/migrations");
+  const sql = readdirSync(dir).map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+  const tables = new Set([...sql.matchAll(/create trigger audit_\w+\s[^;]*?\son public\.(\w+)/gi)].map((m) => m[1]));
+  assert.ok(tables.size > 20);
+  assert.deepEqual([...tables].filter((t) => !TABLE_LABEL[t]), []);
 });

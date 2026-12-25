@@ -9,7 +9,7 @@ import { Masthead, editionStamp } from "@/components/news/masthead";
 import { NewsStripBar } from "@/components/news/strip";
 import { Rotativa } from "@/components/news/rotativa";
 import { fetchLatestZone, fetchZones } from "@/lib/noticias/mixed-zone-server";
-import { frontNumber } from "@/lib/noticias/news-layout";
+import { frontNumber, quoteItems } from "@/lib/noticias/news-layout";
 import { NewsFrontPage } from "@/components/news/front";
 import { StoryThumb, kickerOf, newsDate } from "@/components/news/story";
 import { matchesWords, searchWords } from "@/lib/comun/search";
@@ -41,7 +41,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
     writer ? fetchLatestZone(supabase) : Promise.resolve(null),
   ]);
   // 5.42.0 · La frase de la portada, mejor de la zona mixta: hace falta saber de qué partidos son las primeras crónicas
-  const reports = !kind && !words.length ? items.slice(0, 3).filter((a) => a.kind === "cronica" && a.match_id) : [];
+  const reports = !kind && !words.length ? quoteItems(items).filter((a) => a.kind === "cronica" && a.match_id) : [];
   const said = await fetchZones(supabase, reports.map((a) => a.match_id));
   const zones = new Map(reports.map((a) => [a.id, said.get(a.match_id!) ?? []]));
   const found = archive?.filter((a) => matchesWords(words, a.title, a.kicker, a.summary, a.body, a.byline, a.match?.rival.name, a.player?.nickname)) ?? null;
