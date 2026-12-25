@@ -163,7 +163,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         );
       })()}
       {tableView ? (
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white/70 ring-1 ring-black/5" aria-label="Cargando la clasificación" />}>
+        <Suspense fallback={<div data-rv-carga className="h-96 animate-pulse rounded-2xl bg-white/70 ring-1 ring-black/5" aria-label="Cargando la clasificación" />}>
           {finalTable && <p className="mb-3 text-sm text-negro/70">Clasificación final del <b>{competitionShort(shownComp!.name)}</b>.</p>}
           <FullTable supabase={supabase} competition={shownComp!.competition} team={shownComp!.team} final={finalTable} />
         </Suspense>

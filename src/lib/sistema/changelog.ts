@@ -21,6 +21,18 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.36.3",
+    date: "2026-12-25",
+    title: "Si no carga, te lo dice",
+    changes: [
+      "Al abrir la app sin cobertura ya no se recarga una y otra vez: ves lo último que tenías guardado, con un aviso y el botón «Recargar». Cuando vuelve la cobertura, se pone al día sola.",
+      "Si la app se está actualizando y no acaba de llegar, sale una pantalla con «Recargar» en vez de quedarse parada.",
+      "«Está tardando demasiado» se quita en cuanto llega la pantalla, y ya no sale sin motivo al girar un cromo o tocar varias veces el escudo.",
+      "En La Voz, tocar el puesto en la liga abre la clasificación. Antes, a los jugadores les mandaba a Inicio.",
+      { staff: "Sin SQL. Repaso de los fallos apuntados del 18 al 25 de diciembre: los cuatro eran pantallas que no acababan de llegar." },
+    ],
+  },
+  {
     version: "5.36.2",
     date: "2026-12-25",
     title: "En el iPad, la cabecera se ve entera",

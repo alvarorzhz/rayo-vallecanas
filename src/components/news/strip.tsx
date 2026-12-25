@@ -10,7 +10,7 @@ export function NewsStripBar({ strip }: { strip: NewsStrip }) {
     const o = OUTCOME[strip.last.outcome];
     cells.push({ key: "last", href: `/partidos/${strip.last.id}`, label: "Último", value: strip.last.score, note: `${o.label} · ${strip.last.rival}`, tone: o.tone });
   }
-  if (strip.league) cells.push({ key: "league", href: "/partidos/liga", label: "Liga", value: `${strip.league.pos}º`, note: `${strip.league.points} ${strip.league.points === 1 ? "pt" : "pts"}` });
+  if (strip.league) cells.push({ key: "league", href: "/partidos?ver=clasificacion", label: "Liga", value: `${strip.league.pos}º`, note: `${strip.league.points} ${strip.league.points === 1 ? "pt" : "pts"}` });
   if (strip.next)
     cells.push({
       key: "next",
