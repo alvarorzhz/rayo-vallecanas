@@ -48,6 +48,8 @@ function Segmented<T extends string>({ name, value, onChange, options, tone = "r
 }
 
 type Props = {
+  /** Cabecera del boleto: arriba en el móvil y, con dos columnas (5.38.0), siempre a la vista a la derecha */
+  ticket: React.ReactNode;
   emailEnabled?: boolean;
   action: (s: ActionState, f: FormData) => Promise<ActionState>;
   priceCents: number;
@@ -68,7 +70,7 @@ type Props = {
   bookletTaken?: Record<string, number[]>;
 };
 
-export function SaleForm({ action, priceCents, available, mode, availableHint, sellers, currentUserId, whatsappApi, emailEnabled = false, raffle = false, availableNumbers, bookletNumbers, takenNumbers, bookletTaken }: Props) {
+export function SaleForm({ ticket, action, priceCents, available, mode, availableHint, sellers, currentUserId, whatsappApi, emailEnabled = false, raffle = false, availableNumbers, bookletNumbers, takenNumbers, bookletTaken }: Props) {
   const [state, formAction] = useActionState(action, undefined);
   const [qty, setQty] = useState(1);
   const [manual, setManual] = useState("");
@@ -126,13 +128,23 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
   };
   const total = quantity * priceCents;
 
+  const totalBar = (
+    <div className="relative flex items-center justify-between overflow-hidden rounded-xl bg-negro px-4 py-3 text-white">
+      <div aria-hidden className="franja-datos pointer-events-none absolute inset-0 opacity-70" />
+      <span className="relative text-sm text-white/70">{quantity} × {euros(priceCents)}</span>
+      <span className="sport relative text-3xl leading-none font-black tabular-nums text-dorado">{euros(total)}</span>
+    </div>
+  );
+
   return (
-    <KeepForm action={formAction} state={state} className="space-y-5">
+    <KeepForm action={formAction} state={state}
+      className="flex flex-col gap-5 ancho:grid ancho:grid-cols-[minmax(0,1fr)_20rem] ancho:items-start ancho:gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
       <input type="hidden" name="unit_price_cents" value={priceCents} />
       <input type="hidden" name="quantity" value={quantity} />
 
-      <p className="px-1 text-sm text-negro/60">
-        Rellena los pasos y pulsa <b className="text-negro">Registrar venta</b> abajo. Si te equivocas, un gestor puede anular la venta.
+      <div className="order-2 flex min-w-0 flex-col gap-5 ancho:order-none xl:grid xl:grid-cols-2 xl:items-start">
+      <p className="px-1 text-sm text-negro/60 xl:col-span-2">
+        Rellena los pasos y pulsa <b className="text-negro">Registrar venta</b><span className="ancho:hidden"> abajo</span>. Si te equivocas, un gestor puede anular la venta.
       </p>
 
       <section className="card reveal space-y-4">
@@ -161,7 +173,7 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
         </p>
       </section>
 
-      <section className="card reveal space-y-4">
+      <section className={`card reveal space-y-4 ${choosing ? "xl:col-span-2" : ""}`}>
         <Step n={2} done={quantity > 0 && !manualError} title={raffle ? "¿Qué números le das?" : "¿Cuántas participaciones?"}
           help={
             mode === "manual"
@@ -242,11 +254,7 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
             </div>
           </div>
         )}
-        <div className="relative flex items-center justify-between overflow-hidden rounded-xl bg-negro px-4 py-3 text-white">
-          <div aria-hidden className="franja-datos pointer-events-none absolute inset-0 opacity-70" />
-          <span className="relative text-sm text-white/70">{quantity} × {euros(priceCents)}</span>
-          <span className="sport relative text-3xl leading-none font-black tabular-nums text-dorado">{euros(total)}</span>
-        </div>
+        <div className="ancho:hidden">{totalBar}</div>
       </section>
 
       <section className="card reveal space-y-4">
@@ -306,12 +314,18 @@ export function SaleForm({ action, priceCents, available, mode, availableHint, s
         <textarea id="notes" name="notes" rows={2} className="input" placeholder="Por ejemplo: «paga el viernes» o «es el padre de Javi»" />
       </section>
 
-      <FormMessage state={state} />
-      <div className="sticky bottom-20 z-10 rounded-2xl bg-gris/80 p-1.5 backdrop-blur lg:bottom-4">
+      </div>
+
+      <div className="contents ancho:sticky ancho:top-6 ancho:flex ancho:flex-col ancho:gap-4">
+      <div className="order-1">{ticket}</div>
+      <div className="hidden ancho:order-2 ancho:block">{totalBar}</div>
+      <div className="order-3 empty:hidden"><FormMessage state={state} /></div>
+      <div className="sticky bottom-20 z-10 order-4 rounded-2xl bg-gris/80 p-1.5 backdrop-blur lg:bottom-4 ancho:static ancho:bg-transparent ancho:p-0 ancho:backdrop-blur-none">
         <SubmitButton pendingText="Registrando venta…" className="btn-primary w-full py-4 text-base shadow-lg shadow-rojo/30"
           disabled={quantity < 1 || (mode !== "manual" && quantity > available) || Boolean(manualError)}>
           Registrar venta · {euros(total)}
         </SubmitButton>
+      </div>
       </div>
     </KeepForm>
   );

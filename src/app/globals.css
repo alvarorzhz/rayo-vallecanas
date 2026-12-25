@@ -2,6 +2,8 @@
 @import "./oscuro.css";
 
 @theme {
+  /* 5.38.0 · Desde aquí caben dos columnas junto al menú: iPad en horizontal y ordenador */
+  --breakpoint-ancho: 67.5rem;
   --color-rojo: #D20D17;
   --color-rojo-oscuro: #A80A12;
   --color-negro: #080808;

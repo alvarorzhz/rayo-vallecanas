@@ -25,7 +25,7 @@ export function HomeFront({ lead, others, count }: { lead: ArticleCard; others: 
 export function HomeLatest({ a, pending }: { a: ArticleCard | null; pending: { id: string; rival: string } | null }) {
   if (!a && !pending) return null;
   return (
-    <section aria-label={NEWS_NAME} className="paper mb-6 flex flex-col gap-3 rounded-sm px-4 py-3 shadow-sm ring-1 ring-black/5 sm:flex-row sm:items-center">
+    <section aria-label={NEWS_NAME} className="paper mb-6 flex flex-col gap-3 rounded-sm px-4 py-3 shadow-sm ring-1 ring-black/5 sm:max-ancho:flex-row sm:max-ancho:items-center">
       {a ? (
         <Link href={`/la-voz/${a.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full rojo-fijo bg-rojo text-white"><Newspaper size={18} /></span>

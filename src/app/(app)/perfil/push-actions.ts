@@ -32,6 +32,16 @@ export async function savePushSubscription(sub: Sub, userAgent: string) {
   return { ok: true };
 }
 
+/** 5.37.0 · ¿Recibe ya los avisos en algún dispositivo? */
+export async function hasPush(): Promise<boolean> {
+  const s = await getSession();
+  const supabase = await createClient();
+  const res = await supabase.from("push_subscriptions").select("id").eq("user_id", s.user.id).limit(1);
+  logDbError(res, "mirar si tiene avisos");
+  // Si no se puede saber, como si los tuviera: mejor no insistir
+  return !!res.error || !!res.data?.length;
+}
+
 export async function removePushSubscription(endpoint: string) {
   await getSession();
   const supabase = await createClient();

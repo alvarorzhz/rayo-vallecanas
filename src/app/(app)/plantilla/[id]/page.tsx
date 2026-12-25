@@ -36,6 +36,7 @@ import { SecretCard } from "@/components/squad/secret-card";
 import { Streaks } from "@/components/squad/streaks";
 import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { CardCycle } from "@/components/squad/card-cycle";
+import { OpenFoldsWhenWide } from "@/components/wide";
 import { FoldCard } from "@/components/squad/fold-card";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import { partidos } from "@/lib/partidos/suspensions";
@@ -188,17 +189,19 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         <BoardMessage className="mb-4">{sp.ok === "1" ? "¡Jugador fichado!" : "Cambios guardados."}</BoardMessage>
       )}
 
-      {/* Cabecera de la ficha */}
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl">
+      <OpenFoldsWhenWide />
+      <div className="ancho:grid ancho:grid-cols-[19rem_minmax(0,1fr)] ancho:items-start ancho:gap-6 xl:grid-cols-[21rem_minmax(0,1fr)]">
+      {/* Cabecera de la ficha. 5.38.0 · Con dos columnas se queda a la izquierda, a la vista, y lo demás va a la derecha */}
+      <section className="relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl ancho:sticky ancho:top-6 ancho:mb-0">
         <div aria-hidden className={`absolute inset-0 ${line === "GK" ? "bg-[linear-gradient(150deg,#3a2f0b_0%,#080808_60%)]" : "bg-[linear-gradient(150deg,#3b0609_0%,#080808_60%)]"}`} />
-        <div aria-hidden className="anim-sweep absolute inset-0 bg-[linear-gradient(115deg,transparent_0_60%,var(--color-rojo)_60%_73%,var(--color-dorado)_73%_75%,transparent_75%)] opacity-80 max-sm:[mask-image:linear-gradient(to_bottom,black_17rem,rgb(0_0_0/0.2)_21rem)]" />
+        <div aria-hidden className="anim-sweep absolute inset-0 bg-[linear-gradient(115deg,transparent_0_60%,var(--color-rojo)_60%_73%,var(--color-dorado)_73%_75%,transparent_75%)] opacity-80 max-sm:[mask-image:linear-gradient(to_bottom,black_17rem,rgb(0_0_0/0.2)_21rem)] ancho:[mask-image:linear-gradient(to_bottom,black_14rem,rgb(0_0_0/0.2)_18rem)]" />
         {member?.number != null && (
           <span aria-hidden className="anim-number-in sport pointer-events-none absolute -bottom-10 right-2 select-none text-[13rem] font-black leading-none text-white/[0.07] sm:right-8 sm:text-[17rem]">
             {member.number}
           </span>
         )}
-        <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-          <div className="anim-deal group w-52 shrink-0 drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)] sm:w-60" style={{ animationDelay: "120ms" }}>
+        <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-8 ancho:flex-col ancho:gap-3 ancho:p-4">
+          <div className="anim-deal group w-52 shrink-0 drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)] sm:w-60 ancho:w-52" style={{ animationDelay: "120ms" }}>
             {member ? (
               <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} ribbon={ribbon?.step} boot={!!boot} black={black.mine} />
             ) : player.photo_url ? (
@@ -208,8 +211,8 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               <div className="flex aspect-square w-full items-center justify-center rounded-3xl bg-white/5 ring-4 ring-dorado/60"><Jersey number={null} size={120} /></div>
             )}
           </div>
-          <div className="min-w-0 flex-1 text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+          <div className="min-w-0 flex-1 text-center sm:text-left ancho:w-full ancho:text-center">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start ancho:justify-center">
               {member && <PositionChip code={member.position} long />}
               {member && (
                 <span className={`badge ${STATUS_TONE[member.status]}`}>
@@ -220,14 +223,14 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               )}
               {member?.armband && <span className="badge bg-rojo text-white">{ARMBAND_LABEL[member.armband]}</span>}
             </div>
-            <h1 className="anim-rise sport mt-2 text-5xl leading-[0.85] font-black sm:text-6xl">
+            <h1 className="anim-rise sport mt-2 text-5xl leading-[0.85] font-black sm:text-6xl ancho:text-4xl">
               {member?.number != null && <span className="mr-2 text-dorado">{member.number}</span>}
               {shirtName(player)}
             </h1>
             <p className="mt-2 text-white/70">{fullName(player)}</p>
             {isFounder && <FounderBadge full className="mt-3" />}
             {boot && (
-              <div className="anim-rise mx-auto mt-3 flex max-w-md items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left ring-1 ring-dorado sm:mx-0">
+              <div className="anim-rise mx-auto mt-3 flex max-w-md items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left ring-1 ring-dorado sm:max-ancho:mx-0">
                 <BootMedal lg />
                 <div className="min-w-0">
                   <p className="sport text-lg font-black leading-tight text-dorado">Bota de oro</p>
@@ -236,7 +239,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               </div>
             )}
             {ribbon && (
-              <div className="anim-rise mx-auto mt-3 flex max-w-md items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left ring-1 ring-dorado/50 sm:mx-0">
+              <div className="anim-rise mx-auto mt-3 flex max-w-md items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left ring-1 ring-dorado/50 sm:max-ancho:mx-0">
                 <RibbonMedal step={ribbon.step} lg />
                 <div className="min-w-0">
                   <p className="sport text-lg font-black leading-tight text-dorado">{ribbonText(ribbon).title}</p>
@@ -245,7 +248,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               </div>
             )}
             {/* Perfil del jugador */}
-            <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-4 gap-y-3 text-left sm:grid-cols-3">
+            <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-4 gap-y-3 text-left sm:grid-cols-3 ancho:mt-3 ancho:grid-cols-2 ancho:gap-y-2">
               {[
                 ["Línea", line ? LINE_LABEL[line] : "–"],
                 ["Pierna", player.foot ? FOOT_LABEL[player.foot] : "–"],
@@ -262,7 +265,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
             </dl>
           </div>
           {(isManager || (member && member.status !== "left")) && (
-            <div className="flex flex-wrap justify-center gap-2 sm:flex-col sm:self-start">
+            <div className="flex flex-wrap justify-center gap-2 sm:flex-col sm:self-start ancho:flex-row ancho:self-center">
               {isManager && <Link href={`/plantilla/${id}/editar?temporada=${seasonSlug(season)}`} className="btn-primary"><Pencil size={16} /> Editar</Link>}
               {/* 5.19.0 · Cada uno descarga el suyo: su foto la publica él, no los demás */}
               {isMe && member && member.status !== "left" && season === seasonOf() && (
@@ -275,6 +278,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
         </div>
       </section>
 
+      <div className="min-w-0">
       {susp.active && (
         <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl rojo-fijo bg-rojo p-4 text-white shadow-lg">
           <span aria-hidden className="text-2xl leading-none">⛔</span>
@@ -320,10 +324,10 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       <SecretCard mine={black.mine} isMe={isMe} owners={black.owners} />
       <Streaks items={streakList} season={season} playerId={id} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid gap-6 lg:max-ancho:grid-cols-[minmax(0,1fr)_22rem] min-[96rem]:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           {(log.length > 0 || callupLog.length > 0) && (
-            <FoldCard title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Partidos y convocatorias {season}</>}
+            <FoldCard openWide title={<><ClipboardList size={18} className="shrink-0 text-rojo" /> Partidos y convocatorias {season}</>}
               meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{officialPJ} PJ{friendlyPJ > 0 && ` + ${friendlyPJ} amist.`}</span>}>
               <div className="space-y-5">
               {log.length > 0 && (
@@ -387,7 +391,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           )}
 
           {/* Trayectoria y estadísticas por temporada */}
-          <FoldCard title="Trayectoria en el Rayo" meta={seasons.length > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{seasons.length} {seasons.length === 1 ? "temporada" : "temporadas"}</span>}>
+          <FoldCard openWide title="Trayectoria en el Rayo" meta={seasons.length > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{seasons.length} {seasons.length === 1 ? "temporada" : "temporadas"}</span>}>
             {player.joined_club_on && <p className="mb-3 text-sm text-negro/60">En el club desde el <b>{fecha(player.joined_club_on)}</b>.</p>}
             {seasons.length ? (
               <div className="-mx-4 overflow-x-auto sm:-mx-5">
@@ -438,7 +442,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
 
           {/* Datos personales, juntos (4.38.1): contacto, documentos y observaciones. Gestores con permiso y el propio jugador */}
           {((contact && (canPrivate || isMe)) || showDocs || hasNotes) && (
-            <FoldCard title={<><FolderLock size={20} className="shrink-0 text-rojo" /> {isMe && !canPrivate ? "Mis datos" : "Datos personales"}</>}
+            <FoldCard openWide title={<><FolderLock size={20} className="shrink-0 text-rojo" /> {isMe && !canPrivate ? "Mis datos" : "Datos personales"}</>}
               meta={(docs?.length ?? 0) > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{docs!.length} {docs!.length === 1 ? "doc." : "docs."}</span>}>
               <p className="mb-4 text-xs text-negro/65">Privados: solo los ven los gestores con permiso de datos personales{isMe ? " y tú" : " y el propio jugador"}.</p>
               <div className="space-y-5">
@@ -480,7 +484,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
 
         <div className="space-y-6">
           {showMaterial && (held.length > 0 || s.can("material")) && (
-            <FoldCard title={<><Shirt size={20} className="shrink-0 text-rojo" /> {isMe ? "Mi material" : "Su material"}</>}
+            <FoldCard openWide title={<><Shirt size={20} className="shrink-0 text-rojo" /> {isMe ? "Mi material" : "Su material"}</>}
               meta={<span className="text-xs font-bold uppercase tracking-wider text-negro/60">{held.reduce((n, l) => n + l.qty, 0)}</span>}>
               {held.length ? (
                 <ul className="space-y-1.5">
@@ -521,7 +525,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
             </FoldCard>
           )}
           {fees && (
-            <FoldCard title={<><Wallet size={20} className="shrink-0 text-rojo" /> Cuota {season}</>} meta={<span className={`badge ${FEE_STATUS_TONE[feeStatus(feeDue, feePaid)]}`}>{FEE_STATUS_LABEL[feeStatus(feeDue, feePaid)]}</span>}>
+            <FoldCard openWide title={<><Wallet size={20} className="shrink-0 text-rojo" /> Cuota {season}</>} meta={<span className={`badge ${FEE_STATUS_TONE[feeStatus(feeDue, feePaid)]}`}>{FEE_STATUS_LABEL[feeStatus(feeDue, feePaid)]}</span>}>
               <FeeBar due={feeDue} paid={feePaid} stampId={`fee:${season}:${id}`} />
               {fees.overrides.get(id) && <p className="mt-2 text-xs text-negro/60">Cuota especial{fees.overrides.get(id)!.reason ? `: ${fees.overrides.get(id)!.reason}` : ""}.</p>}
               {!fees.plan && !fees.overrides.get(id) && <p className="mt-2 text-xs text-negro/60">Aún no hay cuota para {season}. <Link href={`/plantilla/cuotas?temporada=${seasonSlug(season)}`} className="font-semibold text-rojo">Ponerla</Link></p>}
@@ -659,6 +663,8 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           )}
 
         </div>
+      </div>
+      </div>
       </div>
     </>
   );

@@ -23,6 +23,30 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.38.0",
+    date: "2026-12-25",
+    title: "Más sitio en el ordenador y el iPad",
+    changes: [
+      "En el ordenador y en el iPad tumbado, la app aprovecha el ancho y se baja mucho menos. En el móvil todo sigue igual.",
+      "Inicio: el partido a la izquierda y, al lado, lo que te toca, la gala, La Voz y la lotería.",
+      "Partidos: el calendario y la clasificación, a la vez y sin cambiar de pestaña.",
+      "La ficha del partido lleva al lado tu «Voy», la porra, cómo llegan los dos y el rival.",
+      "En la ficha de cada jugador, el cromo se queda a la vista y los apartados entran ya abiertos.",
+      "Al vender, el boleto, el total y el botón están siempre a mano, a la derecha.",
+      { staff: "En monitores grandes caben más cromos por fila en Plantilla, y Material sale seguido, sin filas a medias. Las dos columnas empiezan a los 1080 px de ancho; el iPad en vertical se queda con una. Sin SQL." },
+    ],
+  },
+  {
+    version: "5.37.0",
+    date: "2026-12-25",
+    title: "Que te lleguen los avisos",
+    changes: [
+      "Si a tu móvil no le llegan los avisos, Inicio te lo dice y los activas con un toque. En iPhone te lleva a los pasos para poner antes el escudo en la pantalla de inicio.",
+      { staff: "Gestión → Avisos: la lista de quién no recibe avisos, con un botón para escribirle por WhatsApp. El mensaje va hecho y lleva un enlace a los pasos para activarlos." },
+      { staff: "La pantalla que pide activar los avisos vuelve a la semana y hasta cuatro veces (antes, al mes y solo dos: quien decía dos veces que no ya no la veía más). A quien ya los recibe en otro dispositivo, como antes. Sin SQL." },
+    ],
+  },
+  {
     version: "5.36.3",
     date: "2026-12-25",
     title: "Si no carga, te lo dice",

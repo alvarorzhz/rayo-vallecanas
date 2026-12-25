@@ -14,12 +14,14 @@ import {
 } from "@/lib/partidos/matches";
 import { seasonSlug } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";
+import { Block, Columns } from "@/components/columns";
+import { OnlyAt } from "@/components/wide";
 import { FoldCard } from "@/components/squad/fold-card";
 import { OpenFoldOnHash } from "@/components/squad/fold-hash";
 import { MatchLine, Scoreboard } from "@/components/matches/match-bits";
 import { DeleteButton, ResultForm, StatusForm } from "@/components/matches/match-forms";
 import { Crest } from "@/components/matches/crest";
-import { CallupSection, callupOpen } from "@/components/matches/callup-section";
+import { CallupSection, MyCallupCard, callupOpen } from "@/components/matches/callup-section";
 import { ReportSection } from "@/components/matches/report-section";
 import { PostMatchBoard } from "@/components/matches/post-match";
 import { MvpSection } from "@/components/matches/mvp-section";
@@ -98,7 +100,8 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
   const today = todayMadrid();
   // 5.2.0 · El vestuario: el día del partido (o antes, si un gestor ya lo apuntó)
   const lockerShown = showLocker(m, m.match_date === today);
-  const myReply = callups.find((c) => c.player_id === myPlayerId)?.reply ?? null;
+  const mine = callups.find((c) => c.player_id === myPlayerId) ?? null;
+  const myReply = mine?.reply ?? null;
   const lockerBy = lockerShown && m.locker_room && m.locker_room_by
     ? (await supabase.from("member_directory").select("full_name").eq("id", m.locker_room_by).maybeSingle()).data?.full_name?.split(" ")[0] ?? null
     : null;
@@ -120,108 +123,130 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
       {sp.guardado && <BoardMessage className="mb-4">Cambios guardados.</BoardMessage>}
 
       <OpenFoldOnHash />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-6">
-          <div className="space-y-3">
-            <Scoreboard m={m} ranks={ranks} weather={weather?.[0] ?? null} />
-            {/* 4.38.9 · Lo único de «Dónde y cuándo» que no sale ya en el marcador: cómo llegar y las notas */}
-            {!played && link && <a href={link} target="_blank" rel="noopener" className="btn-primary w-full justify-center sm:w-auto"><MapPin size={16} /> Cómo llegar a {m.venue ?? "el campo"}</a>}
-            {m.notes && (
-              <p className="flex gap-2 rounded-xl bg-white p-3 text-sm shadow-sm ring-1 ring-black/5"><StickyNote size={16} className="mt-0.5 shrink-0 text-dorado" /> <span className="whitespace-pre-line">{m.notes}</span></p>
-            )}
-            {lockerShown && (
-              <LockerRoomCard matchId={m.id} room={m.locker_room ?? null} by={lockerBy}
-                canSet={canSetLocker({ canEdit, reply: myReply, status: m.status, published: !!m.callup_published_at, isToday: m.match_date === today })} />
-            )}
-          </div>
-
-          {odds && <MatchOdds odds={odds} />}
-
-          {ranks && <RankDuel ranks={ranks} rival={m.rival} href={`/partidos?ver=clasificacion`} />}
-
-          {m.status === "played" && <MvpSection m={m} board={mvp} pool={mvpPool} canEdit={canEdit} canClose={s.profile.role === "superadmin"} gala={gala} />}
-
-          {m.status === "played" && <RatingsSection m={m} board={ratings} mvp={mvp} pool={mvpPool} />}
-
-          {report && <ReportSection m={m} report={report} canEdit={canEdit} hideMvp={!!mvp} />}
-
-          {/* 4.36.0 · La jornada y los hitos (solo del último partido jugado) */}
-          {played && <Suspense fallback={null}><PostMatchBoard m={m} report={report} className="" /></Suspense>}
-
-          {callupClosed(m)
-            ? <CallupHistory m={m} rows={callups} report={report} myPlayerId={myPlayerId} />
-            : <CallupSection m={m} rows={callups} myPlayerId={myPlayerId} canEdit={canEdit} />}
-
-          <PorraSection m={m} inlineShown={!callupClosed(m) && callupOpen(m) && callups.some((c) => c.player_id === myPlayerId)} />
-
-          <ShareImages m={m} hasCallup={!!m.callup_published_at && callups.some((c) => c.reply === "yes")} />
-
-          <FoldCard id="rival" open={!played}
-            title={<><Swords size={18} className="shrink-0 text-rojo" /> Contra {m.rival.name}</>}
-            meta={h2hRec.played > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{h2hRec.played} {h2hRec.played === 1 ? "partido" : "partidos"}</span>}>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <Crest rival={m.rival} size={44} />
-                <div className="min-w-0 flex-1 text-sm">
-                  <div className="truncate font-bold">{m.rival.name}</div>
-                  {m.rival.home_venue && <div className="truncate text-xs text-negro/65">Su campo: {m.rival.home_venue}</div>}
-                  {m.rival.notes && <div className="mt-1 text-xs text-negro/70">{m.rival.notes}</div>}
-                </div>
+      {/* 5.38.0 · A la izquierda, lo que se lee del partido; a la derecha, lo tuyo y lo demás. En el móvil, en el orden de los números */}
+      <Columns
+        gap="gap-6"
+        main={
+          <>
+            <Block o={1}>
+              <div className="space-y-3">
+                <Scoreboard m={m} ranks={ranks} weather={weather?.[0] ?? null} />
+                {/* 4.38.9 · Lo único de «Dónde y cuándo» que no sale ya en el marcador: cómo llegar y las notas */}
+                {!played && link && <a href={link} target="_blank" rel="noopener" className="btn-primary w-full justify-center sm:w-auto"><MapPin size={16} /> Cómo llegar a {m.venue ?? "el campo"}</a>}
+                {m.notes && (
+                  <p className="flex gap-2 rounded-xl bg-white p-3 text-sm shadow-sm ring-1 ring-black/5"><StickyNote size={16} className="mt-0.5 shrink-0 text-dorado" /> <span className="whitespace-pre-line">{m.notes}</span></p>
+                )}
+                {lockerShown && (
+                  <LockerRoomCard matchId={m.id} room={m.locker_room ?? null} by={lockerBy}
+                    canSet={canSetLocker({ canEdit, reply: myReply, status: m.status, published: !!m.callup_published_at, isToday: m.match_date === today })} />
+                )}
               </div>
-              {h2h.length === 0 ? (
-                <p className="text-sm text-negro/65">Es la primera vez que nos enfrentamos (en la app).</p>
-              ) : (
-                <>
-                  {h2hRec.played > 0 && (
-                    <div className="flex flex-wrap gap-2 text-sm">
-                      <span className="badge bg-green-100 text-green-800">{h2hRec.W} {h2hRec.W === 1 ? "victoria" : "victorias"}</span>
-                      <span className="badge bg-black/10 text-negro/70">{h2hRec.D} {h2hRec.D === 1 ? "empate" : "empates"}</span>
-                      <span className="badge bg-rojo/10 text-rojo">{h2hRec.L} {h2hRec.L === 1 ? "derrota" : "derrotas"}</span>
-                      <span className="badge bg-gris text-negro">Goles {h2hRec.gf}-{h2hRec.ga}</span>
-                    </div>
-                  )}
-                  <ol className="space-y-2">{h2h.slice(0, 5).map((x) => <li key={x.id}><MatchLine m={x} /></li>)}</ol>
-                </>
+            </Block>
+            <Block o={4}>
+              {m.status === "played" && <MvpSection m={m} board={mvp} pool={mvpPool} canEdit={canEdit} canClose={s.profile.role === "superadmin"} gala={gala} />}
+            </Block>
+            <Block o={5}>
+              {m.status === "played" && <RatingsSection m={m} board={ratings} mvp={mvp} pool={mvpPool} />}
+            </Block>
+            <Block o={6}>
+              {report && <ReportSection m={m} report={report} canEdit={canEdit} hideMvp={!!mvp} />}
+            </Block>
+            <Block o={8}>
+              {callupClosed(m)
+                ? <CallupHistory m={m} rows={callups} report={report} myPlayerId={myPlayerId} />
+                : <CallupSection m={m} rows={callups} myPlayerId={myPlayerId} canEdit={canEdit} />}
+            </Block>
+          </>
+        }
+        side={
+          <>
+            <Block o={12} className="ancho:order-first!">
+              {canEdit && m.status === "scheduled" && m.match_date === today && (
+                <Link href={`/partidos/${m.id}/directo`} className="franja-datos relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+                  <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rojo"><Radio size={22} /></span>
+                  <span className="relative min-w-0 flex-1">
+                    <span className="sport block text-xl font-black leading-tight">{m.live_started_at ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</span>
+                    <span className="block text-xs text-white/75">Goles y tarjetas desde la banda. El equipo ve el marcador en Inicio y el acta sale hecha.</span>
+                  </span>
+                </Link>
               )}
-            </div>
-          </FoldCard>
-        </div>
-
-        <aside className="space-y-4">
-          {canEdit && m.status === "scheduled" && m.match_date === today && (
-            <Link href={`/partidos/${m.id}/directo`} className="franja-datos relative flex items-center gap-3 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
-              <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rojo"><Radio size={22} /></span>
-              <span className="relative min-w-0 flex-1">
-                <span className="sport block text-xl font-black leading-tight">{m.live_started_at ? "Seguir el acta en vivo" : "Llevar el acta en vivo"}</span>
-                <span className="block text-xs text-white/75">Goles y tarjetas desde la banda. El equipo ve el marcador en Inicio y el acta sale hecha.</span>
-              </span>
-            </Link>
-          )}
-          {/* 4.38.9 · Resultado, aplazar/suspender y eliminar, juntos y plegados (solo gestores) */}
-          {(canEdit || s.can("matches", "delete")) && (
-            <FoldCard id="gestionar" open={canScore && !played}
-              title={<><Settings2 size={18} className="shrink-0 text-rojo" /> Gestionar el partido</>}>
-              <div className="space-y-5">
-                {canScore && (
-                  <div>
-                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/65">{played ? "Corregir el resultado" : "Resultado final"}</h3>
-                    <ResultForm action={saveResult.bind(null, m.id)} match={m} rivalName={m.rival.name} />
+            </Block>
+            {mine && callupOpen(m) && <OnlyAt wide><MyCallupCard m={m} mine={mine} meet={false} /></OnlyAt>}
+            <Block o={2}>
+              {odds && <MatchOdds odds={odds} />}
+            </Block>
+            <Block o={3}>
+              {ranks && <RankDuel ranks={ranks} rival={m.rival} href={`/partidos?ver=clasificacion`} />}
+            </Block>
+            <Block o={7}>
+              {/* 4.36.0 · La jornada y los hitos (solo del último partido jugado) */}
+              {played && <Suspense fallback={null}><PostMatchBoard m={m} report={report} className="" /></Suspense>}
+            </Block>
+            <Block o={9}>
+              <PorraSection m={m} inlineShown={!callupClosed(m) && callupOpen(m) && !!mine} />
+            </Block>
+            <Block o={10}>
+              <ShareImages m={m} hasCallup={!!m.callup_published_at && callups.some((c) => c.reply === "yes")} />
+            </Block>
+            <Block o={11}>
+              <FoldCard id="rival" open={!played}
+                title={<><Swords size={18} className="shrink-0 text-rojo" /> Contra {m.rival.name}</>}
+                meta={h2hRec.played > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{h2hRec.played} {h2hRec.played === 1 ? "partido" : "partidos"}</span>}>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <Crest rival={m.rival} size={44} />
+                    <div className="min-w-0 flex-1 text-sm">
+                      <div className="truncate font-bold">{m.rival.name}</div>
+                      {m.rival.home_venue && <div className="truncate text-xs text-negro/65">Su campo: {m.rival.home_venue}</div>}
+                      {m.rival.notes && <div className="mt-1 text-xs text-negro/70">{m.rival.notes}</div>}
+                    </div>
                   </div>
-                )}
-                {canEdit && (
-                  <div>
-                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/65">{played ? "Estado" : "Aplazar o cambiar"}</h3>
-                    <StatusForm action={setMatchStatus.bind(null, m.id)} match={m} />
+                  {h2h.length === 0 ? (
+                    <p className="text-sm text-negro/65">Es la primera vez que nos enfrentamos (en la app).</p>
+                  ) : (
+                    <>
+                      {h2hRec.played > 0 && (
+                        <div className="flex flex-wrap gap-2 text-sm">
+                          <span className="badge bg-green-100 text-green-800">{h2hRec.W} {h2hRec.W === 1 ? "victoria" : "victorias"}</span>
+                          <span className="badge bg-black/10 text-negro/70">{h2hRec.D} {h2hRec.D === 1 ? "empate" : "empates"}</span>
+                          <span className="badge bg-rojo/10 text-rojo">{h2hRec.L} {h2hRec.L === 1 ? "derrota" : "derrotas"}</span>
+                          <span className="badge bg-gris text-negro">Goles {h2hRec.gf}-{h2hRec.ga}</span>
+                        </div>
+                      )}
+                      <ol className="space-y-2">{h2h.slice(0, 5).map((x) => <li key={x.id}><MatchLine m={x} /></li>)}</ol>
+                    </>
+                  )}
+                </div>
+              </FoldCard>
+            </Block>
+            <Block o={13}>
+              {/* 4.38.9 · Resultado, aplazar/suspender y eliminar, juntos y plegados (solo gestores) */}
+              {(canEdit || s.can("matches", "delete")) && (
+                <FoldCard id="gestionar" open={canScore && !played}
+                  title={<><Settings2 size={18} className="shrink-0 text-rojo" /> Gestionar el partido</>}>
+                  <div className="space-y-5">
+                    {canScore && (
+                      <div>
+                        <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/65">{played ? "Corregir el resultado" : "Resultado final"}</h3>
+                        <ResultForm action={saveResult.bind(null, m.id)} match={m} rivalName={m.rival.name} />
+                      </div>
+                    )}
+                    {canEdit && (
+                      <div>
+                        <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-negro/65">{played ? "Estado" : "Aplazar o cambiar"}</h3>
+                        <StatusForm action={setMatchStatus.bind(null, m.id)} match={m} />
+                      </div>
+                    )}
+                    {s.can("matches", "delete") && (
+                      <DeleteButton action={deleteMatch.bind(null, m.id)} label="Eliminar partido" confirmText={`¿Eliminar el partido contra ${m.rival.name}? No se puede deshacer.`} />
+                    )}
                   </div>
-                )}
-                {s.can("matches", "delete") && (
-                  <DeleteButton action={deleteMatch.bind(null, m.id)} label="Eliminar partido" confirmText={`¿Eliminar el partido contra ${m.rival.name}? No se puede deshacer.`} />
-                )}
-              </div>
-            </FoldCard>
-          )}
-        </aside>
-      </div>
+                </FoldCard>
+              )}
+            </Block>
+          </>
+        }
+      />
     </>
   );
 }
