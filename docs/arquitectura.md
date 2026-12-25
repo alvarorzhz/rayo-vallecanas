@@ -1,6 +1,6 @@
 # Arquitectura
 
-> Actualizado en la versión 5.32.1. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
+> Actualizado en la versión 5.32.2. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
 
 ## De un vistazo
 
@@ -184,7 +184,7 @@ src/assets/fonts/      Letras de las imágenes para compartir
 tests/db/              Pruebas contra el Supabase local
 e2e/                   La app entera con Playwright, un fichero por perfil y formularios (helpers.mjs = lo común)
 scripts/               Datos simulados de futormes, restauración de copias, comparación de la base de datos
-                       con producción y música de la gala
-public/                Escudo, iconos de la PWA, logos, música, service worker y las claves de Google y Bing (no borrarlas)
+                       con producción, música de la gala e imágenes de arranque del iPhone
+public/                Escudo, iconos de la PWA, imágenes de arranque del iPhone (arranque/), logos, música, service worker y las claves de Google y Bing (no borrarlas)
 docs/                  Esta documentación
 ```
