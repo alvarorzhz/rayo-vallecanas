@@ -149,7 +149,7 @@ src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__)
   liga/                futormes: lectura, sincronización, clasificación, «¿Subimos?», escudos
   plantilla/           Jugadores, logros, rachas, cuadro de honor, cumpleaños
   temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón, balance de Don Rayo
-  fiestas/             Días señalados, sorpresas, estadística absurda, fiesta de cumpleaños
+  fiestas/             Días señalados, sorpresas, estadística absurda (absurdo*.ts), fiesta de cumpleaños
   noticias/            La Voz del Rayo, Don Rayo, Gemini y voz, SEO
   loteria/             Rifa y lotería: ventas, justificante, bombo, ganador
   finanzas/            Movimientos, filtros, cuotas, patrocinadores
