@@ -7,6 +7,14 @@ export function hash(s: string) {
   return x;
 }
 
+/** Como hash, pero bien revuelto: sirve para ordenar una lista de forma distinta para cada persona (con hash a secas saldría casi el mismo orden). */
+export function shuffle(s: string) {
+  let x = hash(s);
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+  return (x ^ (x >>> 16)) >>> 0;
+}
+
 /** Elige uno de la lista, siempre el mismo para el mismo texto. */
 export const pickBy = <T>(list: readonly T[], seed: string): T => list[hash(seed) % list.length];
 

@@ -61,7 +61,7 @@ const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
 const moonAge = (date: string) => ((((Date.parse(`${date}T12:00:00Z`) - NEW_MOON) / 86400000) % SYNODIC) + SYNODIC) % SYNODIC;
 export const fullMoon = (date: string) => Math.abs(moonAge(date) - SYNODIC / 2) <= 1.5;
 export const newMoon = (date: string) => { const a = moonAge(date); return a <= 1.5 || a >= SYNODIC - 1.5; };
-const waxing = (date: string) => moonAge(date) < SYNODIC / 2;
+export const waxing = (date: string) => moonAge(date) < SYNODIC / 2;
 const lastSunday = (y: number, m: number) => { const d = new Date(Date.UTC(y, m, 0)); return d.getUTCDate() - d.getUTCDay(); };
 /** Horario de verano en España: del último domingo de marzo al último de octubre. */
 export const summerTime = (date: string) => {

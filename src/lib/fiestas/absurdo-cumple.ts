@@ -6,8 +6,8 @@
  * Siempre sale algo: si no hay datos, el departamento «sigue investigando». Puro, con pruebas.
  */
 import type { Dato } from "./absurdo.ts";
-import { zodiac } from "./absurdo-condiciones.ts";
-import { dec, hash, letters, pl } from "./absurdo-texto.ts";
+import { waxing, zodiac } from "./absurdo-condiciones.ts";
+import { dec, shuffle, letters, mil, pl, plain } from "./absurdo-texto.ts";
 
 export type CumpleApp = { date: string; goals: number; assists: number; mvp: boolean };
 export type TeamGame = { date: string; gf: number; ga: number };
@@ -133,6 +133,24 @@ export function datosCumple(i: CumpleInput): Cand[] {
     out.push({ key: "dorsal-dia", score: 6, text: `Entre su dorsal (${i.number}) y el día de su cumple (${i.day}) hay una diferencia de ${gap}.`, now: `El departamento predice ${pl((gap % 3) + 1, "gol", "goles")} en su próximo partido.` });
   }
 
+  // La luna que le toca este año
+  const birthday = `${i.year}-${pad(i.month)}-${pad(i.day === 29 && i.month === 2 ? 28 : i.day)}`;
+  const up = waxing(birthday);
+  const moon = i.team.filter((g) => waxing(g.date) === up);
+  if (moon.length >= 3) {
+    out.push({ key: "luna", score: 9, text: `Este año su cumple cae con la luna ${up ? "creciendo" : "menguando"}. Con la luna así, el Rayo lleva ${pl(moon.reduce((s, g) => s + g.gf, 0), "gol", "goles")} en ${moon.length} partidos.`, now: "Se le pide que sople las velas mirando al cielo." });
+  }
+
+  // Kilómetros, minutos y goles del equipo con él en el campo
+  if (i.apps.length >= 2) {
+    out.push({ key: "kilometros", score: 8, text: `A 4 kilómetros por partido, ${n} lleva corridos unos ${mil(i.apps.length * 4)} con el Rayo.`, now: `Son ${mil(i.apps.length * 20)} vueltas a un campo de fútbol 7. Hoy puede ir andando.` });
+    const seen = withHim.reduce((s, g) => s + g.gf, 0);
+    if (seen >= 3) out.push({ key: "abrazos", score: 9, text: `${n} ha jugado partidos en los que el Rayo ha metido ${seen} goles. A 6 abrazos por gol, son ${mil(seen * 6)} abrazos.`, now: "Hoy se le deben unos cuantos más." });
+  }
+
+  // La fórmula de la casa
+  out.push({ key: "formula", score: 6, text: `Si multiplicas las ${pl(letters(n).length, "letra", "letras")} de ${n} por el día ${i.day} de su cumple, sale ${letters(n).length * i.day}. Pasado por la fórmula del departamento, le tocan ${2 + ((letters(n).length * i.day) % 4)} goles antes de su próximo cumple.`, now: "Margen de error: todo." });
+
   // Partidos y tartas
   if (i.apps.length >= 1) {
     out.push({ key: "tartas", score: 5, text: `${n} ha jugado ${pl(i.apps.length, "partido", "partidos")} con el Rayo y ha traído 0 tartas al vestuario.`, now: "Que nos conste. Hoy es buen día para empezar." });
@@ -142,12 +160,26 @@ export function datosCumple(i: CumpleInput): Cand[] {
   return out.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
 }
 
-/** El dato de su tarjeta: uno de los cinco mejores, distinto según la persona y el año. Lo rarísimo (jugar ese día, su dorsal) va siempre primero. */
-export function datoCumple(i: CumpleInput): Dato {
+/** Los que se pueden pasar a la IA de Don Rayo: hablan de sus partidos, sin el día en que cumple ni su signo. */
+const SIN_FECHA = new Set(["con-el", "regalos", "mvp", "letras-goles", "kilometros", "abrazos", "tartas"]);
+/** Cuántos enseña la tarjeta (uno más, si se puede, es para Don Rayo). */
+const PER_CARD = 4;
+
+/**
+ * 5.36.0 · Los datos de su cumple: varios para la tarjeta y otro distinto para la felicitación de Don Rayo.
+ * Lo rarísimo (jugar ese día, su dorsal) va siempre primero. El resto, en un orden propio de cada persona que avanza
+ * cada año: ni dos compañeros empiezan igual ni el año que viene sale lo mismo.
+ */
+export function informeCumple(i: CumpleInput): { tarjeta: Dato[]; donRayo: string | null } {
   const all = datosCumple(i);
   const rare = all.filter((x) => x.score >= 24);
-  const real = rare.length ? rare : all.filter((x) => x.key !== "investigando").slice(0, 5);
-  const top = real.length ? real : all;
-  const pick = top[hash(`${i.playerId}-${i.year}`) % top.length];
-  return { text: pick.text, now: pick.now };
+  const rest = all.filter((x) => x.score < 24 && x.key !== "investigando")
+    .sort((a, b) => shuffle(`${a.key}-${i.playerId}`) - shuffle(`${b.key}-${i.playerId}`));
+  const from = rest.length ? (i.year * PER_CARD) % rest.length : 0;
+  const list = [...rare, ...rest.slice(from), ...rest.slice(0, from)];
+  // Don Rayo se queda el último que pueda usar, para no quitarle a la tarjeta los primeros
+  const don = list.findLast((x) => SIN_FECHA.has(x.key)) ?? null;
+  const card = list.filter((x) => x !== don).slice(0, PER_CARD);
+  const shown = card.length ? card : don ? [don] : all.slice(0, 1);
+  return { tarjeta: shown.map(({ text, now }) => ({ text, now })), donRayo: don && plain(`${don.text} ${don.now ?? ""}`) };
 }

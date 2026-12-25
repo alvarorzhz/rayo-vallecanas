@@ -62,6 +62,7 @@ function absurdoLines(absurdo: string | null | undefined): string[] {
   ];
 }
 const ABSURDO_RULE = "Dilo muy en serio, como si fuera ciencia de la NASA o un estudio de la universidad (puedes presumir de tu Departamento de Estadística Absurda), con sus números tal cual.";
+const ABSURDO_RULE_CUMPLE = `- Una de las frases tiene que ser el dato del Departamento de Estadística Absurda. ${ABSURDO_RULE} Úsalo para vacilarle con cariño.`;
 const ABSURDO_RULE_PREVIA = `- Una de las frases tiene que ser el dato del Departamento de Estadística Absurda. ${ABSURDO_RULE} Úsalo para meter miedo al rival o para fanfarronear.`;
 const ABSURDO_RULE_CRONICA = `- Una de las frases tiene que ser el dato del Departamento de Estadística Absurda. ${ABSURDO_RULE} Si hemos ganado, que la ciencia no falla; si no, úsalo como excusa definitiva.`;
 
@@ -96,7 +97,7 @@ export function splitSentences(text: string): string[] {
  * 4.35.0 · La felicitación de cumpleaños de Don Rayo a un jugador: 3 o 4 frases con sus números de la temporada.
  * Solo el apodo y las cifras: nunca la edad ni la fecha (no se le mandan).
  */
-export function buildBirthdayPrompt(p: PlayerFacts, club = "Rayo Vallecañas"): string {
+export function buildBirthdayPrompt(p: PlayerFacts, x: { absurdo?: string | null } = {}, club = "Rayo Vallecañas"): string {
   const s = p.stats;
   const l: string[] = [];
   l.push(`Eres ${PRESIDENT}, el presidente del ${club}, un equipo amateur de fútbol 7 de Salamanca (colores rojo, negro y dorado).`);
@@ -107,8 +108,10 @@ export function buildBirthdayPrompt(p: PlayerFacts, club = "Rayo Vallecañas"): 
   l.push(`- Nombre: ${p.name}.`);
   l.push(`- Posición: ${p.position}${p.number != null ? `, dorsal ${p.number}` : ""}.`);
   l.push(`- Esta temporada (${p.season}): ${s.apps} partidos, ${s.goals} goles, ${s.assists} asistencias, ${s.mvps} veces MVP.`);
+  l.push(...absurdoLines(x.absurdo));
   l.push("");
   l.push("REGLAS:");
+  if (x.absurdo) l.push(ABSURDO_RULE_CUMPLE);
   l.push("- Entre 3 y 4 frases cortas, como mucho 65 palabras en total. Se va a leer en voz alta.");
   l.push("- Felicítale por su nombre con chulería y cariño. Saca alguno de sus números para vacilarle (si marca poco, que a ver si este año le regala un gol al presidente; si marca mucho, que no se le suba, que no le vas a subir el sueldo) y acaba con un deseo de cumpleaños fanfarrón para el equipo.");
   l.push("- No digas su edad ni cuántos años cumple: no la sabes. Sin bromas sobre el físico, la vida privada o la familia de nadie. Sin tacos.");

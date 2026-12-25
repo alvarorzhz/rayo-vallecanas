@@ -3,6 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gemini";
 import { buildBirthdayPrompt, parsePress, pressCues, rateOf, speechScript } from "@/lib/noticias/president";
 import { saveVoice } from "@/lib/noticias/voice-store";
+import { informeCumple } from "@/lib/fiestas/absurdo-cumple";
+import { fetchCumpleGames } from "@/lib/fiestas/cumple-queries";
+import { madridDay } from "@/lib/comun/dates";
 import { fetchPlayerFacts } from "@/lib/noticias/news-queries";
 import { logDbError } from "@/lib/comun/db-result";
 
@@ -11,6 +14,7 @@ const BUSY_MS = 30 * 60_000;
 /** Si falló (sin voz o sin texto), no se reintenta hasta pasado este rato: las voces gratis son pocas al día. */
 const RETRY_MS = 3 * 3600_000;
 
+type DB = Parameters<typeof fetchPlayerFacts>[0];
 type Row = { text: string | null; audio_url: string | null; tried_at: string };
 
 /**
@@ -38,9 +42,9 @@ export async function ensureBirthdayGreeting(playerId: string, year: number): Pr
 
   let text = row?.text ?? null;
   if (!text) {
-    const facts = await fetchPlayerFacts(admin as unknown as Parameters<typeof fetchPlayerFacts>[0], playerId);
+    const facts = await fetchPlayerFacts(admin as unknown as DB, playerId);
     if (!facts) return "error";
-    const r = await askGemini(buildBirthdayPrompt(facts), { maxTokens: 1024 });
+    const r = await askGemini(buildBirthdayPrompt(facts, { absurdo: await absurdo(admin as unknown as DB, playerId, facts, year) }), { maxTokens: 1024 });
     text = r.text ? parsePress(r.text) : null;
     if (!text) return "error";
     logDbError(await admin.from("birthday_greetings").update({ text }).eq("player_id", playerId).eq("year", year), "felicitación (texto)");
@@ -56,4 +60,16 @@ export async function ensureBirthdayGreeting(playerId: string, year: number): Pr
   if (!saved) return "error";
   logDbError(await admin.from("birthday_greetings").update({ audio_url: saved.url, cues }).eq("player_id", playerId).eq("year", year), "felicitación (voz)");
   return "ok";
+}
+
+/** 5.36.0 · Un dato absurdo distinto de los de su tarjeta. Si falla, Don Rayo felicita sin él. */
+async function absurdo(db: DB, playerId: string, p: { name: string; number: number | null }, year: number): Promise<string | null> {
+  try {
+    const { apps, team } = await fetchCumpleGames(db, [playerId]);
+    // Se le felicita el mismo día: hoy es su cumple
+    const [, month, day] = madridDay(new Date()).split("-").map(Number);
+    return team && informeCumple({ playerId, name: p.name, month, day, year, number: p.number, apps: apps.get(playerId) ?? [], team }).donRayo;
+  } catch {
+    return null;
+  }
 }

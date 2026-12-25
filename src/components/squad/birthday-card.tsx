@@ -23,8 +23,8 @@ export type BirthdayToday = {
   wished: boolean;
   /** 4.35.0 · Mi dedicatoria (si la he escrito). */
   myMessage: string | null;
-  /** 4.35.0 · El dato del Departamento de Estadística Absurda, sección Cumpleaños. */
-  dato: Dato | null;
+  /** 4.35.0 · Los datos del Departamento de Estadística Absurda, sección Cumpleaños (5.36.0: varios). */
+  datos: Dato[];
   /** 4.35.0 · La felicitación de Don Rayo (si ya está escrita). */
   greeting: { text: string; audioUrl: string | null; cues: PressCues | null } | null;
 };
@@ -157,7 +157,7 @@ export function BirthdayCard({ b, year }: { b: BirthdayToday; year: number }) {
         </ul>
       )}
 
-      {b.dato && <div className="relative mt-4"><DatoAbsurdo datos={[b.dato]} section="Cumpleaños" /></div>}
+      {b.datos.length > 0 && <div className="relative mt-4"><DatoAbsurdo datos={b.datos} section="Cumpleaños" /></div>}
 
       {b.greeting && (
         president ? (
