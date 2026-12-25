@@ -24,6 +24,30 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
+  test("5.32.1 · el escudo no salta si el iPhone da al principio una pantalla más corta", async () => {
+    // La app instalada en un iPhone: 874 de alto, pero al cargar la página iOS dice 812 durante unas décimas
+    const { ctx, page } = await anonymous({ width: 402, height: 812 });
+    try {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "standalone", { get: () => true });
+        Object.defineProperty(screen, "width", { get: () => 402 });
+        Object.defineProperty(screen, "height", { get: () => 874 });
+      });
+      await page.route("**/_next/static/**/*.js", () => {}); // sin arrancar, el escudo se queda puesto
+      await page.goto(BASE + "/login", { waitUntil: "domcontentloaded" });
+      const look = () => page.evaluate(() => {
+        // Sin el latido, que mueve un poco el escudo
+        const crest = document.querySelector("#splash .splash-escudo");
+        crest.style.animation = "none";
+        return { crest: Math.round(crest.getBoundingClientRect().top), bottom: Math.round(document.getElementById("splash").getBoundingClientRect().bottom) };
+      });
+      const short = await look();
+      await page.setViewportSize({ width: 402, height: 874 });
+      assert.deepEqual(await look(), short, "el escudo se mueve al llegar la altura de verdad");
+      assert.equal(short.bottom, 874, "la pantalla de carga tapa hasta abajo, también la barra del menú");
+    } finally { await ctx.close(); }
+  });
+
   test("5.28.0 · la afición se suscribe a los partidos desde la web del club", async () => {
     const { ctx, page, errors } = await anonymous();
     await page.goto(BASE + "/club/partidos", { waitUntil: "networkidle" });

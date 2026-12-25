@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.32.1",
+    date: "2026-12-25",
+    title: "El escudo, quieto al actualizar",
+    quiet: true,
+    changes: [
+      "Al actualizarse la app en el iPhone, el escudo de la pantalla de carga ya no da un salto a mitad.",
+      { staff: "Sin SQL. Al recargar, iOS da unas décimas una pantalla sin la franja de la hora: la de carga se quedaba corta, el escudo subía y asomaba la barra de abajo. Ahora toma la altura de verdad antes del primer pintado, y el latido y la barra siguen el compás del reloj entre una página y la otra (STEADY_SCRIPT en components/splash.tsx)." },
+    ],
+  },
+  {
     version: "5.32.0",
     date: "2026-12-24",
     title: "Apertura y Clausura, cada una en su sitio",
