@@ -155,11 +155,12 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
           )}
           {words.length > 0 && hits === 0 && <p className="py-8 text-center text-sm text-negro/60">Nada en el almacén con esas palabras.</p>}
 
-          <div className="space-y-7">
+          {/* 5.38.0 · Con sitio, todos los artículos seguidos (el tipo va en cada ficha): por apartados quedaban filas a medias */}
+          <div className="space-y-7 ancho:grid ancho:grid-cols-3 ancho:gap-3 ancho:space-y-0 2xl:grid-cols-4">
             {groups.map(({ c, rows: list }) => (
-              <section key={c}>
-                <h2 className="mb-3 flex items-center gap-2 text-base"><CategoryIcon category={c} size={18} className="text-rojo" /> {CATEGORY_LABEL[c]}</h2>
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <section key={c} className="ancho:contents">
+                <h2 className="mb-3 flex ancho:sr-only items-center gap-2 text-base"><CategoryIcon category={c} size={18} className="text-rojo" /> {CATEGORY_LABEL[c]}</h2>
+                <ul className="grid gap-3 sm:grid-cols-2 ancho:contents">
                   {list.map(({ it, lots: its, t, short }, i) => {
                     const sizes = sizeSummary(its);
                     return (
@@ -171,6 +172,7 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
                               <CategoryIcon category={it.category} size={24} />
                             </span>
                             <div className="min-w-0 flex-1">
+                              <p className="hidden text-[11px] font-bold uppercase tracking-wider text-negro/60 ancho:block">{CATEGORY_LABEL[c]}</p>
                               <p className="sport truncate text-lg font-black leading-tight group-hover:text-rojo">{it.name}</p>
                               <p className="mt-0.5 flex items-baseline gap-1.5">
                                 <span className="sport text-2xl font-black leading-none tabular-nums">{t.usable}</span>
