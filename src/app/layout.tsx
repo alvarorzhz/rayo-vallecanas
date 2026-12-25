@@ -21,6 +21,7 @@ import { Splash } from "@/components/splash";
 import { ConfirmHost } from "@/components/confirm-dialog";
 import { EARLY_ERROR_SCRIPT, STUCK_SCRIPT } from "@/lib/auditoria/error-log";
 import { SITE_URL, googleVerification } from "@/lib/comun/site";
+import { STARTUP_IMAGES } from "@/lib/sistema/startup-images";
 import { TEMA_SCRIPT } from "@/lib/sistema/tema";
 import { TemaRuta } from "@/components/tema-ruta";
 
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   title: { default: "Rayo Vallecañas", template: "%s · Rayo Vallecañas" },
   description: "Plataforma integral de gestión del Rayo Vallecañas",
   applicationName: "Rayo Vallecañas",
-  appleWebApp: { capable: true, title: "Rayo", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Rayo", statusBarStyle: "black-translucent", startupImage: STARTUP_IMAGES },
   // 5.17.0 · El de 192 es el que puede usar Google junto al nombre (pide más de 48 px). 5.21.2 · favicon.ico va en public/: en src/app salía anunciado dos veces
   icons: { icon: [{ url: "/favicon.ico", sizes: "16x16 32x32 48x48" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
   formatDetection: { telephone: false },
