@@ -74,7 +74,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex min-w-0 flex-1 flex-col lg:pt-[var(--arriba)]">
         {/* 4.39.1 · Tapa fija y opaca bajo la barra de estado del iPhone: con iOS 26 la zona de la hora se veía
             difuminada y clara al bajar, porque el sistema solo toma el color de un elemento fijo pegado arriba.
-            5.36.3 · También con el menú lateral (iPad en horizontal): el sistema pide que sea opaco, de más de 10 px de
+            5.36.2 · También con el menú lateral (iPad en horizontal): el sistema pide que sea opaco, de más de 10 px de
             alto y del 90 % del ancho; si no, difumina la cabecera. En el ordenador mide 0. */}
         <div aria-hidden className="fixed inset-x-0 top-0 z-[35] h-[var(--arriba)] bg-negro print:hidden" style={{ boxShadow: "none" }} />
         {/* z-30: por encima de los accesos de cada pestaña (relative z-20) y de lo que anima con transform. */}

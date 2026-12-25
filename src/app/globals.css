@@ -51,7 +51,7 @@
 html:not(.oscuro) :focus-visible { outline-color: #8a6d12; }
 /* 5.0.3 · Etiquetas rojas sobre rojo clarito (No voy, Falló, Lesionado…): de día, rojo algo más oscuro para leerse bien */
 html:not(.oscuro) .bg-rojo\/10.text-rojo, html:not(.oscuro) .bg-rojo\/10 .text-rojo { color: var(--color-rojo-oscuro); }
-/* 5.36.3 · Lo que ocupa arriba la barra del sistema (hora y batería). Se usa siempre esto, no env() a pelo: el iPad
+/* 5.36.2 · Lo que ocupa arriba la barra del sistema (hora y batería). Se usa siempre esto, no env() a pelo: el iPad
    con la app instalada puede decir 0 aunque pinte la hora encima (fallo 301994 de WebKit), y ahí se reservan 32 px.
    -webkit-touch-callout solo existe en iPhone y iPad, y el mínimo de 500 px por lado deja fuera al iPhone. */
 :root { --arriba: env(safe-area-inset-top, 0px); }
