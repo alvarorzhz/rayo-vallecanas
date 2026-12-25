@@ -3,6 +3,7 @@ import { NEWS_NAME } from "@/lib/noticias/news";
 import { loadPublicArticle, loadPublicList } from "@/lib/noticias/news-public";
 import { Masthead } from "@/components/news/masthead";
 import { NewsFrontPage } from "@/components/news/front";
+import { fetchPublicZones } from "@/lib/noticias/mixed-zone-server";
 import { loadPublicTeam } from "./front-data";
 import { frontNumber } from "@/lib/noticias/news-layout";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -28,7 +29,10 @@ export const metadata: Metadata = {
 export default async function PublicNewsFront() {
   const [list, { league, fixture }] = await Promise.all([loadPublicList(30), loadPublicTeam()]);
   // La lista llega sin el texto: el de las tres primeras hace falta para la frase de la portada
-  const first = await Promise.all(list.slice(0, 3).map((a) => loadPublicArticle(a.id)));
+  const [first, zones] = await Promise.all([
+    Promise.all(list.slice(0, 3).map((a) => loadPublicArticle(a.id))),
+    fetchPublicZones(list.slice(0, 3).filter((a) => a.kind === "cronica").map((a) => a.id)),
+  ]);
   const items = list.map((a, i) => ({ ...a, body: first[i]?.card.body ?? a.body }));
   return (
     <div className="paper -mx-4 -mt-5 px-[var(--paper-x)] pb-8 sm:mx-0 sm:mt-0 sm:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)]">
@@ -37,7 +41,7 @@ export default async function PublicNewsFront() {
       {!items.length ? (
         <p className="news-head py-16 text-center text-2xl font-black">Muy pronto, las primeras noticias.</p>
       ) : (
-        <NewsFrontPage items={items} base="/noticias" league={league} leagueHref="/club/clasificacion" extras={{ number: frontNumber([], league), fixture }} />
+        <NewsFrontPage items={items} base="/noticias" league={league} leagueHref="/club/clasificacion" extras={{ number: frontNumber([], league), fixture, zones }} />
       )}
     </div>
   );

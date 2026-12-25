@@ -85,7 +85,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
 
   const supabase = await createClient();
   const admin = createAdminClient();
-  const [usage, { data: activity }, { data: people }, { data: subs }, callups, { data: players }, mvp, porra, ratings, polls, reactions, wishes, interviews] = await Promise.all([
+  const [usage, { data: activity }, { data: people }, { data: subs }, callups, { data: players }, mvp, porra, ratings, polls, reactions, wishes, interviews, zone] = await Promise.all([
     all<UsageRow>((a, b) => supabase.from("usage_daily").select("day, user_id, area, hits").gte("day", fromDay).order("day").order("user_id").order("area").range(a, b)),
     supabase.from("user_activity").select("user_id, last_seen_at, device, installed"),
     supabase.from("member_directory").select("id, full_name, active").order("full_name"),
@@ -99,6 +99,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
     all<{ u: string }>((a, b) => admin.from("news_reactions").select("u:user_id").gte("created_at", fromTs).range(a, b)),
     all<{ u: string }>((a, b) => admin.from("birthday_wishes").select("u:user_id").gte("created_at", fromTs).range(a, b)),
     admin.from("news_interviews").select("id", { count: "exact", head: true }).eq("status", "answered").gte("answered_at", fromTs),
+    admin.from("mixed_zone").select("id", { count: "exact", head: true }).eq("status", "answered").gte("answered_at", fromTs),
   ]);
   // 4.68.0 · Lectores de los últimos artículos de La Voz
   const { data: lastNews } = await supabase.from("news_articles").select("id, title, published_at").eq("status", "published")
@@ -143,6 +144,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
     { label: "Reacciones en La Voz", ...count(reactions) },
     { label: "Felicitaciones de cumpleaños", ...count(wishes) },
     { label: "Entrevistas contestadas", n: interviews.count ?? 0, people: null as number | null },
+    { label: "Respuestas en la zona mixta", n: zone.count ?? 0, people: null as number | null },
   ] as { label: string; n: number; people: number | null; unit?: string }[];
 
   const ranking = members

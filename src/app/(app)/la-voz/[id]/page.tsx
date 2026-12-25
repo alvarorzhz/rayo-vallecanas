@@ -17,6 +17,8 @@ import { PublicPanel } from "@/components/news/public-panel";
 import { DonRayo, DonRayoTeaser } from "@/components/news/don-rayo";
 import { Podium, type TopPlayer } from "@/components/news/boxes";
 import { fetchRatingBoard } from "@/lib/mvp/mvp-server";
+import { fetchZones } from "@/lib/noticias/mixed-zone-server";
+import { ZoneBox } from "@/components/news/zone-box";
 import { shirtName } from "@/lib/plantilla/squad";
 import { PressDesk } from "@/components/news/press-desk";
 import { readCues, splitSentences } from "@/lib/noticias/president";
@@ -79,10 +81,13 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
         ]).then(([r, m]) => (r.error || m.error ? null : readersSummary(r.data ?? [], m.data ?? [])))
       : Promise.resolve(null),
   ]);
-  const [speakers, top] = await Promise.all([
+  const [speakers, top, zones] = await Promise.all([
     fetchSpeakers(supabase, [a.body]),
     a.kind === "cronica" && a.match_id ? fetchTop(supabase, a.match_id, sheet) : Promise.resolve([]),
+    a.kind === "cronica" && a.match_id ? fetchZones(supabase, [a.match_id]) : Promise.resolve(null),
   ]);
+  const zone = zones?.get(a.match_id!) ?? [];
+  const writer = s.can("news", "create") || s.can("news", "update");
   const tally = tallyReactions(reacts.map((r) => ({ emoji: r.emoji, user_id: r.user_id, name: r.profile?.full_name?.split(" ")[0] ?? null })), s.user.id);
   // Don Rayo: solo en crónicas de un partido jugado
   const pressable = a.kind === "cronica" && !!a.match && a.match.status === "played" && a.match.goals_for != null && a.match.goals_against != null;
@@ -129,6 +134,10 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
         }
         speakers={speakers}
         shareQuote={a.status === "published" ? (n) => <ShareImageButton url={`/api/noticias/${a.id}/imagen?cita=${n}`} name={`la-frase-${a.published_at?.slice(0, 10) ?? "rayo"}-${n + 1}`} title="La frase" label="Compartir" className="quote-share" /> : undefined}
+        zone={zone.length ? (
+          <ZoneBox zone={zone} share={a.status === "published" ? (z) => <ShareImageButton url={`/api/noticias/${a.id}/imagen?zona=${z.id}`} name={`zona-mixta-${a.published_at?.slice(0, 10) ?? "rayo"}`} title="Zona mixta" label="Compartir" className="quote-share" /> : undefined}
+            manage={writer ? <Link href={`/la-voz/zona-mixta/partido/${a.match_id}`} className="inline-block py-2 text-sm font-bold text-rojo hover:underline">Llevar la zona mixta (solo la redacción)</Link> : undefined} />
+        ) : undefined}
         podium={top.length ? <Podium top={top} /> : undefined}
         after={a.kind === "cronica" && a.match_id && s.can("matches") ? <Suspense fallback={null}><After matchId={a.match_id} /></Suspense> : undefined}
         press={press}

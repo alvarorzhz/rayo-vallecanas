@@ -118,6 +118,8 @@ erDiagram
 erDiagram
   news_articles ||--o{ news_interviews : "cascade"
   news_articles ||--o{ news_reactions : "cascade"
+  matches ||--o{ mixed_zone : "cascade"
+  players ||--o{ mixed_zone : "cascade"
   news_articles ||--o{ news_reads : "cascade"
   matches ||--o{ news_articles : "match_id (set null)"
   sponsors ||--o{ news_articles : "sponsor_id (set null)"
@@ -141,6 +143,7 @@ erDiagram
 - `web_messages` (5.40.0): lo que escribe la gente en «Juega con nosotros» (`/club/juega`): para qué, nombre, teléfono o email, posición o equipo y mensaje. La ven y la borran quienes pueden editar usuarios (*Gestión → Avisos → Mensajes de la web*); se marca con `answer_web_message()`. Solo escribe `send_web_message()`, con la clave de servicio y con topes: 3 por conexión y hora, 10 por hora y 40 al día entre todos. `ip_hash` es una huella que cambia cada día, no se puede leer con sesión y se borra al día siguiente. A los 3 meses deja de verse y `purge_web_messages()` la borra. **No va en las copias.**
 - `web_visits` (5.22.0): visitas de la web del club (`/club` y `/noticias`), **sin persona, IP ni identificador**: sumas por día, página, procedencia y dispositivo (`views` páginas vistas, `visits` llegadas, `people` primera del día en ese navegador). Solo la lee el superadministrador (*Gestión → Uso → Web*); solo escribe `track_web_visit()`, con la clave de servicio, desde `/api/visita`. Se guarda un año.
 - `push_opens` (4.69.0): quién ha tocado cada aviso (`log_id` → `push_log`, una fila por aviso y persona). La escribe `push_opened()`, que llama el service worker por `/api/avisos/abierto`; se borra con el aviso (90 días). `push_log.reached` dice a cuántas personas llegó (las que tienen avisos activados): solo los avisos con `reached` entran en el porcentaje. Solo los lee el superadministrador.
+- `mixed_zone` (5.42.0): la zona mixta. Una fila por jugador preguntado y partido: la pregunta, la respuesta (hasta 140 letras), si la redacción la ha quitado (`hidden`) y si tiene visto bueno para la web (`web`). Las primeras las crea el servidor al guardar el acta; la redacción puede añadir y retirar las no contestadas. Nadie escribe la respuesta de otro: solo `answer_mixed_zone()`, y al cambiarla se pierde el visto bueno de la web. La lee la redacción, el preguntado y, una vez contestada y sin quitar, quien puede leer La Voz.
 - `news_reads` (4.68.0): quién ha leído cada artículo en la app, una fila por artículo y persona (primera y última lectura). Solo la lee el superadministrador (cifra «Leído por X de Y» en el artículo y *Gestión → Uso*); solo escribe `mark_news_read()`, y solo para artículos publicados. La web pública no cuenta.
 - `push_log` registra cada aviso enviado; `audit_log` es la auditoría (solo inserta el disparador, nadie la edita).
 
@@ -210,12 +213,13 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 | `purge_audit_log(meses)` | Borra de `audit_log` y `access_log` lo de hace más de N meses (mínimo 6) y apunta la limpieza. La llama la copia automática de los lunes con 24 meses, después de hacer la copia. |
 | `log_action`, `log_export`, `log_backup`, `log_notice` | Apuntan en la auditoría exportaciones, descargas de la copia (y comprueban que es superadministrador) y avisos enviados. |
 | `track_usage`, `log_app_error` | Registro de uso por persona/pantalla/día y de fallos de la app. |
+| `answer_mixed_zone`, `review_mixed_zone` | Contestar la zona mixta (solo el preguntado y hasta que se cierra) y quitar o sacar a la web una respuesta. |
 | `push_opened`, `mark_news_read`, `track_web_visit` | Avisos abiertos, artículos leídos y visitas de la web del club (la última, sin persona y solo con la clave de servicio). |
 | `schema_fingerprint` | Huella del esquema, para comparar producción con el repositorio (`scripts/comparar-bd.mjs`). |
 
 ### Las que puede llamar cualquiera sin sesión (`anon`)
 
-`app_public_status`, `raffle_public`, `raffle_public_check`, `raffle_fingerprint`, `news_public`, `news_public_list`, `player_public_name`, `club_public`, `club_season_public`. Cualquier función nueva expuesta a `anon` debe revisarse con lupa: es lo único que ve Internet sin entrar.
+`app_public_status`, `raffle_public`, `raffle_public_check`, `raffle_fingerprint`, `news_public`, `news_public_list`, `news_public_zone`, `player_public_name`, `club_public`, `club_season_public`. Cualquier función nueva expuesta a `anon` debe revisarse con lupa: es lo único que ve Internet sin entrar.
 
 ## Al crear una tabla nueva
 

@@ -6,6 +6,8 @@ import { drawNewsPoster, newsLayout, type NewsPosterData } from "@/lib/imagenes/
 import { drawQuotePoster, quoteLayout, type QuotePosterData } from "@/lib/imagenes/quote-image";
 import { KIND_LABEL, teaser } from "@/lib/noticias/news";
 import { quotesOf, who } from "@/lib/noticias/news-layout";
+import { zoneBy } from "@/lib/noticias/mixed-zone";
+import { fetchZones } from "@/lib/noticias/mixed-zone-server";
 import { fetchArticle, fetchSpeakers } from "@/lib/noticias/news-queries";
 import { CLUB_NAME, rivalColor, rivalShort } from "@/lib/partidos/matches";
 import { madridFormat } from "@/lib/comun/dates";
@@ -15,7 +17,7 @@ export const runtime = "nodejs";
 
 const dayFmt = madridFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-/** 5.19.0 · Portada de una noticia publicada de La Voz, para compartir. ?formato=historia para la de 1080 × 1920. ?cita=0: esa cita (5.41.0). */
+/** 5.19.0 · Portada de una noticia publicada de La Voz, para compartir. ?formato=historia para la de 1080 × 1920. ?cita=0: esa cita (5.41.0). ?zona=id: esa frase de la zona mixta (5.42.0). */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const format: Format = new URL(req.url).searchParams.get("formato") === "historia" ? "story" : "post";
@@ -27,11 +29,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const publicUrl = a.is_public && a.public_slug ? `${SITE_URL.replace(/^https?:\/\//, "")}/noticias` : null;
   const cita = new URL(req.url).searchParams.get("cita");
-  if (cita !== null) {
-    const q = /^\d{1,3}$/.test(cita) ? quotesOf(a.body)[Number(cita)] : undefined;
+  const zona = new URL(req.url).searchParams.get("zona");
+  if (cita !== null || zona !== null) {
+    const said = zona !== null && a.kind === "cronica" && a.match_id ? (await fetchZones(supabase, [a.match_id])).get(a.match_id)?.find((z) => z.id === zona) : undefined;
+    const q = zona !== null ? said && { text: said.answer, by: zoneBy(said), photo: null }
+      : /^\d{1,3}$/.test(cita!) ? quotesOf(a.body)[Number(cita)] : undefined;
     if (!q) return new Response("No encontrado", { status: 404 });
     // La foto que va con la frase, la cara de quien habla o la portada de la noticia
-    const face = q.photo ? null : q.by ? (await fetchSpeakers(supabase, [a.body]))[who(q.by)]?.photo ?? null : a.kind === "entrevista" ? a.player?.photo_url ?? null : null;
+    const face = q.photo ? null : said ? said.photo : q.by ? (await fetchSpeakers(supabase, [a.body]))[who(q.by)]?.photo ?? null : a.kind === "entrevista" ? a.player?.photo_url ?? null : null;
     const [{ crest }, sponsors, photo] = await Promise.all([
       loadAssets(),
       mainSponsorLogos(supabase),

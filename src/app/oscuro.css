@@ -143,6 +143,7 @@ html.oscuro :is(.siempre-claro, .paper) .text-rojo { color: var(--color-rojo); }
 html.oscuro :is(.siempre-claro, .paper) :is(.ring-black\/5, .ring-black\/10, .ring-black\/15) { --tw-ring-color: rgb(0 0 0 / 0.1); }
 html.oscuro :is(.siempre-claro, .paper) :is(.border-black\/5, .border-black\/10, .border-black\/15) { border-color: rgb(0 0 0 / 0.1); }
 html.oscuro :is(.siempre-claro, .paper) :is(.input, input, select, textarea) { background-color: #f7f7f4; border-color: rgb(0 0 0 / 0.1); color: var(--color-negro); }
+html.oscuro :is(.siempre-claro, .paper) ::placeholder { color: rgb(8 8 8 / 0.6); }
 html.oscuro :is(.siempre-claro, .paper) .btn-ghost { background-color: #fff; color: var(--color-negro); --tw-ring-color: rgb(0 0 0 / 0.1); }
 
 /* Papel de La Voz y lo que se queda claro: cada opacidad vuelve a su color de día (generado) */

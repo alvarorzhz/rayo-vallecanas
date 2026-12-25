@@ -5,6 +5,7 @@ import { fetchMatchday, fetchMatchdayFocus, fetchMyPlayerId } from "@/lib/partid
 import { fetchPorra } from "@/lib/partidos/porra-queries";
 import { porraOpen } from "@/lib/partidos/porra";
 import { fetchMyPendingInterviews } from "@/lib/noticias/news-queries";
+import { fetchMyZone } from "@/lib/noticias/mixed-zone-server";
 import type { Poll } from "@/lib/votaciones/polls";
 import type { MvpBoard } from "@/lib/mvp/mvp";
 import { pendingTargets } from "@/lib/sistema/pending";
@@ -12,19 +13,20 @@ import { actaPending } from "@/lib/partidos/acta-express";
 import { kickoffDate } from "@/lib/partidos/matches";
 
 /**
- * 4.46.0 · Cuántas cosas de «Te toca» te esperan (convocatoria sin contestar, MVP sin votar, votaciones, porra
- * entrevistas y, a los gestores, el acta pendiente), con las mismas reglas que la tarjeta de Inicio. Solo lee: no cierra votaciones ni manda avisos.
+ * 4.46.0 · Cuántas cosas de «Te toca» te esperan (convocatoria sin contestar, MVP sin votar, votaciones, porra,
+ * entrevistas, zona mixta y, a los gestores, el acta pendiente), con las mismas reglas que la tarjeta de Inicio. Solo lee: no cierra votaciones ni manda avisos.
  */
 export async function countPending(): Promise<number> {
   const s = await getSession();
   const supabase = await createClient();
   const canMatches = s.can("matches");
   const canNews = s.can("news") && !s.off("news");
-  const [[matchday, focus], myPlayerId, board, interviews] = await Promise.all([
+  const [[matchday, focus], myPlayerId, board, interviews, zone] = await Promise.all([
     canMatches ? Promise.all([fetchMatchday(supabase, 1), fetchMatchdayFocus(supabase)]) : Promise.resolve([null, null] as const),
     canMatches ? fetchMyPlayerId(supabase, s.user.id) : Promise.resolve(null),
     s.off("polls") ? Promise.resolve([] as Poll[]) : supabase.rpc("poll_board", { p_limit: 10 }).then((r) => (r.data ?? []) as Poll[]),
     canNews ? fetchMyPendingInterviews(supabase, s.user.id) : Promise.resolve([]),
+    canNews ? fetchMyZone(supabase, s.user.id) : Promise.resolve([]),
   ]);
   const t = pendingTargets(focus ?? null, matchday?.next ?? null);
   const [callup, mvp, porra] = await Promise.all([
@@ -39,5 +41,5 @@ export async function countPending(): Promise<number> {
   const polls = board.filter((p) => p.open && p.can_vote && p.my_vote === null && p.my_choice == null).length;
   // 4.66.0 · A quien lleva los partidos, el acta pendiente (como en «Te toca» de Inicio)
   const acta = !!focus && s.can("matches", "update") && actaPending(focus.m, focus.phase, focus.m.kickoff ? kickoffDate(focus.m) : null);
-  return Number(callup) + Number(mvp) + Number(porra) + polls + interviews.length + Number(acta);
+  return Number(callup) + Number(mvp) + Number(porra) + polls + interviews.length + zone.length + Number(acta);
 }

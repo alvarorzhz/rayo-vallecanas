@@ -77,3 +77,12 @@ test("5.41.0 · la portada no pierde ni repite ninguna noticia", () => {
   assert.deepEqual([p.lead!, ...p.heads, ...p.cards, ...p.reports, ...p.lines].map((x) => x.id).sort((a, b) => a - b), items.map((x) => x.id));
   assert.equal(planFront([]).lead, null);
 });
+
+const zoneNow = Date.parse("2026-12-25T12:00:00Z");
+const zonePiece = (id: string, day: string, body: string) => ({ id, kind: "cronica", title: "Crónica", body, published_at: `${day}T10:00:00Z`, match: { round: "Jornada 7" } });
+const zoneItems = [zonePiece("b", "2026-12-23", "> Lo escrito en el texto\n> — Dani"), zonePiece("a", "2026-12-16", "Sin citas")];
+test("lo dicho en la zona mixta va por delante de las citas, y la más corta", () => {
+  const q = frontQuote(zoneItems, zoneNow, (a) => (a.id === "b" ? [{ text: "Una frase bastante más larga que la otra", by: "Javi" }, { text: "Frase corta", by: "Iván, dorsal 14" }] : []))!;
+  assert.deepEqual([q.text, q.by, q.zone, q.item.id], ["Frase corta", "Iván, dorsal 14", true, "b"]);
+});
+test("sin zona mixta, como siempre", () => assert.equal(frontQuote(zoneItems, zoneNow)!.zone, false));

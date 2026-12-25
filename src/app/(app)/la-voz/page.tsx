@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { PenLine, Sparkles } from "lucide-react";
+import { Mic, PenLine, Sparkles } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { KINDS, NEWS_NAME, kindOf } from "@/lib/noticias/news";
@@ -8,6 +8,7 @@ import { countPublished, fetchDrafts, fetchNewsStrip, fetchPendingChronicle, fet
 import { Masthead, editionStamp } from "@/components/news/masthead";
 import { NewsStripBar } from "@/components/news/strip";
 import { Rotativa } from "@/components/news/rotativa";
+import { fetchLatestZone, fetchZones } from "@/lib/noticias/mixed-zone-server";
 import { frontNumber } from "@/lib/noticias/news-layout";
 import { NewsFrontPage } from "@/components/news/front";
 import { StoryThumb, kickerOf, newsDate } from "@/components/news/story";
@@ -25,7 +26,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
   // 4.70.0 · Buscador de la hemeroteca: titular, antetítulo, entradilla, texto, firma, rival y entrevistado
   const q = (sp.q ?? "").trim().slice(0, 60);
   const words = searchWords(q);
-  const [items, total, drafts, pending, strip, newest, archive, goals] = await Promise.all([
+  const [items, total, drafts, pending, strip, newest, archive, goals, zoneNow] = await Promise.all([
     fetchPublished(supabase, { kind, limit: 40 }),
     countPublished(supabase),
     writer ? fetchDrafts(supabase) : Promise.resolve([]),
@@ -37,7 +38,12 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
     words.length ? fetchPublished(supabase, { kind, limit: 500 }) : Promise.resolve(null),
     // 5.41.0 · El número de la portada: quién lleva la racha de goles
     !kind && !words.length && s.can("matches") ? fetchRecentGoals(supabase) : Promise.resolve([]),
+    writer ? fetchLatestZone(supabase) : Promise.resolve(null),
   ]);
+  // 5.42.0 · La frase de la portada, mejor de la zona mixta: hace falta saber de qué partidos son las primeras crónicas
+  const reports = !kind && !words.length ? items.slice(0, 3).filter((a) => a.kind === "cronica" && a.match_id) : [];
+  const said = await fetchZones(supabase, reports.map((a) => a.match_id));
+  const zones = new Map(reports.map((a) => [a.id, said.get(a.match_id!) ?? []]));
   const found = archive?.filter((a) => matchesWords(words, a.title, a.kicker, a.summary, a.body, a.byline, a.match?.rival.name, a.player?.nickname)) ?? null;
   const clear = kind ? `/la-voz?tipo=${kind}` : "/la-voz";
   const stamp = editionStamp((newest ?? items)[0]?.published_at);
@@ -65,6 +71,9 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
         <section aria-label="Redacción" className="py-3">
           <div className="flex flex-wrap items-center gap-2">
             <p className="news-kicker mr-auto text-lg !text-[#141210]">Redacción</p>
+            {zoneNow && (
+              <Link href={`/la-voz/zona-mixta/partido/${zoneNow.matchId}`} className="btn-ghost !py-2 text-sm"><Mic size={16} /> Zona mixta ({zoneNow.answered} de {zoneNow.asked})</Link>
+            )}
             {pending && (
               <Link href={`/la-voz/nueva?tipo=cronica&partido=${pending.id}`} className="btn-dark !py-2 text-sm">
                 <Sparkles size={16} /> Crónica vs {pending.rival}
@@ -104,7 +113,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
         </div>
       ) : (
         <NewsFrontPage items={items} base="/la-voz" league={strip?.table ?? null} leagueHref="/partidos?ver=clasificacion"
-          extras={kind ? undefined : { number: frontNumber(goals, strip?.table ?? null), fixture: strip?.fixture ?? null }} />
+          extras={kind ? undefined : { number: frontNumber(goals, strip?.table ?? null), fixture: strip?.fixture ?? null, zones }} />
       )}
     </Rotativa>
   );

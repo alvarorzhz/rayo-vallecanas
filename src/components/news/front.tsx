@@ -3,12 +3,13 @@ import { Crest } from "@/components/matches/crest";
 import { FixtureBox, LeagueBox, NumberBox, PressBox, QuoteBox, type FrontLeague } from "@/components/news/boxes";
 import { LeadStory, StoryCard, StoryHeadline, StoryLine } from "@/components/news/story";
 import { frontQuote, planFront, type FrontNumber } from "@/lib/noticias/news-layout";
+import { zoneBy, type ZoneQuote } from "@/lib/noticias/mixed-zone";
 import type { ArticleCard, Fixture } from "@/lib/noticias/news-queries";
 import { splitSentences } from "@/lib/noticias/president";
 
 export type { FrontLeague };
 /** 5.41.0 · Lo que acompaña a las noticias en la portada. En una sección (Crónicas, Previas…) no sale. */
-export type FrontExtras = { number: FrontNumber | null; fixture: Fixture | null };
+export type FrontExtras = { number: FrontNumber | null; fixture: Fixture | null; /** 5.42.0 · Lo dicho en la zona mixta, por pieza. */ zones?: Map<string, ZoneQuote[]> };
 
 /**
  * La portada de La Voz, igual en la app que en la web.
@@ -19,7 +20,7 @@ export function NewsFrontPage({ items, base, league, leagueHref, extras }: { ite
   const { lead, heads, cards, reports, lines } = planFront(items);
   if (!lead) return null;
   const href = (a: ArticleCard) => `${base}/${a.id}`;
-  const quote = extras ? frontQuote(items) : null;
+  const quote = extras ? frontQuote(items, undefined, (a) => (extras.zones?.get(a.id) ?? []).map((z) => ({ text: z.answer, by: zoneBy(z) }))) : null;
   // Don Rayo, si ha hablado del último partido contado
   const spoken = extras ? items.slice(0, 3).find((a) => a.kind === "cronica" && a.press_text) : undefined;
   const boxes = [
@@ -34,7 +35,7 @@ export function NewsFrontPage({ items, base, league, leagueHref, extras }: { ite
         <LeadStory a={lead} href={href(lead)} />
         {side && (
           <div>
-            {quote && <QuoteBox text={quote.text} by={quote.by} label={quote.label} href={href(quote.item)} />}
+            {quote && <QuoteBox text={quote.text} by={quote.by} label={quote.label} href={`${href(quote.item)}${quote.zone ? "#zona-mixta" : ""}`} />}
             {heads.length > 0 && <div className={`divide-y divide-[#141210]/15 px-[var(--paper-x)] sm:px-0 ${quote ? "" : "xl:-mt-3"}`}>{heads.map((a) => <StoryHeadline key={a.id} a={a} href={href(a)} />)}</div>}
           </div>
         )}

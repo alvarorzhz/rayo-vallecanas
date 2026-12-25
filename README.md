@@ -54,7 +54,7 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 - Los cromos, lo primero: orden, línea, estado y temporada van en el botón de filtros, junto a la lupa (busca sin tildes por nombre, apodo o dorsal); fichar, historia, documentos, exportar y preparar temporada, en el botón «···».
 
 ### La Voz del Rayo
-- El periódico del club: crónicas, previas, entrevistas que contesta el propio jugador, comunicados y promociones de patrocinadores, con aspecto de diario deportivo, reacciones con emoji y buscador en la hemeroteca.
+- El periódico del club: crónicas, previas, entrevistas que contesta el propio jugador, la zona mixta (una pregunta tras el partido), comunicados y promociones de patrocinadores, con aspecto de diario deportivo, reacciones con emoji y buscador en la hemeroteca.
 - **Editor** a pantalla completa, tal como se va a leer, con borradores que se guardan solos y se siguen desde otro dispositivo. El botón IA (Gemini, solo con apodos, nunca nombres) redacta, corrige, acorta y propone titulares, siempre con «Deshacer».
 - **Don Rayo**, el presidente IA: rueda de prensa con voz en la crónica y la previa, felicita los cumpleaños, usa la «estadística absurda» y canta el bombo de la rifa.
 

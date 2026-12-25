@@ -60,7 +60,8 @@ export default function TeamPrivacyPage() {
           de que mañana es tu cumple). Solo se enseñan el día y el mes, nunca el año ni tu edad. Guardamos quién te ha felicitado y las
           dedicatorias que te escriben: las dedicatorias las ve el equipo ese día, y la lista de quién te ha felicitado solo la ves tú.</p>
         <p><b>La Voz del Rayo:</b> las noticias pueden llevar tu nombre deportivo (apodo o nombre), tu foto y tus datos del partido. Si te hacen
-          una entrevista, guardamos tus respuestas. Si reaccionas a una noticia, tus compañeros ven tu reacción con tu nombre.</p>
+          una entrevista, guardamos tus respuestas. Después de un partido puede llegarte una pregunta de la zona mixta: si contestas, tu
+          frase sale con tu nombre deportivo y tu foto en la crónica, y puedes cambiarla o retirarla durante tres días. Si reaccionas a una noticia, tus compañeros ven tu reacción con tu nombre.</p>
       </S>
 
       <S title="5. Lo que se guarda al usar la app">
@@ -83,7 +84,7 @@ export default function TeamPrivacyPage() {
         <p><b>Web del club:</b> los partidos de la temporada y la clasificación. En la portada salen también una foto del equipo y
           el apodo, el dorsal y los goles del máximo goleador de la temporada, sin su nombre ni su foto. La convocatoria no sale.</p>
         <p><b>Noticias públicas:</b> algunas noticias de La Voz del Rayo se publican en abierto, con tu nombre deportivo, tu foto y tus datos del
-          partido, y pueden aparecer en buscadores como Google.</p>
+          partido, y pueden aparecer en buscadores como Google. También puede salir lo que hayas dicho en la zona mixta, sin foto.</p>
         <p><b>Imágenes para compartir:</b> la convocatoria, el resultado o el resumen de temporada pueden llevar tu nombre deportivo y tu foto, y
           el club los puede compartir en sus redes.</p>
         <p>Si no quieres salir, díselo a un gestor y se retira. El resto de la app (plantilla, fichas, cuotas, finanzas…) no se ve desde fuera.</p>

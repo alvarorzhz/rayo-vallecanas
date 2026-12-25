@@ -1114,6 +1114,14 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
   .quote-big blockquote { font-size: 3.5rem; } .quote-big blockquote.long { font-size: 2.6rem; }
   .quote-duel blockquote { font-size: 1.9rem; }
 }
+/* 5.42.0 · Zona mixta: las frases de los jugadores, sobre blanco */
+.zone { margin: 2.25rem calc(-1 * var(--paper-x)) 0; padding: 1.5rem var(--paper-x) 1.1rem; background: #fff; scroll-margin-top: calc(var(--arriba, 0px) + 1rem); }
+.zone li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; align-items: start; padding: 1rem 0; border-top: 1px solid rgba(20, 18, 16, 0.18); }
+.zone-face { width: 4rem; height: 4rem; border-radius: 999px; object-fit: cover; object-position: top; box-shadow: 0 0 0 3px var(--color-dorado); }
+.zone-shirt { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 4.25rem; line-height: 0.8; letter-spacing: -0.03em; color: var(--color-rojo); }
+.zone .quote-by { margin-top: 0.5rem; color: var(--color-rojo); }
+.zone .quote-share { color: #141210; }
+@media (min-width: 640px) { .zone { margin-inline: 0; padding-inline: 1.5rem; } }
 /* 5.41.0 · El partido en 20 segundos */
 .news-keys { margin-top: 1.4rem; }
 .news-keys h2 { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.9rem; line-height: 1; color: var(--ink, #141210); }

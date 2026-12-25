@@ -142,6 +142,47 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
+  test("5.42.0 · zona mixta: la redacción pregunta, el jugador contesta y sale en la crónica", { toca: ["voz"], skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 2, goals_against: 1 });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const { data: a, error } = await db.from("news_articles").insert({ kind: "cronica", title: `Zona de prueba ${Date.now()}`, body: "Se acabó.", status: "published", published_at: new Date().toISOString(), match_id: m.id }).select("id").single();
+    assert.ifError(error);
+    cleanup.push(() => db.from("news_articles").delete().eq("id", a.id));
+    const page = s.page;
+    const desk = `${BASE}/la-voz/zona-mixta/partido/${m.id}`;
+    await page.goto(desk, { waitUntil: "networkidle" });
+    await page.getByLabel("Jugador").selectOption({ label: await page.locator("option", { hasText: /Dani$/ }).innerText() });
+    await page.getByLabel("Pregunta").fill("¿Qué se te pasó por la cabeza?");
+    await page.getByRole("button", { name: "Mandar la pregunta" }).click();
+    await page.getByText("Pregunta mandada a Dani").waitFor();
+
+    const d = await signIn(PEOPLE.dani);
+    cleanup.push(() => d.ctx.close());
+    await d.page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await d.page.getByRole("region", { name: "Te toca" }).getByRole("link", { name: /Qué se te pasó por la cabeza/ }).click();
+    await d.page.getByRole("heading", { name: "Dani, una pregunta y te dejamos ir" }).waitFor();
+    await d.page.getByRole("textbox").fill("Si llega a entrar, me retiro");
+    await d.page.getByRole("button", { name: "Mandar a La Voz" }).click();
+    await d.page.getByRole("heading", { name: "Gracias, Dani" }).waitFor();
+
+    const zone = page.locator("#zona-mixta");
+    await page.goto(`${BASE}/la-voz/${a.id}`, { waitUntil: "networkidle" });
+    await zone.getByText("«Si llega a entrar, me retiro»").waitFor();
+    const { data: z } = await db.from("mixed_zone").select("id").eq("match_id", m.id).single();
+    assert.equal((await page.request.get(`${BASE}/api/noticias/${a.id}/imagen?zona=${z.id}`)).status(), 200);
+    assert.equal((await page.request.get(`${BASE}/api/noticias/${a.id}/imagen?zona=${m.id}`)).status(), 404);
+
+    // Si la redacción la quita, deja de salir
+    await page.goto(desk, { waitUntil: "networkidle" });
+    assert.equal(await page.getByRole("button", { name: "Sacarla en la web" }).count(), 0, "a la web solo la saca un superadministrador");
+    await page.getByRole("button", { name: "Quitarla de La Voz" }).click();
+    await page.getByRole("button", { name: "Volver a ponerla" }).waitFor();
+    await page.goto(`${BASE}/la-voz/${a.id}`, { waitUntil: "networkidle" });
+    assert.equal(await zone.count(), 0);
+    noJsErrors(s);
+    noJsErrors(d);
+  });
+
   test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { toca: ["sorteos"], skip }, async () => {
     const ids = await profileIds(db, [PEOPLE.gestor]);
     const slug = `prueba-e2e-${Date.now()}`;
@@ -289,6 +330,15 @@ describe("gestor", () => {
     const { data: apps } = await db.from("match_appearances").select("player_id, yellows").eq("match_id", m.id);
     assert.deepEqual(apps.map((a) => a.player_id).sort(), [dani, javi].sort());
     assert.equal(apps.find((a) => a.player_id === javi).yellows, 1);
+
+    // 5.42.0 · Con el acta nueva, La Voz pregunta sola a los que han jugado (por detrás)
+    let asked = [];
+    for (let i = 0; i < 40 && asked.length < 2; i++) {
+      await page.waitForTimeout(250);
+      asked = (await db.from("mixed_zone").select("player_id, status, asked_by").eq("match_id", m.id)).data;
+    }
+    assert.deepEqual(asked.map((z) => z.player_id).sort(), [dani, javi].sort());
+    assert.ok(asked.every((z) => z.status === "pending" && z.asked_by === null));
     noJsErrors(s);
   });
 

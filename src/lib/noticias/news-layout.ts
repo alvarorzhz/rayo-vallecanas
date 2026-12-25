@@ -64,11 +64,19 @@ export type Speakers = Record<string, Speaker>;
 type FrontItem = { kind: string; title: string; body: string; published_at: string | null; match?: { round: string | null } | null };
 const DAY = 86_400_000;
 export const QUOTE_DAYS = 21;
+/** Lo que se dijo en la zona mixta de una pieza (el nombre ya con su dorsal). */
+type ZoneOf<T> = (item: T) => { text: string; by: string }[];
 
-/** La frase de la portada: la primera cita de las piezas recientes; mejor una con nombre. */
-export function frontQuote<T extends FrontItem>(items: T[], now = Date.now()): { item: T; text: string; by: string | null; label: string } | null {
+/**
+ * La frase de la portada: la primera cita de las piezas recientes; mejor una con nombre.
+ * 5.42.0 · Si en esa pieza hay zona mixta, la frase sale de ahí: es lo que han dicho de verdad. La más corta, que se lee más grande.
+ */
+export function frontQuote<T extends FrontItem>(items: T[], now = Date.now(), zone: ZoneOf<T> = () => []): { item: T; text: string; by: string | null; label: string; zone: boolean } | null {
   const fresh = items.filter((a) => ["cronica", "previa", "entrevista"].includes(a.kind) && a.published_at && now - Date.parse(a.published_at) < QUOTE_DAYS * DAY).slice(0, 3);
-  const all = fresh.flatMap((item) => quotesOf(item.body).map((q) => ({ item, text: q.text, by: q.by })))
+  const all = fresh.flatMap((item) => [
+    ...zone(item).map((q) => ({ item, ...q, zone: true })).sort((a, b) => a.text.length - b.text.length),
+    ...quotesOf(item.body).map((q) => ({ item, text: q.text, by: q.by, zone: false })),
+  ])
     .filter((q) => q.text.length <= 140 && !q.item.title.toLowerCase().includes(q.text.toLowerCase()));
   // Dentro de la pieza más reciente que tenga alguna
   const first = all[0] && all.filter((q) => q.item === all[0].item);
