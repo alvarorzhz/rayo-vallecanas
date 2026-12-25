@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.37.0",
+    date: "2026-12-25",
+    title: "Que te lleguen los avisos",
+    changes: [
+      "Si a tu móvil no le llegan los avisos, Inicio te lo dice y los activas con un toque. En iPhone te lleva a los pasos para poner antes el escudo en la pantalla de inicio.",
+      { staff: "Gestión → Avisos: la lista de quién no recibe avisos, con un botón para escribirle por WhatsApp. El mensaje va hecho y lleva un enlace a los pasos para activarlos." },
+      { staff: "La pantalla que pide activar los avisos vuelve a la semana y hasta cuatro veces (antes, al mes y solo dos: quien decía dos veces que no ya no la veía más). A quien ya los recibe en otro dispositivo, como antes. Sin SQL." },
+    ],
+  },
+  {
     version: "5.35.0",
     date: "2026-12-25",
     title: "El tiempo se mete en el partido",

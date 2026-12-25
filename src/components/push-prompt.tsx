@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { BellRing, Check, Lock, Share, SquarePlus, X } from "lucide-react";
-import { enablePush, isIOS, isStandalone, pushSupported, syncSubscription } from "@/lib/push/push-client";
+import { usePathname, useRouter } from "next/navigation";
+import { BellRing, Check, Lock, X } from "lucide-react";
+import { enablePush, isIOS, pushState, syncSubscription } from "@/lib/push/push-client";
 import { promptDecision, type PromptMode } from "@/lib/push/push-prompt-rules";
+import { PUSH_GUIDE_PATH } from "@/lib/push/push-wa";
+import { hasPush } from "@/app/(app)/perfil/push-actions";
+import { DeniedSteps, IosSteps } from "@/components/push-steps";
 
 const KEY = "rv-avisos-pantalla";
 
@@ -31,12 +34,13 @@ const PERKS = [
 
 /**
  * Pantalla para activar los avisos, solo para quien no los tiene en ese dispositivo.
- * Sin agobiar: sale una vez al entrar; con «Ahora no» no vuelve en 30 días y, tras dos «Ahora no», ya no sale más
- * (se pueden activar siempre desde Mi perfil). En iPhone y iPad explica antes cómo instalar la app, y si el permiso está
+ * 5.37.0 · Con «Ahora no» vuelve a la semana y hasta cuatro veces; a quien ya los recibe en otro dispositivo, al mes y dos veces
+ * (push-prompt-rules.ts). Entre medias queda la tarjeta de Inicio (home/push-card.tsx). En iPhone y iPad explica antes cómo instalar la app, y si el permiso está
  * bloqueado explica cómo desbloquearlo.
  */
 export function PushPrompt() {
   const router = useRouter();
+  const onGuide = usePathname() === PUSH_GUIDE_PATH; // esa pantalla ya lo explica
   // Si se contesta a la convocatoria desde el aviso con la app abierta, se refresca la pantalla
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
@@ -51,26 +55,29 @@ export function PushPrompt() {
 
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
-    const check = () => {
+    let alive = true;
+    const check = async () => {
       // Espera a que se cierren las novedades, el tutorial, los fichajes, la gala del MVP y el bombo para no amontonar ventanas
       if (document.getElementById("whats-new-title") || document.getElementById("rv-tour") || document.getElementById("rv-fichaje") || document.getElementById("rv-gala") || document.getElementById("rv-relevo") || document.getElementById("rv-bombo")) {
         t = setTimeout(check, 1500);
         return;
       }
-      const supported = pushSupported();
-      const permission = supported ? Notification.permission : null;
-      if (permission === "granted") {
+      const st = pushState();
+      if (st.permission === "granted") {
         syncSubscription(); // dispositivo con permiso: se registra en silencio
         return;
       }
       const m = readMemory();
-      setMode(promptDecision({ supported, permission, ios: isIOS(), standalone: isStandalone(), lastAt: m.at, times: m.times, now: Date.now() }));
+      const ask = { ...st, lastAt: m.at, times: m.times, now: Date.now() };
+      if (!promptDecision(ask)) return;
+      const elsewhere = await hasPush().catch(() => true);
+      if (alive) setMode(promptDecision({ ...ask, elsewhere }));
     };
     t = setTimeout(check, 1500);
-    return () => clearTimeout(t);
+    return () => { alive = false; clearTimeout(t); };
   }, []);
 
-  if (!mode) return null;
+  if (!mode || onGuide) return null;
   const close = () => { remember(); setMode(null); };
 
   return (
@@ -101,28 +108,9 @@ export function PushPrompt() {
             </ul>
           )}
 
-          {!done && mode === "ios" && (
-            <ol className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm ring-1 ring-white/10">
-              <li className="text-xs font-bold uppercase tracking-wider text-dorado">En iPhone y iPad, primero instala la app</li>
-              <li className="flex items-center gap-2"><b className="sport w-5 text-dorado">1</b> Pulsa <Share size={16} className="shrink-0" /> <b>Compartir</b> en Safari</li>
-              <li className="flex items-center gap-2"><b className="sport w-5 text-dorado">2</b> Elige <SquarePlus size={16} className="shrink-0" /> <b>Añadir a pantalla de inicio</b></li>
-              <li className="flex items-center gap-2"><b className="sport w-5 text-dorado">3</b> Ábrela desde el escudo y activa los avisos</li>
-            </ol>
-          )}
+          {!done && mode === "ios" && <IosSteps />}
 
-          {!done && mode === "denied" && (
-            <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm ring-1 ring-white/10">
-              {isIOS() ? (
-                <p><b>iPhone y iPad:</b> Ajustes → Notificaciones → Rayo Vallecañas → activa <b>Permitir notificaciones</b>.</p>
-              ) : (
-                <>
-                  <p><b>Android:</b> mantén pulsado el icono de la app → <b>Información de la app</b> → <b>Notificaciones</b> → actívalas.</p>
-                  <p><b>En el navegador:</b> toca el candado junto a la dirección → <b>Permisos</b> → <b>Notificaciones</b> → Permitir.</p>
-                </>
-              )}
-              <p className="text-white/60">Luego vuelve a abrir la app y listo.</p>
-            </div>
-          )}
+          {!done && mode === "denied" && <DeniedSteps ios={isIOS()} />}
 
           {error && <p className="text-sm text-dorado">{error}</p>}
 

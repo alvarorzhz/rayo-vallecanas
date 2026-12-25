@@ -10,6 +10,12 @@ export const isStandalone = () =>
   typeof window !== "undefined" &&
   (window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
 
+/** Cómo está este dispositivo para recibir avisos (lo que piden push-prompt-rules.ts). */
+export const pushState = () => {
+  const supported = pushSupported();
+  return { supported, permission: supported ? Notification.permission : null, ios: isIOS(), standalone: isStandalone() };
+};
+
 function urlB64ToUint8Array(b64: string) {
   const pad = "=".repeat((4 - (b64.length % 4)) % 4);
   const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
