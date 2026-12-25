@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from "react";
+import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from "react";
 import { flushSync } from "react-dom";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { inline } from "@/lib/noticias/news";
@@ -19,9 +19,9 @@ export type FolioApi = {
   focusEnd: () => void;
 };
 
-const LINE_CLASS: Record<TextType, string> = { p: "folio-p", h: "folio-h", quote: "folio-cita", q: "folio-q", a: "folio-a" };
-const PLACEHOLDER: Record<TextType, string> = { p: "Sigue escribiendo…", h: "Ladillo", quote: "Una frase para destacar", q: "La pregunta", a: "La respuesta" };
-const LABEL: Record<TextType, string> = { p: "Párrafo", h: "Ladillo", quote: "Cita", q: "Pregunta", a: "Respuesta" };
+const LINE_CLASS: Record<TextType, string> = { p: "folio-p", h: "folio-h", quote: "folio-cita", q: "folio-q", a: "folio-a", key: "folio-clave" };
+const PLACEHOLDER: Record<TextType, string> = { p: "Sigue escribiendo…", h: "Ladillo", quote: "Una frase para destacar", q: "La pregunta", a: "La respuesta", key: "Titular corto: una frase que lo explica" };
+const LABEL: Record<TextType, string> = { p: "Párrafo", h: "Ladillo", quote: "Cita", q: "Pregunta", a: "Respuesta", key: "Clave" };
 
 // ------------------------------------------------------------------ Del texto al campo editable y vuelta
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -160,7 +160,7 @@ function Line({ b, placeholder, label, on }: { b: Extract<EditorBlock, { t: Text
 }
 
 // ------------------------------------------------------------------ El folio
-export function Folio({ api, blocks, onChange, interview }: { api: Ref<FolioApi>; blocks: EditorBlock[]; onChange: (b: EditorBlock[]) => void; interview: boolean }) {
+export function Folio({ api, blocks, onChange, interview, voices }: { api: Ref<FolioApi>; blocks: EditorBlock[]; onChange: (b: EditorBlock[]) => void; interview: boolean; /** Nombres que se ofrecen al poner de quién es una cita. */ voices: string[] }) {
   const root = useRef<HTMLDivElement>(null);
   const last = useRef<string | null>(null);
   const elOf = (id: string | null | undefined) => (id ? root.current?.querySelector<HTMLElement>(`[data-bloque="${id}"]`) ?? null : null);
@@ -295,9 +295,16 @@ export function Folio({ api, blocks, onChange, interview }: { api: Ref<FolioApi>
           <input value={b.text} maxLength={140} onChange={(e) => onChange(swap(i, { ...b, text: e.target.value.replace(/[[\]]/g, "") }))} aria-label="Pie de foto" placeholder="Pie de foto" className="folio-campo news-caption mt-1.5 border-b border-[#141210]/15 pb-1" />
         </figure>
       ) : (
-        <Line key={b.id} b={b} on={handlers(i)} label={LABEL[b.t]}
-          placeholder={only && b.t === "p" ? "Escribe aquí. Con Intro empiezas otro párrafo." : PLACEHOLDER[b.t]} />
+        <Fragment key={b.id}>
+          <Line b={b} on={handlers(i)} label={LABEL[b.t]}
+            placeholder={only && b.t === "p" ? "Escribe aquí. Con Intro empiezas otro párrafo." : PLACEHOLDER[b.t]} />
+          {b.t === "quote" && (
+            <input value={b.by ?? ""} maxLength={40} list="voces" autoCapitalize="words" autoComplete="off" aria-label="Quién lo dice" placeholder="¿Quién lo dice?"
+              onChange={(e) => onChange(swap(i, { ...b, by: e.target.value }))} className="folio-campo folio-voz" />
+          )}
+        </Fragment>
       ))}
+      <datalist id="voces">{voices.map((v) => <option key={v} value={v} />)}</datalist>
     </div>
   );
 }

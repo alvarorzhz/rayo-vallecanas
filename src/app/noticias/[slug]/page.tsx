@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { NEWS_NAME, teaser } from "@/lib/noticias/news";
 import { loadPublicArticle, loadPublicList } from "@/lib/noticias/news-public";
+import { AfterMatch } from "@/components/news/after-match";
+import { loadPublicTeam } from "../front-data";
 import { ArticleView } from "@/components/news/article-view";
 import { ShareButton } from "@/components/news/share-button";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -34,11 +36,15 @@ export default async function PublicArticlePage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const [p, list] = await Promise.all([loadPublicArticle(slug), loadPublicList(4)]);
   if (!p) notFound();
+  // La crónica del último partido acaba con la tabla y lo que viene
+  const team = p.card.kind === "cronica" ? await loadPublicTeam() : null;
+  const isLast = !!team?.last && !!p.card.match && team.last.match_date === p.card.match.match_date && team.last.rival.name === p.card.match.rival.name;
   return (
     <>
     <JsonLd data={articleLd(p.card)} />
     <ArticleView a={p.card} sheet={p.sheet} player={p.player} others={list.filter((x) => x.id !== p.card.id).slice(0, 3)}
       home="/noticias" hrefOf={(x) => `/noticias/${x.id}`} sheetLink={false}
+      after={isLast ? <AfterMatch league={team!.league} fixture={team!.fixture} leagueHref="/club/clasificacion" /> : undefined}
       actions={<ShareButton title={p.card.title} />} share={<ShareButton title={p.card.title} />} />
     </>
   );

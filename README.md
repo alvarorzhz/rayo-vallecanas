@@ -43,7 +43,7 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 - **La porra** (con su clasificación en Estadísticas), **objetivos de temporada**, rachas, «¿Subimos? ¿Ganamos?» (simulación de la liga), **cápsula del tiempo** de la temporada, **Rayo Wrapped**, resumen de temporada de cada jugador y el **balance de Don Rayo**, con boletín de notas, en el parón.
 - **Rayos de Oro**: gala de fin de año con premios votados en secreto, sobres, discurso de Don Rayo y palmarés.
 - **Fin de liga y de temporada** (*Partidos → Liga*): paso de Apertura a Clausura y cierre de la temporada, que también entra solo el 1 de septiembre.
-- **Imágenes para compartir** en WhatsApp o Instagram, en formato publicación o historia: convocatoria con cromos, «Hoy jugamos», resultado, clasificación, tu cromo, portada de La Voz y cartel de la rifa.
+- **Imágenes para compartir** en WhatsApp o Instagram, en formato publicación o historia: convocatoria con cromos, «Hoy jugamos», resultado, clasificación, tu cromo, portada y citas de La Voz y cartel de la rifa.
 - **El tiempo** que hizo en cada partido y, en Estadísticas, cómo se le da al equipo jugar con lluvia, frío o niebla.
 - Buscador por rival, con el balance de todos los partidos contra él.
 

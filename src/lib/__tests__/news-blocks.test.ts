@@ -59,7 +59,28 @@ test("pegar varios párrafos en mitad de otro no pierde ni una palabra", () => {
 
 test("el repaso para lo que impide publicar y solo avisa de lo demás", () => {
   const good = { title: "El Rayo remonta", summary: "Resumen", body: BODY, cover: "x", subject: true, subjectLabel: "el partido", noCover: "Sin foto" };
-  assert.deepEqual(publishChecks(good).map((c) => c.level), ["ok"]);
+  assert.deepEqual(publishChecks({ ...good, body: BODY.replace("cambió todo", "cambió todo — Iván") }).map((c) => c.level), ["ok"]);
+  // 5.41.0 · Una cita sin dueño se avisa, pero no impide publicar
+  assert.deepEqual(publishChecks(good).map((c) => c.level), ["ok", "warn"]);
   assert.deepEqual(publishChecks({ ...good, title: "", subject: false, body: "Corto" }).filter((c) => c.level === "stop").length, 3);
-  assert.deepEqual(publishChecks({ ...good, cover: "", summary: "", body: BODY.replace("El equipo celebra", "") }).map((c) => c.level), ["ok", "warn", "warn", "warn"]);
+  assert.deepEqual(publishChecks({ ...good, cover: "", summary: "", body: BODY.replace("El equipo celebra", "") }).map((c) => c.level), ["ok", "warn", "warn", "warn", "warn"]);
+});
+
+
+test("5.41.0 · la cita guarda quién la dice y las claves van y vuelven igual", () => {
+  const body = "⚡ El palo: a centímetros del empate\n\n> Este vestuario no se rinde — Iván, dorsal 14\n\n> Una frase sin dueño";
+  assert.equal(fromBlocks(toBlocks(body)), body);
+  assert.deepEqual(toBlocks(body).map((b) => [b.t, "by" in b ? b.by : undefined]), [["key", undefined], ["quote", "Iván, dorsal 14"], ["quote", undefined], ["p", undefined]].slice(0, toBlocks(body).length));
+  assert.equal(nextType("key"), "key");
+  assert.deepEqual(autoFormat("⚡ El palo", false), { t: "key", text: "El palo" });
+});
+
+test("5.41.0 · el nombre escrito de cualquier manera se guarda de forma que se vuelva a leer", () => {
+  const [b] = toBlocks("> Vamos");
+  for (const [typed, saved] of [["iván", "Iván"], [" Iván — capitán. ", "Iván capitán"], ["", undefined], ["—", undefined]] as const) {
+    const line = fromBlocks([{ ...b, by: typed } as typeof b]);
+    const back = parseBody(line)[0];
+    assert.equal(back.t === "quote" ? back.by : "no", saved);
+    assert.equal(back.t === "quote" ? back.text : "no", "Vamos");
+  }
 });

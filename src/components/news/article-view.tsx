@@ -2,10 +2,13 @@ import { ExternalLink, Shirt } from "lucide-react";
 import { KIND_LABEL, NEWS_NAME, plainText, readingMinutes } from "@/lib/noticias/news";
 import type { ArticleCard, MatchSheet } from "@/lib/noticias/news-queries";
 import { ArticleBody } from "@/components/news/article-body";
+import { ScoreStrip } from "@/components/news/boxes";
 import { MatchSheetBox } from "@/components/news/match-sheet";
 import { Masthead } from "@/components/news/masthead";
 import { ReadBar } from "@/components/news/read-bar";
 import { KIND_TAG, StoryArt, StoryThumb } from "@/components/news/story";
+import { leadSize } from "@/lib/noticias/news-front";
+import type { Speakers } from "@/lib/noticias/news-layout";
 import { madridFormat } from "@/lib/comun/dates";
 
 const longDate = madridFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -13,7 +16,7 @@ const longDate = madridFormat({ weekday: "long", day: "numeric", month: "long", 
 export type PlayerLine = { name: string; number: number | null; position: string; apps: number; goals: number };
 
 /** La noticia entera, igual dentro de la app que en su página pública. */
-export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, share, notice, reactions, press, pressTeaser, sheetLink = true }: {
+export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, share, notice, reactions, press, pressTeaser, sheetLink = true, speakers, shareQuote, podium, after }: {
   a: ArticleCard;
   sheet: MatchSheet | null;
   player: PlayerLine | null;
@@ -30,50 +33,87 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
   /** 4.27.0 · La rueda de prensa de Don Rayo (después del texto) y su aviso bajo el titular. */
   press?: React.ReactNode;
   pressTeaser?: React.ReactNode;
+  /** 5.41.0 · Foto y dorsal de quienes hablan, y el botón para compartir cada cita (solo dentro de la app). */
+  speakers?: Speakers;
+  shareQuote?: (n: number) => React.ReactNode;
+  /** 5.41.0 · Los tres mejores con su nota (solo dentro de la app). */
+  podium?: React.ReactNode;
+  /** 5.41.0 · Cómo queda la tabla y el próximo partido, si la crónica es la del último. */
+  after?: React.ReactNode;
 }) {
   const official = a.kind === "comunicado";
   const promo = a.kind === "promocion";
   const showArt = a.cover_url || !official;
-  // Sin foto, la portada ya es el marcador: en el móvil la ficha va al final para no repetir el resultado
-  const sheetFirst = !!a.cover_url;
+  // 5.41.0 · Crónicas, previas y entrevistas abren como la portada: la foto y, encima, el titular
+  const hero = a.kind === "cronica" || a.kind === "previa" || a.kind === "entrevista";
+  // Con foto, el resultado va en una franja debajo y la ficha no lo repite; sin foto, la portada ya es el marcador
+  const strip = a.kind === "cronica" && !!a.cover_url && !!sheet?.facts.played;
+  // En la previa, con foto, la ficha va antes del texto: contra quién, cuándo y dónde
+  const sheetFirst = a.kind === "previa" && !!a.cover_url;
+  const sheetBox = sheet && <MatchSheetBox sheet={sheet} link={sheetLink} score={!strip} />;
+  const signature = (
+    <>
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 ${hero ? "" : "news-rule-thin mt-4"}`}>
+        <p className="news-meta min-w-0 flex-1 basis-full sm:basis-0">
+          <span className="block text-sm font-bold text-[#141210]">{a.byline}</span>
+          <span className="inline-block first-letter:uppercase">{a.published_at ? longDate.format(new Date(a.published_at)) : "Sin publicar"}</span> ({readingMinutes(a.summary, plainText(a.body))} min de lectura)
+        </p>
+        {actions}
+      </div>
+      {pressTeaser}
+    </>
+  );
   return (
     <div className="paper -mx-4 -mt-5 px-[var(--paper-x)] pb-8 sm:mx-0 sm:mt-0 sm:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)]">
       <ReadBar target="noticia" />
       <Masthead size="sm" href={home} />
-      {notice}
+      <div className="pb-4 empty:hidden sm:pb-0">{notice}</div>
 
-      <article id="noticia" className="mx-auto mt-6 max-w-3xl">
-        <header className="press-in-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`news-tag ${KIND_TAG[a.kind]}`}>{KIND_LABEL[a.kind]}</span>
-            {a.kicker && <p className="news-kicker text-base leading-none">{a.kicker}</p>}
-            {official && <span className="news-seal ml-auto rounded-md px-2 py-0.5 text-xs">Comunicado oficial</span>}
-          </div>
-          <h1 className="news-head mt-2.5 text-[2.9rem] leading-[0.93] text-balance sm:text-[4.5rem]">{a.title}</h1>
-          {a.summary && <p className="news-deck mt-3 text-[1.2rem] !font-semibold leading-snug text-[#141210]/80 sm:text-[1.35rem]">{a.summary}</p>}
-          <div className="news-rule-thin mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
-            <p className="news-meta min-w-0 flex-1 basis-full sm:basis-0">
-              <span className="block text-sm font-bold text-[#141210]">{a.byline}</span>
-              <span className="inline-block first-letter:uppercase">{a.published_at ? longDate.format(new Date(a.published_at)) : "Sin publicar"}</span> ({readingMinutes(a.summary, plainText(a.body))} min de lectura)
-            </p>
-            {actions}
-          </div>
-          {pressTeaser}
-        </header>
-
-        {showArt && (
-          <figure className="press-in-3 -mx-[var(--paper-x)] mt-5 sm:mx-0">
-            <StoryArt a={a} tall />
-            {a.cover_url && a.cover_caption && <figcaption className="news-caption mt-1.5 px-[var(--paper-x)] sm:px-0">{a.cover_caption}</figcaption>}
-          </figure>
+      <article id="noticia" className={`mx-auto max-w-3xl ${hero ? "sm:mt-6" : "mt-6"}`}>
+        {hero ? (
+          <>
+            <header className="lead -mx-[var(--paper-x)] sm:mx-0">
+              <div className="press-in-2 grid"><StoryArt a={a} tall /></div>
+              <div className="lead-text press-in-3">
+                <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className={`news-tag ${KIND_TAG[a.kind]}`}>{KIND_LABEL[a.kind]}</span>
+                  {a.kicker?.trim() && <span className="news-kicker !text-dorado">{a.kicker}</span>}
+                </p>
+                <h1 className={`news-head lead-title mt-2 ${leadSize(a.title)} ${a.kind === "entrevista" ? "!normal-case" : ""}`}>{a.title}</h1>
+                {a.summary && <p className="news-deck mt-3 max-w-[60ch] text-[1.1rem] leading-snug text-white/90 sm:text-xl">{a.summary}</p>}
+              </div>
+            </header>
+            {strip && <ScoreStrip sheet={sheet!} />}
+            {a.cover_url && a.cover_caption && <p className="news-caption mt-1.5">{a.cover_caption}</p>}
+            {signature}
+          </>
+        ) : (
+          <>
+            <header className="press-in-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`news-tag ${KIND_TAG[a.kind]}`}>{KIND_LABEL[a.kind]}</span>
+                {a.kicker && <p className="news-kicker text-base leading-none">{a.kicker}</p>}
+                {official && <span className="news-seal ml-auto rounded-md px-2 py-0.5 text-xs">Comunicado oficial</span>}
+              </div>
+              <h1 className="news-head mt-2.5 text-[2.9rem] leading-[0.93] text-balance sm:text-[4.5rem]">{a.title}</h1>
+              {a.summary && <p className="news-deck mt-3 text-[1.2rem] !font-semibold leading-snug text-[#141210]/80 sm:text-[1.35rem]">{a.summary}</p>}
+              {signature}
+            </header>
+            {showArt && (
+              <figure className="press-in-3 -mx-[var(--paper-x)] mt-5 sm:mx-0">
+                <StoryArt a={a} tall />
+                {a.cover_url && a.cover_caption && <figcaption className="news-caption mt-1.5 px-[var(--paper-x)] sm:px-0">{a.cover_caption}</figcaption>}
+              </figure>
+            )}
+          </>
         )}
 
         <div className={`mt-2 ${sheet ? "lg:grid lg:grid-cols-[1fr_17rem] lg:gap-8" : ""}`}>
-          {/* En el móvil, con foto de portada la ficha va antes del texto: lo primero que se busca es el resultado */}
-          {sheet && sheetFirst && <div className="mt-5 lg:hidden"><MatchSheetBox sheet={sheet} link={sheetLink} /></div>}
-          <div>
+          {sheetBox && sheetFirst && <div className="mt-5 lg:hidden">{sheetBox}</div>}
+          <div className="min-w-0">
             {player && <PlayerCard a={a} p={player} />}
-            <ArticleBody body={a.body} drop={!official} />
+            <ArticleBody body={a.body} drop={!official} speakers={speakers} share={shareQuote} title={a.kind === "previa" ? "La previa en 20 segundos" : undefined} />
+            {podium}
             {official && (
               <div className="mt-8 flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,9 +123,10 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
             )}
             {promo && a.sponsor && <SponsorBox s={a.sponsor} />}
             {press}
-            {sheet && !sheetFirst && <div className="mt-8 lg:hidden"><MatchSheetBox sheet={sheet} link={sheetLink} /></div>}
+            {sheetBox && !sheetFirst && <div className="mt-8 lg:hidden">{sheetBox}</div>}
+            {after}
           </div>
-          {sheet && <div className="mt-6 hidden lg:sticky lg:top-[calc(var(--arriba)+1.5rem)] lg:block lg:self-start"><MatchSheetBox sheet={sheet} link={sheetLink} /></div>}
+          {sheetBox && <div className="mt-6 hidden lg:sticky lg:top-[calc(var(--arriba)+1.5rem)] lg:block lg:self-start">{sheetBox}</div>}
         </div>
 
         {reactions}

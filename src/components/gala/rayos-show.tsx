@@ -6,7 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { FutCard } from "@/components/squad/player-card";
 import { Confetti } from "@/components/matches/matchday-fx";
 import { ShareImageButton } from "@/components/matches/share-image";
-import { MiniFace } from "@/components/news/don-rayo";
+import { MiniFace } from "@/components/news/mini-face";
 import { Palmares } from "@/components/gala/palmares";
 import { createMusic, preloadMusic, type Music } from "@/components/fx/music";
 import { useSpeech } from "@/components/gala/use-speech";

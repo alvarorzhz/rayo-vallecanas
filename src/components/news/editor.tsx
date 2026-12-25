@@ -2,7 +2,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Bold, ChevronLeft, ChevronRight, Eye, Heading2, ImagePlus, MessageCircleQuestion, MessageSquareText, Pencil, Quote, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { Bold, ChevronLeft, ChevronRight, Eye, Heading2, ImagePlus, MessageCircleQuestion, MessageSquareText, Pencil, Quote, Sparkles, Trash2, Undo2, Zap } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/comun/shrink-image";
 import { FormMessage } from "@/components/form-message";
@@ -11,6 +11,7 @@ import { AiSheet, PublishSheet, SetupSheet, Sheet, type AiJob } from "@/componen
 import { InterviewBox } from "@/components/news/editor-interview";
 import { Folio, PaperField, type FolioApi } from "@/components/news/folio";
 import { dropLocal, forgetSavedCopies, openDraft, readLocal, setOpenDraft, writeCopy } from "@/components/news/local-copies";
+import { leadSize } from "@/lib/noticias/news-front";
 import { DEFAULT_BYLINE, KINDS, interviewToBody, parseAiReply, plainText, readingMinutes, type Article, type NewsKind } from "@/lib/noticias/news";
 import { fromBlocks, publishChecks, toBlocks, type EditorBlock } from "@/lib/noticias/news-blocks";
 import type { AssistInput, AssistResult } from "@/lib/noticias/news-assist";
@@ -507,11 +508,11 @@ function Desk({ action, autosave, assist, promptFor, draftWithAi, suggestQuestio
       if ((title.trim() || body.trim()) && !(await askConfirm("La IA va a sustituir el antetítulo, el titular, la entradilla y el texto que hay ahora. Después podrás deshacerlo. ¿Seguimos?"))) return;
       return aiRun("Redactando el borrador…", () => draftWithAi(aiInput()), (r: AiDraft) => patch("el borrador de la IA", { kicker: r.kicker, title: r.title, summary: r.summary, body: r.body }));
     }
-    const label = { corregir: "Corrigiendo las faltas…", titulares: "Pensando titulares…", entradilla: "Escribiendo la entradilla…", acortar: "Acortando el texto…" }[job];
+    const label = { corregir: "Corrigiendo las faltas…", titulares: "Pensando titulares…", entradilla: "Escribiendo la entradilla…", acortar: "Acortando el texto…", claves: "Sacando las tres claves…" }[job];
     return aiRun(label, () => assist({ task: job, kind, kicker, title, summary, body }), (r: AssistResult) => {
       if (r.titles) return setTitles(r.titles);
       if (job === "corregir" && (r.kicker ?? "") === kicker && (r.title ?? "") === title && (r.summary ?? "") === summary && fromBlocks(toBlocks(r.body ?? "")) === body) return setAiMsg({ ok: "Repasado: no he visto ninguna falta." });
-      patch({ corregir: "las correcciones", titulares: "", entradilla: "la entradilla nueva", acortar: "el recorte" }[job], { kicker: r.kicker, title: r.title, summary: r.summary, body: r.body });
+      patch({ corregir: "las correcciones", titulares: "", entradilla: "la entradilla nueva", acortar: "el recorte", claves: "las tres claves" }[job], { kicker: r.kicker, title: r.title, summary: r.summary, body: r.body });
     });
   };
 
@@ -576,6 +577,7 @@ function Desk({ action, autosave, assist, promptFor, draftWithAi, suggestQuestio
       { label: "Pregunta", icon: <MessageCircleQuestion size={20} />, run: () => folio.current?.toggle("q") },
       { label: "Respuesta", icon: <MessageSquareText size={20} />, run: () => folio.current?.toggle("a") },
     ] : [{ label: "Ladillo", icon: <Heading2 size={20} />, run: () => folio.current?.toggle("h") }]),
+    ...(kind === "cronica" || kind === "previa" ? [{ label: "Clave", icon: <Zap size={20} />, run: () => folio.current?.toggle("key") }] : []),
     { label: "Cita", icon: <Quote size={20} />, run: () => folio.current?.toggle("quote") },
     { label: "Negrita", icon: <Bold size={20} />, run: () => folio.current?.bold() },
     { label: uploading === "body" ? "Subiendo" : "Foto", icon: <ImagePlus size={20} />, run: () => { if (!uploading) bodyInput.current?.click(); } },
@@ -619,7 +621,7 @@ function Desk({ action, autosave, assist, promptFor, draftWithAi, suggestQuestio
           {msg && <div className="mb-4"><FormMessage state={msg} /></div>}
 
           {view === "preview" ? (
-            <Preview kindLabel={meta.label} kicker={kicker} title={title} summary={summary} byline={byline} minutes={minutes} cover={cover} caption={caption} body={body} drop={kind !== "comunicado"} noCover={NO_COVER[kind]} />
+            <Preview kindLabel={meta.label} kicker={kicker} title={title} summary={summary} byline={byline} minutes={minutes} cover={cover} caption={caption} body={body} kind={kind} drop={kind !== "comunicado"} noCover={NO_COVER[kind]} />
           ) : (
             <>
               <button type="button" onClick={() => setSheet("setup")} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-left text-sm font-semibold ring-1 ring-black/10">
@@ -660,7 +662,7 @@ function Desk({ action, autosave, assist, promptFor, draftWithAi, suggestQuestio
                 <input ref={coverInput} type="file" accept="image/*" aria-label="Elegir la foto de portada" className="hidden" onChange={(e) => pickPhoto(e, "cover")} />
               </div>
 
-              <Folio api={folio} blocks={blocks} onChange={setBlocks} interview={kind === "entrevista"} />
+              <Folio api={folio} blocks={blocks} onChange={setBlocks} interview={kind === "entrevista"} voices={players.map((p) => (p.number != null ? `${p.name}, dorsal ${p.number}` : p.name))} />
               {/* Tocar debajo del texto lleva al final, como en un papel */}
               <button type="button" tabIndex={-1} aria-hidden onClick={() => folio.current?.focusEnd()} className="block h-40 w-full cursor-text" />
               <input ref={bodyInput} type="file" accept="image/*" aria-label="Elegir una foto para el texto" className="hidden" onChange={(e) => pickPhoto(e, "body")} />
@@ -704,7 +706,7 @@ function Desk({ action, autosave, assist, promptFor, draftWithAi, suggestQuestio
         </Sheet>
       )}
       {sheet === "ai" && (
-        <AiSheet ready={aiReady} hasText={body.trim().length >= 40} busy={aiBusy} msg={aiMsg} titles={titles} onTitle={(t) => patch("el titular nuevo", { title: t })} onJob={onJob}
+        <AiSheet keys={kind === "cronica" || kind === "previa"} ready={aiReady} hasText={body.trim().length >= 40} busy={aiBusy} msg={aiMsg} titles={titles} onTitle={(t) => patch("el titular nuevo", { title: t })} onJob={onJob}
           onCancel={() => { jobNo.current++; setAiBusy(null); }} notes={notes} onNotes={setNotes} notesHint={NOTES_HINT[kind]} undo={undo?.label ?? null} onUndo={undoAi}
           answered={kind === "entrevista" && interview?.status === "answered"} prompt={prompt} onPrompt={makePrompt} copied={copied} onReply={applyReply}
           onClose={() => { jobNo.current++; setAiBusy(null); setTitles(null); setSheet(null); }} />
@@ -723,26 +725,48 @@ type Patch = { kicker?: string; title?: string; summary?: string; body?: string 
 /** Lo que se guarda en la app (todo menos las preguntas sin mandar). */
 const sameWork = (x: { snap: Snap; featured: boolean }, y: { snap: Snap; featured: boolean }) => x.featured === y.featured && sameSnap({ ...x.snap, questions: [] }, { ...y.snap, questions: [] });
 
-function Preview({ kindLabel, kicker, title, summary, byline, minutes, cover, caption, body, drop, noCover }: { kindLabel: string; kicker: string; title: string; summary: string; byline: string; minutes: number; cover: string; caption: string; body: string; drop: boolean; noCover: string }) {
+function Preview({ kindLabel, kicker, title, summary, byline, minutes, cover, caption, body, kind, drop, noCover }: { kind: NewsKind; kindLabel: string; kicker: string; title: string; summary: string; byline: string; minutes: number; cover: string; caption: string; body: string; drop: boolean; noCover: string }) {
+  // 5.41.0 · Como sale publicada: crónicas, previas y entrevistas, con el titular sobre la foto
+  const hero = kind === "cronica" || kind === "previa" || kind === "entrevista";
+  const missing = !cover && noCover && <p className="mt-5 rounded border border-dashed border-[#141210]/30 px-3 py-2 text-center text-[13px] text-[#141210]/70">{noCover}</p>;
+  const photo = cover && (
+    <div className="news-photo aspect-[4/3] sm:aspect-[16/9]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={cover} alt={caption || title} className="h-full w-full object-cover" />
+    </div>
+  );
   return (
     <article>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="news-tag bg-rojo text-white">{kindLabel}</span>
-        {kicker && <p className="news-kicker text-base leading-none">{kicker}</p>}
-      </div>
-      <h1 className="news-head mt-2.5 text-[2.9rem] leading-[0.93] text-balance sm:text-[4.5rem]">{title || UNTITLED}</h1>
-      {summary && <p className="news-deck mt-3 text-[1.2rem] !font-semibold leading-snug text-[#141210]/80 sm:text-[1.35rem]">{summary}</p>}
-      <p className="news-rule-thin news-meta mt-4 pt-3"><span className="block text-sm font-bold text-[#141210]">{byline}</span>{minutes} min de lectura</p>
-      {cover ? (
-        <figure className="mt-5">
-          <div className="news-photo aspect-[4/3] sm:aspect-[16/9]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover} alt={caption || title} className="h-full w-full object-cover" />
+      {hero ? (
+        <>
+          <div className="lead -mx-5 sm:mx-0">
+            {photo}
+            <div className={`lead-text ${cover ? "" : "!mt-0 !bg-none !pt-5"}`}>
+              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <span className="news-tag bg-rojo text-white">{kindLabel}</span>
+                {kicker && <span className="news-kicker !text-dorado">{kicker}</span>}
+              </p>
+              <h1 className={`news-head lead-title mt-2 ${leadSize(title || UNTITLED)} ${kind === "entrevista" ? "!normal-case" : ""}`}>{title || UNTITLED}</h1>
+              {summary && <p className="news-deck mt-3 text-[1.1rem] leading-snug text-white/90 sm:text-xl">{summary}</p>}
+            </div>
           </div>
-          {caption && <figcaption className="news-caption mt-1.5">{caption}</figcaption>}
-        </figure>
-      ) : noCover && <p className="mt-5 rounded border border-dashed border-[#141210]/30 px-3 py-2 text-center text-[13px] text-[#141210]/70">{noCover}</p>}
-      {body ? <ArticleBody body={body} drop={drop} /> : <p className="mt-6 text-sm text-negro/60">Aún no hay texto.</p>}
+          {cover && caption && <p className="news-caption mt-1.5">{caption}</p>}
+          <p className="news-meta pt-3"><span className="block text-sm font-bold text-[#141210]">{byline}</span>{minutes} min de lectura</p>
+          {missing}
+        </>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="news-tag bg-rojo text-white">{kindLabel}</span>
+            {kicker && <p className="news-kicker text-base leading-none">{kicker}</p>}
+          </div>
+          <h1 className="news-head mt-2.5 text-[2.9rem] leading-[0.93] text-balance sm:text-[4.5rem]">{title || UNTITLED}</h1>
+          {summary && <p className="news-deck mt-3 text-[1.2rem] !font-semibold leading-snug text-[#141210]/80 sm:text-[1.35rem]">{summary}</p>}
+          <p className="news-rule-thin news-meta mt-4 pt-3"><span className="block text-sm font-bold text-[#141210]">{byline}</span>{minutes} min de lectura</p>
+          {photo ? <figure className="mt-5">{photo}{caption && <figcaption className="news-caption mt-1.5">{caption}</figcaption>}</figure> : missing}
+        </>
+      )}
+      {body ? <ArticleBody body={body} drop={drop} title={kind === "previa" ? "La previa en 20 segundos" : undefined} /> : <p className="mt-6 text-sm text-negro/60">Aún no hay texto.</p>}
     </article>
   );
 }

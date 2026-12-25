@@ -1,5 +1,5 @@
 import { CalmLink as Link } from "@/components/calm-link";
-import { MiniFace } from "@/components/news/don-rayo";
+import { MiniFace } from "@/components/news/mini-face";
 import type { BalanceHome } from "@/lib/temporada/balance-server";
 
 /** 5.12.0 · Inicio, en el parón: Don Rayo ha puesto nota al equipo. La nota no se cuenta aquí. */

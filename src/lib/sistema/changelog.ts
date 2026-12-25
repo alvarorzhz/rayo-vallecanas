@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.41.0",
+    date: "2026-12-25",
+    title: "La Voz del Rayo da un salto",
+    changes: [
+      "Las crónicas se leen de otra manera: el titular sobre la foto, el resultado con los goleadores, «El partido en 20 segundos», los tres mejores con su nota, la columna de Don Rayo y cómo queda la tabla.",
+      "Las citas dicen quién habla, con su foto o su dorsal. Y cada una se puede compartir como imagen, en publicación o en historia.",
+      "Portada nueva: la frase, el número, la columna de Don Rayo, el próximo partido y todas las crónicas partido a partido.",
+      "En las entrevistas, las preguntas van en grande y en rojo.",
+      { staff: "Sin SQL. En el editor, debajo de cada cita hay un hueco para poner quién lo dice (propone a los jugadores con su dorsal), y crónicas y previas tienen el botón «Clave». La IA puede sacar las tres claves de lo que ya has escrito. Una foto con una cita justo detrás sale como cita grande, y dos citas seguidas de dos personas, como cara a cara. Las notas y la columna de Don Rayo solo salen dentro de la app, nunca en la web. Lo publicado antes sale con el aspecto nuevo sin tocar nada." },
+    ],
+  },
+  {
     version: "5.36.2",
     date: "2026-12-25",
     title: "En el iPad, la cabecera se ve entera",

@@ -2,6 +2,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { voiceOver } from "@/components/fx/music";
+import { MiniFace } from "@/components/news/mini-face";
+import { pressColumn } from "@/lib/noticias/news-layout";
 import { ENV_FPS, PRESIDENT, splitSentences, type PressCues } from "@/lib/noticias/president";
 
 /**
@@ -9,7 +11,7 @@ import { ENV_FPS, PRESIDENT, splitSentences, type PressCues } from "@/lib/notici
  * y van saliendo los subtítulos. Con audio (la voz de Gemini, creada una vez), la boca sigue al audio;
  * sin audio, habla con la voz del propio móvil. Nada se manda fuera.
  */
-export function DonRayo({ text, audioUrl, cues, score, children, birthday, previa = false, balance }: {
+export function DonRayo({ text, audioUrl, cues, score, children, birthday, previa = false, balance, column = false }: {
   text: string;
   audioUrl: string | null;
   cues: PressCues | null;
@@ -23,6 +25,8 @@ export function DonRayo({ text, audioUrl, cues, score, children, birthday, previ
   previa?: boolean;
   /** 5.12.0 · Balance de la liga: su nombre («Apertura») y si lo que dice lo ha escrito la IA. */
   balance?: { league: string; ai: boolean };
+  /** 5.41.0 · En la crónica: su columna para leer y, si se le da a escuchar, la sala de prensa. */
+  column?: boolean;
 }) {
   const sentences = splitSentences(text);
   const uid = useId().replace(/:/g, "");
@@ -154,6 +158,35 @@ export function DonRayo({ text, audioUrl, cues, score, children, birthday, previ
   };
 
   const sub = line >= 0 ? sentences[line] : null;
+  if (column) {
+    const c = pressColumn(sentences);
+    return (
+      <section id="don-rayo" aria-label={`La columna de ${PRESIDENT}`} className="press-col -mx-[var(--paper-x)] mt-9 scroll-mt-20 sm:mx-0">
+        <div className="px-[var(--paper-x)] py-6 sm:px-6">
+          <div className="press-col-head"><MiniFace /><div><p>La columna de {PRESIDENT}</p><h2>{c.title}</h2></div></div>
+          <p className="news-body mt-3.5 text-[1.075rem] leading-relaxed">{c.text}</p>
+          <button type="button" onClick={toggle} className="press-col-btn mt-4">
+            {playing ? <><Pause size={17} /> Parar</> : <><Play size={17} fill="currentColor" /> {started ? "Escucharlo otra vez" : cues ? `Escúchalo con su voz (${Math.round(cues.duration)} s)` : "Escúchalo con su voz"}</>}
+          </button>
+          <p className="mt-3 text-xs leading-snug">{PRESIDENT} es un personaje de broma de La Voz del Rayo. Sus palabras las escribe la IA con los datos del acta y las revisa la redacción.</p>
+        </div>
+        {started && (
+          <div className="donrayo relative bg-negro p-3 text-white sm:p-4">
+            <div className="donrayo-stage relative z-[1] mx-auto max-w-md overflow-hidden rounded-[14px] ring-2 ring-dorado/55">
+              <Stage uid={uid} svgRef={svg} score={score} />
+              {sub && <p key={line} className="donrayo-sub" aria-live="polite">{sub}</p>}
+              <span className="donrayo-bar" style={{ width: `${progress * 100}%` }} />
+            </div>
+            <div className="relative z-[1] mx-auto mt-3 flex max-w-md">
+              <button type="button" onClick={flipMute} className="donrayo-btn" aria-pressed={muted}>{muted ? <><VolumeX size={16} /> Sin voz</> : <><Volume2 size={16} /> Con voz</>}</button>
+            </div>
+          </div>
+        )}
+        {useAudio && <audio ref={audio} src={audioUrl!} preload="none" onEnded={() => { stopAll(); pose(0, 0, false); setProgress(1); }} />}
+        {children && <div className="bg-negro px-[var(--paper-x)] pb-4 pt-1 sm:px-4">{children}</div>}
+      </section>
+    );
+  }
   return (
     <section id={birthday || previa || balance ? undefined : "don-rayo"} aria-label={birthday ? `Felicitación de ${PRESIDENT} a ${birthday}` : previa ? `${PRESIDENT} calienta el partido` : balance ? `${PRESIDENT} hace balance` : `Rueda de prensa de ${PRESIDENT}`}
       className={birthday || previa ? "donrayo relative mt-3 overflow-hidden rounded-xl bg-negro px-3 py-4 text-white ring-1 ring-dorado/30" : balance ? "donrayo relative overflow-hidden rounded-3xl bg-negro px-4 py-5 text-white shadow-xl sm:px-5" : "donrayo relative -mx-4 mt-8 overflow-hidden bg-negro px-4 py-5 text-white sm:mx-0 sm:rounded-sm sm:px-5"}>
@@ -218,18 +251,6 @@ export function DonRayoTeaser({ seconds }: { seconds: number | null }) {
       </span>
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rojo"><Play size={14} fill="currentColor" className="ml-0.5" /></span>
     </a>
-  );
-}
-
-export function MiniFace() {
-  return (
-    <svg viewBox="150 50 220 260" className="h-11 w-11 translate-y-1" aria-hidden>
-      <path d="M168 150 C168 80 210 52 260 52 C310 52 352 80 352 150 L352 205 C352 268 310 304 260 304 C210 304 168 268 168 205 Z" fill="#f0bd96" />
-      <path d="M166 175 C158 120 170 92 190 80 C182 110 184 140 190 172 Z M354 175 C362 120 350 92 330 80 C338 110 336 140 330 172 Z" fill="#cfcac2" />
-      <g fill="none" stroke="#c99a22" strokeWidth="6"><rect x="196" y="152" width="54" height="40" rx="12" /><rect x="270" y="152" width="54" height="40" rx="12" /></g>
-      <circle cx="224" cy="173" r="7" fill="#2a1d14" /><circle cx="296" cy="173" r="7" fill="#2a1d14" />
-      <path d="M260 230 C246 222 222 222 206 236 C194 246 190 262 176 262 C190 276 220 262 236 252 C246 246 254 244 260 246 C266 244 274 246 284 252 C300 262 330 276 344 262 C330 262 326 246 314 236 C298 222 274 222 260 230 Z" fill="#ece8e0" />
-    </svg>
   );
 }
 

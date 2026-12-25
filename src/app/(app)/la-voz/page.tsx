@@ -4,10 +4,11 @@ import { PenLine, Sparkles } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { KINDS, NEWS_NAME, kindOf } from "@/lib/noticias/news";
-import { countPublished, fetchDrafts, fetchNewsStrip, fetchPendingChronicle, fetchPublished } from "@/lib/noticias/news-queries";
+import { countPublished, fetchDrafts, fetchNewsStrip, fetchPendingChronicle, fetchPublished, fetchRecentGoals } from "@/lib/noticias/news-queries";
 import { Masthead, editionStamp } from "@/components/news/masthead";
 import { NewsStripBar } from "@/components/news/strip";
 import { Rotativa } from "@/components/news/rotativa";
+import { frontNumber } from "@/lib/noticias/news-layout";
 import { NewsFrontPage } from "@/components/news/front";
 import { StoryThumb, kickerOf, newsDate } from "@/components/news/story";
 import { matchesWords, searchWords } from "@/lib/comun/search";
@@ -24,7 +25,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
   // 4.70.0 · Buscador de la hemeroteca: titular, antetítulo, entradilla, texto, firma, rival y entrevistado
   const q = (sp.q ?? "").trim().slice(0, 60);
   const words = searchWords(q);
-  const [items, total, drafts, pending, strip, newest, archive] = await Promise.all([
+  const [items, total, drafts, pending, strip, newest, archive, goals] = await Promise.all([
     fetchPublished(supabase, { kind, limit: 40 }),
     countPublished(supabase),
     writer ? fetchDrafts(supabase) : Promise.resolve([]),
@@ -34,6 +35,8 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
     // El sello de la edición va por la última pieza publicada, sea de la sección que sea
     kind ? fetchPublished(supabase, { limit: 1 }) : Promise.resolve(null),
     words.length ? fetchPublished(supabase, { kind, limit: 500 }) : Promise.resolve(null),
+    // 5.41.0 · El número de la portada: quién lleva la racha de goles
+    !kind && !words.length && s.can("matches") ? fetchRecentGoals(supabase) : Promise.resolve([]),
   ]);
   const found = archive?.filter((a) => matchesWords(words, a.title, a.kicker, a.summary, a.body, a.byline, a.match?.rival.name, a.player?.nickname)) ?? null;
   const clear = kind ? `/la-voz?tipo=${kind}` : "/la-voz";
@@ -100,7 +103,8 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
           <p className="news-body mt-2 text-[#141210]/70">{writer ? "Escribe la primera pieza y saldrá aquí, en portada." : "Muy pronto, las crónicas de cada partido."}</p>
         </div>
       ) : (
-        <NewsFrontPage items={items} base="/la-voz" league={strip?.table ?? null} leagueHref="/partidos/liga" />
+        <NewsFrontPage items={items} base="/la-voz" league={strip?.table ?? null} leagueHref="/partidos?ver=clasificacion"
+          extras={kind ? undefined : { number: frontNumber(goals, strip?.table ?? null), fixture: strip?.fixture ?? null }} />
       )}
     </Rotativa>
   );

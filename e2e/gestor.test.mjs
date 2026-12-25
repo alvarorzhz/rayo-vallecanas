@@ -121,6 +121,27 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
+  test("5.41.0 · una crónica con claves y citas con nombre: se lee, se corrige quién habla y se comparte la frase", { toca: ["voz"], skip }, async () => {
+    const title = `Crónica de prueba ${Date.now()}`;
+    const body = "⚡ El palo: a centímetros del empate\n\nSe acabó el partido.\n\n> La vi dentro — Dani\n\n> Yo ya corría a abrazarlo — Javi, portero\n\n> Este vestuario no se rinde";
+    const { data: a, error } = await db.from("news_articles").insert({ kind: "cronica", title, body, status: "published", published_at: new Date().toISOString() }).select("id").single();
+    assert.ifError(error);
+    cleanup.push(() => db.from("news_articles").delete().eq("id", a.id));
+    const page = s.page;
+    await page.goto(`${BASE}/la-voz/${a.id}`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "El partido en 20 segundos" }).waitFor();
+    assert.equal(await page.locator(".quote-duel figure").count(), 2);
+    assert.equal(await page.locator(".quote-duel").getByText("Javi, portero").count(), 1);
+    for (const [q, status] of [["cita=0", 200], ["cita=2&formato=historia", 200], ["cita=3", 404]]) {
+      assert.equal((await page.request.get(`${BASE}/api/noticias/${a.id}/imagen?${q}`)).status(), status, q);
+    }
+    await page.goto(`${BASE}/la-voz/${a.id}/editar`, { waitUntil: "networkidle" });
+    await page.getByLabel("Quién lo dice").last().fill("castro, dorsal 4");
+    await page.getByRole("button", { name: "Ver", exact: true }).click();
+    await page.locator(".quote-by", { hasText: "Castro, dorsal 4" }).waitFor();
+    noJsErrors(s);
+  });
+
   test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { toca: ["sorteos"], skip }, async () => {
     const ids = await profileIds(db, [PEOPLE.gestor]);
     const slug = `prueba-e2e-${Date.now()}`;

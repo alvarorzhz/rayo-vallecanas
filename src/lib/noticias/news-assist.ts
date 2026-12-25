@@ -6,13 +6,13 @@
  */
 import { KIND_LABEL, NEWS_NAME, parseAiReply, parseBody, type NewsKind } from "./news.ts";
 
-export type AssistTask = "corregir" | "titulares" | "entradilla" | "acortar";
+export type AssistTask = "corregir" | "titulares" | "entradilla" | "acortar" | "claves";
 export type AssistInput = { task: AssistTask; kind: NewsKind; kicker: string; title: string; summary: string; body: string };
 export type AssistResult = { kicker?: string; title?: string; summary?: string; body?: string; titles?: string[]; error?: string };
 
 /** Más largo que esto, la respuesta podría llegar cortada. */
 export const ASSIST_MAX = 12_000;
-export const taskOf = (s: unknown): AssistTask | null => (["corregir", "titulares", "entradilla", "acortar"] as const).find((t) => t === s) ?? null;
+export const taskOf = (s: unknown): AssistTask | null => (["corregir", "titulares", "entradilla", "acortar", "claves"] as const).find((t) => t === s) ?? null;
 
 // ------------------------------------------------------------------ Nombres y fotos fuera
 const FOLD: Record<string, string> = { a: "aáàä", e: "eéèë", i: "iíìï", o: "oóòö", u: "uúùü", n: "nñ", c: "cç" };
@@ -62,7 +62,7 @@ export function maskPhotos(body: string): { text: string; restore: (s: string) =
 }
 
 // ------------------------------------------------------------------ Instrucciones
-const FORMAT = "Respeta las marcas del texto: las líneas que empiezan por «## » (subtítulo), «> » (cita), «P: » (pregunta) y «R: » (respuesta), los **negritas** y las líneas «[FOTO 1]».";
+const FORMAT = "Respeta las marcas del texto: las líneas que empiezan por «## » (subtítulo), «> » (cita, a veces con « — Nombre» detrás), «⚡ » (clave), «P: » (pregunta) y «R: » (respuesta), los **negritas** y las líneas «[FOTO 1]».";
 
 export function buildAssistPrompt(i: AssistInput): string {
   const l: string[] = [`Eres el corrector y editor de «${NEWS_NAME}», el periódico de un equipo amateur de fútbol 7 de Salamanca. Español de España.`];
@@ -88,6 +88,13 @@ export function buildAssistPrompt(i: AssistInput): string {
       "- Como mucho 12 palabras cada uno. Sin emojis, sin comillas y sin punto final. No inventes nada que no esté en la pieza.", "",
       "DEVUELVE SOLO los tres titulares, uno por línea y empezando cada uno por «- ».",
     );
+  } else if (i.task === "claves") {
+    l.push(
+      "Resume la pieza de abajo en tres claves para quien solo tiene 20 segundos.",
+      "- Cada clave: un titular de 2 a 5 palabras, dos puntos y una frase de como mucho 15 palabras que lo explique.",
+      "- Solo lo que cuenta la pieza: no inventes nada. Que cada clave cuente algo distinto. Sin emojis, salvo el ⚡ del principio.", "",
+      "DEVUELVE SOLO las tres claves, una por línea, con este formato: «⚡ Titular: la frase».",
+    );
   } else {
     l.push(
       "Escribe la entradilla de la pieza de abajo: una o dos frases (como mucho 45 palabras) que la resuman y den ganas de leerla.",
@@ -105,6 +112,13 @@ export function readAssist(i: AssistInput, raw: string): AssistResult {
   if (i.task === "titulares") {
     const titles = [...new Set(raw.split("\n").filter((x) => /^\s*(?:[-*•]|\d+[.)])\s+/.test(x)).map((x) => strip(x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/\.\s*$/, "")).slice(0, 140)))].filter((x) => x.length >= 3).slice(0, 3);
     return titles.length ? { titles } : { error: "La IA no ha propuesto titulares. Prueba otra vez." };
+  }
+  if (i.task === "claves") {
+    const keys = raw.split("\n").map((x) => strip(x.replace(/^\s*(?:⚡\uFE0F?|[-*•]|\d+[.)])\s*/, ""))).filter((x) => /^[^:]{3,60}:\s*\S/.test(x) && x.length <= 220).slice(0, 3);
+    if (keys.length < 2) return { error: "La IA no ha sacado las claves. Prueba otra vez." };
+    // Las que hubiera se cambian por las nuevas; el resto del texto no se toca
+    const rest = i.body.split("\n").filter((x) => parseBody(x)[0]?.t !== "key").join("\n").trim();
+    return { body: `${keys.map((k) => `⚡ ${k}`).join("\n\n")}\n\n${rest}` };
   }
   if (i.task === "entradilla") {
     const summary = strip(raw.replace(/^\s*(?:\*\*)?ENTRADILLA(?:\*\*)?\s*:\s*/i, "")).replace(/\s*\n+\s*/g, " ").slice(0, 500);
