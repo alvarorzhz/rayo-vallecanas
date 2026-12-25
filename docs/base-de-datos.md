@@ -1,6 +1,6 @@
 # Base de datos
 
-> Actualizado en la versión 5.32.1. El esquema completo es la suma de `supabase/migrations/` en orden; este documento explica **cómo encajan las piezas** y qué funciones no se pueden tocar a la ligera. Los cambios de cada versión están en [cambios-base-de-datos.md](cambios-base-de-datos.md).
+> Actualizado en la versión 5.34.0. El esquema completo es la suma de `supabase/migrations/` en orden; este documento explica **cómo encajan las piezas** y qué funciones no se pueden tocar a la ligera. Los cambios de cada versión están en [cambios-base-de-datos.md](cambios-base-de-datos.md).
 
 Para mirar el esquema real: `npx supabase start` y abre Studio (<http://127.0.0.1:54323>), o en producción *Database → Tables* del panel de Supabase.
 

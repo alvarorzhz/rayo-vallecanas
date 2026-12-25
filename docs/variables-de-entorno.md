@@ -1,6 +1,6 @@
 # Variables de entorno
 
-> Actualizado en la versión 5.32.1. En local van en `.env.local` (copia `.env.example`); en producción, en Vercel → *Settings → Environment Variables*. Tras cambiar una en Vercel hay que pulsar **Redeploy**. Una prueba (`src/lib/__tests__/docs.test.ts`) falla si el código usa una variable que no está en esta página.
+> Actualizado en la versión 5.34.0. En local van en `.env.local` (copia `.env.example`); en producción, en Vercel → *Settings → Environment Variables*. Tras cambiar una en Vercel hay que pulsar **Redeploy**. Una prueba (`src/lib/__tests__/docs.test.ts`) falla si el código usa una variable que no está en esta página.
 
 Las claves de los avisos push (VAPID) y la de firmar los botones de los avisos **no son variables**: se generan solas la primera vez y se guardan en la tabla `app_secrets`.
 

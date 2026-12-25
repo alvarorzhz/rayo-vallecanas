@@ -1,6 +1,6 @@
 # Arquitectura
 
-> Actualizado en la versión 5.32.2. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
+> Actualizado en la versión 5.34.0. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
 
 ## De un vistazo
 
@@ -178,7 +178,7 @@ src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__)
   imagenes/            Imágenes para compartir (partido, cromo, clasificación, noticia, rifa, gala) y su caché
   material/            Inventario de material
   auditoria/           Auditoría, accesos, uso, visitas de la web y registro de fallos
-  sistema/             Mandos, sesión y perfiles, tutorial, versiones, tareas automáticas, copias, cabecera
+  sistema/             Mandos, sesión, perfiles y lista de personas, tutorial, versiones, tareas automáticas, copias, cabecera
 src/components/        Componentes de pantalla compartidos
 src/assets/fonts/      Letras de las imágenes para compartir
 tests/db/              Pruebas contra el Supabase local

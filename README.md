@@ -50,7 +50,7 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 - Fichas estilo **cromo** con foto, posición, dorsal, logros y estadísticas por temporada, agrupadas por líneas. El cromo luce la **Bota de oro** (máximo goleador) o la medalla del **Club de los 10, 50 o 100** partidos.
 - Datos personales y contactos de emergencia (solo con permiso), documentos con caducidad (DNI, ficha, reconocimiento médico…).
 - Historia del club, **presentación animada de fichajes**, preparar la temporada nueva (junio–agosto) y exportación a Excel/PDF.
-- Buscador sin tildes (por nombre, apodo o dorsal).
+- Los cromos, lo primero: orden, línea, estado y temporada van en el botón de filtros, junto a la lupa (busca sin tildes por nombre, apodo o dorsal); fichar, historia, documentos, exportar y preparar temporada, en el botón «···».
 
 ### La Voz del Rayo
 - El periódico del club: crónicas, previas, entrevistas que contesta el propio jugador, comunicados y promociones de patrocinadores, con aspecto de diario deportivo, reacciones con emoji y buscador en la hemeroteca.
@@ -80,8 +80,8 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 
 ### Gestión
 Cuatro cajones: **Equipo**, **Avisos**, **Material** y **Control**.
-- **Usuarios**: altas con contraseña provisional, deshabilitar accesos, bajas que borran los datos personales («Antiguo miembro»), y buscador sin tildes. Quien no puede entrar escribe su nombre y pulsa «Avisar a un gestor» en «¿Has olvidado la contraseña?» (no hace falta saber el email).
-- **Perfiles y permisos**: superadministrador, gestor y jugador, más **perfiles a medida** y excepciones por persona (ver, crear, editar, borrar en cada módulo). A un gestor solo lo cambia el superadministrador, y nadie se cambia a sí mismo el perfil.
+- **Equipo**: lista por grupos (al mando, jugadores y sin acceso) con filtros y WhatsApp directo, aviso de los jugadores que aún no tienen usuario, altas con contraseña provisional, deshabilitar accesos, bajas que borran los datos personales («Antiguo miembro»), y buscador sin tildes. Quien no puede entrar escribe su nombre y pulsa «Avisar a un gestor» en «¿Has olvidado la contraseña?» (no hace falta saber el email).
+- **Perfiles y permisos**: superadministrador, gestor y jugador, más **perfiles a medida** y excepciones por persona (ver, crear, editar, borrar en cada módulo), con quién tiene cada perfil y una comparación entre ellos. A un gestor solo lo cambia el superadministrador, y nadie se cambia a sí mismo el perfil.
 - **Impulsor del club**: Alvaro lleva la insignia y nadie (ni él) le puede quitar el superadministrador, el acceso ni darle de baja (`profiles.is_founder`, solo desde el SQL Editor).
 - **Avisos**: mensajes push al equipo, **votaciones** de sí/no o de 2 a 6 opciones (también «en directo», con voto desde el aviso si hay dos opciones) y registro de todo lo enviado.
 - **Material**: inventario del club (equipaciones por talla y dorsal, balones, petos, botiquín…), quién tiene cada cosa, aviso «Lo que falta» y compra apuntada en Finanzas. Cada jugador ve en su ficha solo lo suyo.
