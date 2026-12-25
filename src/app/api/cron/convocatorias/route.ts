@@ -62,6 +62,8 @@ async function run(req: Request) {
     }
   }
   sent += await navidadPush();
+  // 5.40.0 · Los mensajes de la web se borran a los 3 meses
+  logDbError(await admin.rpc("purge_web_messages"), "mensajes de la web (borrar los de hace 3 meses)");
   const sponsors = await sponsorReminders(today);
   const birthdays = await birthdayPushes(today);
   return NextResponse.json({ ok: true, matches: matches?.length ?? 0, sent, sponsors, birthdays });

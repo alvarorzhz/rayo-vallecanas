@@ -11,8 +11,8 @@ const PAGES = [
   { href: "/noticias", label: "La Voz", icon: Newspaper },
 ];
 
-/** 5.18.0 · Lo común de las páginas de la web del club: fondo de estadio, cabecera con los apartados y pie. */
-export async function ClubShell({ path, children }: { path: "/" | "/club/partidos" | "/club/clasificacion"; children: React.ReactNode }) {
+/** 5.18.0 · Lo común de las páginas de la web del club: fondo de estadio, cabecera con los apartados y pie. 5.40.0 · La portada cambia el fondo por su foto (`backdrop`). */
+export async function ClubShell({ path, backdrop, children }: { path: "/" | "/club/partidos" | "/club/clasificacion" | "/club/juega"; backdrop?: React.ReactNode; children: React.ReactNode }) {
   const home = path === "/";
   // 5.24.1 · Quien usa la app tiene en «/» su Inicio: para él la portada de la web está en /club (src/proxy.ts)
   const homeHref = (await cookies()).has("rv-app") ? "/club" : "/";
@@ -31,15 +31,17 @@ export async function ClubShell({ path, children }: { path: "/" | "/club/partido
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-negro text-white" {...{ [TEMA_WEB]: "" }}>
       {/* 5.24.1 · En «/» el modo oscuro ya se ha puesto antes de saber que es la web: se quita antes de pintar */}
       <script dangerouslySetInnerHTML={{ __html: "window.__rvTema&&window.__rvTema()" }} />
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.4),transparent_62%)]" />
-        <span className="md-light md-light-l" /><span className="md-light md-light-r" />
-        <svg className="absolute inset-x-0 bottom-0 h-1/3 w-full opacity-[0.06]" viewBox="0 0 400 200" preserveAspectRatio="none">
-          <g fill="none" stroke="#fff" strokeWidth="2"><line x1="0" y1="2" x2="400" y2="2" /><circle cx="200" cy="2" r="60" /><rect x="120" y="140" width="160" height="60" /><rect x="165" y="178" width="70" height="22" /></g>
-        </svg>
-      </div>
+      {backdrop ?? (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(210,13,23,0.4),transparent_62%)]" />
+          <span className="md-light md-light-l" /><span className="md-light md-light-r" />
+          <svg className="absolute inset-x-0 bottom-0 h-1/3 w-full opacity-[0.06]" viewBox="0 0 400 200" preserveAspectRatio="none">
+            <g fill="none" stroke="#fff" strokeWidth="2"><line x1="0" y1="2" x2="400" y2="2" /><circle cx="200" cy="2" r="60" /><rect x="120" y="140" width="160" height="60" /><rect x="165" y="178" width="70" height="22" /></g>
+          </svg>
+        </div>
+      )}
 
-      <header className="relative mx-auto w-full max-w-5xl px-4 pt-[calc(var(--arriba)+0.9rem)] sm:px-6">
+      <header className={`relative z-[2] mx-auto w-full px-4 pt-[calc(var(--arriba)+0.9rem)] sm:px-6 ${backdrop ? "web-cabecera" : "max-w-5xl"}`}>
         <div className="flex items-center justify-between gap-3">
           {home ? <div className="flex min-w-0 items-center gap-2.5">{brand}</div> : <Link href={homeHref} prefetch={false} className="flex min-w-0 items-center gap-2.5">{brand}</Link>}
           <Link href="/login" prefetch={false} className="shrink-0 rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white/90 ring-1 ring-white/15 hover:text-dorado">Soy del equipo</Link>

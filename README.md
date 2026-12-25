@@ -59,7 +59,7 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 - **Don Rayo**, el presidente IA: rueda de prensa con voz en la crónica y la previa, felicita los cumpleaños, usa la «estadística absurda» y canta el bombo de la rifa.
 
 ### Web pública del club
-- En la portada `/` para quien no ha entrado nunca en la app, y en `/club` para quien ya la usa: próximo partido, resultado durante un día, quiénes somos, calendario y resultados (`/club/partidos`), clasificación (`/club/clasificacion`) y las noticias que un superadministrador hace públicas (`/noticias`). Ningún dato de la convocatoria ni de la plantilla.
+- En la portada `/` para quien no ha entrado nunca en la app, y en `/club` para quien ya la usa: próximo partido, resultado durante un día, últimos resultados, goleador, «Juega con nosotros» para escribir al club (`/club/juega`), quiénes somos, calendario y resultados (`/club/partidos`), clasificación (`/club/clasificacion`) y las noticias que un superadministrador hace públicas (`/noticias`). Ningún dato de la convocatoria ni de la plantilla.
 - La afición puede llevarse los partidos a su calendario (`/club/calendario.ics`), que se actualiza solo.
 - Son las **únicas páginas que Google puede guardar** (`robots.ts`, `sitemap.ts`); la app y las rifas van con *noindex*.
 

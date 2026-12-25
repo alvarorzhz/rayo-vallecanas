@@ -22,7 +22,7 @@ describe("superadministrador", () => {
     "/plantilla", "/plantilla?vista=campo", "/plantilla?vista=lista", "/plantilla/cuotas", "/plantilla/documentos", "/plantilla/historia", "/plantilla/nuevo",
     "/loteria", "/loteria/nueva", "/mis-ventas",
     "/finanzas", "/finanzas/movimientos", "/finanzas/informes", "/finanzas/ajustes", "/finanzas/nuevo?tipo=ingreso",
-    "/admin", "/admin/usuarios", "/admin/perfiles", "/admin/avisos", "/finanzas/patrocinadores", "/admin/material", "/admin/material/nuevo", "/admin/auditoria", "/admin/auditoria/accesos", "/admin/copia", "/admin/uso", "/admin/uso?v=web", "/admin/uso?v=equipo", "/admin/uso?v=cuando", "/admin/uso?v=avisos", "/admin/uso?v=fallos",
+    "/admin", "/admin/usuarios", "/admin/perfiles", "/admin/avisos", "/admin/mensajes", "/finanzas/patrocinadores", "/admin/material", "/admin/material/nuevo", "/admin/auditoria", "/admin/auditoria/accesos", "/admin/copia", "/admin/uso", "/admin/uso?v=web", "/admin/uso?v=equipo", "/admin/uso?v=cuando", "/admin/uso?v=avisos", "/admin/uso?v=fallos",
     "/votaciones", "/perfil", "/novedades", "/la-voz", "/la-voz/nueva",
   ];
   for (const path of SECTIONS) test(`se abre ${path}`, { toca: [parteDeRuta(path), "estilos"] }, () => visit(s, path));

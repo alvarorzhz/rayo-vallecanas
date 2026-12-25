@@ -14,7 +14,9 @@ export const metadata = clubMetadata("/club/partidos", "Calendario y resultados"
   "Calendario y resultados del Rayo Vallecañas, equipo de fútbol 7 de Salamanca: próximos partidos con día, hora y campo, y todos los marcadores de la temporada.");
 
 /** 5.18.0 · Los partidos de la temporada: lo que viene y lo que ya se ha jugado. */
-export default async function ClubMatchesPage() {
+export default async function ClubMatchesPage({ searchParams }: { searchParams: Promise<{ calendario?: string }> }) {
+  // 5.40.0 · Desde «Al calendario» de la portada se llega con el desplegable abierto
+  const openCalendar = !!(await searchParams).calendario;
   const { season, matches } = await loadClubSeason();
   const { coming, played } = splitSeason(matches);
   const league = record(played.filter((m) => m.competition === "league"));
@@ -43,7 +45,7 @@ export default async function ClubMatchesPage() {
         </section>
 
         {/* 5.28.0 · La afición se suscribe una vez y los partidos le salen en su calendario (club/calendario.ics) */}
-        <details className="group mt-6 rounded-2xl bg-white/[0.08] ring-1 ring-white/15">
+        <details id="calendario" open={openCalendar} className="group mt-6 scroll-mt-4 rounded-2xl bg-white/[0.08] ring-1 ring-white/15">
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
             <CalendarPlus size={24} aria-hidden className="shrink-0 text-dorado" />
             <span className="flex-1">

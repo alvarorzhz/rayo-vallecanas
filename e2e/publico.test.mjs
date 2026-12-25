@@ -12,7 +12,7 @@ describe("sin iniciar sesión", () => {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(new URL(page.url()).pathname, "/login", `${path} debería pedir entrar`);
     }
-    for (const path of ["/login", "/privacidad", "/privacidad/equipo", "/noticias", "/club", "/club/partidos", "/club/clasificacion"]) {
+    for (const path of ["/login", "/privacidad", "/privacidad/equipo", "/noticias", "/club", "/club/partidos", "/club/clasificacion", "/club/juega"]) {
       const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.equal(res?.status(), 200, path);
     }
@@ -176,9 +176,9 @@ describe("sin iniciar sesión", () => {
     const urls = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]));
     assert.equal(new Set(urls.map(String)).size, urls.length, "direcciones repetidas");
     const paths = urls.map((u) => u.pathname);
-    for (const path of ["/", "/club/partidos", "/club/clasificacion", "/noticias"]) assert.ok(paths.includes(path), `falta ${path}`);
+    for (const path of ["/", "/club/partidos", "/club/clasificacion", "/club/juega", "/noticias"]) assert.ok(paths.includes(path), `falta ${path}`);
     const news = paths.filter((p) => /^\/noticias\/[a-z0-9-]+$/.test(p));
-    assert.deepEqual(paths.filter((p) => !["/", "/club/partidos", "/club/clasificacion", "/noticias", ...news].includes(p)), [], "sobran direcciones");
+    assert.deepEqual(paths.filter((p) => !["/", "/club/partidos", "/club/clasificacion", "/club/juega", "/noticias", ...news].includes(p)), [], "sobran direcciones");
     for (const u of urls) {
       assert.equal(await canonical(u.pathname), u.href);
       assert.equal(await canonical(`${u.pathname}?utm_source=instagram&fbclid=x`), u.href, "con añadidos, la limpia");
@@ -197,19 +197,54 @@ describe("sin iniciar sesión", () => {
   // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
   test("solo la web del club y las noticias se abren a los buscadores", { toca: ["publico", "voz"] }, async () => {
     const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
-    for (const path of ["/club", "/club/partidos", "/club/clasificacion", "/noticias", "/", "/escudo.png", "/icons/icon-192.png", "/favicon.ico"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
+    for (const path of ["/club", "/club/partidos", "/club/clasificacion", "/club/juega", "/noticias", "/", "/escudo.png", "/icons/icon-192.png", "/favicon.ico"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
     for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/club/partidos/otra", "/rifa/x", "/privacidad", "/privacidad/equipo"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
     // El archivo de Search Console se lee sin pasar por la entrada
     const google = await fetch(`${BASE}/google647fdfc69151380f.html`, { redirect: "manual" });
     assert.equal(google.status, 200);
     assert.equal(await google.text(), "google-site-verification: google647fdfc69151380f.html");
-    for (const path of ["/", "/club/partidos", "/club/clasificacion"]) {
+    for (const path of ["/", "/club/partidos", "/club/clasificacion", "/club/juega"]) {
       const html = await (await fetch(BASE + path)).text();
       assert.match(html, /<meta name="robots" content="index, follow"/, path);
       // 5.21.2 · El escudo que Google pone junto al nombre: anunciado una vez y sin nada que impida leerlo
       assert.equal(html.match(/<link rel="icon" href="\/favicon\.ico/g)?.length, 1, `${path}: icono repetido o sin anunciar`);
       assert.ok(html.includes('<link rel="icon" href="/icons/icon-192.png"'), `${path}: sin icono grande`);
     }
+  });
+
+  // 5.40.0 · Quien escribe desde la web llega a la bandeja de los gestores
+  test("«Juega con nosotros»: de la portada al formulario, y el mensaje a Gestión", { toca: ["publico", "gestion"], skip: !db && "sin Supabase local" }, async () => {
+    const clean = () => db.from("web_messages").delete().gte("created_at", "2000-01-01");
+    await clean();
+    const { ctx, page, errors } = await anonymous();
+    try {
+      await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      assert.ok(await page.getByRole("heading", { name: "Últimos resultados" }).isVisible());
+      assert.ok(await page.getByRole("heading", { name: "El goleador" }).isVisible());
+      await page.getByRole("link", { name: "Quiero probar" }).click();
+      await page.getByRole("heading", { level: 1, name: "Juega con nosotros" }).waitFor();
+      await page.getByLabel("Tu nombre").fill("Marcos Prueba");
+      await page.getByRole("radio", { name: "Medio" }).check();
+      await page.getByLabel("Tu teléfono o tu email").fill("12345");
+      await page.getByRole("checkbox").check();
+      await page.getByRole("button", { name: "Enviar" }).click();
+      await page.getByText("Revisa tu teléfono o tu email").waitFor();
+      assert.equal(await page.getByLabel("Tu nombre").inputValue(), "Marcos Prueba", "un fallo no borra lo escrito");
+      await page.getByLabel("Tu teléfono o tu email").fill("600 123 456");
+      await page.getByRole("button", { name: "Enviar" }).click();
+      await page.getByText("¡Recibido!").waitFor();
+      // La casilla que solo rellenan los robots: se les dice que sí y no se guarda nada
+      await page.goto(`${BASE}/club/juega?para=patrocinar`, { waitUntil: "networkidle" });
+      await page.getByLabel("Tu nombre").fill("Robot");
+      await page.getByLabel("Tu negocio").fill("Spam");
+      await page.getByLabel("Tu teléfono o tu email").fill("spam@ejemplo.es");
+      await page.locator('input[name="web"]').evaluate((el) => { el.value = "https://spam.example"; });
+      await page.getByRole("button", { name: "Enviar" }).click();
+      await page.getByText("¡Recibido!").waitFor();
+      const { data } = await db.from("web_messages").select("name, contact, position, kind");
+      assert.deepEqual(data, [{ name: "Marcos Prueba", contact: "34600123456", position: "medio", kind: "probar" }]);
+      assert.deepEqual(errors, []);
+    } finally { await ctx.close(); await clean(); }
   });
 
   // 5.18.0 · Calendario, resultados y clasificación, sin entrar

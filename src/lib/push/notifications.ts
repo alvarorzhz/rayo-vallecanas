@@ -3,7 +3,7 @@
  * Al añadir un aviso nuevo en el código (sendPush), añádelo aquí también.
  */
 
-export type NoticeArea = "manual" | "polls" | "matches" | "squad" | "news" | "lottery" | "sponsors" | "league" | "fees" | "backup" | "access";
+export type NoticeArea = "manual" | "polls" | "matches" | "squad" | "news" | "lottery" | "sponsors" | "league" | "fees" | "backup" | "access" | "web";
 
 export const AREA_LABEL: Record<NoticeArea, string> = {
   manual: "Avisos y votaciones",
@@ -17,6 +17,7 @@ export const AREA_LABEL: Record<NoticeArea, string> = {
   fees: "Cuotas",
   backup: "Copia de seguridad",
   access: "Accesos",
+  web: "Web del club",
 };
 
 export type NoticeKind = {
@@ -83,6 +84,7 @@ export const NOTICE_CATALOG: NoticeKind[] = [
   { area: "fees", title: "💶 Cuota del Rayo", when: "Con «Recordar a los que deben» en Finanzas → Cuotas (como mucho una vez al día). Dice a cada uno lo que le falta.", who: "Solo los jugadores que deben cuota esta temporada.", how: "manual" },
 
   { area: "access", title: "🔑 … no puede entrar", when: "Cuando alguien pulsa «Avisar a un gestor» en «¿Has olvidado la contraseña?» y escribe su nombre (como mucho una vez cada 30 minutos por persona y 8 avisos por hora entre todos). Al tocarlo se abre su ficha para crearle una contraseña provisional; si no se sabe quién es, se abre Usuarios.", who: "Quien puede editar usuarios.", how: "auto" },
+  { area: "web", title: "✉️ Mensaje desde la web", when: "Cuando alguien escribe en «Juega con nosotros», en la web del club, para probar, pedir un amistoso o patrocinar. Al tocarlo se abre Gestión → Mensajes de la web.", who: "Quien puede editar usuarios.", how: "auto" },
   { area: "backup", title: "⚠️ La copia de seguridad ha fallado", when: "Si falla la copia automática de los lunes.", who: "Los superadministradores.", how: "auto" },
   { area: "backup", title: "📦 La copia de seguridad se está quedando sin sitio", when: "Los lunes, si la copia pasa de 30 MB (caben 50) o a su ritmo se llenaría en menos de 6 semanas.", who: "Los superadministradores.", how: "auto" },
 
@@ -98,6 +100,7 @@ export function areaOf(url: string | null, tag: string | null): NoticeArea {
   if (tag?.startsWith("cuota-")) return "fees";
   if (tag?.startsWith("cumple-") || tag?.startsWith("navidad-")) return "squad";
   if (u.startsWith("/admin/copia")) return "backup";
+  if (u.startsWith("/admin/mensajes")) return "web";
   if (tag?.startsWith("ayuda-acceso-")) return "access";
   if (tag === "liga-sincronizacion" || tag === "liga-fichajes" || u.startsWith("/partidos/liga")) return "league";
   if (u.startsWith("/partidos")) return "matches";

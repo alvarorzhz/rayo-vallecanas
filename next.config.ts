@@ -64,7 +64,7 @@ const nextConfig: NextConfig = {
       // 4.52.0 · Todo va con «no indexar» salvo la web del club (/club, 5.16.0), La Voz pública (/noticias), el robots.txt, el mapa del sitio y los
       // archivos de Next. 5.17.0 · También el escudo y los iconos: con «no indexar» Google no los pondría junto al nombre. Así, aunque alguien enlace la app, el login o una rifa, Google no los saca en el buscador.
       {
-        source: "/:path((?!$|club(?:/partidos|/clasificacion)?$|club/opengraph-image|noticias(?:/|$)|escudo\\.png$|icons/|favicon\\.ico$|apple-touch-icon\\.png$|robots\\.txt$|sitemap\\.xml$|_next/).*)",
+        source: "/:path((?!$|club(?:/partidos|/clasificacion|/juega)?$|club/opengraph-image|noticias(?:/|$)|escudo\\.png$|icons/|favicon\\.ico$|apple-touch-icon\\.png$|robots\\.txt$|sitemap\\.xml$|_next/).*)",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
