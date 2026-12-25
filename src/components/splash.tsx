@@ -98,11 +98,19 @@ function SplashHide() {
   return null;
 }
 
+/**
+ * 5.32.1 · Que el paso de la página vieja a la nueva no se note, antes del primer pintado:
+ * · En la app instalada del iPhone, al cargar una página iOS da durante unas décimas una pantalla más corta (sin la franja
+ *   de la hora): el escudo subía de golpe, asomaba la barra de abajo y volvía a su sitio. Aquí se le da la altura de verdad.
+ * · El latido y la barra van al compás del reloj, no de cuándo cargó la página, y siguen por donde iban.
+ */
+const STEADY_SCRIPT = `try{var p=document.getElementById("splash"),n=Date.now();if(p){p.style.setProperty("--fase-barra",-(n%1000)+"ms");p.style.setProperty("--fase-latido",-(n%1600)+"ms");p.style.setProperty("--fase-entrada",(1600-(n+800)%1600)%1600+800+"ms");if(navigator.standalone===true){var h=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),d=h-innerHeight;if(d>=0&&d<=120){p.style.height=h+"px";p.style.bottom="auto"}}}}catch(e){}`;
+
 /** Pantalla de carga con el escudo. Se pinta con el HTML, antes de que cargue nada más. */
 export function Splash() {
   return (
     <>
-      <div id="splash" aria-hidden className="splash">
+      <div id="splash" aria-hidden className="splash" suppressHydrationWarning>
         <div className="splash-franja" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/escudo.png" alt="" width={132} height={156} className="splash-escudo" />
@@ -111,6 +119,7 @@ export function Splash() {
         </div>
         <div className="splash-barra"><span /></div>
       </div>
+      <script dangerouslySetInnerHTML={{ __html: STEADY_SCRIPT }} />
       {/* Solo se muestra al abrir la app, no en cada recarga de la misma sesión */}
       <script
         dangerouslySetInnerHTML={{
