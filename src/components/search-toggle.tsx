@@ -14,7 +14,7 @@ import { Search, X } from "lucide-react";
  * La búsqueda sigue siendo un formulario GET (?q=) que se resuelve en el servidor; con `next/form` no recarga la página.
  * Si se entra con una búsqueda puesta, el campo sale abierto y la lupa lleva un puntito rojo.
  */
-export function SearchToggle({ action, value, placeholder, label, hidden = {}, clearHref, name = "q" }: {
+export function SearchToggle({ action, value, placeholder, label, hidden = {}, clearHref, name = "q", className = "ml-auto" }: {
   /** Ruta de la pantalla («/partidos»). */
   action: string;
   /** Lo que se está buscando ahora (de la URL). */
@@ -27,6 +27,8 @@ export function SearchToggle({ action, value, placeholder, label, hidden = {}, c
   /** Adónde ir al quitar la búsqueda (la misma pantalla sin ?q=). */
   clearHref: string;
   name?: string;
+  /** Por defecto se va al final de la fila; sin margen si ya hay otro botón delante que empuja. */
+  className?: string;
 }) {
   const active = !!value?.trim();
   const [open, setOpen] = useState(active);
@@ -51,7 +53,7 @@ export function SearchToggle({ action, value, placeholder, label, hidden = {}, c
     <>
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={open ? "Cerrar la búsqueda" : label}
         title={label}
-        className={`relative ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1 transition active:scale-90 ${
+        className={`relative ${className} grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1 transition active:scale-90 ${
           open ? "bg-negro text-white ring-negro" : "bg-white text-negro/70 ring-black/10 hover:text-rojo hover:ring-rojo/40"}`}>
         <Search size={17} strokeWidth={2.4} aria-hidden />
         {active && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-rojo ring-2 ring-gris" />}
