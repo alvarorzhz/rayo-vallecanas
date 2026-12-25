@@ -68,7 +68,7 @@ export function NumberBox({ n }: { n: FrontNumber }) {
     <section aria-label="El número" className="flex h-full flex-col justify-center bg-white px-[var(--paper-x)] py-7 sm:px-6">
       <p className="flex flex-wrap items-center gap-4">
         <span className={`news-head shrink-0 leading-[0.76] tracking-[-0.03em] text-rojo ${n.big.length > 3 ? "text-[6rem]" : "text-[8rem]"}`}>{n.big}</span>
-        <span className="news-head min-w-[8rem] flex-1 text-[1.65rem] leading-[0.95] text-balance">{n.text}</span>
+        <span className="news-head flex-[1_1_8rem] text-[1.65rem] leading-[0.95] text-balance">{n.text}</span>
       </p>
       {n.bars && <span aria-hidden className="mt-5 flex gap-1">{n.bars.map((on, i) => <i key={i} className={`h-3.5 flex-1 ${on ? "bg-rojo" : "bg-[#c9c6be]"}`} />)}</span>}
       {n.note && <p className="news-deck mt-2.5 text-[15px] text-[#141210]/80">{n.note}</p>}
