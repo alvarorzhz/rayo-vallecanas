@@ -100,7 +100,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
           <p className="news-body mt-2 text-[#141210]/70">{writer ? "Escribe la primera pieza y saldrá aquí, en portada." : "Muy pronto, las crónicas de cada partido."}</p>
         </div>
       ) : (
-        <NewsFrontPage items={items} base="/la-voz" league={strip?.table ?? null} leagueHref="/partidos/liga" />
+        <NewsFrontPage items={items} base="/la-voz" league={strip?.table ?? null} leagueHref="/partidos?ver=clasificacion" />
       )}
     </Rotativa>
   );

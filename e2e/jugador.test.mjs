@@ -449,6 +449,45 @@ describe("jugador · cambio de pantalla", () => {
     } finally { await s.ctx.close(); }
   });
 
+  test("5.36.3 · «Está tardando demasiado» se quita si la pantalla llega al final", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      // Recién abierta (sin precargas) la dirección no cambia hasta que llega la pantalla: ahí se quedaba puesto
+      const held = [];
+      await s.page.route((u) => u.searchParams.has("_rsc"), (r) => { held.push(r); });
+      await s.page.goto(`${BASE}/perfil`);
+      await s.page.locator("main h1").first().waitFor();
+      await tab(s.page, "Plantilla");
+      const notice = s.page.getByRole("heading", { name: "Está tardando demasiado" });
+      await notice.waitFor({ timeout: 18_000 });
+      await s.page.unrouteAll({ behavior: "ignoreErrors" });
+      for (const r of held) r.continue().catch(() => {});
+      await s.page.waitForURL((u) => u.pathname === "/plantilla");
+      await notice.waitFor({ state: "detached", timeout: 3_000 });
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.36.3 · sin cobertura se abre la copia guardada, con aviso y sin recargarse en bucle", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await visit(s, "/partidos");
+      await s.page.evaluate(() => navigator.serviceWorker.ready);
+      await visit(s, "/partidos"); // ya con el service worker: se guarda la copia
+      await eventually(() => s.page.evaluate(async () => !!(await (await caches.open("rv-v2-pages")).match("/partidos"))), "no se guarda la copia de la pantalla");
+      let loads = 0;
+      s.page.on("domcontentloaded", () => { loads++; });
+      await s.ctx.setOffline(true);
+      await s.page.goto(`${BASE}/partidos`, { waitUntil: "commit" });
+      const notice = s.page.getByTestId("sin-poner-al-dia");
+      await notice.waitFor({ timeout: 15_000 });
+      await s.page.waitForTimeout(1500);
+      assert.equal(loads, 1, "la app se recarga sola una y otra vez");
+      await s.ctx.setOffline(false);
+      await notice.waitFor({ state: "detached", timeout: 10_000 });
+      assert.equal(await s.page.locator("main h1").first().innerText(), "PARTIDOS");
+    } finally { await s.ctx.close(); }
+  });
+
   test("5.21.0 · si la app no arranca, pantalla de error con «Recargar»", async () => {
     const s = await signIn(PEOPLE.dani);
     const ctx = await s.ctx.browser().newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", storageState: await s.ctx.storageState() });

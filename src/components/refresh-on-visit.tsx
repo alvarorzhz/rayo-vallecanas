@@ -15,6 +15,7 @@ if (typeof window !== "undefined") window.addEventListener("popstate", () => { t
  * en segundo plano sin bloquear la pantalla.
  * 4.38.6 · Por un enlace, Next ya pide la pantalla si tiene más de 2 min (staleTimes en next.config.ts):
  * aquí solo se pide con atrás/adelante y al volver a la app, para no hacerla dos veces en el servidor.
+ * 5.36.3 · Sin cobertura no se pide nada: si la petición falla, Next recarga la página entera.
  */
 export function RefreshOnVisit() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export function RefreshOnVisit() {
     seen.set(key, now);
     const back = traversal;
     traversal = false;
-    if (needsVisitRefresh({ traversal: back, seenAt, lastRefresh, now })) {
+    if (navigator.onLine !== false && needsVisitRefresh({ traversal: back, seenAt, lastRefresh, now })) {
       lastRefresh = now;
       router.refresh();
     }
@@ -36,7 +37,7 @@ export function RefreshOnVisit() {
 
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === "visible" && Date.now() - lastRefresh > STALE_MS) {
+      if (document.visibilityState === "visible" && navigator.onLine !== false && Date.now() - lastRefresh > STALE_MS) {
         lastRefresh = Date.now();
         router.refresh();
       }

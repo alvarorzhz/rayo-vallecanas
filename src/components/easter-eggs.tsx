@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { cancelNav } from "@/lib/sistema/nav-cancel";
 import { usePathname } from "next/navigation";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { NightLoader, Nightcap, useMadrugada } from "@/components/night-clock";
@@ -53,7 +54,7 @@ export function CrestEgg({ width, height, className = "", win = null }: {
     t.n = now - t.last > 1200 ? 1 : t.n + 1;
     t.last = now;
     // A partir del segundo toque seguido ya no se navega: se están contando toques
-    if (t.n >= 2) e.preventDefault();
+    if (t.n >= 2) cancelNav(e);
     setTap((x) => x + 1);
     if (t.n === 4 && musicWanted()) preloadMusic("final").catch(() => {}); // ya va en serio: que la música llegue a tiempo
     if (t.n >= TOQUES) {
