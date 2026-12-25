@@ -114,6 +114,10 @@ React vacía los campos de un `<form action={…}>` al acabar, también si el se
 
 Cada persona elige en Mi perfil → Aspecto: Automático (sigue al móvil), Claro u Oscuro. La elección se guarda en su cuenta (`user_metadata.tema` de Supabase Auth, sin tabla nueva) y en el dispositivo (`localStorage` `rv-tema`). Un script en el `<head>` (`TEMA_SCRIPT`, `src/lib/sistema/tema.ts`) pone la clase `oscuro` en `<html>` antes de pintar, así no hay destello claro. Los colores de noche están en `src/app/oscuro.css`, sin capa, para ganar a las utilidades de Tailwind; lo que debe seguir claro (papel de La Voz, `.siempre-claro`) recupera allí sus colores de día. Las páginas públicas (rifa, noticias, convocatoria, privacidad) se quedan siempre claras.
 
+### Pantallas anchas (5.38.0)
+
+Desde 1080 px (iPad en horizontal y ordenador) hay sitio para dos columnas junto al menú: es el corte `ancho:` de Tailwind (`--breakpoint-ancho` en `globals.css`). Por debajo, una sola columna, como siempre. `Columns` y `Block` (`src/components/columns.tsx`) reparten los bloques en dos columnas y, en el móvil, los ponen en el orden de su número. Lo que en el ancho va dentro de otra tarjeta se escribe con `OnlyAt` (`src/components/wide.tsx`), que deja una sola copia; `FoldCard openWide` es un apartado que entra abierto si hay sitio.
+
 ## Tareas automáticas (`vercel.json`)
 
 Las horas de Vercel Cron van en **UTC** (en invierno, una hora menos que en Madrid).

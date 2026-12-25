@@ -23,7 +23,7 @@ export async function PostMatchBoard({ m, report, className = "mb-6", hitos = tr
   ]);
   if (!j && !h.length) return null;
   return (
-    <div className={`${className} grid gap-4 ${j && h.length ? "md:grid-cols-2" : ""}`}>
+    <div className={`${className} grid gap-4 ${j && h.length ? "md:max-ancho:grid-cols-2" : ""}`}>
       {j && <JornadaCard j={j} />}
       {h.length > 0 && <HitosCard hitos={h} />}
     </div>

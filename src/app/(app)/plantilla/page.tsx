@@ -345,5 +345,5 @@ function Chip({ href, on, dot, children }: { href: string; on: boolean; dot?: st
 
 const MENU_ITEM = "flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-gris";
 
-const CARD_GRID = "grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-6 md:grid-cols-4 xl:grid-cols-5";
+const CARD_GRID = "grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-6 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 min-[110rem]:grid-cols-7";
 
