@@ -1,3 +1,5 @@
+import { playedSky, type PlayedWeather } from "@/lib/partidos/weather-history";
+import { WINDY } from "@/lib/partidos/weather";
 import Link from "next/link";
 import { CalendarClock, Clock, MapPin } from "lucide-react";
 import {
@@ -85,7 +87,10 @@ export function KickoffPending({ m }: { m: Pick<MatchRow, "match_date"> }) {
 }
 
 /** Videomarcador: escudos, nombres, marcador o cuenta atrás. */
-export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m: MatchRow; countdown?: boolean; compact?: boolean; ranks?: MatchRanks | null }) {
+export function Scoreboard({ m, countdown = true, compact = false, ranks, weather = null }: { m: MatchRow; countdown?: boolean; compact?: boolean; ranks?: MatchRanks | null;
+  /** 5.35.0 · El tiempo que hizo (partidos ya jugados). */
+  weather?: PlayedWeather | null }) {
+  const sky = weather && playedSky(weather);
   const [a, b] = sides(m, m.rival);
   const played = m.status === "played";
   const o = outcomeOf(m);
@@ -133,6 +138,11 @@ export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m:
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-white/80">
           <span className="ticket-chip"><CalendarClock size={15} className="text-dorado" /> <span className="first-letter:uppercase">{longDay(m.match_date)}</span>{relativeDay(m.match_date) && <b className="text-white">· {relativeDay(m.match_date)}</b>}</span>
           {m.venue && <span className="inline-flex items-center gap-1.5"><MapPin size={15} className="text-dorado" /> {m.venue}</span>}
+          {weather && sky && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="sr-only">El tiempo que hizo: </span><span aria-hidden>{sky.icon}</span> {weather.temp}° · {sky.text}{weather.wind >= WINDY ? ` y viento de ${weather.wind} km/h` : ""}
+            </span>
+          )}
         </p>
         {countdown && kickoffPending(m) && <KickoffPending m={m} />}
         {countdown && m.status === "scheduled" && m.kickoff && kickoffDate(m).getTime() > Date.now() && <Countdown to={kickoffDate(m).toISOString()} />}

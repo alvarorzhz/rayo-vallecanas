@@ -4,7 +4,7 @@
  */
 
 /** Salamanca capital. */
-const SALAMANCA = { lat: 40.9701, lon: -5.6635 };
+export const SALAMANCA = { lat: 40.9701, lon: -5.6635 };
 
 export type MatchWeather = {
   /** "2026-11-09T18:00": la hora de la previsión (la del pitido, redondeada). Sin hora del partido, null y se da el resumen del día. */
@@ -18,9 +18,16 @@ export type MatchWeather = {
   /** Viento, en km/h. */
   wind: number | null;
   code: number;
+  /** ¿Es de noche a esa hora? (5.35.0; sin hora del partido, false) */
+  night: boolean;
 };
 
-type Hourly = { time: string[]; temperature_2m: number[]; precipitation_probability: (number | null)[]; weather_code: number[]; wind_speed_10m: number[] };
+type Hourly = {
+  time: string[]; temperature_2m: (number | null)[]; precipitation_probability?: (number | null)[]; weather_code: (number | null)[]; wind_speed_10m: (number | null)[];
+  /** Lluvia caída en la hora anterior, en mm (5.35.0). */
+  precipitation?: (number | null)[];
+  is_day?: (number | null)[];
+};
 type Daily = { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: (number | null)[]; weather_code: number[] };
 export type OpenMeteo = { hourly?: Hourly; daily?: Daily };
 
@@ -39,12 +46,13 @@ export function pickWeather(data: OpenMeteo, date: string, kickoff: string | nul
     if (i >= 0 && data.hourly.temperature_2m[i] != null) {
       return {
         hour,
-        temp: Math.round(data.hourly.temperature_2m[i]),
+        temp: Math.round(data.hourly.temperature_2m[i]!),
         min: null,
         max: null,
-        rain: Math.round(data.hourly.precipitation_probability[i] ?? 0),
-        wind: data.hourly.wind_speed_10m[i] != null ? Math.round(data.hourly.wind_speed_10m[i]) : null,
+        rain: Math.round(data.hourly.precipitation_probability?.[i] ?? 0),
+        wind: data.hourly.wind_speed_10m[i] != null ? Math.round(data.hourly.wind_speed_10m[i]!) : null,
         code: data.hourly.weather_code[i] ?? 0,
+        night: data.hourly.is_day?.[i] === 0,
       };
     }
   }
@@ -60,6 +68,7 @@ export function pickWeather(data: OpenMeteo, date: string, kickoff: string | nul
         rain: Math.round(data.daily.precipitation_probability_max[i] ?? 0),
         wind: null,
         code: data.daily.weather_code[i] ?? 0,
+        night: false,
       };
     }
   }
@@ -90,27 +99,30 @@ export function skyOf(w: Pick<MatchWeather, "code" | "rain">) {
   return wet && w.rain < 25 ? weatherLabel(3) : weatherLabel(w.code);
 }
 
+/** 5.35.0 · A partir de cuándo hablamos de frío, calor y viento (en el consejo, en la portada y en las estadísticas). */
+export const COLD = 5, HOT = 30, WINDY = 30;
+
 /** Un consejo corto para el vestuario según la lluvia, el frío y el viento. */
 export function weatherTip(w: MatchWeather): string | null {
   if (w.code >= 71 && w.code <= 86 && !(w.code >= 80 && w.code <= 82)) return "Puede nevar: ropa de abrigo y ojo con el campo.";
   if (w.code >= 95) return "Posible tormenta: atentos a los avisos.";
   if (w.rain >= 60) return "Lo más probable es que llueva: chubasquero y ropa de repuesto para después.";
   if (w.rain >= 30) return "Puede caer algo: lleva chubasquero por si acaso.";
-  if (w.temp <= 5) return "Hará frío: camiseta térmica y a calentar bien.";
-  if (w.wind != null && w.wind >= 30) return "Hará viento: ojo con los balones largos.";
-  if (w.temp >= 30) return "Hará calor: lleva agua de sobra.";
+  if (w.temp <= COLD) return "Hará frío: camiseta térmica y a calentar bien.";
+  if (w.wind != null && w.wind >= WINDY) return "Hará viento: ojo con los balones largos.";
+  if (w.temp >= HOT) return "Hará calor: lleva agua de sobra.";
   return null;
 }
 
 /**
- * Previsión para el día y la hora del partido. Open-Meteo da 16 días, pero solo la pedimos en la víspera y el día.
+ * Previsión para el día y la hora del partido. Open-Meteo da 16 días, pero solo la pedimos desde la víspera hasta el post partido.
  * Se guarda en caché media hora; si tarda o falla, devuelve null.
  */
 export async function fetchMatchWeather(date: string, kickoff: string | null): Promise<MatchWeather | null> {
   const q = new URLSearchParams({
     latitude: String(SALAMANCA.lat),
     longitude: String(SALAMANCA.lon),
-    hourly: "temperature_2m,precipitation_probability,weather_code,wind_speed_10m",
+    hourly: "temperature_2m,precipitation_probability,weather_code,wind_speed_10m,is_day",
     daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",
     timezone: "Europe/Madrid",
     start_date: date,

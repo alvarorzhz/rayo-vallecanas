@@ -38,6 +38,7 @@ import { deleteMatch, saveResult, setMatchStatus } from "../actions";
 import { BoardMessage } from "@/components/board-message";
 import { LockerRoomCard } from "@/components/matches/locker-room";
 import { canSetLocker, showLocker } from "@/lib/partidos/locker-room";
+import { fetchPlayedWeather } from "@/lib/partidos/weather-server";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -58,7 +59,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
   const played = m.status === "played";
   // 4.21.1 · Todo a la vez: votación del MVP (y el cromo del ganador), acta, historial, convocatoria…
   const mvpP = played ? fetchMvpBoard(supabase, m.id) : Promise.resolve(null);
-  const [mvp, galaEntry, reportFirst, { data: h2hData }, callups, myPlayerId, standings, ratingsAll] = await Promise.all([
+  const [mvp, galaEntry, reportFirst, { data: h2hData }, callups, myPlayerId, standings, ratingsAll, weather] = await Promise.all([
     mvpP,
     // Gala del MVP: el cromo del ganador
     mvpP.then((b) => (b?.winner_id ? fetchRosterEntry(supabase, m.season, b.winner_id) : null)),
@@ -71,6 +72,8 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
     // 4.25.0 · con la clasificación, la previsión de la liga (para el «¿Ganamos?»)
     rankable ? getStandings(supabase).then(async (st) => (st ? { ...st, forecast: await getForecastQuick(st.competition, st.us) } : null)) : null,
     played ? fetchRatingBoard(supabase, m.id) : null,
+    // 5.35.0 · El tiempo que hizo
+    played ? fetchPlayedWeather(supabase, m.id) : null,
   ]);
   // Si al abrir la ficha se acaba de hacer el recuento, el acta se vuelve a pedir con el MVP al día
   let report = reportFirst;
@@ -120,7 +123,7 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
           <div className="space-y-3">
-            <Scoreboard m={m} ranks={ranks} />
+            <Scoreboard m={m} ranks={ranks} weather={weather?.[0] ?? null} />
             {/* 4.38.9 · Lo único de «Dónde y cuándo» que no sale ya en el marcador: cómo llegar y las notas */}
             {!played && link && <a href={link} target="_blank" rel="noopener" className="btn-primary w-full justify-center sm:w-auto"><MapPin size={16} /> Cómo llegar a {m.venue ?? "el campo"}</a>}
             {m.notes && (

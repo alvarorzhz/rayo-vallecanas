@@ -7,6 +7,9 @@ import { MatchdayDetails, MatchdayHero } from "@/components/matches/matchday";
 import { PostMatchBoard, PostMatchHitos } from "@/components/matches/post-match";
 import { ensurePreviaPress, readPreviaPress } from "@/lib/noticias/previa-press";
 import { fetchMatchWeather } from "@/lib/partidos/weather";
+import { playedAsWeather } from "@/lib/partidos/weather-history";
+import { fetchPlayedWeather, fetchPreviaWeatherLine } from "@/lib/partidos/weather-server";
+import { SKY_PREVIEW } from "@/lib/partidos/match-sky";
 import { callupOpen } from "@/components/matches/callup-section";
 import { OracleEgg } from "@/components/matches/oracle-egg";
 import { fetchMyOracle, fetchPorra, preloadPorra } from "@/lib/partidos/porra-queries";
@@ -68,8 +71,8 @@ import { dayKey, GOAL_KEY, isSigning, milestoneTime, openingKey, seasonKey, seas
 import { SeasonLoading } from "@/components/home/season-loading";
 
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string; fiesta?: string }> }) {
-  const { error, fiesta } = await searchParams;
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string; fiesta?: string; cielo?: string }> }) {
+  const { error, fiesta, cielo } = await searchParams;
   const s = await getSession();
   const supabase = await createClient();
   // 4.31.0 · Los apartados apagados desde Gestión → Control → Mandos no salen en Inicio
@@ -162,14 +165,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         const final = focus.phase === "final" || focus.phase === "post";
         // 4.37.0 · Don Rayo calienta el partido (la víspera y el mismo día, antes de empezar)
         const wantPress = (focus.phase === "eve" || focus.phase === "day") && !s.off("news");
-        const [mvp, callups, preview, report, weather, lv, myPlayerId, press] = await Promise.all([
+        // El tiempo en Salamanca a la hora del partido (5.35.0: también durante el partido y después, para el cielo de la portada)
+        // Ya jugado, manda el que hizo de verdad en cuanto está guardado
+        const weatherP = (final ? fetchPlayedWeather(supabase, focus.m.id).then((w) => (w[0] ? playedAsWeather(w[0]) : null)) : Promise.resolve(null))
+          .then((w) => w ?? fetchMatchWeather(focus.m.match_date, focus.m.kickoff));
+        const [mvp, callups, preview, report, weather, weatherLine, lv, myPlayerId, press] = await Promise.all([
           // Votación del MVP (si ya toca, hace el recuento antes de leer el acta)
           final ? fetchMvpBoard(supabase, focus.m.id) : Promise.resolve(null),
           final ? Promise.resolve([]) : fetchCallups(supabase, focus.m),
           final ? Promise.resolve({ lastH2H: null, topScorer: null, hot: [], ranks: null, stake: null, dato: null }) : fetchMatchdayPreview(supabase, focus.m),
           final && focus.m.report_saved_at ? fetchReport(supabase, focus.m) : Promise.resolve(null),
-          // El tiempo en Salamanca a la hora del partido: la víspera y el mismo día
-          focus.phase === "eve" || focus.phase === "day" ? fetchMatchWeather(focus.m.match_date, focus.m.kickoff) : Promise.resolve(null),
+          weatherP,
+          // 5.35.0 · La previa: cómo se nos ha dado hasta ahora ese tiempo
+          focus.phase === "eve" || focus.phase === "day" ? weatherP.then((w) => (w ? fetchPreviaWeatherLine(supabase, w).catch(() => null) : null)) : Promise.resolve(null),
           // Acta en vivo: el marcador sale en la portada en cuanto quien lo lleva da el pitido inicial
           focus.phase === "live" || focus.phase === "day" ? fetchLiveView(supabase, focus.m) : Promise.resolve(null),
           myPlayerIdP,
@@ -184,7 +192,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           ? { entry: galaEntry, me: s.user.id, rival: `${focus.m.is_home ? "vs" : "en"} ${focus.m.rival.name}`, auto: true, votes: mvp.tally?.[mvp.winner_id] ?? 0, picked: mvp.picked }
           : null;
         const live = lv && (lv.started || (lv.events.length && !lv.old)) ? lv : null;
-        return { ...focus, callups, myPlayerId, ...preview, report, weather, mvp, gala, live, press };
+        return { ...focus, callups, myPlayerId, ...preview, report, weather, weatherLine, mvp, gala, live, press };
       })()
     : null);
 
@@ -354,6 +362,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       }
     : null;
 
+  // 5.35.0 · Ver cada cielo sin esperar a que haga ese tiempo: /?cielo=lluvia, niebla, helada…
+  const skyTest = s.profile.role === "superadmin" && cielo ? SKY_PREVIEW[cielo] ?? null : null;
   const sellNow = campaign && campaign.status === "active" && canSell;
 
 
@@ -382,7 +392,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {/* 1 · El partido: siempre en portada, según el momento */}
       {md ? (
         <>
-          <MatchdayHero m={md.m} phase={md.phase} greeting={greeting} form={recentForm} next={afterMatch ? matchday?.next ?? null : null} weather={md.weather}
+          <MatchdayHero m={md.m} phase={md.phase} greeting={greeting} form={recentForm} next={afterMatch ? matchday?.next ?? null : null} weather={skyTest ?? md.weather} weatherLine={skyTest ? null : md.weatherLine}
             live={md.live} canLive={s.can("matches", "update")} />
           {/* 5.2.0 · El vestuario, a la vista el día del partido */}
           {(md.phase === "eve" || md.phase === "day" || md.phase === "live") && showLocker(md.m, md.m.match_date === today) && (
@@ -399,7 +409,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </>
       ) : matchday?.next ? (
         <>
-          <MatchdayHero m={matchday.next} phase="week" greeting={greeting} form={recentForm} />
+          <MatchdayHero m={matchday.next} phase="week" greeting={greeting} form={recentForm} weather={skyTest} />
           {teToca}
         </>
       ) : off ? (
