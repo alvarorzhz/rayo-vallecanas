@@ -41,6 +41,8 @@ No van en Vercel.
 | Variable | Para qué |
 |---|---|
 | `E2E_URL` | Dirección de la app para las pruebas de la app entera (`npm run test:e2e`). Por defecto `http://localhost:3000` |
+| `E2E_PARTES` | Partes de la app que repasa `npm run test:e2e`, separadas por comas (`voz,inicio`). Vacía, todas. La calcula `npm run pruebas:que` |
+| `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY` | Las pone GitHub Actions; `scripts/que-pruebas.mjs` deja ahí qué pruebas pide el cambio |
 | `LEAGUE_LIVE`, `LEAGUE_COMPETITION`, `LEAGUE_TEAM` | `npm run test:live`: lee la web de la liga de verdad (competición y equipo de futormes; por defecto la Apertura 2026/27) |
 | `RESTORE_SUPABASE_URL`, `RESTORE_SERVICE_ROLE_KEY` | `scripts/restaurar-copia.mjs`: proyecto de destino de una restauración, ver [recuperacion.md](recuperacion.md) |
 | `PROD_SUPABASE_URL`, `PROD_SERVICE_ROLE_KEY` | `scripts/comparar-bd.mjs`: producción, para comparar su base de datos con la del repositorio (solo lee), ver [cambios-base-de-datos.md](cambios-base-de-datos.md) |

@@ -15,7 +15,7 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 ## Cómo se trabaja
 
 1. Rama `claude/…`, PR contra `main`. Claude crea el PR y lo fusiona él mismo cuando las pruebas pasan, salvo que traiga SQL (punto 3).
-2. **Probar de verdad antes de sacar versión** (Supabase local + app arrancada, capturas si cambia algo visible). Nada de parches a ciegas para que Alvaro los pruebe.
+2. **Probar de verdad antes de sacar versión**, pero **solo lo que toca el cambio** (norma de Alvaro; tabla en «Pruebas»). Nada de parches a ciegas para que Alvaro los pruebe, y nada de repasar la app entera por un rótulo.
 3. **SQL:** Claude no toca la base de datos de producción. Si el PR trae migración, Alvaro ejecuta el SQL en el *SQL Editor* de producción **antes** de fusionar. Se le da el SQL listo para pegar, con la línea final de `registerSql()` (`scripts/schema-compare.mjs`) que apunta la migración; esa línea **no** va en el archivo de `supabase/migrations/`.
 4. Con varios hilos en paralelo, cada uno usa el número de versión que le toca: comprueba `src/lib/sistema/changelog.ts` en `main` y los PRs abiertos antes de elegirlo.
 5. Las ideas nuevas se plantean antes de programarlas; cada fase grande, en conversación aparte.
@@ -58,7 +58,22 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 
 ## Pruebas
 
+**Cuánto probar.** `npm run pruebas:que` mira lo que cambia la rama y dice qué pasar; GitHub hace lo mismo en cada PR.
+
+| Cambio | Qué se prueba |
+|---|---|
+| Un rótulo, un comentario, documentación | `npm test`, tipos y lint. Sin Supabase, sin arrancar la app, sin capturas |
+| Una parte (p. ej. La Voz) | Lo de esa parte y las pantallas donde sale. Capturas solo de lo que cambia a la vista |
+| Un estilo general o un componente común | Que se abran todas las pantallas, sin repetir todos los recorridos |
+| Lo delicado: SQL, entrar y permisos, dinero, rifa, `lib/comun`, dependencias | Todo |
+
+- En local, una vez y solo lo de la parte (`E2E_PARTES=voz npm run test:e2e`); si algo falla, se repite solo lo que falló. Si no ha cambiado ningún fichero desde que pasó, no se repite. La tanda del PR la pasa GitHub: no hace falta pasarla antes entera en local.
+- Al traer `main` a la rama por otra versión que entró antes, basta con que GitHub pase lo suyo: no se vuelve a repasar a mano.
+- La app entera se pasa sola cada madrugada si ese día entró algo en `main`, y en las versiones de estabilización. Si la de madrugada falla, se arregla antes de sacar otra versión.
+- Prueba nueva en `e2e/`: dile a qué partes pertenece con `{ toca: ["voz"] }` (partes en `scripts/elegir-pruebas.mjs`). Sin `toca`, se pasa siempre.
+
 ```bash
+npm run pruebas:que           # qué pide este cambio (respecto a main)
 npm test                      # lógica, sin base de datos (incluye registro de versiones y documentación)
 npx tsc --noEmit && npm run lint
 npx supabase start            # Supabase local con supabase/seed.sql (necesita Docker)
@@ -68,7 +83,7 @@ npm run test:e2e              # Playwright: flujos de verdad por perfil (e2e/sup
 npm run test:live             # lee la web de la liga de verdad (futormes)
 ```
 
-GitHub Actions (`.github/workflows/tests.yml`) pasa todo esto en cada PR contra un Supabase local. Usuarios de ejemplo (contraseña `Rayo1234!`): `alvaro@rayo.test` (superadmin), `ruben@rayo.test` (gestor), `dani@rayo.test` y `javi@rayo.test` (jugadores).
+GitHub Actions (`.github/workflows/tests.yml`) pasa en cada PR la lógica, los tipos y el lint, y contra un Supabase local lo que pida el cambio. Usuarios de ejemplo (contraseña `Rayo1234!`): `alvaro@rayo.test` (superadmin), `ruben@rayo.test` (gestor), `dani@rayo.test` y `javi@rayo.test` (jugadores).
 
 Trampas del entorno local:
 - Para que Node llegue a futormes desde el contenedor: arranca con `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
