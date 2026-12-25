@@ -29,8 +29,15 @@ describe("gestor", () => {
     }
   });
 
-  test("5.33.0 · Plantilla: los cromos primero, herramientas en «···» y filtros recogidos", async () => {
+  test("5.33.0 · Plantilla: los cromos primero, herramientas en «···» y filtros recogidos", { skip }, async () => {
     const page = s.page;
+    // Las pruebas de la liga (tests/db) dejan «Nuevos en la liga» pendientes, que salen arriba a propósito: aquí se mide sin ellos
+    const { data: sync } = await db.from("league_sync").select("last_summary").eq("id", 1).maybeSingle();
+    if (sync?.last_summary?.newcomers?.length) {
+      const { error } = await db.from("league_sync").update({ last_summary: { ...sync.last_summary, newcomers: [] } }).eq("id", 1);
+      assert.ifError(error);
+      cleanup.push(() => db.from("league_sync").update({ last_summary: sync.last_summary }).eq("id", 1));
+    }
     await page.goto(BASE + "/plantilla", { waitUntil: "networkidle" });
     const top = await page.locator('section[aria-labelledby^="linea-"] a').first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     assert.ok(top < 400, `el primer cromo queda a ${Math.round(top)} px de arriba`);
