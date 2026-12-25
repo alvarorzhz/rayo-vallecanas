@@ -57,7 +57,8 @@ import { RayosCard, RayosHero } from "@/components/gala/home-card";
 import { ensureBalance, fetchBalanceHome } from "@/lib/temporada/balance-server";
 import { BalanceCard } from "@/components/balance/home-card";
 import { CapsuleVault } from "@/components/capsule/capsule-vault";
-import { datoCumple, type CumpleApp, type TeamGame } from "@/lib/fiestas/absurdo-cumple";
+import { informeCumple, type CumpleApp } from "@/lib/fiestas/absurdo-cumple";
+import { fetchCumpleGames } from "@/lib/fiestas/cumple-queries";
 import { birthdayMatchLine } from "@/lib/fiestas/birthday-texts";
 import { ensureBirthdayGreeting } from "@/lib/fiestas/birthday-greeting";
 import { readCues, splitSentences } from "@/lib/noticias/president";
@@ -173,7 +174,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           // Votación del MVP (si ya toca, hace el recuento antes de leer el acta)
           final ? fetchMvpBoard(supabase, focus.m.id) : Promise.resolve(null),
           final ? Promise.resolve([]) : fetchCallups(supabase, focus.m),
-          final ? Promise.resolve({ lastH2H: null, topScorer: null, hot: [], ranks: null, stake: null, dato: null }) : fetchMatchdayPreview(supabase, focus.m),
+          final ? Promise.resolve({ lastH2H: null, topScorer: null, hot: [], ranks: null, stake: null, datos: [] }) : fetchMatchdayPreview(supabase, focus.m),
           final && focus.m.report_saved_at ? fetchReport(supabase, focus.m) : Promise.resolve(null),
           weatherP,
           // 5.35.0 · La previa: cómo se nos ha dado hasta ahora ese tiempo
@@ -281,9 +282,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         wishes: mine.map((w) => ({ name: nameOf.get(w.user_id) ?? w.first_name, message: w.message ?? null, mine: w.user_id === s.user.id })),
         wished: mine.some((w) => w.user_id === s.user.id),
         myMessage: mine.find((w) => w.user_id === s.user.id)?.message ?? null,
-        dato: bdayExtra?.team
-          ? datoCumple({ playerId: id, name, month: bday.month, day: bday.day, year, number: r.number, apps: bdayExtra.apps.get(id) ?? [], team: bdayExtra.team })
-          : null,
+        datos: bdayExtra?.team
+          ? informeCumple({ playerId: id, name, month: bday.month, day: bday.day, year, number: r.number, apps: bdayExtra.apps.get(id) ?? [], team: bdayExtra.team }).tarjeta
+          : [],
         greeting: g?.text ? { text: g.text, audioUrl: g.audio_url, cues: g.audio_url ? readCues(g.cues, splitSentences(g.text).length) : null } : null,
       };
     });
@@ -402,7 +403,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {teToca}
           <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
             recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}
-            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} birthday={bdayMatch} press={md.press}
+            hot={md.hot} ranks={md.ranks} stake={md.stake} datos={md.datos} birthday={bdayMatch} press={md.press}
             hitos={<Suspense fallback={null}><PostMatchHitos m={md.m} report={md.report} /></Suspense>} />
           {/* 4.36.0 · Post partido: cómo queda la liga tras la jornada (los hitos van dentro de la tarjeta del partido) */}
           {(md.phase === "final" || md.phase === "post") && <Suspense fallback={null}><PostMatchBoard m={md.m} report={md.report} hitos={false} /></Suspense>}
@@ -542,38 +543,12 @@ async function HomeSponsors({ list }: { list: Promise<Showcase[]> }) {
   return <SponsorStrip sponsors={await list} />;
 }
 
-/** 4.35.0 · Lo que hace falta el día del cumple: la felicitación de Don Rayo y, para el dato absurdo, sus partidos y los del Rayo. */
+/** 4.35.0 · Lo que hace falta el día del cumple: la felicitación de Don Rayo y, para los datos absurdos, sus partidos y los del Rayo. */
 async function fetchBirthdayExtras(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[], year: number, canMatches: boolean) {
-  const [{ data: gs }, apps, goals, team] = await Promise.all([
+  const [{ data: gs }, games] = await Promise.all([
     supabase.from("birthday_greetings").select("player_id, text, audio_url, cues").in("player_id", ids).eq("year", year)
       .returns<{ player_id: string; text: string | null; audio_url: string | null; cues: unknown }[]>(),
-    canMatches
-      ? supabase.from("match_appearances").select("player_id, match_id, match:matches!inner(match_date, status, mvp_player_id)").in("player_id", ids).eq("match.status", "played")
-          .returns<{ player_id: string; match_id: string; match: { match_date: string; mvp_player_id: string | null } }[]>().then((r) => r.data ?? [])
-      : Promise.resolve([]),
-    canMatches
-      ? supabase.from("match_goals").select("match_id, scorer_id, assist_id").or(`scorer_id.in.(${ids.join(",")}),assist_id.in.(${ids.join(",")})`)
-          .returns<{ match_id: string; scorer_id: string | null; assist_id: string | null }[]>().then((r) => r.data ?? [])
-      : Promise.resolve([]),
-    canMatches
-      ? supabase.from("matches").select("match_date, goals_for, goals_against").eq("status", "played").not("goals_for", "is", null).not("goals_against", "is", null)
-          .order("match_date", { ascending: false }).limit(200)
-          .returns<{ match_date: string; goals_for: number; goals_against: number }[]>().then((r) => r.data ?? null)
-      : Promise.resolve(null),
+    canMatches ? fetchCumpleGames(supabase, ids) : Promise.resolve(null),
   ]);
-  const byPlayer = new Map<string, CumpleApp[]>();
-  for (const a of apps) {
-    const mine = goals.filter((g) => g.match_id === a.match_id);
-    byPlayer.set(a.player_id, [...(byPlayer.get(a.player_id) ?? []), {
-      date: a.match.match_date,
-      goals: mine.filter((g) => g.scorer_id === a.player_id).length,
-      assists: mine.filter((g) => g.assist_id === a.player_id).length,
-      mvp: a.match.mvp_player_id === a.player_id,
-    }]);
-  }
-  return {
-    greetings: new Map((gs ?? []).map((g) => [g.player_id, g])),
-    apps: byPlayer,
-    team: team ? team.map((m): TeamGame => ({ date: m.match_date, gf: m.goals_for, ga: m.goals_against })) : null,
-  };
+  return { greetings: new Map((gs ?? []).map((g) => [g.player_id, g])), apps: games?.apps ?? new Map<string, CumpleApp[]>(), team: games?.team ?? null };
 }

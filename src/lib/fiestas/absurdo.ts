@@ -1,197 +1,188 @@
 /**
  * Departamento de Estadística Absurda del Rayo (4.30.2). Sorpresa: no sale en Novedades.
- * En la previa, de vez en cuando, un dato con pinta de serio y sin ningún sentido, sacado de los partidos
- * de verdad: «Cuando Pitu contesta "Voy" el primero, el Rayo no pierde: 3 de 3». Si la condición se cumple
- * también en el próximo partido, lo dice («Y esta vez Pitu ya ha contestado el primero 👀»).
+ * En la previa, datos con pinta de serios y sin ningún sentido, sacados de los partidos de verdad: «Cuando Pitu
+ * contesta "Voy" el primero, el Rayo no pierde: 3 de 3». Si la condición se cumple también en el próximo partido,
+ * lo dice («Y esta vez Pitu ya ha contestado el primero 👀»).
+ *
+ * 5.36.0 · Antes salía casi siempre lo mismo: solo se miraba ganar o perder, y se elegía entre los tres datos con más
+ * partidos (los de calendario). Ahora:
+ *  - hay muchas más circunstancias (absurdo-condiciones.ts), y de cada una se miran también los goles;
+ *  - hay datos que son solo cuentas sin sentido (absurdo-cuentas.ts);
+ *  - cada partido lleva su informe, con datos de familias distintas y sin repetir los de los partidos anteriores. No
+ *    hace falta guardar nada: se repasan en orden los partidos de la temporada y se ve qué se contó en cada uno.
  * Puro, con pruebas.
  */
+import { seasonOf } from "../comun/season.ts";
+import { conditions, type Family, type HistMatch, type Upcoming } from "./absurdo-condiciones.ts";
+import { cuentas } from "./absurdo-cuentas.ts";
+import { cap, dec, hash, pickBy, pl, plain } from "./absurdo-texto.ts";
 
-import { easter, lunesDeAguas } from "./fiestas.ts";
-
-export type HistMatch = {
-  id: string;
-  date: string; // AAAA-MM-DD
-  kickoff: string | null; // "18:30:00"
-  rival: string;
-  gf: number;
-  ga: number;
-  /** Primer jugador que contestó «Voy». */
-  firstYes: string | null;
-  /** Quién abrió el marcador (si fue nuestro). */
-  firstScorer: string | null;
-  assisters: string[];
-};
-
-export type Upcoming = { id: string; date: string; kickoff: string | null; rival: string; firstYes: string | null };
+export type { HistMatch, Upcoming } from "./absurdo-condiciones.ts";
 export type Dato = { text: string; now: string | null };
-
-const DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
-const dayOfMonth = (date: string) => Number(date.slice(8, 10));
-const month = (date: string) => Number(date.slice(5, 7));
-// Los meses con erre, como el marisco
-const MONTHS_R = new Set([1, 2, 3, 4, 9, 10, 11, 12]);
-const VOWELS = /^[aeiouáéíóú]/i;
-const cleanRival = (r: string) => r.replace(/^(C\.?D\.?|C\.?F\.?|U\.?D\.?|A\.?D\.?|S\.?D\.?|Club|Atlético|Real|Deportivo)\s+/i, "").trim();
-const halfPast = (k: string | null) => (k ? Number(k.slice(3, 5)) >= 15 && Number(k.slice(3, 5)) < 45 : null);
-
-// 4.34.0 · Calendario: la luna, el horario de verano, los festivos de Salamanca y el final de mes
-const SYNODIC = 29.530588853;
-const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
-/** Días desde la última luna nueva (0-29,5) a mediodía de ese día. */
-export const moonAge = (date: string) => ((((Date.parse(`${date}T12:00:00Z`) - NEW_MOON) / 86400000) % SYNODIC) + SYNODIC) % SYNODIC;
-export const fullMoon = (date: string) => Math.abs(moonAge(date) - SYNODIC / 2) <= 1.5;
-export const newMoon = (date: string) => { const a = moonAge(date); return a <= 1.5 || a >= SYNODIC - 1.5; };
-const lastSunday = (y: number, m: number) => { const d = new Date(Date.UTC(y, m, 0)); return d.getUTCDate() - d.getUTCDay(); };
-/** Horario de verano en España: del último domingo de marzo al último de octubre. */
-export const summerTime = (date: string) => {
-  const y = Number(date.slice(0, 4)), md = date.slice(5);
-  const from = `03-${String(lastSunday(y, 3)).padStart(2, "0")}`, to = `10-${String(lastSunday(y, 10)).padStart(2, "0")}`;
-  return md >= from && md < to;
-};
-const FIXED_HOLIDAYS = ["01-01", "01-06", "04-23", "05-01", "06-12", "08-15", "09-08", "10-12", "11-01", "12-06", "12-08", "12-25"];
-const shift = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
-/** Festivos en Salamanca (nacionales, Villalar, San Juan de Sahagún, la Vega, Semana Santa y Lunes de Aguas). */
-function holidays(y: number): string[] {
-  const e = easter(y);
-  return [...FIXED_HOLIDAYS.map((x) => `${y}-${x}`), shift(e, -3), shift(e, -2), lunesDeAguas(y)];
-}
-/** ¿A tres días o menos de un festivo? */
-export const nearHoliday = (date: string) => {
-  const y = Number(date.slice(0, 4));
-  const t = Date.parse(`${date}T12:00:00Z`);
-  return [...holidays(y - 1), ...holidays(y), ...holidays(y + 1)].some((h) => Math.abs(Date.parse(`${h}T12:00:00Z`) - t) <= 3 * 86400000);
-};
-
-type Cond = {
+export type Candidato = Dato & {
+  /** De qué va: el mismo asunto no se repite, aunque se cuente de otra manera. */
   key: string;
-  /** Empieza en minúscula: «cuando…», «en los partidos…». */
-  label: string;
-  /** Se basa en una persona: nunca se le echa la culpa de las derrotas. */
-  person: boolean;
-  test: (m: HistMatch) => boolean | null;
-  /** Qué se dice si también se cumple en el próximo partido (null: no se sabe o no se cumple). */
-  now: (u: Upcoming) => string | null;
+  family: Family;
+  /** Qué se dice de ello (que se gana, que se marca más…): en un mismo informe, mejor no repetir la gracia. */
+  kind: string;
+  score: number;
+  /** Se cumple también en el próximo partido. */
+  fits: boolean;
+  /** Si el partido ya se jugó (la crónica): si también se cumplió ese día. */
+  today: boolean;
 };
+type Names = Map<string, string>;
 
-function conditions(hist: HistMatch[], names: Map<string, string>): Cond[] {
-  const out: Cond[] = [];
-  for (let d = 0; d < 7; d++) {
-    out.push({ key: `dia-${d}`, label: `los ${DAYS[d]}${d === 0 || d === 6 ? "s" : ""}`, person: false, test: (m) => weekday(m.date) === d, now: (u) => (weekday(u.date) === d ? `Y el próximo es ${DAYS[d]} 👀` : null) });
+/** Cuántos datos enseña la previa, y cuántos partidos tienen que pasar para volver a contar uno. */
+export const PER_MATCH = 4;
+const MEMORY = 6;
+/** Partidos con la condición para que haya dato, y partidos jugados para abrir el departamento. */
+const MIN = 3;
+const MIN_HIST = 4;
+
+const GAFE = ["Mala suerte, no hay otra explicación.", "Se ha abierto una investigación.", "Propondremos prohibirlo.", "El departamento lo achaca a las vibraciones."];
+
+type Finding = { text: string; bonus: number; kind: string };
+
+/** Lo que se puede decir de los partidos en los que se cumple (`yes`) frente a los que no (`no`). */
+function findings(label: string, yes: HistMatch[], no: HistMatch[], opt: { person: boolean; scoring: boolean; seed: string }): Finding[] {
+  const out: Finding[] = [];
+  const n = yes.length;
+  const L = cap(label);
+  const count = (l: HistMatch[], ok: (m: HistMatch) => boolean) => l.filter(ok).length;
+  const won = (m: HistMatch) => m.gf > m.ga, lost = (m: HistMatch) => m.gf < m.ga;
+  const w = count(yes, won), l = count(yes, lost), d = n - w - l;
+  const say = (kind: string, bonus: number, ...texts: string[]) => out.push({ kind, bonus, text: pickBy(texts, opt.seed) });
+
+  // Solo vale si fuera de la condición la cosa cambia (si no, no es dato, es la temporada)
+  if (w === n && count(no, won) < no.length) {
+    say("pleno", 5, `${L}, el Rayo gana siempre: ${w} de ${n}.`, `${L}, pleno del Rayo: ${n} partidos y ${n} victorias.`, `${L}, ${w} de ${w}: el Rayo no falla nunca.`);
+  } else if (l === 0 && w > 0 && count(no, lost) > 0) {
+    const r = `${pl(w, "victoria", "victorias")} y ${pl(d, "empate", "empates")} en ${n} partidos`;
+    say("invicto", 4, `${L}, el Rayo no conoce la derrota: ${r}.`, `${L}, al Rayo no hay quien le gane: ${r}.`, `${L}, el Rayo es invencible: ${r}.`);
+  } else if (!opt.person && w === 0 && count(no, won) > 0) {
+    say("gafe", 3, `${L}, el Rayo no ha ganado nunca: ${n} partidos, ${pl(l, "derrota", "derrotas")} y ${pl(d, "empate", "empates")}. ${pickBy(GAFE, opt.seed)}`);
   }
-  out.push({ key: "par", label: "en los días pares del mes", person: false, test: (m) => dayOfMonth(m.date) % 2 === 0, now: (u) => (dayOfMonth(u.date) % 2 === 0 ? `Y el próximo cae en día ${dayOfMonth(u.date)} 👀` : null) });
-  out.push({ key: "impar", label: "en los días impares del mes", person: false, test: (m) => dayOfMonth(m.date) % 2 === 1, now: (u) => (dayOfMonth(u.date) % 2 === 1 ? `Y el próximo cae en día ${dayOfMonth(u.date)} 👀` : null) });
-  out.push({ key: "erre", label: "en los meses con erre, como el marisco", person: false, test: (m) => MONTHS_R.has(month(m.date)), now: (u) => (MONTHS_R.has(month(u.date)) ? "Y el próximo es en mes con erre 👀" : null) });
-  out.push({ key: "sin-erre", label: "en los meses sin erre", person: false, test: (m) => !MONTHS_R.has(month(m.date)), now: (u) => (!MONTHS_R.has(month(u.date)) ? "Y el próximo es en mes sin erre 👀" : null) });
-  out.push({ key: "media", label: "cuando el partido empieza a y media", person: false, test: (m) => halfPast(m.kickoff), now: (u) => (halfPast(u.kickoff) ? "Y el próximo empieza a y media 👀" : null) });
-  out.push({ key: "punto", label: "cuando el partido empieza en punto", person: false, test: (m) => (halfPast(m.kickoff) == null ? null : !halfPast(m.kickoff)), now: (u) => (halfPast(u.kickoff) === false ? "Y el próximo empieza en punto 👀" : null) });
-  out.push({ key: "vocal", label: "contra equipos que empiezan por vocal", person: false, test: (m) => VOWELS.test(cleanRival(m.rival)), now: (u) => (VOWELS.test(cleanRival(u.rival)) ? `Y ${u.rival} empieza por vocal 👀` : null) });
-  out.push({ key: "largo", label: "contra rivales con nombre de más de 12 letras", person: false, test: (m) => m.rival.replace(/[^\p{L}]/gu, "").length > 12, now: (u) => (u.rival.replace(/[^\p{L}]/gu, "").length > 12 ? `Y ${u.rival} tiene ${u.rival.replace(/[^\p{L}]/gu, "").length} letras 👀` : null) });
+  if (opt.scoring || no.length < 2) return out;
 
-  out.push({ key: "luna-llena", label: "con luna llena (o casi)", person: false, test: (m) => fullMoon(m.date), now: (u) => (fullMoon(u.date) ? "Y el próximo es con luna llena 🌕👀" : null) });
-  out.push({ key: "luna-nueva", label: "con luna nueva", person: false, test: (m) => newMoon(m.date), now: (u) => (newMoon(u.date) ? "Y el próximo es con luna nueva 🌑👀" : null) });
-  out.push({ key: "creciente", label: "con la luna creciendo", person: false, test: (m) => moonAge(m.date) < SYNODIC / 2, now: (u) => (moonAge(u.date) < SYNODIC / 2 ? "Y el próximo es con la luna creciendo 🌒👀" : null) });
-  out.push({ key: "menguante", label: "con la luna menguando", person: false, test: (m) => moonAge(m.date) >= SYNODIC / 2, now: (u) => (moonAge(u.date) >= SYNODIC / 2 ? "Y el próximo es con la luna menguando 🌘👀" : null) });
-  out.push({ key: "verano", label: "con el horario de verano", person: false, test: (m) => summerTime(m.date), now: (u) => (summerTime(u.date) ? "Y el próximo es con horario de verano 👀" : null) });
-  out.push({ key: "invierno", label: "con el horario de invierno", person: false, test: (m) => !summerTime(m.date), now: (u) => (!summerTime(u.date) ? "Y el próximo es con horario de invierno 👀" : null) });
-  out.push({ key: "festivo", label: "a tres días o menos de un festivo", person: false, test: (m) => nearHoliday(m.date), now: (u) => (nearHoliday(u.date) ? "Y el próximo cae cerca de un festivo 👀" : null) });
-  out.push({ key: "fin-mes", label: "a final de mes, cuando la cartera tiembla", person: false, test: (m) => dayOfMonth(m.date) >= 25, now: (u) => (dayOfMonth(u.date) >= 25 ? "Y el próximo cae a final de mes 👀" : null) });
+  const avg = (list: HistMatch[], f: (m: HistMatch) => number) => list.reduce((s, m) => s + f(m), 0) / list.length;
+  const goals = (x: number) => `${dec(x)} ${dec(x) === "1" ? "gol" : "goles"}`;
+  const a = avg(yes, (m) => m.gf), b = avg(no, (m) => m.gf);
+  if (a - b >= 1 && a >= b * 1.4) say("marca", 3, `${L}, el Rayo marca ${goals(a)} por partido. Cuando no, ${dec(b)}.`, `${L}, nos hinchamos a goles: ${goals(a)} por partido, frente a ${dec(b)} el resto de las veces.`);
+  else if (!opt.person && b - a >= 1 && b >= a * 1.4) say("marca", 2, `${L}, al Rayo se le encoge la portería contraria: ${goals(a)} por partido, frente a ${dec(b)} el resto de las veces.`);
+  const c = avg(yes, (m) => m.ga), e = avg(no, (m) => m.ga);
+  if (e - c >= 1 && e >= c * 1.4) say("encaja", 3, `${L}, al Rayo solo le meten ${goals(c)} por partido. Cuando no, ${dec(e)}.`, `${L}, somos un muro: ${goals(c)} en contra por partido, frente a ${dec(e)} el resto de las veces.`);
+  else if (!opt.person && c - e >= 1 && c >= e * 1.4) say("encaja", 1, `${L}, nos llueven los goles: ${goals(c)} en contra por partido, frente a ${dec(e)} el resto de las veces. ${pickBy(GAFE, opt.seed)}`);
 
-  const people = new Set<string>();
-  for (const m of hist) {
-    if (m.firstYes) people.add(m.firstYes);
-    if (m.firstScorer) people.add(m.firstScorer);
-    for (const a of m.assisters) people.add(a);
+  const always = (ok: (m: HistMatch) => boolean) => count(yes, ok) === n && count(no, ok) < no.length;
+  const total = (m: HistMatch) => m.gf + m.ga;
+  if (always((m) => total(m) % 2 === 0)) say("suma", 2, `${L}, entre los dos equipos siempre suman un número par de goles: ${n} de ${n}.`);
+  if (always((m) => total(m) % 2 === 1)) say("suma", 2, `${L}, entre los dos equipos siempre suman un número impar de goles: ${n} de ${n}.`);
+  if (always((m) => m.gf > 0)) say("moja", 1, `${L}, el Rayo siempre moja: ha marcado en los ${n} partidos.`);
+  if (n >= 4 && always((m) => Math.abs(m.gf - m.ga) <= 1)) say("apretado", 1, `${L}, siempre acabamos apretados: ${n} partidos y ninguno decidido por más de un gol. Traed tila.`);
+  return out;
+}
+
+const chrono = (a: HistMatch, b: HistMatch) => a.date.localeCompare(b.date) || (a.kickoff ?? "").localeCompare(b.kickoff ?? "") || a.id.localeCompare(b.id);
+
+/** Todos los datos que salen con los partidos que hay, del mejor al peor para este partido. */
+export function datosAbsurdos(hist: HistMatch[], up: Upcoming, names: Names): Candidato[] {
+  if (hist.length < MIN_HIST) return [];
+  const list = [...hist].sort(chrono);
+  const played = list.find((m) => m.id === up.id);
+  const out: Candidato[] = [];
+  for (const c of conditions(list, names)) {
+    const yes: HistMatch[] = [], no: HistMatch[] = [];
+    for (const m of list) { const r = c.test(m); if (r != null) (r ? yes : no).push(m); }
+    if (yes.length < MIN || !no.length) continue;
+    const now = played ? null : c.now(up);
+    const seed = `${c.key}-${up.id}`;
+    for (const f of findings(c.label, yes, no, { person: !!c.person, scoring: !!c.scoring, seed })) {
+      const score = Math.min(yes.length, 6) + f.bonus + (now ? 6 : 0) + (c.person ? 2 : 0) + (hash(seed + f.kind) % 5);
+      out.push({ key: c.key, family: c.family, kind: f.kind, text: f.text, now, score, fits: !!now, today: !!played && yes.includes(played) });
+    }
   }
-  for (const id of people) {
-    const n = names.get(id);
-    if (!n) continue;
-    out.push({ key: `voy-${id}`, label: `cuando ${n} contesta «Voy» el primero`, person: true, test: (m) => (m.firstYes ? m.firstYes === id : null), now: (u) => (u.firstYes === id ? `Y esta vez ${n} ya ha contestado el primero 👀` : null) });
-    out.push({ key: `abre-${id}`, label: `cuando ${n} abre el marcador`, person: true, test: (m) => (m.gf > 0 ? m.firstScorer === id : null), now: () => null });
-    out.push({ key: `asis-${id}`, label: `cuando ${n} da una asistencia`, person: true, test: (m) => m.assisters.includes(id), now: () => null });
+  // Las cuentas miran al próximo partido: en la crónica ya no pintan nada
+  if (!played) {
+    const season = seasonOf(up.date);
+    for (const c of cuentas(list, list.filter((m) => seasonOf(m.date) === season), up, names)) {
+      out.push({ ...c, kind: c.key, score: (c.family === "formula" ? 7 : 11) + (hash(`${c.key}-${up.id}`) % 7), fits: false, today: false });
+    }
+  }
+  return out.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key) || a.text.localeCompare(b.text));
+}
+
+/** Lo que ya se ha contado: en qué partido (por orden) salió cada asunto por última vez. */
+type Used = Map<string, number>;
+
+/** Los mejores `n`: primero lo que no se ha contado hace poco, y variado: de familias distintas y sin repetir la gracia, mientras haya. */
+function choose(all: Candidato[], n: number, used: Used, turn: number): Candidato[] {
+  const cost = (c: Candidato) => { const u = used.get(c.key); return u == null ? 0 : 20 * Math.max(0, MEMORY + 1 - (turn - u)); };
+  const left = all.map((c) => ({ c, v: c.score - cost(c) })).sort((a, b) => b.v - a.v);
+  const out: Candidato[] = [];
+  while (out.length < n) {
+    const free = left.filter(({ c }) => !out.some((o) => o.key === c.key));
+    if (!free.length) break;
+    const same = (c: Candidato) => 12 * out.filter((o) => o.family === c.family).length + 6 * out.filter((o) => o.kind === c.kind).length;
+    const best = free.map((x) => ({ c: x.c, v: x.v - same(x.c) })).sort((a, b) => b.v - a.v)[0];
+    out.push(best.c);
   }
   return out;
 }
 
-type Rec = { w: number; d: number; l: number; n: number };
-const rec = (ms: HistMatch[]): Rec => {
-  const r = { w: 0, d: 0, l: 0, n: ms.length };
-  for (const m of ms) {
-    if (m.gf > m.ga) r.w++;
-    else if (m.gf === m.ga) r.d++;
-    else r.l++;
-  }
-  return r;
+export type Informe = {
+  /** Los que enseña la previa, con el mejor delante. */
+  previa: Dato[];
+  /** El que se le pasa a Don Rayo para la previa: otro distinto. */
+  donRayo: Candidato | null;
+  /** El de Don Rayo para la crónica (solo si el partido ya está jugado). */
+  cronica: Candidato | null;
 };
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** El informe de un partido, sabiendo lo que se contó en los anteriores de la temporada. */
+export function informeAbsurdo(hist: HistMatch[], up: Upcoming, names: Names): Informe {
+  const list = [...hist].sort(chrono);
+  const mine = list.find((m) => m.id === up.id);
+  const isBefore = (m: HistMatch) => m.id !== up.id && (m.date < up.date || (m.date === up.date && (m.kickoff ?? "") <= (up.kickoff ?? "")));
+  const before = list.filter(isBefore);
+  const season = seasonOf(up.date);
+  const used: Used = new Map();
 
-export function hash(s: string) {
-  let x = 0;
-  for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0;
-  return x;
+  const report = (past: HistMatch[], u: Upcoming, turn: number, result?: HistMatch): Informe => {
+    const picks = choose(datosAbsurdos(past, u, names), PER_MATCH + 1, used, turn);
+    for (const p of picks) used.set(p.key, turn);
+    let cronica: Candidato | null = null;
+    if (result) {
+      const all = datosAbsurdos([...past, result], u, names);
+      const hoy = all.filter((x) => x.today);
+      cronica = choose(hoy.length ? hoy : all, 1, used, turn)[0] ?? null;
+      if (cronica) used.set(cronica.key, turn);
+    }
+    // El segundo mejor es para Don Rayo; si solo hay uno, lo comparten
+    const donRayo = picks[1] ?? picks[0] ?? null;
+    return { previa: picks.filter((_, i) => i !== 1).map(({ text, now }) => ({ text, now })), donRayo, cronica };
+  };
+
+  let turn = 0;
+  before.forEach((m, i) => { if (seasonOf(m.date) === season) report(before.slice(0, i), upOf(m), turn++, m); });
+  return report(before, up, turn, mine);
 }
 
-/** Todos los datos que salen con los partidos que hay, del más gracioso al menos. Mínimo 3 partidos. */
-export function datosAbsurdos(hist: HistMatch[], up: Upcoming, names: Map<string, string>): (Dato & { key: string; score: number; today: boolean | null })[] {
-  const out: (Dato & { key: string; score: number; today: boolean | null })[] = [];
-  // 4.38.0 · Si el partido ya se jugó (la crónica), si también se cumplió ese día
-  const played = hist.find((m) => m.id === up.id);
-  for (const c of conditions(hist, names)) {
-    const known = hist.filter((m) => c.test(m) != null);
-    const yes = known.filter((m) => c.test(m));
-    const no = known.filter((m) => !c.test(m));
-    if (yes.length < 3 || !no.length) continue;
-    const r = rec(yes);
-    const rest = rec(no);
-    let text: string | null = null;
-    // Solo vale si fuera de la condición la cosa cambia (si no, no es dato, es la temporada)
-    if (r.w === r.n && rest.w < rest.n) text = `${cap(c.label)}, el Rayo gana siempre: ${r.w} de ${r.n}.`;
-    else if (r.l === 0 && r.w > 0 && rest.l > 0) text = `${cap(c.label)}, el Rayo no conoce la derrota: ${pl(r.w, "victoria", "victorias")} y ${pl(r.d, "empate", "empates")} en ${r.n} partidos.`;
-    else if (!c.person && r.w === 0 && rest.w > 0) text = `${cap(c.label)}, el Rayo no ha ganado nunca: ${r.n} partidos, ${pl(r.l, "derrota", "derrotas")} y ${pl(r.d, "empate", "empates")}. Mala suerte, no hay otra explicación.`;
-    if (!text) continue;
-    const now = c.now(up);
-    const score = r.n + (now ? 10 : 0) + (c.person ? 3 : 0) + (r.w === r.n ? 2 : 0);
-    out.push({ key: c.key, text, now, score, today: played ? c.test(played) : null });
-  }
-  return out.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
-}
-
-/**
- * El dato de la previa de este partido, o null. De vez en cuando: sale en dos de cada tres partidos
- * (siempre si la condición se cumple ahora). Entre los mejores, cambia de un partido a otro.
- */
-export function datoAbsurdo(hist: HistMatch[], up: Upcoming, names: Map<string, string>): Dato | null {
-  const all = datosAbsurdos(hist, up, names);
-  if (!all.length) return null;
-  const h = hash(up.id);
-  if (!all[0].now && h % 3 === 0) return null;
-  const pool = all[0].now ? all.filter((x) => x.now) : all.slice(0, 3);
-  const pick = pool[h % pool.length];
-  return { text: pick.text, now: pick.now };
-}
-
-/** Quita los emojis y espacios de sobra: Don Rayo lo dice en voz alta. */
-const plain = (s: string) => s.replace(/[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{FE0F}]/gu, "").replace(/\s+/g, " ").trim();
+/** Un partido jugado, visto como cuando estaba por jugar. */
+const upOf = (m: HistMatch): Upcoming => ({
+  id: m.id, date: m.date, kickoff: m.kickoff, rival: m.rival, home: m.home, venue: m.venue, locker: m.locker, firstYes: m.firstYes, going: m.apps.map((a) => a.id),
+});
 
 /**
  * 4.38.0 · El dato absurdo que le pasa la redacción a Don Rayo para su rueda de prensa, en texto llano.
- * Previa: el mismo que se ve en la previa si hay; si no, el mejor (y mejor si se cumple también ahora).
- * Crónica (el partido ya está en `hist`): mejor uno que se ha vuelto a cumplir hoy, que da para presumir
- * («la ciencia no falla») o para la excusa («mala suerte, no hay otra explicación»).
+ * Previa: uno distinto de los que enseña la previa (5.36.0). Crónica (el partido ya está en `hist`): mejor uno que se
+ * ha vuelto a cumplir hoy, que da para presumir («la ciencia no falla») o para la excusa.
  */
-export function datoDonRayo(hist: HistMatch[], up: Upcoming, names: Map<string, string>, phase: "previa" | "cronica"): string | null {
-  const all = datosAbsurdos(hist, up, names);
-  if (!all.length) return null;
-  if (phase === "previa") {
-    const d = datoAbsurdo(hist, up, names) ?? all[0];
-    const now = d.now ? plain(d.now).replace(/^Y\b/, "Y ojo:") : null;
-    return plain(now ? `${d.text} ${now}.` : d.text);
-  }
-  const h = hash(up.id);
-  const hoy = all.filter((x) => x.today);
-  const pool = hoy.length ? hoy.slice(0, 3) : all.slice(0, 3);
-  const pick = pool[h % pool.length];
-  return plain(pick.today ? `${pick.text} Y hoy se ha vuelto a cumplir.` : pick.text);
+export function datoDonRayo(hist: HistMatch[], up: Upcoming, names: Names, phase: "previa" | "cronica"): string | null {
+  const i = informeAbsurdo(hist, up, names);
+  if (phase === "cronica") return i.cronica && plain(i.cronica.today ? `${i.cronica.text} Y hoy se ha vuelto a cumplir.` : i.cronica.text);
+  const d = i.donRayo;
+  if (!d) return null;
+  if (!d.now) return plain(d.text);
+  return plain(d.fits ? `${d.text} ${plain(d.now).replace(/^[YE]\b/, "Y ojo:")}.` : `${d.text} ${d.now}`);
 }
