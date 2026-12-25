@@ -64,7 +64,7 @@ export function PrepareSeasonForm({ action, from, to, candidates }: { action: (s
           );
         })}
       </div>
-      <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+      <div className="space-y-4 lg:sticky lg:top-[calc(var(--arriba)+1.5rem)] lg:self-start">
         <section className="card space-y-3">
           <h2>Temporada {to}</h2>
           <div className="sport text-5xl font-black leading-none"><span key={sel.size} className="anim-score inline-block">{sel.size}</span><span className="ml-2 text-base text-negro/65">jugadores</span></div>

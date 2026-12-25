@@ -56,7 +56,7 @@ function GalaShow({ entry, votes, picked, rival, me, onClose }: Props & { onClos
       <span aria-hidden className="gala-carpet absolute inset-x-0 bottom-0 h-1/3" />
 
       <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Cerrar la gala"
-        className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
+        className="absolute right-3 top-[calc(var(--arriba)+0.75rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
         <X size={20} />
       </button>
 

@@ -21,6 +21,35 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.36.2",
+    date: "2026-12-25",
+    title: "En el iPad, la cabecera se ve entera",
+    changes: [
+      "En la app instalada en el iPad, la hora y la batería van sobre una franja negra: ya no se ve borrosa la parte de arriba ni se tapa el escudo.",
+      { staff: "Sin SQL. iPadOS difumina la parte de arriba si no encuentra ahí una franja fija y opaca, y con el menú lateral no la había. El sitio de la barra del sistema va ahora en la variable --arriba (globals.css)." },
+    ],
+  },
+  {
+    version: "5.36.1",
+    date: "2026-12-25",
+    title: "Plantilla aprovecha las pantallas grandes",
+    quiet: true,
+    changes: [
+      "En el iPad y en el ordenador, Historia vuelve a estar a la vista en Plantilla, junto al título. En el móvil todo sigue igual.",
+      { staff: "También Fichar, Documentos y Exportar. Depende del ancho de la pantalla (desde 720 px); si es más estrecha, siguen en el botón «···». Sin SQL." },
+    ],
+  },
+  {
+    version: "5.36.0",
+    date: "2026-12-25",
+    title: "La previa, con más miga",
+    quiet: true,
+    changes: [
+      "La previa de cada partido trae más cosas que leer, y distintas de una semana a otra.",
+      { staff: "Sin SQL. El Departamento de Estadística Absurda mira muchas más cosas (campo, vestuario, zodiaco, dorsales, convocatoria, tarjetas, cuentas sin sentido…). Cada partido lleva cuatro datos, con el botón «Otro dato», y no repite los de los anteriores. Don Rayo cuenta otro distinto en la previa y en la crónica. En los cumpleaños, lo mismo: cuatro datos propios de cada uno, que cambian cada año, y otro para la felicitación de Don Rayo." },
+    ],
+  },
+  {
     version: "5.35.0",
     date: "2026-12-25",
     title: "El tiempo se mete en el partido",

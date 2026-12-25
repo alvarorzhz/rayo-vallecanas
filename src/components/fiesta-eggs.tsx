@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { fiestaDe, fiestaForzada, madridParts, type Adorno, type DiaFiesta } from "@/lib/fiestas/fiestas";
-import { hash } from "@/lib/fiestas/absurdo";
+import { hash } from "@/lib/fiestas/absurdo-texto";
 
 /*
  * 4.34.0 · Piezas de los días señalados (sorpresa: no sale en Novedades).
@@ -160,7 +160,7 @@ export function InocenteToast() {
   }, [show]);
   if (!show) return null;
   return (
-    <div role="status" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 mx-auto max-w-sm lg:top-6">
+    <div role="status" className="fixed inset-x-3 top-[calc(var(--arriba)+4.5rem)] z-50 mx-auto max-w-sm lg:top-[calc(var(--arriba)+1.5rem)]">
       <div className="relative animate-pop rounded-2xl border-l-4 border-dorado bg-negro p-4 pr-10 text-white shadow-2xl ring-1 ring-dorado/50">
         <button onClick={() => setShow(false)} aria-label="Cerrar" className="absolute right-2 top-2 rounded-lg p-1 text-white/70 hover:text-white"><X size={18} /></button>
         <div className="flex items-start gap-3">
@@ -272,7 +272,7 @@ export function RanaEgg() {
         </button>
       )}
       {found && (
-        <div role="status" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 mx-auto max-w-sm lg:top-6">
+        <div role="status" className="fixed inset-x-3 top-[calc(var(--arriba)+4.5rem)] z-50 mx-auto max-w-sm lg:top-[calc(var(--arriba)+1.5rem)]">
           <div className="relative animate-pop rounded-2xl border-l-4 border-green-500 bg-negro p-4 pr-10 text-white shadow-2xl ring-1 ring-dorado/50">
             <button onClick={() => setFound(null)} aria-label="Cerrar" className="absolute right-2 top-2 rounded-lg p-1 text-white/70 hover:text-white"><X size={18} /></button>
             <div className="flex items-start gap-3">

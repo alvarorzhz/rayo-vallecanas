@@ -82,7 +82,7 @@ export function SigningShow({ list, me, onClose }: { list: RosterEntry[]; me: st
       <span aria-hidden className="fc-franja absolute inset-0" />
 
       {/* Rótulo «Oficial» como en las cuentas de los clubes */}
-      <div aria-hidden className="fc-ticker relative z-10 mt-[env(safe-area-inset-top)] overflow-hidden bg-rojo py-1.5 shadow-lg">
+      <div aria-hidden className="fc-ticker relative z-10 mt-[var(--arriba)] overflow-hidden bg-rojo py-1.5 shadow-lg">
         <div className="md-ticker sport flex w-max gap-6 whitespace-nowrap text-sm font-black tracking-[0.25em]">
           {Array.from({ length: 2 }, (_, k) => (
             <span key={k} className="flex gap-6">
@@ -93,11 +93,11 @@ export function SigningShow({ list, me, onClose }: { list: RosterEntry[]; me: st
       </div>
 
       <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Cerrar la presentación"
-        className="absolute right-3 top-[calc(env(safe-area-inset-top)+2.6rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
+        className="absolute right-3 top-[calc(var(--arriba)+2.6rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
         <X size={20} />
       </button>
       {list.length > 1 && (
-        <div className="absolute left-3 top-[calc(env(safe-area-inset-top)+2.9rem)] z-30 rounded-full bg-black/40 px-3 py-1 text-xs font-bold tracking-wider text-white/80 ring-1 ring-white/15">
+        <div className="absolute left-3 top-[calc(var(--arriba)+2.9rem)] z-30 rounded-full bg-black/40 px-3 py-1 text-xs font-bold tracking-wider text-white/80 ring-1 ring-white/15">
           Fichaje {idx + 1} de {list.length}
         </div>
       )}

@@ -172,11 +172,11 @@ export function CapsuleGala({ g, closeHref }: { g: Gala; closeHref: string }) {
       <span aria-hidden className="md-light md-light-l" />
       <span aria-hidden className="md-light md-light-r" />
 
-      <div className="relative z-20 flex gap-1 px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)]">
+      <div className="relative z-20 flex gap-1 px-3 pt-[calc(var(--arriba)+0.6rem)]">
         {slides.map((x, i) => <span key={x.key} className="cap-bar"><i style={{ width: i <= idx ? "100%" : "0%" }} /></span>)}
       </div>
       <button type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label="Cerrar la gala"
-        className="absolute right-3 top-[calc(env(safe-area-inset-top)+1.3rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
+        className="absolute right-3 top-[calc(var(--arriba)+1.3rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
         <X size={20} />
       </button>
 
