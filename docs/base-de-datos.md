@@ -1,6 +1,6 @@
 # Base de datos
 
-> Actualizado en la versión 4.31.6 (62 tablas en `public`, 168 políticas RLS, 56 migraciones). El esquema completo es la suma de `supabase/migrations/` en orden; este documento explica **cómo encajan las piezas** y qué funciones no se pueden tocar a la ligera. Los cambios de cada versión están en [cambios-base-de-datos.md](cambios-base-de-datos.md).
+> Actualizado en la versión 5.32.1. El esquema completo es la suma de `supabase/migrations/` en orden; este documento explica **cómo encajan las piezas** y qué funciones no se pueden tocar a la ligera. Los cambios de cada versión están en [cambios-base-de-datos.md](cambios-base-de-datos.md).
 
 Para mirar el esquema real: `npx supabase start` y abre Studio (<http://127.0.0.1:54323>), o en producción *Database → Tables* del panel de Supabase.
 
@@ -106,6 +106,8 @@ erDiagram
 - `squad_fee_plans` (cuota de cada temporada) no apunta a nadie; `squad_fee_overrides` son las cuotas especiales por jugador.
 - `league_competitions` y `league_sync` guardan qué competiciones de futormes se siguen y la última sincronización. `matches.league_competition` dice a qué liga pertenece cada partido (Apertura, Clausura…).
 - `league_tables` (5.32.0): la última clasificación leída de cada liga (filas y calendario en `data`), una fila por competición. La escribe solo el servidor (`src/lib/liga/league-table.ts`) y la lee quien ve Partidos; sirve cuando la web de la liga no contesta o quita una competición antigua.
+- `matches.locker_room` (5.2.0) es el vestuario y `matches.live_break_at` (5.5.0), el descanso del directo. En `match_live_events`, `kind = 'keeper'` (5.1.0) es un cambio de portero.
+- `squad_members_full` (vista) suma las cifras de cada jugador en la temporada: es lo que enseña el cromo. Mandan las actas y no cuentan los amistosos.
 - `season_goals`: objetivos de la temporada.
 - `player_suspensions` (4.38.1): sanciones del comité apuntadas a mano en la ficha; la app descuenta los partidos de liga y copa jugados después. Solo gestores y superadmin escriben (`is_manager_role()`).
 
@@ -149,6 +151,8 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 | Función | Qué hace | Ojo |
 |---|---|---|
 | `user_has_perm(user, módulo, acción)` / `has_perm(módulo, acción)` | El corazón de RLS: decide si alguien puede leer/crear/editar/borrar en un módulo. `has_perm` es la misma con `auth.uid()`. | Las políticas la llaman como `(select has_perm(...))` para que se evalúe una vez por consulta (4.21.1, 34 ms → 2 ms). Mantén el `select`. |
+| `session_bundle()` | Sesión, permisos y mandos de una vez, en cada pantalla (4.46.4). | Repite las reglas de `user_has_perm()`: si cambian, se cambian en las dos. Una prueba comprueba que dan lo mismo. |
+| `can_manage_user(...)`, `guard_founder()` | Quién puede cambiar el perfil, el acceso o los permisos de quién, y que al impulsor no se le toque. | Nadie se cambia a sí mismo; a un gestor, solo el superadministrador. |
 | `is_superadmin()`, `current_role_name()`, `my_permissions()` | Atajos de lo anterior para la app. | |
 | `handle_new_user()` (disparador de `auth.users`) | Crea el perfil al dar de alta un usuario. **El primer usuario de un proyecto vacío es superadministrador.** | Importa al restaurar una copia: ver [recuperacion.md](recuperacion.md). |
 | `guard_profile_update()` (disparador `profiles_guard`) | Impide cambiar roles, activar/desactivar o nombrar superadministradores sin permiso. | |
@@ -164,6 +168,7 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 | `lottery_register_sale(...)` | Registra una venta: comprador, números (automáticos, de talonario o elegidos), cobro inicial y referencia. | Bloquea la campaña y los números (`for update … skip locked`) y la referencia con `pg_advisory_xact_lock`: **es lo que evita números repetidos** cuando venden muchos a la vez. |
 | `lottery_add_payment`, `lottery_recalc_payment` | Cobros parciales o totales; recalcula el estado de pago de la venta. | Los cobros no se editan ni borran (`lottery_payments_immutable`). |
 | `lottery_cancel_sale(venta, motivo, liberar)` | Anula una venta: los números vuelven a estar libres o quedan anulados. | Las ventas no se borran (`lottery_sales_no_delete`). |
+| `lottery_sales_search(...)` | Buscador de ventas sin tildes (4.63.0). | Con `search_text()`, que también usa `finance_search()` (Movimientos, 4.70.0). |
 | `lottery_draw_winner(campaña, número)` | Sortea una rifa. Exige las ventas **cerradas** antes (4.30.6). | El cierre guarda la huella en el acta pública. |
 | `raffle_fingerprint(números)` | Huella SHA-256 de los números vendidos al cerrar. | Si cambia, las huellas antiguas dejan de cuadrar: **no tocar**. |
 | `raffle_public`, `raffle_public_check` | Página pública de la rifa y «comprueba tu número». | Públicas (`anon`): no deben devolver nombres ni teléfonos. |
@@ -189,6 +194,7 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 | `save_match_report`, `delete_match_report` | Guardar o borrar el acta del partido de una sola vez (apariciones, goles y quién la guardó), con los permisos de quien lo hace (4.32.5). | — |
 | `rating_set`, `rating_board`, `rating_season` | Notas 1–10 de cada partido y medias. | Solo se ve la nota del podio al cerrar. |
 | `poll_cast` y `poll_cast_choice` (internas), `poll_vote`, `poll_vote_choice`, `poll_board`, `poll_for_me` | Votaciones de sí/no y, desde 4.43.0, de varias opciones (`polls.options`, `poll_votes.choice`). `poll_cast*` hacen las comprobaciones; las usan la app y los botones del aviso. | `poll_cast*` no las puede llamar la app directamente. |
+| `gala_vote`, `gala_results`, `gala_people`, `gala_reasons` | Gala Rayos de Oro (5.4.0): votar, ganadores y frases. | El voto es secreto también para el superadministrador. |
 | `porra_save`, `porra_open` | Porra del partido; se cierra al pitido. | |
 | `club_public()` | Web pública del club (`/club`, 5.15.0): próximo partido y, hasta 24 h después de acabar, el último resultado. | Pública (`anon`): solo rival, día, hora, campo y marcador. |
 | `club_season_public()` | Calendario, resultados y clasificación de la web del club (`/club/partidos` y `/club/clasificacion`, 5.18.0): partidos de la última temporada menos los cancelados, qué liga leer de futormes y los escudos de los rivales. | Pública (`anon`): los mismos datos por partido que `club_public()`. |
@@ -202,6 +208,8 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 | `purge_audit_log(meses)` | Borra de `audit_log` y `access_log` lo de hace más de N meses (mínimo 6) y apunta la limpieza. La llama la copia automática de los lunes con 24 meses, después de hacer la copia. |
 | `log_action`, `log_export`, `log_backup`, `log_notice` | Apuntan en la auditoría exportaciones, descargas de la copia (y comprueban que es superadministrador) y avisos enviados. |
 | `track_usage`, `log_app_error` | Registro de uso por persona/pantalla/día y de fallos de la app. |
+| `push_opened`, `mark_news_read`, `track_web_visit` | Avisos abiertos, artículos leídos y visitas de la web del club (la última, sin persona y solo con la clave de servicio). |
+| `schema_fingerprint` | Huella del esquema, para comparar producción con el repositorio (`scripts/comparar-bd.mjs`). |
 
 ### Las que puede llamar cualquiera sin sesión (`anon`)
 
