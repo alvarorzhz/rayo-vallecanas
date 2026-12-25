@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.32.0",
+    date: "2026-12-24",
+    title: "Apertura y Clausura, cada una en su sitio",
+    changes: [
+      "Cuando empiece la Clausura, el calendario de Partidos enseñará solo la liga en curso. Arriba podrás cambiar al Apertura o verlas todas.",
+      "La clasificación se queda guardada en la app: si la web de la liga no contesta, verás la última que tengamos, con su fecha.",
+      { staff: "Los amistosos y la copa salen con la liga que se jugaba esos días; en un parón, con la siguiente. En una temporada pasada salen todas las ligas de entrada, y la temporada también se puede cambiar desde Clasificación." },
+      { staff: "Con SQL: tabla nueva league_tables. La clasificación se guarda cada mañana y cada vez que se lee de la liga, también la de las ligas anteriores de la temporada." },
+    ],
+  },
+  {
     version: "5.31.2",
     date: "2026-12-24",
     title: "Puesta a punto",

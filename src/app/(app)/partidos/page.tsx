@@ -7,6 +7,7 @@ import { fetchAllMatches, fetchMatchSeasons, fetchMatches } from "@/lib/partidos
 import { monthLabel, record, todayMadrid, type MatchRow } from "@/lib/partidos/matches";
 import { matchesWords, searchWords } from "@/lib/comun/search";
 import { SearchResultLine, SearchToggle } from "@/components/search-toggle";
+import { ALL_LEAGUES, leagueOf, pickLeague } from "@/lib/partidos/league-filter";
 import { seasonFromSlug, seasonSlug } from "@/lib/plantilla/squad";
 import { Empty, PageHeader } from "@/components/ui";
 import { SectionShortcuts } from "@/components/section-shortcuts";
@@ -14,7 +15,7 @@ import { MatchLine, Scoreboard } from "@/components/matches/match-bits";
 import { LeagueProblem } from "@/components/matches/league-problem";
 import type { StoredSummary } from "@/lib/liga/league-status";
 import { Suspense } from "react";
-import { getForecast, getForecastQuick, getLeagueTable, getLeagueTableQuick } from "@/lib/liga/league-table";
+import { getForecast, getForecastQuick, getLeagueTableQuick, getTableOrSaved } from "@/lib/liga/league-table";
 import { matchRanks, rivalRow, type MatchRanks } from "@/lib/liga/standings";
 import { oddsFor } from "@/lib/liga/league-forecast";
 import { ForecastLine, MatchOdds } from "@/components/matches/league-forecast";
@@ -65,8 +66,12 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   ]);
   const found = allMatches?.filter((m) => matchesWords(words, m.rival.name, m.rival.short_name)) ?? null;
   const matches = seasonMatches;
-  const shown = found ?? matches;
-  const ranks = standings && league ? matchRanks(standings.rows, league.team, matches, season) : new Map<string, MatchRanks>();
+  // 5.32.0 · Apertura o Clausura: por defecto, la que está en curso
+  const { leagues, selected } = pickLeague(matches, { asked: sp.liga, inCourse: league?.competition, currentSeason: current });
+  const inLeague = leagueOf(matches);
+  const shown = found ?? (selected ? matches.filter((m) => inLeague(m) === selected) : matches);
+  const compName = (id: string) => competitionShort(comps.find((c) => c.competition === id)?.name);
+  const ranks = standings && league ? matchRanks(standings.rows, league.team, matches.filter((m) => !m.league_competition || m.league_competition === league.competition), season) : new Map<string, MatchRanks>();
 
   const today = todayMadrid();
   const next = matches.find((m) => m.status === "scheduled" && m.match_date >= today) ?? null;
@@ -132,11 +137,14 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       {/* Vista y temporada */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <ViewTabs label="Vista" items={([["todos", "Calendario"], ...(withTable ? [["clasificacion", "Clasificación"]] as const : [])] as const)
-          .map(([v, label]) => ({ key: v, href: link({ ver: v }), label, on: view === v }))} />
+          .map(([v, label]) => ({ key: v, href: link({ ver: v, liga: comps.some((c) => c.competition === sp.liga) ? sp.liga : undefined }), label, on: view === v }))} />
         {tableView && (
           <ViewTabs label="Competición" items={tables.map((c) => ({ key: c.competition, href: link({ liga: c.competition }), label: competitionShort(c.name), on: c === shownComp }))} />
         )}
         {!tableView && !searching && (
+          <ViewTabs label="Liga" items={(leagues.length ? [...leagues, null] : []).map((id) => ({ key: id ?? ALL_LEAGUES, href: link({ liga: id ?? ALL_LEAGUES }), label: id ? compName(id) : "Todas", on: id === selected }))} />
+        )}
+        {!searching && (
           <ViewTabs label="Temporada" items={seasons.map((t) => ({ key: t, href: link({ temporada: seasonSlug(t) }), label: t, on: t === season }))} />
         )}
         {!tableView && (
@@ -173,7 +181,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
               <h3 className="sport mb-2 flex items-center gap-2 text-lg font-black"><CalendarDays size={18} className="text-rojo" /> <span className="inline-block first-letter:uppercase">{g.label}</span></h3>
               <ol className="space-y-2">
                 {g.rows.map((m, i) => (
-                  <li key={m.id} className="anim-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}><MatchLine m={m} rank={ranks.get(m.id)?.rival} /></li>
+                  <li key={m.id} className="anim-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}><MatchLine m={m} rank={ranks.get(m.id)?.rival} league={!found && !selected && leagues.length && m.league_competition ? compName(m.league_competition) : null} /></li>
                 ))}
               </ol>
             </section>
@@ -194,7 +202,7 @@ type TableProps = { supabase: SupabaseClient; competition: string; team: string;
 
 async function tableData({ supabase, competition, team, final }: TableProps) {
   const [table, forecast, rivals] = await Promise.all([
-    getLeagueTable(competition),
+    getTableOrSaved(competition),
     final ? null : getForecast(competition, team),
     supabase.from("rivals").select("name, short_name, color, crest_url, ext_id").not("ext_id", "is", null).returns<TableRival[]>().then((r) => r.data ?? []),
   ]);

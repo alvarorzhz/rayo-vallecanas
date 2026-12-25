@@ -216,7 +216,7 @@ describe("jugador · contesta, vota y puntúa", () => {
     await s?.ctx.close();
   });
 
-  test("5.31.0 · un fichaje tiene su bienvenida la primera vez que entra, y no vuelve a salir", { skip }, async () => {
+  test("5.31.0 · un fichaje tiene su bienvenida la primera vez que entra, y no vuelve a salir", { skip, timeout: 120_000 }, async () => {
     const { data: before } = await db.from("players").select("created_at").eq("id", dani).single();
     cleanup.push(() => db.from("players").update(before).eq("id", dani));
     await db.from("players").update({ created_at: new Date().toISOString() }).eq("id", dani);
@@ -231,7 +231,9 @@ describe("jugador · contesta, vota y puntúa", () => {
     const noted = s.page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().postData()?.includes("escenas"), { timeout: 15_000 });
     await show.getByRole("button", { name: "¡Aúpa Rayo!" }).click();
     await show.waitFor({ state: "detached" });
-    await (await noted).finished();
+    // `finished()` no tiene límite propio y es lo que parece dejar la CI colgada hasta los 20 minutos: se espera un poco
+    // y se sigue; que ha quedado apuntado lo comprueba lo de abajo
+    await Promise.race([(await noted).finished(), s.page.waitForTimeout(3_000)]);
     // Aunque el móvil lo olvide (o entre con otro), lo recuerda su cuenta
     await eventually(async () => (await db.auth.admin.getUserById(ids[PEOPLE.dani])).data.user?.user_metadata.bienvenida === "fichaje-1", "la cuenta no recuerda la bienvenida");
     await forget();

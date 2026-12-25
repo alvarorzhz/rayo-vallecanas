@@ -142,7 +142,7 @@ export function Scoreboard({ m, countdown = true, compact = false, ranks }: { m:
 }
 
 /** Fila del calendario: fecha, escudo, rival, marcador o hora. */
-export function MatchLine({ m, rank }: { m: MatchRow; rank?: Rank | null }) {
+export function MatchLine({ m, rank, league }: { m: MatchRow; rank?: Rank | null; /** Nombre corto de la liga (Apertura, Clausura) cuando salen juntas */ league?: string | null }) {
   const played = m.status === "played";
   const off = m.status === "postponed" || m.status === "cancelled";
   const time = hhmm(m.kickoff);
@@ -163,7 +163,7 @@ export function MatchLine({ m, rank }: { m: MatchRow; rank?: Rank | null }) {
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-negro/65">
           <span className={`rounded px-1 font-bold ${m.is_home ? "bg-negro text-white" : "bg-gris text-negro"}`}>{m.is_home ? "Casa" : "Fuera"}</span>
-          <span>{COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""}</span>
+          <span>{(m.competition === "league" && league) || COMPETITION_LABEL[m.competition]}{m.round ? ` · ${m.round}` : ""}</span>
           {rank && <RankChip r={rank} />}
           <StatusBadge m={m} />
         </div>
