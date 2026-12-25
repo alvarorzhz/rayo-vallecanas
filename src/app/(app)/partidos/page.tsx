@@ -203,7 +203,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       )}
       </div>
       {beside && (
-        <aside aria-label="Clasificación" className="hidden ancho:sticky ancho:top-6 ancho:block">
+        <aside aria-label="Clasificación" className="hidden ancho:sticky ancho:top-[calc(var(--arriba)+1.5rem)] ancho:block">
           <StandingsMini all table={standings!} us={league!.team} href={link({ ver: "clasificacion" })}
             rivals={[...new Map(matches.map((m) => [m.rival.id, { ...m.rival, ext_id: m.rival.ext_id ?? null }])).values()]} />
         </aside>

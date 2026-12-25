@@ -316,7 +316,7 @@ export function SaleForm({ ticket, action, priceCents, available, mode, availabl
 
       </div>
 
-      <div className="contents ancho:sticky ancho:top-6 ancho:flex ancho:flex-col ancho:gap-4">
+      <div className="contents ancho:sticky ancho:top-[calc(var(--arriba)+1.5rem)] ancho:flex ancho:flex-col ancho:gap-4">
       <div className="order-1">{ticket}</div>
       <div className="hidden ancho:order-2 ancho:block">{totalBar}</div>
       <div className="order-3 empty:hidden"><FormMessage state={state} /></div>

@@ -69,7 +69,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-dvh">
-      <a href="#contenido" className="sr-only z-50 rounded-xl bg-rojo px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Saltar al contenido</a>
+      <a href="#contenido" className="sr-only z-50 rounded-xl bg-rojo px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-[calc(var(--arriba)+0.75rem)]">Saltar al contenido</a>
       <Sidebar items={items} name={s.profile.full_name} role={s.profile.role_label} version={APP_VERSION} avatar={s.profile.avatar_url} win={win} />
       <div className="flex min-w-0 flex-1 flex-col lg:pt-[var(--arriba)]">
         {/* 4.39.1 · Tapa fija y opaca bajo la barra de estado del iPhone: con iOS 26 la zona de la hora se veía

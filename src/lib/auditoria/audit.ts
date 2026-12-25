@@ -40,6 +40,7 @@ export const TABLE_GROUPS: { label: string; tables: Record<string, string> }[] =
       buyers: "Comprador",
       notifications: "Justificante",
       lottery_handovers: "Entrega de vendedor",
+      lottery_external_sellers: "Vendedor sin acceso",
     },
   },
   {
@@ -73,6 +74,7 @@ export const TABLE_GROUPS: { label: string; tables: Record<string, string> }[] =
       mvp_polls: "Votación MVP",
       league_sync: "Sincronización de liga",
       season_goals: "Objetivo de temporada",
+      time_capsules: "Cápsula del tiempo",
     },
   },
   {
@@ -95,6 +97,8 @@ export const TABLE_GROUPS: { label: string; tables: Record<string, string> }[] =
     label: "La Voz del Rayo",
     tables: {
       news_articles: "Noticia",
+      news_interviews: "Entrevista",
+      mixed_zone: "Zona mixta",
     },
   },
   {

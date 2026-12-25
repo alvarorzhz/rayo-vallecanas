@@ -192,7 +192,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
       <OpenFoldsWhenWide />
       <div className="ancho:grid ancho:grid-cols-[19rem_minmax(0,1fr)] ancho:items-start ancho:gap-6 xl:grid-cols-[21rem_minmax(0,1fr)]">
       {/* Cabecera de la ficha. 5.38.0 · Con dos columnas se queda a la izquierda, a la vista, y lo demás va a la derecha */}
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl ancho:sticky ancho:top-6 ancho:mb-0">
+      <section className="relative mb-6 overflow-hidden rounded-3xl bg-negro text-white shadow-2xl ancho:sticky ancho:top-[calc(var(--arriba)+1.5rem)] ancho:mb-0">
         <div aria-hidden className={`absolute inset-0 ${line === "GK" ? "bg-[linear-gradient(150deg,#3a2f0b_0%,#080808_60%)]" : "bg-[linear-gradient(150deg,#3b0609_0%,#080808_60%)]"}`} />
         <div aria-hidden className="anim-sweep absolute inset-0 bg-[linear-gradient(115deg,transparent_0_60%,var(--color-rojo)_60%_73%,var(--color-dorado)_73%_75%,transparent_75%)] opacity-80 max-sm:[mask-image:linear-gradient(to_bottom,black_17rem,rgb(0_0_0/0.2)_21rem)] ancho:[mask-image:linear-gradient(to_bottom,black_14rem,rgb(0_0_0/0.2)_18rem)]" />
         {member?.number != null && (

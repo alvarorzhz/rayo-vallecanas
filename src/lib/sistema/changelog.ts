@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.42.1",
+    date: "2026-12-25",
+    title: "Repaso de las novedades de estos días",
+    quiet: true,
+    changes: [
+      "En el iPad tumbado, el cromo de la ficha y la clasificación de Partidos ya no quedan medio tapados por arriba al bajar.",
+      "La frase de la portada de La Voz sigue siendo la del último partido aunque después se publique un comunicado o una promoción.",
+      { staff: "En el iPad, lo mismo con el boleto de «Nueva venta». En La Voz, la línea que avanza al leer ya no se mete debajo de la hora. En Auditoría salen con su nombre la zona mixta, las entrevistas, la cápsula del tiempo y los vendedores sin acceso, y se pueden filtrar. Sin SQL." },
+    ],
+  },
+  {
     version: "5.42.0",
     date: "2026-12-25",
     title: "La zona mixta",
