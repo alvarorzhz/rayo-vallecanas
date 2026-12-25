@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.36.1",
+    date: "2026-12-25",
+    title: "Plantilla aprovecha las pantallas grandes",
+    quiet: true,
+    changes: [
+      "En el iPad y en el ordenador, Historia vuelve a estar a la vista en Plantilla, junto al título. En el móvil todo sigue igual.",
+      { staff: "También Fichar, Documentos y Exportar. Depende del ancho de la pantalla (desde 720 px); si es más estrecha, siguen en el botón «···». Sin SQL." },
+    ],
+  },
+  {
     version: "5.36.0",
     date: "2026-12-25",
     title: "La previa, con más miga",
