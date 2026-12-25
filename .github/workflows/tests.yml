@@ -1,9 +1,20 @@
 name: Pruebas
 
+# Cada PR pasa solo lo que pide su cambio (scripts/que-pruebas.mjs): un rótulo, lógica y tipos; La Voz, lo de La Voz;
+# lo delicado (base de datos, permisos, dinero, rifa) y las piezas comunes, todo. Al fusionar no se repite la app
+# entera: se pasa completa una vez al día, de madrugada, si ese día ha entrado algo en main.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+# Si se sube otra vez al mismo PR, la tanda anterior ya no sirve
+concurrency:
+  group: pruebas-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -22,21 +33,38 @@ jobs:
   # Pruebas contra la base de datos y prueba de humo: la app entera contra un Supabase local con los datos de ejemplo
   # (supabase/seed.sql). No toca producción ni necesita ninguna clave.
   e2e:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # en un PR, HEAD^1 es main: lo que cambia es la diferencia
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Elegir qué pruebas pide este cambio
+        id: que
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            node scripts/que-pruebas.mjs HEAD^1
+          elif [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$(git log -1 --since='25 hours ago' --format=%h)" ]; then
+            echo "Hoy no ha entrado nada en main: no hace falta repetirlas" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            printf 'partes=\nbd=true\ne2e=true\n' >> "$GITHUB_OUTPUT"
+            echo "Todas las pruebas" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: supabase/setup-cli@v1
+        if: steps.que.outputs.bd == 'true' || steps.que.outputs.e2e == 'true'
         with:
           version: 3.1.0  # fija: «latest» consulta la API de GitHub y a veces falla por límite de peticiones
       - name: Arrancar Supabase local con los datos de ejemplo
+        if: steps.que.outputs.bd == 'true' || steps.que.outputs.e2e == 'true'
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: Configurar la app contra ese Supabase
+        if: steps.que.outputs.bd == 'true' || steps.que.outputs.e2e == 'true'
         run: |
           supabase status -o env > "$RUNNER_TEMP/supabase.env"
           set -a; . "$RUNNER_TEMP/supabase.env"; set +a
@@ -49,15 +77,22 @@ jobs:
           } > .env.local
       # Sorteos, Finanzas, convocatorias y la lectura de la liga contra ese Supabase (tests/db)
       - name: Pruebas contra la base de datos
+        if: steps.que.outputs.bd == 'true'
         run: npm run test:db
       - run: npx playwright install --with-deps chromium
+        if: steps.que.outputs.e2e == 'true'
       - run: npm run build
+        if: steps.que.outputs.e2e == 'true'
       - name: Arrancar la app
+        if: steps.que.outputs.e2e == 'true'
         run: |
           npm start > "$RUNNER_TEMP/app.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/login && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/app.log"; exit 1
       - run: npm run test:e2e
+        if: steps.que.outputs.e2e == 'true'
+        env:
+          E2E_PARTES: ${{ steps.que.outputs.partes }}
       - name: Registro de la app (si algo falla)
-        if: failure()
+        if: failure() && steps.que.outputs.e2e == 'true'
         run: cat "$RUNNER_TEMP/app.log"

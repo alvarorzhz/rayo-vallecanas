@@ -1,9 +1,9 @@
 // Lo que hace un gestor con los botones de la app, de punta a punta: vender un número de rifa (y que el
 // comprador lo compruebe en la rifa pública), preparar la convocatoria, rellenar el acta, cobrar una cuota
 // y lo que no puede tocar. Cada prueba prepara sus datos con la clave de servicio y los borra al acabar.
-import { after, before, describe, test } from "node:test";
+import { after, before } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PEOPLE, anonymous, confirmInApp, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser } from "./helpers.mjs";
+import { BASE, PEOPLE, anonymous, confirmInApp, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser, describe, test } from "./helpers.mjs";
 
 withBrowser();
 
@@ -19,7 +19,7 @@ describe("gestor", () => {
     await s?.ctx.close();
   });
 
-  test("tiene Finanzas y Gestión, pero no lo que es solo del superadministrador", async () => {
+  test("tiene Finanzas y Gestión, pero no lo que es solo del superadministrador", { toca: ["gestion", "marco"] }, async () => {
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
     const labels = (await s.page.locator('nav[aria-label="Menú principal"]:visible a').allInnerTexts()).map((l) => l.trim());
     assert.deepEqual(labels, ["Inicio", "Partidos", "Plantilla", "Sorteos", "Finanzas", "Gestión"]);
@@ -29,7 +29,7 @@ describe("gestor", () => {
     }
   });
 
-  test("5.33.0 · Plantilla: los cromos primero, herramientas en «···» y filtros recogidos", { skip }, async () => {
+  test("5.33.0 · Plantilla: los cromos primero, herramientas en «···» y filtros recogidos", { toca: ["plantilla"], skip }, async () => {
     const page = s.page;
     // Las pruebas de la liga (tests/db) dejan «Nuevos en la liga» pendientes, que salen arriba a propósito: aquí se mide sin ellos
     const { data: sync } = await db.from("league_sync").select("last_summary").eq("id", 1).maybeSingle();
@@ -53,7 +53,7 @@ describe("gestor", () => {
     assert.ok(await page.locator('[role="group"][aria-label="Línea"]').isVisible(), "los filtros se cierran al elegir");
   });
 
-  test("escribe una noticia: se guarda sola, se retoma donde estaba y se publica", { skip }, async () => {
+  test("escribe una noticia: se guarda sola, se retoma donde estaba y se publica", { toca: ["voz"], skip }, async () => {
     const title = `Noticia de prueba ${Date.now()}`;
     cleanup.push(() => db.from("news_articles").delete().eq("title", title));
     const page = s.page;
@@ -108,7 +108,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { skip }, async () => {
+  test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { toca: ["sorteos"], skip }, async () => {
     const ids = await profileIds(db, [PEOPLE.gestor]);
     const slug = `prueba-e2e-${Date.now()}`;
     const { data: c, error } = await db.from("lottery_campaigns").insert({
@@ -158,7 +158,7 @@ describe("gestor", () => {
     await anon.ctx.close();
   });
 
-  test("prepara y publica la convocatoria y ve lo que contestan", { skip }, async () => {
+  test("prepara y publica la convocatoria y ve lo que contestan", { toca: ["partidos"], skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(5), status: "scheduled" });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
     const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
@@ -186,7 +186,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("5.3.1 · al pasar el partido a otro día se vacían las respuestas, el vestuario y el pitido inicial", { skip }, async () => {
+  test("5.3.1 · al pasar el partido a otro día se vacían las respuestas, el vestuario y el pitido inicial", { toca: ["partidos"], skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(5), status: "scheduled", callup_published_at: new Date().toISOString(), locker_room: "3", live_started_at: new Date().toISOString() });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
     const { data: p } = await db.from("players").select("id").eq("first_name", "Dani").single();
@@ -217,7 +217,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("4.66.0 · acta express: marcador y acta de una vez, con un toque por cosa", { skip }, async () => {
+  test("4.66.0 · acta express: marcador y acta de una vez, con un toque por cosa", { toca: ["partidos"], skip }, async () => {
     // Partido de ayer todavía sin resultado (de copa, para que cuente)
     const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "scheduled", competition: "cup" });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
@@ -258,7 +258,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("5.3.1 · acta express: al quitar a uno de los dos porteros, el otro se lleva todo lo encajado", { skip }, async () => {
+  test("5.3.1 · acta express: al quitar a uno de los dos porteros, el otro se lleva todo lo encajado", { toca: ["partidos"], skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "scheduled", competition: "cup" });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
     const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
@@ -281,7 +281,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("5.5.0 · avisos con el marcador: gol, descanso (una vez), gol borrado y final", { skip }, async () => {
+  test("5.5.0 · avisos con el marcador: gol, descanso (una vez), gol borrado y final", { toca: ["partidos"], skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(0), status: "scheduled", competition: "cup", is_home: true });
     const tag = `partido-${m.id}`;
     cleanup.push(() => db.from("matches").delete().eq("id", m.id), () => db.from("push_log").delete().eq("tag", tag));
@@ -336,7 +336,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("5.1.0 · cambio de portero en el directo: cada gol del rival va al que estaba en la portería", { skip }, async () => {
+  test("5.1.0 · cambio de portero en el directo: cada gol del rival va al que estaba en la portería", { toca: ["partidos"], skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(0), status: "scheduled", competition: "cup" });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
     const { data: players } = await db.from("players").select("id, nickname").in("nickname", ["Dani", "Javi"]);
@@ -380,7 +380,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("rellena el acta de un partido y suma en el cromo de los jugadores", { skip }, async () => {
+  test("rellena el acta de un partido y suma en el cromo de los jugadores", { toca: ["partidos", "plantilla"], skip }, async () => {
     // De copa: los amistosos no suman en el cromo
     const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 2, goals_against: 1 });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
@@ -422,7 +422,7 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
-  test("cobra una cuota en Plantilla y el pago sale en Finanzas", { skip }, async () => {
+  test("cobra una cuota en Plantilla y el pago sale en Finanzas", { toca: ["plantilla", "finanzas"], skip }, async () => {
     const page = s.page;
     await page.goto(`${BASE}/plantilla/cuotas`, { waitUntil: "networkidle" });
     const owing = page.locator("main li", { has: page.locator("summary", { hasText: /^Cobrar/ }) }).first();

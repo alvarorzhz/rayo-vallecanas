@@ -3,7 +3,8 @@
 //
 //   npm run test:e2e                      (por defecto http://localhost:3000)
 //   E2E_URL=http://localhost:3001 npm run test:e2e
-import { after, before } from "node:test";
+//   E2E_PARTES=voz,marco npm run test:e2e   (solo esas partes; cuáles tocan lo dice «npm run pruebas:que»)
+import { after, before, describe as nodeDescribe, test as nodeTest } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,6 +16,25 @@ export const BASE = process.env.E2E_URL ?? "http://localhost:3000";
 export const PASSWORD = "Rayo1234!";
 export const PHONE = { width: 390, height: 844 };
 export const PEOPLE = { superadmin: "alvaro@rayo.test", gestor: "ruben@rayo.test", dani: "dani@rayo.test", javi: "javi@rayo.test" };
+
+const ONLY = (process.env.E2E_PARTES ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+/** ¿Hay que pasar esta prueba? Siempre, salvo que se pidan unas partes y la prueba diga (`toca`) que es de otras. */
+const wanted = (options) => !ONLY.length || !options?.toca || options.toca.some((p) => ONLY.includes(p));
+const picky = (register) => (name, options, fn) => {
+  if (typeof options === "function") return register(name, options);
+  const { toca, ...rest } = options;
+  if (wanted({ toca })) register(name, rest, fn);
+};
+/** Como los de node:test, con `{ toca: ["partidos"] }`: las partes de la app (PARTES en scripts/elegir-pruebas.mjs)
+ * que repasa. Sin `toca`, la prueba se pasa siempre. */
+export const test = picky(nodeTest);
+export const describe = picky(nodeDescribe);
+
+/** La parte de la app a la que pertenece una dirección con sesión («/admin/uso» → gestion). */
+export function parteDeRuta(path) {
+  const first = path.split(/[/?]/)[1];
+  return { "": "inicio", loteria: "sorteos", "mis-ventas": "sorteos", admin: "gestion", "la-voz": "voz" }[first] ?? first;
+}
 
 let browser;
 /** Abre Chromium al empezar el fichero y lo cierra al terminar. */
