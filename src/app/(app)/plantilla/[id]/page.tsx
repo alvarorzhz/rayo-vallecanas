@@ -52,7 +52,7 @@ export const metadata = { title: "Ficha del jugador" };
 
 type Own = { birth_date: string | null; phone: string | null; email: string | null; emergency_name: string | null; emergency_phone: string | null };
 
-export default async function PlayerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ temporada?: string; ok?: string }> }) {
+export default async function PlayerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ temporada?: string; ok?: string; acceso?: string }> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
   // La ficha y su historial se piden a la vez que se comprueban los permisos (la base de datos también los comprueba)
@@ -612,7 +612,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
 
           {/* Foto y acceso, juntos: la foto de la ficha (gestores o el propio jugador) y su usuario */}
           {(isMe || isManager || canUsers) && (
-            <FoldCard title={canUsers ? "Foto y acceso" : isMe && !isManager ? "Tu foto" : "Foto de la ficha"}>
+            <FoldCard id="acceso" open={canUsers && sp.acceso === "1"} title={canUsers ? "Foto y acceso" : isMe && !isManager ? "Tu foto" : "Foto de la ficha"}>
               <div className="space-y-5">
               {(isMe || isManager) && (
                 <div>

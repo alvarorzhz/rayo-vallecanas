@@ -281,3 +281,6 @@ html.oscuro :is(input, textarea, select):-webkit-autofill {
 }
 /* Texto seleccionado: dorado suave en vez del azul del sistema */
 html.oscuro ::selection { background: rgb(213 175 50 / 0.35); color: #fff; }
+
+/* 5.34.0 · El sello del carnet: «multiplicar» sobre fondo negro lo borraba */
+html.oscuro .ink-stamp { mix-blend-mode: normal; }
