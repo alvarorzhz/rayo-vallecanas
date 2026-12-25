@@ -142,7 +142,7 @@ export function MatchForm({ action, rivals, match, defaultDate }: { action: A; r
         </section>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:self-start">
+      <aside className="space-y-4 lg:sticky lg:top-[calc(var(--arriba)+1.5rem)] lg:col-start-2 lg:self-start">
         <div className="card space-y-3">
           <Notify label={match ? "Avisar al equipo si cambia la fecha, la hora o el campo" : "Avisar al equipo del nuevo partido"} defaultChecked={!match} />
           {match?.callup_published_at && match.status !== "played" && <p className="text-xs text-negro/65">Si cambias el día, las respuestas a la convocatoria se vacían y se vuelve a preguntar a los convocados.</p>}

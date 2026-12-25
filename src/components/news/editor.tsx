@@ -583,7 +583,7 @@ function Desk({ action, autosave, assist, promptFor, draftWithAi, suggestQuestio
 
   return (
     <div ref={frame} role="region" aria-label="Editor de La Voz" className="fixed inset-0 z-40 flex flex-col bg-negro">
-      <div className="flex shrink-0 items-center gap-2 bg-negro px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.6rem)] text-white">
+      <div className="flex shrink-0 items-center gap-2 bg-negro px-3 pb-2.5 pt-[calc(var(--arriba)+0.6rem)] text-white">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-2">
           <button type="button" onClick={leave} aria-label="Salir del editor" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft size={24} /></button>
           <p role="status" className="flex min-w-0 flex-1 items-center gap-2 text-[13px] leading-tight text-white/80"><span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${status.dot}`} />{preparing ? "Un momento…" : status.text}</p>

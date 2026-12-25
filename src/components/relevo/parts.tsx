@@ -13,7 +13,7 @@ const LAMPS = 8;
 /** La fila de focos de arriba: encendidos, apagados o encendiéndose uno a uno. */
 export function Lamps({ mode }: { mode: "on" | "off" | "power" }) {
   return (
-    <div aria-hidden className={`rl-lamps rl-lamps-${mode} absolute inset-x-0 top-0 z-20 flex justify-center gap-[2.5vw] pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:gap-5`}>
+    <div aria-hidden className={`rl-lamps rl-lamps-${mode} absolute inset-x-0 top-0 z-20 flex justify-center gap-[2.5vw] pt-[calc(var(--arriba)+0.75rem)] sm:gap-5`}>
       {Array.from({ length: LAMPS }, (_, i) => <span key={i} className="rl-lamp" style={{ ["--i" as string]: i }}><i /></span>)}
     </div>
   );
@@ -233,7 +233,7 @@ export const delay = (i: number) => ({ animationDelay: `${i * 110}ms` });
 export function Panel({ children }: { children: React.ReactNode }) {
   return (
     <div className="rl-panel absolute inset-0 z-30 overflow-y-auto overscroll-contain" onClick={(e) => e.stopPropagation()}>
-      <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(env(safe-area-inset-top)+4rem)]">{children}</div>
+      <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(var(--arriba)+4rem)]">{children}</div>
     </div>
   );
 }

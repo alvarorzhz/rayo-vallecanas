@@ -1,7 +1,7 @@
 /** 4.40.0 · Un balón que rueda de izquierda a derecha dejando la estela dorada (estilos .run-* en globals.css). */
 export function RunBar({ label = "Cargando" }: { label?: string }) {
   return (
-    <div role="progressbar" aria-label={label} className="run-bar pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-[60] h-1 bg-dorado/20">
+    <div role="progressbar" aria-label={label} className="run-bar pointer-events-none fixed inset-x-0 top-[var(--arriba)] z-[60] h-1 bg-dorado/20">
       <div className="run-trail">
         <svg viewBox="0 0 32 32" className="run-ball" aria-hidden>
           <circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#080808" strokeWidth="2" />

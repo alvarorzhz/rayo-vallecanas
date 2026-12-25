@@ -7,7 +7,7 @@ export function PolicyShell({ title, subtitle, summary, back, children }: {
 }) {
   return (
     <main className="min-h-dvh bg-gris">
-      <header className="franja-datos bg-negro px-4 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] text-white">
+      <header className="franja-datos bg-negro px-4 pb-6 pt-[calc(var(--arriba)+1.5rem)] text-white">
         <div className="mx-auto flex max-w-3xl items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/escudo.png" alt="" width={48} height={57} className="relative drop-shadow" />
