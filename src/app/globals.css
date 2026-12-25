@@ -1072,23 +1072,74 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
   float: left; margin: 0.08em 0.12em 0 0; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900;
   font-size: 4em; line-height: 0.78; color: var(--color-rojo);
 }
-.article-text h2 { margin-top: 1.25em; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.75rem; line-height: 1; color: var(--color-rojo); }
-.article-text h2 + p { margin-top: 0.35em; }
-/* 5.25.0: la frase destacada, en grande bajo un filete negro y con la comilla roja */
-.article-text blockquote, .folio-cita {
-  position: relative; margin: 1.5em 0; padding: 0.55em 0 0.55em 1.35em; border-top: 6px solid #141210; border-bottom: 1px solid rgba(20, 18, 16, 0.3);
+.article-text > h2 { margin-top: 1.25em; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.75rem; line-height: 1; color: var(--color-rojo); }
+.article-text > h2 + p { margin-top: 0.35em; }
+/* La frase destacada en el editor: en grande bajo un filete negro y con la comilla roja */
+.folio-cita {
+  position: relative; margin: 1.5em 0 0; padding: 0.55em 0 0.35em 1.35em; border-top: 6px solid #141210;
   font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.9rem; line-height: 1.02; text-wrap: balance;
 }
-.article-text blockquote::before, .folio-cita::after { content: "“"; position: absolute; left: -0.03em; top: 0.12em; color: var(--color-rojo); font-size: 2.6em; line-height: 1; }
-/* Entrevista: la pregunta en una franja, la respuesta con sangría */
-.article-text .qa-q { margin-top: 1.6em; padding: 0.55em 0.8em; background: #141210; color: #fff; font-family: var(--font-sans); font-weight: 700; font-size: 0.98rem; line-height: 1.4; border-left: 5px solid var(--color-rojo); }
-.article-text .qa-q::before { content: "P. "; color: var(--color-dorado); font-family: var(--font-display); font-style: italic; font-weight: 900; }
-.article-text .qa-a { margin-top: 0.6em; padding-left: 0.9em; border-left: 2px solid rgba(20, 18, 16, 0.15); }
-.article-text .qa-a::before { content: "R. "; color: var(--color-rojo); font-family: var(--font-display); font-style: italic; font-weight: 900; }
+.folio-cita::after { content: "“"; position: absolute; left: -0.03em; top: 0.12em; color: var(--color-rojo); font-size: 2.6em; line-height: 1; }
+/* 5.41.0 · Las citas de la noticia: con foto detrás, cara a cara, y con la cara o el dorsal de quien habla */
+.article-text blockquote { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; line-height: 0.98; text-wrap: balance; }
+.quote-by { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 700; line-height: 1.25; }
+.quote-share { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; margin-block: -0.5rem; padding-inline: 0.25rem; font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.quote-share svg { color: currentColor; }
+.quote-share:hover { text-decoration: underline; }
+.article-text .quote-big { position: relative; margin: 2em calc(-1 * var(--paper-x)); background: #080808; color: #fff; }
+.quote-big > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.quote-big > figcaption { position: relative; margin-top: -8.5rem; padding: 3.5rem var(--paper-x) 1rem; background: linear-gradient(to bottom, transparent, rgb(8 8 8 / 0.72) 5rem, #080808 9.5rem); }
+.quote-big blockquote { margin-top: 0.7rem; font-size: 2.9rem; line-height: 0.95; }
+.quote-big blockquote.long { font-size: 2.1rem; }
+.quote-big .quote-by { margin-top: 1.1rem; padding-top: 0.75rem; border-top: 3px solid var(--color-dorado); }
+.quote-big .quote-by > span:first-child { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.5rem; line-height: 1; color: var(--color-dorado); }
+.quote-duel { display: grid; grid-template-columns: 1fr 1fr; margin: 2em calc(-1 * var(--paper-x)); }
+.article-text .quote-duel figure { display: flex; flex-direction: column; margin: 0; padding: 0 0 0.9rem; background: #080808; color: #fff; }
+.article-text .quote-duel figure + figure { background: var(--color-dorado); color: #080808; }
+.quote-duel .quote-face { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; }
+.quote-duel blockquote { flex: 1; padding: 1rem 0.9rem 0; font-size: 1.6rem; }
+.quote-duel .quote-by { flex-wrap: wrap; margin-top: 0.7rem; padding-inline: 0.9rem; }
+.article-text .quote-line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: start; margin: 1.8em 0; padding: 1.1rem 0; border-top: 6px solid #141210; border-bottom: 1px solid rgba(20, 18, 16, 0.3); }
+.article-text .quote-line.solo { grid-template-columns: minmax(0, 1fr); }
+.quote-line blockquote { font-size: 1.75rem; }
+.quote-line.solo blockquote { font-size: 2.1rem; }
+.quote-line .quote-by { margin-top: 0.6rem; color: var(--color-rojo); }
+.quote-line .quote-share { margin-left: auto; color: #141210; }
+.quote-line .quote-face { width: 4.75rem; height: 4.75rem; border-radius: 999px; object-fit: cover; object-position: top; box-shadow: 0 0 0 3px var(--color-dorado); }
+.quote-shirt { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 5.5rem; line-height: 0.78; letter-spacing: -0.03em; color: var(--color-rojo); }
+@media (min-width: 640px) {
+  .article-text :is(.quote-big, .quote-duel) { margin-inline: 0; }
+  .quote-big > img { aspect-ratio: 4 / 3; }
+  .quote-big > figcaption { padding-inline: 1.5rem; }
+  .quote-big blockquote { font-size: 3.5rem; } .quote-big blockquote.long { font-size: 2.6rem; }
+  .quote-duel blockquote { font-size: 1.9rem; }
+}
+/* 5.41.0 · El partido en 20 segundos */
+.news-keys { margin-top: 1.4rem; }
+.news-keys h2 { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.9rem; line-height: 1; color: var(--ink, #141210); }
+.news-keys ul { margin-top: 0.7rem; border-bottom: 1px solid rgba(20, 18, 16, 0.18); }
+.news-keys li { display: grid; grid-template-columns: 1.1rem 1fr; gap: 0.7rem; padding: 0.7rem 0; border-top: 1px solid rgba(20, 18, 16, 0.18); }
+.news-keys h3 { font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.45rem; line-height: 1; }
+.news-keys p { margin-top: 0.25rem; font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.35; color: rgba(20, 18, 16, 0.8); }
+/* 5.41.0 · La frase de la portada */
+.front-quote { display: block; padding: 1.75rem var(--paper-x) 1.4rem; background: var(--color-rojo); color: #fff; }
+@media (min-width: 640px) { .front-quote { padding-inline: 1.5rem; } }
+/* 5.41.0 · La columna de Don Rayo */
+.press-col { background: var(--color-dorado); color: #080808; }
+.press-col-head { display: grid; grid-template-columns: 4.75rem 1fr; gap: 1rem; align-items: end; border-bottom: 3px solid #080808; }
+.press-col-head > svg { display: block; width: 100%; height: auto; }
+.press-col-head > div { align-self: center; padding-block: 0.5rem; }
+.press-col-head p { font-size: 0.95rem; font-weight: 700; }
+.press-col-head h2 { margin-top: 0.25rem; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.9rem; line-height: 0.95; text-wrap: balance; }
+.press-col-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; padding: 0.4rem 1.1rem; background: #080808; color: #fff; font-size: 0.95rem; font-weight: 700; }
+.press-col-btn:hover { background: #2a2a2a; }
+/* Entrevista: la pregunta manda, en rojo y en grande */
+.article-text .qa-q, .folio-q { margin-top: 1.5em; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.75rem; line-height: 1; color: var(--color-rojo); text-wrap: balance; hyphens: none; }
+.article-text .qa-a { margin-top: 0.45em; }
 /* El primer párrafo, un poco más grande; y el cuadradito rojo de fin de noticia */
 .article-text.drop > p:first-of-type:not(.qa-q, .qa-a) { font-size: 1.12em; }
 .article-text > p:last-child::after { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-left: 0.35em; background: var(--color-rojo); vertical-align: 0.05em; }
-.article-text figure { margin: 1.5em 0; }
+.article-text > figure { margin: 1.5em 0; }
 
 /* Foto con marco de periódico */
 .news-photo { position: relative; overflow: hidden; background: #dedcd6; }
@@ -2002,9 +2053,10 @@ body:has(#splash:not(.splash-out):not(.splash-gone)) .va :is(.va-l, .va-r, .va-s
 .folio-linea b, .folio-linea strong { font-weight: 700; }
 .folio-p { margin-top: 1em; }
 .folio-h { margin-top: 1.25em; font-family: var(--nf-display-recta), "Arial Narrow", sans-serif; font-weight: 900; font-size: 1.75rem; line-height: 1; min-height: 1em; color: var(--color-rojo); }
-.folio-q { margin-top: 1.6em; padding: 0.55em 0.8em; background: #141210; color: #fff; font-family: var(--font-sans); font-weight: 700; font-size: 1rem; line-height: 1.4; border-left: 5px solid var(--color-rojo); }
-.folio-q[data-vacio="1"]::before { color: rgba(255, 255, 255, 0.6); }
-.folio-a { margin-top: 0.6em; padding-left: 0.9em; border-left: 2px solid rgba(20, 18, 16, 0.15); }
+.folio-a { margin-top: 0.45em; }
+.folio-clave { margin-top: 0.7em; padding-left: 1.7rem; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.4; min-height: 1.4em; }
+.folio-clave::after { content: ""; position: absolute; left: 0; top: 0.1em; width: 0.8rem; height: 1.3rem; background: var(--color-rojo); clip-path: polygon(70% 0, 7% 56%, 43% 56%, 23% 100%, 97% 38%, 57% 38%); }
+.folio-voz { display: block; margin-bottom: 1.5rem; padding: 0.5rem 0 0.7rem 2.6rem; border-bottom: 1px solid rgba(20, 18, 16, 0.3); font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--color-rojo); }
 .folio-foto { margin: 1.4em 0; }
 .folio-hoja { background: transparent; margin: auto auto 0; }
 .folio-hoja::backdrop { background: rgb(0 0 0 / 0.6); }

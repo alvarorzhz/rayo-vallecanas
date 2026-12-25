@@ -49,7 +49,7 @@ export function useShareImage(url: string, name: string, title: string) {
     if (hit && Date.now() - hit.at < FRESH_MS) return hit.p;
     if (hit) hit.p.then((r) => URL.revokeObjectURL(r.src), () => {});
     const p = (async () => {
-      const res = await fetch(format === "story" ? `${url}?formato=historia` : url, { cache: "no-store" });
+      const res = await fetch(format === "story" ? `${url}${url.includes("?") ? "&" : "?"}formato=historia` : url, { cache: "no-store" });
       const type = res.headers.get("content-type") ?? "";
       if (!res.ok || !type.startsWith("image/")) throw new Error();
       const blob = await res.blob();

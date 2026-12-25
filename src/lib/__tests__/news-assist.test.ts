@@ -48,3 +48,12 @@ test("las instrucciones llevan la pieza y piden no inventar", () => {
   for (const task of ["corregir", "titulares", "entradilla", "acortar"] as const) assert.match(buildAssistPrompt({ ...piece, task }), /Llobia a cantaros/);
   assert.match(buildAssistPrompt({ ...piece, task: "acortar", kind: "entrevista" }), /conserva todas las preguntas/);
 });
+
+test("5.41.0 · las tres claves abren el texto, sustituyen a las que hubiera y piden el formato justo", () => {
+  const body = "⚡ Vieja: se va\n\nEl Rayo jugó su mejor partido del curso.";
+  const i: AssistInput = { ...piece, task: "claves", body };
+  assert.match(buildAssistPrompt(i), /tres claves/);
+  const r = readAssist(i, "1. El mejor Rayo: combinó con criterio\n- El palo: rozó el empate\n⚡ Seguimos vivos: queda un partido\n⚡ De más: no cabe");
+  assert.equal(r.body, "⚡ El mejor Rayo: combinó con criterio\n\n⚡ El palo: rozó el empate\n\n⚡ Seguimos vivos: queda un partido\n\nEl Rayo jugó su mejor partido del curso.");
+  assert.ok(readAssist(i, "No puedo ayudarte").error);
+});

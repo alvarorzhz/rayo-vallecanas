@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { NEWS_NAME } from "@/lib/noticias/news";
-import { loadPublicList } from "@/lib/noticias/news-public";
+import { loadPublicArticle, loadPublicList } from "@/lib/noticias/news-public";
 import { Masthead } from "@/components/news/masthead";
-import { NewsFrontPage, type FrontLeague } from "@/components/news/front";
-import { getLeagueTableQuick } from "@/lib/liga/league-table";
-import { loadClubSeason } from "@/app/club/club-data";
+import { NewsFrontPage } from "@/components/news/front";
+import { loadPublicTeam } from "./front-data";
+import { frontNumber } from "@/lib/noticias/news-layout";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CLUB_LD, NEWS_DESCRIPTION, NEWS_SITE_LD } from "@/lib/noticias/seo";
 
@@ -25,21 +25,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: `${NEWS_NAME} · Rayo Vallecañas`, description: NEWS_DESCRIPTION },
 };
 
-/** La clasificación de la portada. Es un añadido: si la web de la liga no contesta, la portada sale sin ella. */
-async function publicLeague(): Promise<FrontLeague | null> {
-  try {
-    const { league } = await loadClubSeason();
-    const table = league ? await getLeagueTableQuick(league.competition, 4_000) : null;
-    return table && league ? { rows: table.rows, us: league.team } : null;
-  } catch (e) {
-    // Con la web cerrada, a mantenimiento ya lleva el layout
-    console.error("La Voz: portada sin clasificación:", e instanceof Error ? e.message : e);
-    return null;
-  }
-}
-
 export default async function PublicNewsFront() {
-  const [items, league] = await Promise.all([loadPublicList(30), publicLeague()]);
+  const [list, { league, fixture }] = await Promise.all([loadPublicList(30), loadPublicTeam()]);
+  // La lista llega sin el texto: el de las tres primeras hace falta para la frase de la portada
+  const first = await Promise.all(list.slice(0, 3).map((a) => loadPublicArticle(a.id)));
+  const items = list.map((a, i) => ({ ...a, body: first[i]?.card.body ?? a.body }));
   return (
     <div className="paper -mx-4 -mt-5 px-[var(--paper-x)] pb-8 sm:mx-0 sm:mt-0 sm:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)]">
       <JsonLd data={[CLUB_LD, NEWS_SITE_LD]} />
@@ -47,7 +37,7 @@ export default async function PublicNewsFront() {
       {!items.length ? (
         <p className="news-head py-16 text-center text-2xl font-black">Muy pronto, las primeras noticias.</p>
       ) : (
-        <NewsFrontPage items={items} base="/noticias" league={league} leagueHref="/club/clasificacion" />
+        <NewsFrontPage items={items} base="/noticias" league={league} leagueHref="/club/clasificacion" extras={{ number: frontNumber([], league), fixture }} />
       )}
     </div>
   );

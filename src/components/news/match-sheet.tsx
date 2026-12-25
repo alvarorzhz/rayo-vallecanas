@@ -4,8 +4,11 @@ import { Crest } from "@/components/matches/crest";
 import { CLUB_SHORT, rivalShort } from "@/lib/partidos/matches";
 import type { MatchSheet } from "@/lib/noticias/news-queries";
 
-/** Ficha técnica del partido, sacada del acta (nunca del texto). Sin alineaciones: el marcador, los goles, el MVP y la tabla. */
-export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?: boolean }) {
+/**
+ * Ficha técnica del partido, sacada del acta (nunca del texto). Sin alineaciones: el marcador, los goles, el MVP y la tabla.
+ * 5.41.0 · `score={false}`: el resultado ya sale en la franja roja de arriba y aquí no se repite.
+ */
+export function MatchSheetBox({ sheet, link = true, score = true }: { sheet: MatchSheet; link?: boolean; score?: boolean }) {
   const { m, facts: f } = sheet;
   const played = f.played;
   const [lh, rh] = m.is_home ? [{ us: true as const }, { rival: m.rival }] : [{ rival: m.rival }, { us: true as const }];
@@ -20,18 +23,20 @@ export function MatchSheetBox({ sheet, link = true }: { sheet: MatchSheet; link?
   return (
     <aside aria-label="Ficha técnica" className="match-sheet overflow-hidden rounded-sm text-[#141210]">
       {/* El marcador, en negro */}
-      <div className="franja-datos relative bg-negro px-4 pb-4 pt-3 text-white">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(213,175,50,0.2),transparent_70%)]" />
-        <p className="relative flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
-          <span>{f.competition}{f.round ? ` · ${f.round}` : ""}</span>
-          {result && <span className={`rounded px-1.5 py-0.5 text-[11px] ${win ? "bg-dorado text-negro" : draw ? "bg-white/15 text-white" : "rojo-fijo bg-rojo text-white"}`}>{result}</span>}
-        </p>
-        <div className="relative mt-3 flex items-center justify-center gap-3">
-          <div className="flex w-16 flex-col items-center gap-1"><Crest {...lh} size={44} /><span className="sport text-[11px] font-bold tracking-widest text-white/75">{"us" in lh ? CLUB_SHORT : rivalShort(m.rival)}</span></div>
-          <span className={`sport min-w-[5.5rem] text-center text-5xl font-black tabular-nums ${played ? "" : "text-dorado"}`}>{played ? `${lg}-${rg}` : "vs"}</span>
-          <div className="flex w-16 flex-col items-center gap-1"><Crest {...rh} size={44} /><span className="sport text-[11px] font-bold tracking-widest text-white/75">{"us" in rh ? CLUB_SHORT : rivalShort(m.rival)}</span></div>
+      {score ? (
+        <div className="franja-datos relative bg-negro px-4 pb-4 pt-3 text-white">
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(213,175,50,0.2),transparent_70%)]" />
+          <p className="relative flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/60">
+            <span>{f.competition}{f.round ? ` · ${f.round}` : ""}</span>
+            {result && <span className={`rounded px-1.5 py-0.5 text-[11px] ${win ? "bg-dorado text-negro" : draw ? "bg-white/15 text-white" : "rojo-fijo bg-rojo text-white"}`}>{result}</span>}
+          </p>
+          <div className="relative mt-3 flex items-center justify-center gap-3">
+            <div className="flex w-16 flex-col items-center gap-1"><Crest {...lh} size={44} /><span className="sport text-[11px] font-bold tracking-widest text-white/75">{"us" in lh ? CLUB_SHORT : rivalShort(m.rival)}</span></div>
+            <span className={`sport min-w-[5.5rem] text-center text-5xl font-black tabular-nums ${played ? "" : "text-dorado"}`}>{played ? `${lg}-${rg}` : "vs"}</span>
+            <div className="flex w-16 flex-col items-center gap-1"><Crest {...rh} size={44} /><span className="sport text-[11px] font-bold tracking-widest text-white/75">{"us" in rh ? CLUB_SHORT : rivalShort(m.rival)}</span></div>
+          </div>
         </div>
-      </div>
+      ) : <p className="news-head border-b-4 border-rojo px-4 pb-2 pt-3 text-2xl leading-none">Ficha del partido</p>}
 
       {/* El MVP, en dorado */}
       {f.mvp && (

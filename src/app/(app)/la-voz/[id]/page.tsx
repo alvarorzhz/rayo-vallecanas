@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -6,13 +7,17 @@ import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { NEWS_NAME, tallyReactions } from "@/lib/noticias/news";
 import { Reactions } from "@/components/news/reactions";
-import { fetchArticle, fetchMatchSheet, fetchPlayerFacts, fetchPublished } from "@/lib/noticias/news-queries";
+import { fetchArticle, fetchMatchSheet, fetchNewsStrip, fetchPlayerFacts, fetchPublished, fetchSpeakers, type MatchSheet } from "@/lib/noticias/news-queries";
+import { AfterMatch } from "@/components/news/after-match";
 import { ArticleView } from "@/components/news/article-view";
 import { ForgetLocalDraft } from "@/components/news/local-copies";
 import { ShareButton } from "@/components/news/share-button";
 import { ShareImageButton } from "@/components/matches/share-image";
 import { PublicPanel } from "@/components/news/public-panel";
 import { DonRayo, DonRayoTeaser } from "@/components/news/don-rayo";
+import { Podium, type TopPlayer } from "@/components/news/boxes";
+import { fetchRatingBoard } from "@/lib/mvp/mvp-server";
+import { shirtName } from "@/lib/plantilla/squad";
 import { PressDesk } from "@/components/news/press-desk";
 import { readCues, splitSentences } from "@/lib/noticias/president";
 import { reactNews, removePress, savePressText, setNewsPublic, voicePress, writePress } from "../actions";
@@ -28,6 +33,25 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const a = await fetchArticle(await createClient(), id);
   return { title: a ? `${a.title} · ${NEWS_NAME}` : NEWS_NAME };
+}
+
+/** Los tres mejores del partido, con la votación ya cerrada (la base de datos solo da esas tres notas). */
+async function fetchTop(supabase: Awaited<ReturnType<typeof createClient>>, matchId: string, sheet: MatchSheet | null): Promise<TopPlayer[]> {
+  if (!sheet?.report) return [];
+  const board = await fetchRatingBoard(supabase, matchId);
+  if (!board || board.open || !board.averages) return [];
+  const avgs = board.averages;
+  return sheet.report.appearances.flatMap(({ player }) => {
+    const r = avgs[player.id];
+    const name = shirtName(player);
+    return r?.avg != null && r.pos != null ? [{ id: player.id, name, avg: r.avg, rank: r.pos, mvp: name === sheet.facts.mvp }] : [];
+  }).sort((a, b) => a.rank - b.rank || Number(b.mvp) - Number(a.mvp));
+}
+
+/** La tabla y el próximo partido, solo si la crónica es la del último. Llega después, sin hacer esperar a la noticia. */
+async function After({ matchId }: { matchId: string }) {
+  const strip = await fetchNewsStrip(await createClient());
+  return strip?.last?.id === matchId ? <AfterMatch league={strip.table} fixture={strip.fixture} leagueHref="/partidos?ver=clasificacion" /> : null;
 }
 
 export default async function ArticlePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ publicada?: string }> }) {
@@ -55,6 +79,10 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
         ]).then(([r, m]) => (r.error || m.error ? null : readersSummary(r.data ?? [], m.data ?? [])))
       : Promise.resolve(null),
   ]);
+  const [speakers, top] = await Promise.all([
+    fetchSpeakers(supabase, [a.body]),
+    a.kind === "cronica" && a.match_id ? fetchTop(supabase, a.match_id, sheet) : Promise.resolve([]),
+  ]);
   const tally = tallyReactions(reacts.map((r) => ({ emoji: r.emoji, user_id: r.user_id, name: r.profile?.full_name?.split(" ")[0] ?? null })), s.user.id);
   // Don Rayo: solo en crónicas de un partido jugado
   const pressable = a.kind === "cronica" && !!a.match && a.match.status === "played" && a.match.goals_for != null && a.match.goals_against != null;
@@ -65,7 +93,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
     : null;
   const score = a.match && a.match.goals_for != null ? `${a.match.goals_for}-${a.match.goals_against}` : null;
   const press = pressable && a.press_text
-    ? <DonRayo key={`${a.press_text}|${a.press_audio_url ?? ""}`} text={a.press_text} audioUrl={voiced ? a.press_audio_url! : null} cues={voiced ? cues : null} score={score}>{desk}</DonRayo>
+    ? <DonRayo key={`${a.press_text}|${a.press_audio_url ?? ""}`} text={a.press_text} audioUrl={voiced ? a.press_audio_url! : null} cues={voiced ? cues : null} score={score} column>{desk}</DonRayo>
     : desk && (
       <section className="mt-8 rounded-sm bg-negro px-4 py-4 text-white">
         <p className="sport text-[13px] font-black uppercase italic tracking-[0.2em] text-dorado">Sala de prensa</p>
@@ -99,6 +127,10 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
             {canEdit && <Link href={`/la-voz/${a.id}/editar`} className="btn-ghost !px-3 !py-1.5 text-xs"><Pencil size={14} /> Editar</Link>}
           </>
         }
+        speakers={speakers}
+        shareQuote={a.status === "published" ? (n) => <ShareImageButton url={`/api/noticias/${a.id}/imagen?cita=${n}`} name={`la-frase-${a.published_at?.slice(0, 10) ?? "rayo"}-${n + 1}`} title="La frase" label="Compartir" className="quote-share" /> : undefined}
+        podium={top.length ? <Podium top={top} /> : undefined}
+        after={a.kind === "cronica" && a.match_id && s.can("matches") ? <Suspense fallback={null}><After matchId={a.match_id} /></Suspense> : undefined}
         press={press}
         pressTeaser={pressable && a.press_text ? <DonRayoTeaser seconds={cues ? Math.round(cues.duration) : null} /> : undefined}
         reactions={a.status === "published" ? <Reactions counts={tally.counts} names={tally.names} mine={tally.mine} action={reactNews.bind(null, a.id)} /> : undefined}

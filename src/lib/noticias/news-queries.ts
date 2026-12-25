@@ -7,6 +7,8 @@ import { fetchCallups, fetchMatch, fetchMatchday, fetchReport } from "@/lib/part
 import { getStandings, type StandingRow } from "@/lib/liga/league-table";
 import { rivalRow } from "@/lib/liga/standings";
 import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/plantilla/squad";
+import type { FrontGoal, Speakers } from "@/lib/noticias/news-layout";
+import { quotesOf, who } from "@/lib/noticias/news-layout";
 import type { ReportView } from "@/lib/partidos/reports";
 import { birthdays, type BirthdayRow } from "@/lib/plantilla/birthdays";
 import type { Article, InterviewQA, InterviewStatus, MatchFacts, NewsKind, PlayerFacts } from "@/lib/noticias/news";
@@ -189,12 +191,12 @@ export async function fetchMatchOptions(supabase: DB): Promise<MatchOption[]> {
 }
 
 /** hasUser: tiene usuario en la app (se le puede mandar la entrevista para que la conteste él). */
-export type PlayerOption = { id: string; label: string; name: string; hasUser: boolean };
+export type PlayerOption = { id: string; label: string; name: string; number: number | null; hasUser: boolean };
 
 export async function fetchPlayerOptions(supabase: DB): Promise<PlayerOption[]> {
   const { data } = await supabase.from("squad_members").select("number, status, player:players!inner(id, first_name, last_name, nickname, user_id)").eq("season", seasonOf()).neq("status", "left")
     .returns<{ number: number | null; status: string; player: Pick<Player, "id" | "first_name" | "last_name" | "nickname" | "user_id"> }[]>();
-  return (data ?? []).map((r) => ({ id: r.player.id, name: shirtName(r.player), hasUser: !!r.player.user_id, label: `${r.number != null ? `${r.number} · ` : ""}${shirtName(r.player)}` }))
+  return (data ?? []).map((r) => ({ id: r.player.id, name: shirtName(r.player), number: r.number, hasUser: !!r.player.user_id, label: `${r.number != null ? `${r.number} · ` : ""}${shirtName(r.player)}` }))
     .sort((a, b) => a.label.localeCompare(b.label, "es", { numeric: true }));
 }
 
@@ -251,6 +253,15 @@ export type NewsStrip = {
   /** 5.25.0 · La clasificación entera, para el recuadro de la portada (null si nuestro equipo no sale en ella). */
   table: { rows: StandingRow[]; us: string } | null;
   next: { id: string; day: string; time: string | null; rival: string; home: boolean } | null;
+  /** 5.41.0 · Ese mismo próximo partido, para el recuadro grande. */
+  fixture: Fixture | null;
+};
+
+/** El próximo partido, como lo cuentan la portada y la crónica. `row`: el rival en la clasificación. */
+export type Fixture = {
+  href: string | null; date: string; kickoff: string | null; round: string | null; home: boolean;
+  rival: Pick<MatchRow["rival"], "name" | "short_name" | "crest_url" | "color">;
+  row: { pos: number; points: number } | null;
 };
 
 /** Último resultado, puesto en liga y próximo partido: los tres datos de un vistazo bajo la cabecera. */
@@ -267,6 +278,33 @@ export async function fetchNewsStrip(supabase: DB): Promise<NewsStrip | null> {
     table: standings && us ? { rows: standings.table.rows, us: standings.us } : null,
     // «Hoy», «Mañana» o «lun 16» (corto, para que quepa en el móvil)
     next: next ? { id: next.id, day: ["Hoy", "Mañana"].includes(relativeDay(next.match_date) ?? "") ? relativeDay(next.match_date)! : shortDay(next.match_date).replace(/\s\S+$/, "").replace(",", ""), time: hhmm(next.kickoff), rival: next.rival.name, home: next.is_home } : null,
+    fixture: next ? {
+      href: `/partidos/${next.id}`, date: next.match_date, kickoff: next.kickoff, round: next.round, home: next.is_home, rival: next.rival,
+      row: next.competition === "league" && standings ? rivalRow(standings.table.rows, next.rival) : null,
+    } : null,
   };
   return strip.last || strip.league || strip.next ? strip : null;
+}
+
+/** 5.41.0 · Foto y dorsal de quienes hablan en las citas (la base de datos solo los da a quien ve la plantilla). */
+export async function fetchSpeakers(supabase: DB, bodies: string[]): Promise<Speakers> {
+  const names = new Set(bodies.flatMap((b) => quotesOf(b)).flatMap((q) => (q.by ? [who(q.by)] : [])));
+  if (!names.size) return {};
+  const { data } = await supabase.from("squad_members").select("number, player:players!inner(first_name, last_name, nickname, photo_url)").eq("season", seasonOf())
+    .returns<{ number: number | null; player: Pick<Player, "first_name" | "last_name" | "nickname" | "photo_url"> }[]>();
+  return Object.fromEntries((data ?? []).map((r) => [shirtName(r.player).toLowerCase(), { photo: r.player.photo_url, number: r.number }] as const).filter(([n]) => names.has(n)));
+}
+
+/** 5.41.0 · Quién marcó en los últimos partidos con acta de la temporada, del más reciente al más antiguo. */
+export async function fetchRecentGoals(supabase: DB): Promise<FrontGoal[][]> {
+  const { data } = await supabase.from("matches").select("goals_for, goals:match_goals(sort, scorer:players!match_goals_scorer_id_fkey(first_name, last_name, nickname))")
+    .eq("season", seasonOf()).eq("status", "played").neq("competition", "friendly").not("report_saved_at", "is", null)
+    .order("match_date", { ascending: false }).limit(6)
+    .returns<{ goals_for: number | null; goals: { sort: number; scorer: Pick<Player, "first_name" | "last_name" | "nickname"> | null }[] }[]>();
+  return (data ?? []).map((m) => {
+    const goals: FrontGoal[] = [...m.goals].sort((a, b) => a.sort - b.sort).map((g) => (g.scorer ? shirtName(g.scorer) : null));
+    // Si en el acta falta algún gol por apuntar, cuenta igual en el total
+    while (goals.length < (m.goals_for ?? 0)) goals.push(null);
+    return goals;
+  });
 }

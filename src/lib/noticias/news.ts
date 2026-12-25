@@ -83,7 +83,8 @@ export const DEFAULT_BYLINE: Record<NewsKind, string> = {
  * El cuerpo se escribe como texto normal:
  * · Una línea en blanco separa párrafos.
  * · «## Ladillo» pone un subtítulo.
- * · «> Frase» la destaca como cita grande.
+ * · «> Frase» la destaca como cita grande; con « — Iván» detrás, dice de quién es (5.41.0).
+ * · «⚡ Titular: detalle» es una clave de «El partido en 20 segundos» (5.41.0).
  * · «P: …» y «R: …» son pregunta y respuesta (entrevistas).
  * · **así** va en negrita.
  * · «![Pie de foto](https://…)» en su propia línea mete una foto.
@@ -91,10 +92,21 @@ export const DEFAULT_BYLINE: Record<NewsKind, string> = {
 export type Block =
   | { t: "p"; text: string }
   | { t: "h"; text: string }
-  | { t: "quote"; text: string }
+  | { t: "quote"; text: string; by?: string }
+  | { t: "key"; text: string }
   | { t: "q"; text: string }
   | { t: "a"; text: string }
   | { t: "img"; url: string; text: string };
+
+/**
+ * 5.41.0 · «La frase — Iván, dorsal 14» → la frase y quién la dice. Solo cuenta como nombre algo corto, que empiece por
+ * mayúscula o número y sin punto final: así una frase con una raya en medio se queda entera.
+ */
+export function splitQuote(raw: string): { text: string; by?: string } {
+  const bare = (s: string) => s.trim().replace(/^[«"“]|[»"”]$/g, "").trim();
+  const m = raw.trim().match(/^(.+?)\s+—\s+([\p{Lu}\p{N}][^—.!?»”"]{0,39})$/u);
+  return m && bare(m[1]) && m[2].trim().split(/\s+/).length <= 6 ? { text: bare(m[1]), by: m[2].trim() } : { text: bare(raw) };
+}
 
 export function parseBody(body: string): Block[] {
   const out: Block[] = [];
@@ -110,7 +122,8 @@ export function parseBody(body: string): Block[] {
       let m: RegExpMatchArray | null;
       if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/))) { flush(); out.push({ t: "img", url: m[2], text: m[1].trim() }); }
       else if ((m = line.match(/^#{1,3}\s+(.+)$/))) { flush(); out.push({ t: "h", text: m[1] }); }
-      else if ((m = line.match(/^>\s*(.+)$/))) { flush(); out.push({ t: "quote", text: m[1].replace(/^[«"“]|[»"”]$/g, "") }); }
+      else if ((m = line.match(/^>\s*(.+)$/))) { flush(); out.push({ t: "quote", ...splitQuote(m[1]) }); }
+      else if ((m = line.match(/^⚡\uFE0F?\s*(.+)$/))) { flush(); out.push({ t: "key", text: m[1] }); }
       else if ((m = line.match(/^(?:\*\*)?P(?:regunta)?\s*[:.\-–](?:\*\*)?\s*(.+)$/i))) { flush(); out.push({ t: "q", text: m[1] }); }
       else if ((m = line.match(/^(?:\*\*)?R(?:espuesta)?\s*[:.\-–](?:\*\*)?\s*(.+)$/i))) { flush(); out.push({ t: "a", text: m[1] }); }
       else para.push(line);
@@ -127,7 +140,7 @@ export function inline(text: string): { text: string; bold: boolean }[] {
 
 /** Texto sin marcas (para avisos, resúmenes y tiempo de lectura). */
 export const plainText = (body: string) =>
-  parseBody(body).filter((b) => b.t !== "img").map((b) => b.text.replace(/\*\*/g, "")).join(" ").trim();
+  parseBody(body).filter((b) => b.t !== "img" && b.t !== "key").map((b) => b.text.replace(/\*\*/g, "")).join(" ").trim();
 
 /** Fotos metidas en el texto. */
 export const bodyImages = (body: string) => parseBody(body).flatMap((b) => (b.t === "img" ? [b.url] : []));
@@ -319,18 +332,19 @@ export function buildPrompt({ kind, match, player, sponsor, notes, club = "Rayo 
     l.push("- Sé creativo y que no parezca escrita con plantilla: titular con gancho (un juego de palabras, una imagen, un guiño al barrio), un arranque que no sea el resultado tal cual y un cierre con chispa. Varía la estructura y el vocabulario.");
     l.push("- Evita frases hechas gastadas como «en un partido vibrante», «se llevó los tres puntos», «con un ambiente inmejorable», «los pupilos» o empezar con «En la jornada de…».");
   }
-  l.push("- No inventes minutos, jugadas, lesiones, declaraciones ni nombres que no estén arriba. Si falta algo, no lo cuentes. Si usas una cita destacada (> ), que sea una frase de mis notas, nunca una declaración inventada.");
+  if (kind === "cronica" || kind === "previa") l.push("- Es fútbol 7: siete contra siete y partes más cortas. No hables de noventa minutos ni de once jugadores.");
+  l.push("- No inventes minutos, jugadas, lesiones, declaraciones ni nombres que no estén arriba. Si falta algo, no lo cuentes. Si usas una cita destacada (> ), que sea una frase de mis notas, nunca una declaración inventada. Si mis notas dicen quién la dijo, ponlo detrás con una raya: «> La frase — Nombre».");
   l.push("- Nombra a los jugadores solo por el nombre que aparece arriba (es su apodo).");
   l.push("- En español de España. Sin emojis ni hashtags.");
   l.push("");
   l.push("DEVUELVE EXACTAMENTE ESTE FORMATO, sin nada antes ni después:");
   l.push("ANTETÍTULO: (2 a 5 palabras)");
-  l.push("TITULAR: (como mucho 12 palabras)");
+  l.push(kind === "cronica" || kind === "previa" ? `TITULAR: (como mucho 7 palabras y sin el nombre del ${club}: ya se sabe de quién hablamos)` : "TITULAR: (como mucho 12 palabras)");
   l.push("ENTRADILLA: (una o dos frases que resuman la noticia)");
   l.push("CUERPO:");
   l.push(kind === "entrevista"
     ? "(introducción y después cada pregunta en una línea que empiece por «P: » y su respuesta en otra que empiece por «R: »)"
-    : "(párrafos separados por una línea en blanco; si quieres un subtítulo, una línea que empiece por «## »; para destacar una frase, una línea que empiece por «> »)");
+    : `${kind === "cronica" || kind === "previa" ? `(empieza por tres claves ${kind === "cronica" ? "del partido" : "de la previa"}, cada una en su línea y con este formato: «⚡ Titular de 2 a 5 palabras: una frase corta que lo explica». Después, el texto)\n` : ""}(párrafos separados por una línea en blanco; si quieres un subtítulo, una línea que empiece por «## »; para destacar una frase, una línea que empiece por «> »)`);
   return l.join("\n");
 }
 

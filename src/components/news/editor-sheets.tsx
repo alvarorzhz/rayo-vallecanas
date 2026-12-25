@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, AlignLeft, Check, ClipboardCopy, Heading1, OctagonX, Scissors, SpellCheck, Trash2, Undo2, Wand2, X } from "lucide-react";
+import { AlertTriangle, AlignLeft, Check, ClipboardCopy, Heading1, OctagonX, Scissors, SpellCheck, Trash2, Undo2, Wand2, X, Zap } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { FEATURED_HOURS, KINDS, type NewsKind } from "@/lib/noticias/news";
 import type { AssistTask } from "@/lib/noticias/news-assist";
@@ -100,9 +100,11 @@ const JOBS: { key: AssistTask; icon: React.ReactNode; label: string; hint: strin
   { key: "titulares", icon: <Heading1 size={22} />, label: "Proponer titulares", hint: "Tres opciones: tocas la que te guste" },
   { key: "entradilla", icon: <AlignLeft size={22} />, label: "Escribir la entradilla", hint: "Resume lo que ya has escrito" },
   { key: "acortar", icon: <Scissors size={22} />, label: "Acortar el texto", hint: "Lo mismo, con menos palabras" },
+  { key: "claves", icon: <Zap size={22} />, label: "Sacar las tres claves", hint: "«El partido en 20 segundos», para abrir la noticia" },
 ];
 
-export function AiSheet({ ready, hasText, busy, msg, titles, onTitle, onJob, onCancel, notes, onNotes, notesHint, undo, onUndo, answered, prompt, onPrompt, copied, onReply, onClose }: {
+export function AiSheet({ keys, ready, hasText, busy, msg, titles, onTitle, onJob, onCancel, notes, onNotes, notesHint, undo, onUndo, answered, prompt, onPrompt, copied, onReply, onClose }: {
+  /** Las claves solo van en crónicas y previas. */ keys: boolean;
   ready: boolean; hasText: boolean; busy: string | null; msg: Msg; titles: string[] | null; onTitle: (t: string) => void; onJob: (j: AiJob) => void; onCancel: () => void;
   notes: string; onNotes: (v: string) => void; notesHint: string; undo: string | null; onUndo: () => void; answered: boolean;
   prompt: string | null; onPrompt: () => void; copied: boolean; onReply: (text: string) => void; onClose: () => void;
@@ -129,13 +131,13 @@ export function AiSheet({ ready, hasText, busy, msg, titles, onTitle, onJob, onC
           {undo && <button type="button" onClick={onUndo} className="btn w-full bg-dorado text-[#080808]"><Undo2 size={18} /> Deshacer: {undo}</button>}
           {ready && (
             <div className="space-y-2">
-              {JOBS.map((j) => (
+              {JOBS.filter((j) => keys || j.key !== "claves").map((j) => (
                 <button key={j.key} type="button" onClick={() => onJob(j.key)} disabled={!hasText} className="flex w-full items-center gap-3 rounded-xl bg-[#f7f7f4] p-3 text-left ring-1 ring-black/10 transition hover:ring-black/30 disabled:opacity-45">
                   <span className="shrink-0 text-rojo">{j.icon}</span>
                   <span><b className="block leading-tight">{j.label}</b><span className="text-[13px] text-negro/60">{j.hint}</span></span>
                 </button>
               ))}
-              {!hasText && <p className="text-xs text-negro/60">Estas cuatro trabajan sobre tu texto: escribe antes un par de frases.</p>}
+              {!hasText && <p className="text-xs text-negro/60">Todas trabajan sobre tu texto: escribe antes un par de frases.</p>}
             </div>
           )}
           <div className="rounded-xl p-3 ring-1 ring-black/10">
