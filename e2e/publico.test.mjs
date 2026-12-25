@@ -1,13 +1,12 @@
 // Sin iniciar sesión: la entrada, las páginas públicas y las que piden entrar.
-import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PASSWORD, PEOPLE, anonymous, eventually, profileIds, serviceDb, withBrowser } from "./helpers.mjs";
+import { BASE, PASSWORD, PEOPLE, anonymous, eventually, profileIds, serviceDb, withBrowser, describe, test } from "./helpers.mjs";
 
 const db = serviceDb();
 withBrowser();
 
 describe("sin iniciar sesión", () => {
-  test("las páginas privadas llevan a la entrada y las públicas se ven", async () => {
+  test("las páginas privadas llevan a la entrada y las públicas se ven", { toca: ["publico", "voz", "marco", "estilos"] }, async () => {
     const { ctx, page } = await anonymous();
     for (const path of ["/finanzas", "/plantilla", "/admin/usuarios", "/la-voz"]) {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
@@ -24,7 +23,7 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
-  test("5.32.1 · el escudo no salta si el iPhone da al principio una pantalla más corta", async () => {
+  test("5.32.1 · el escudo no salta si el iPhone da al principio una pantalla más corta", { toca: ["marco", "estilos"] }, async () => {
     // La app instalada en un iPhone: 874 de alto, pero al cargar la página iOS dice 812 durante unas décimas
     const { ctx, page } = await anonymous({ width: 402, height: 812 });
     try {
@@ -58,7 +57,7 @@ describe("sin iniciar sesión", () => {
     } finally { await ctx.close(); }
   });
 
-  test("5.28.0 · la afición se suscribe a los partidos desde la web del club", async () => {
+  test("5.28.0 · la afición se suscribe a los partidos desde la web del club", { toca: ["publico"] }, async () => {
     const { ctx, page, errors } = await anonymous();
     await page.goto(BASE + "/club/partidos", { waitUntil: "networkidle" });
     await page.getByText("Llévate los partidos a tu calendario").click();
@@ -74,7 +73,7 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
-  test("5.24.0 · cada política de privacidad se enlaza desde su sitio", async () => {
+  test("5.24.0 · cada política de privacidad se enlaza desde su sitio", { toca: ["publico"] }, async () => {
     const { ctx, page } = await anonymous();
     for (const [path, href, title] of [["/club", "/privacidad", "Política de privacidad"], ["/noticias", "/privacidad", "Política de privacidad"], ["/login", "/privacidad/equipo", "Privacidad del equipo"]]) {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
@@ -85,7 +84,7 @@ describe("sin iniciar sesión", () => {
     await ctx.close();
   });
 
-  test("5.19.0 · las imágenes para compartir piden sesión", async () => {
+  test("5.19.0 · las imágenes para compartir piden sesión", { toca: ["publico", "partidos", "plantilla", "sorteos", "voz"] }, async () => {
     for (const path of ["/api/cromo", "/api/liga/15868/imagen", "/api/noticias/x/imagen", "/api/loteria/x/cartel"]) {
       const r = await fetch(BASE + path, { redirect: "manual" });
       assert.equal(new URL(r.headers.get("location") ?? "/", BASE).pathname, "/login", path);
@@ -94,7 +93,7 @@ describe("sin iniciar sesión", () => {
 
   // 5.17.0 · La portada es la web del club, salvo para quien ya usa la app
   // 5.24.1 · Se ve en la propia «/», sin saltos: /club lleva a «/», menos a quien usa la app
-  test("la portada es la web para quien no ha entrado nunca y lleva al login a quien usa la app", async () => {
+  test("la portada es la web para quien no ha entrado nunca y lleva al login a quien usa la app", { toca: ["publico", "marco"] }, async () => {
     const get = async (path, headers = {}) => {
       const r = await fetch(BASE + path, { redirect: "manual", headers });
       const to = r.headers.get("location");
@@ -132,7 +131,7 @@ describe("sin iniciar sesión", () => {
   });
 
   // 5.24.1 · La web y el Inicio comparten «/»: lo visto antes de entrar no puede quedarse guardado como Inicio
-  test("quien ve la web y luego entra en la app tiene su Inicio en «/», también al volver a abrirla", async () => {
+  test("quien ve la web y luego entra en la app tiene su Inicio en «/», también al volver a abrirla", { toca: ["publico", "marco", "inicio"] }, async () => {
     const { ctx, page, errors } = await anonymous();
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -162,7 +161,7 @@ describe("sin iniciar sesión", () => {
   });
 
   // 5.24.1 · Aviso de Search Console «Duplicada: Google ha elegido una versión canónica diferente»
-  test("el mapa del sitio solo lleva direcciones que se declaran a sí mismas como la buena", { skip: !db && "sin Supabase local" }, async () => {
+  test("el mapa del sitio solo lleva direcciones que se declaran a sí mismas como la buena", { toca: ["publico", "voz"], skip: !db && "sin Supabase local" }, async () => {
     const canonical = async (path) => {
       const r = await fetch(BASE + path, { redirect: "manual" });
       assert.equal(r.status, 200, `${path} no se abre a la primera`);
@@ -196,7 +195,7 @@ describe("sin iniciar sesión", () => {
   });
 
   // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
-  test("solo la web del club y las noticias se abren a los buscadores", async () => {
+  test("solo la web del club y las noticias se abren a los buscadores", { toca: ["publico", "voz"] }, async () => {
     const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
     for (const path of ["/club", "/club/partidos", "/club/clasificacion", "/noticias", "/", "/escudo.png", "/icons/icon-192.png", "/favicon.ico"]) assert.equal(await tag(path), null, `${path} debería poder salir en Google`);
     for (const path of ["/login", "/plantilla", "/clubes", "/club/otra", "/club/partidos/otra", "/rifa/x", "/privacidad", "/privacidad/equipo"]) assert.match((await tag(path)) ?? "", /noindex/, `${path} no debería salir en Google`);
@@ -214,7 +213,7 @@ describe("sin iniciar sesión", () => {
   });
 
   // 5.18.0 · Calendario, resultados y clasificación, sin entrar
-  test("desde la web se llega al calendario y a la clasificación", async () => {
+  test("desde la web se llega al calendario y a la clasificación", { toca: ["publico"] }, async () => {
     const { ctx, page, errors } = await anonymous();
     await page.goto(`${BASE}/club`, { waitUntil: "networkidle" });
     const nav = page.getByRole("navigation", { name: "Web del club" });
@@ -228,7 +227,7 @@ describe("sin iniciar sesión", () => {
   });
 
   // 5.22.0 · Las visitas de la web se cuentan sin saber de quién son
-  test("la web cuenta la visita una vez, con lo que mira y de dónde viene, y no al equipo", { skip: !db && "sin Supabase local" }, async () => {
+  test("la web cuenta la visita una vez, con lo que mira y de dónde viene, y no al equipo", { toca: ["publico"], skip: !db && "sin Supabase local" }, async () => {
     const totals = async () => {
       const { data } = await db.from("web_visits").select("page, source, views, visits, people");
       const sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
@@ -262,7 +261,7 @@ describe("sin iniciar sesión", () => {
     await team.ctx.close();
   });
 
-  test("con una contraseña mala no entra y se lo dice", async () => {
+  test("con una contraseña mala no entra y se lo dice", { toca: ["publico"] }, async () => {
     const { ctx, page, errors } = await anonymous();
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
     await page.fill("#email", PEOPLE.dani);
@@ -276,7 +275,7 @@ describe("sin iniciar sesión", () => {
   });
 
   // 5.7.1 · Quien no se acuerda de su email también puede pedir ayuda, y la pantalla no dice si tiene cuenta
-  test("recuperar acceso: avisa a los gestores solo con el nombre", { skip: !db && "sin Supabase local" }, async () => {
+  test("recuperar acceso: avisa a los gestores solo con el nombre", { toca: ["publico"], skip: !db && "sin Supabase local" }, async () => {
     // Los topes por hora cuentan los avisos de otras pasadas de esta prueba
     await db.from("access_log").delete().like("detail", "Pidió ayuda a un gestor%");
     const { data: last } = await db.from("push_log").select("id").order("id", { ascending: false }).limit(1).maybeSingle();

@@ -11,7 +11,7 @@ export default async function PublicNewsLayout({ children }: { children: React.R
   if ((await getPublicStatus()).public_closed) redirect("/mantenimiento");
   return (
     <div className="min-h-dvh bg-gris">
-      <header className="franja bg-negro px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white">
+      <header className="franja bg-negro px-4 pb-3 pt-[calc(var(--arriba)+0.75rem)] text-white">
         <div className="relative mx-auto flex max-w-5xl items-center justify-between gap-3">
           <Link href="/club" aria-label="Rayo Vallecañas: web del club" className="flex min-w-0 items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -423,7 +423,7 @@ export function EasterEggs() {
       <RanaEgg />
 
       {s && (
-        <div role="status" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 mx-auto max-w-sm lg:top-6">
+        <div role="status" className="fixed inset-x-3 top-[calc(var(--arriba)+4.5rem)] z-50 mx-auto max-w-sm lg:top-[calc(var(--arriba)+1.5rem)]">
           {!reduced() && (
             <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
               {Array.from({ length: 36 }, (_, i) => (

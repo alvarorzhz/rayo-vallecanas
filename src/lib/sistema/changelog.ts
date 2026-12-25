@@ -23,6 +23,15 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.36.2",
+    date: "2026-12-25",
+    title: "En el iPad, la cabecera se ve entera",
+    changes: [
+      "En la app instalada en el iPad, la hora y la batería van sobre una franja negra: ya no se ve borrosa la parte de arriba ni se tapa el escudo.",
+      { staff: "Sin SQL. iPadOS difumina la parte de arriba si no encuentra ahí una franja fija y opaca, y con el menú lateral no la había. El sitio de la barra del sistema va ahora en la variable --arriba (globals.css)." },
+    ],
+  },
+  {
     version: "5.36.1",
     date: "2026-12-25",
     title: "Plantilla aprovecha las pantallas grandes",

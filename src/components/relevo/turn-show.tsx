@@ -96,7 +96,7 @@ export function TurnShow({ data, onClose }: { data: TurnData; onClose: () => voi
       className={`rl-stage ${fleeting ? "rl-fleeting" : ""} fixed inset-0 z-[70] overflow-hidden bg-[#080808] text-white outline-none ${leaving ? "rl-leaving" : ""}`} onClick={skip}>
       <Scene data={data} step={step} done={done} main={main} onLeave={leave} onClose={onClose} />
       <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Cerrar"
-        className="absolute right-3 top-[calc(env(safe-area-inset-top)+2.75rem)] z-40 grid h-11 w-11 place-items-center rounded-full bg-black/50 text-white/80 ring-1 ring-white/15 hover:text-white">
+        className="absolute right-3 top-[calc(var(--arriba)+2.75rem)] z-40 grid h-11 w-11 place-items-center rounded-full bg-black/50 text-white/80 ring-1 ring-white/15 hover:text-white">
         <X size={20} />
       </button>
       {!done && <p className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] z-30 text-center text-xs font-semibold text-white/80 drop-shadow-[0_1px_2px_#000]">Toca para saltar</p>}

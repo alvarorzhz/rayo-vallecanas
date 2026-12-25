@@ -148,7 +148,7 @@ npm run build && npm start &
 npm run test:e2e     # la app entera con Playwright: un fichero por perfil (superadmin, gestor, jugador, sin sesión) y otro de formularios
 npx tsc --noEmit && npm run lint
 ```
-En cada PR, GitHub Actions pasa las pruebas de lógica, los tipos, el lint, las pruebas contra la base de datos y la app entera con Playwright contra un Supabase local. `test:db` se niega a correr si la dirección de Supabase no es localhost: escribe datos de prueba.
+En cada PR, GitHub Actions pasa las pruebas de lógica, los tipos y el lint, y elige según lo que cambia (`npm run pruebas:que`, `scripts/elegir-pruebas.mjs`) las de la base de datos y las de Playwright: solo las partes tocadas, y todas en lo delicado. La app entera se pasa cada madrugada si ese día entró algo en `main`; también se puede lanzar a mano desde *Actions → Pruebas → Run workflow*. `test:db` se niega a correr si la dirección de Supabase no es localhost: escribe datos de prueba.
 
 ### 5. Despliegue
 Cada cambio que entra en `main` se despliega en Vercel. Si un cambio trae SQL nuevo:
