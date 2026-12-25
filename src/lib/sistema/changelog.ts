@@ -21,6 +21,16 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.36.0",
+    date: "2026-12-25",
+    title: "La previa, con más miga",
+    quiet: true,
+    changes: [
+      "La previa de cada partido trae más cosas que leer, y distintas de una semana a otra.",
+      { staff: "Sin SQL. El Departamento de Estadística Absurda mira muchas más cosas (campo, vestuario, zodiaco, dorsales, convocatoria, tarjetas, cuentas sin sentido…). Cada partido lleva cuatro datos, con el botón «Otro dato», y no repite los de los anteriores. Don Rayo cuenta otro distinto en la previa y en la crónica. En los cumpleaños, lo mismo: cuatro datos propios de cada uno, que cambian cada año, y otro para la felicitación de Don Rayo." },
+    ],
+  },
+  {
     version: "5.35.0",
     date: "2026-12-25",
     title: "El tiempo se mete en el partido",
