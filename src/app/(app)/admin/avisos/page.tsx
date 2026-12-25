@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BellRing, Vote } from "lucide-react";
+import { BellRing, MessageCircle, Vote } from "lucide-react";
 import { getSession } from "@/lib/sistema/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +11,10 @@ import { PollForm } from "@/components/polls/poll-forms";
 import { createPoll } from "@/app/(app)/votaciones/actions";
 import { areaOf, type NoticeArea } from "@/lib/push/notifications";
 import { sendNotice } from "./actions";
+import { SITE_URL } from "@/lib/comun/site";
+import { phoneE164 } from "@/lib/comun/format";
+import { whatsappUrl } from "@/lib/loteria/winner";
+import { pushWaText } from "@/lib/push/push-wa";
 
 export const metadata = { title: "Avisos" };
 
@@ -22,13 +26,20 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
   const isPoll = tipo === "votacion";
   const admin = createAdminClient();
   const supabase = await createClient();
-  const [{ data: subs }, { count: people }, { data: log }, { count: openPolls }] = await Promise.all([
+  const [{ data: subs }, { data: people }, { data: log }, { count: openPolls }] = await Promise.all([
     admin.from("push_subscriptions").select("user_id"),
-    admin.from("profiles").select("id", { count: "exact", head: true }).eq("active", true),
+    admin.from("profiles").select("id, full_name, phone").eq("active", true).order("full_name"),
     supabase.from("push_log").select("*").order("created_at", { ascending: false }).limit(60).returns<LogRow[]>(),
     supabase.from("polls").select("id", { count: "exact", head: true }).gt("closes_at", new Date().toISOString()),
   ]);
-  const withPush = new Set((subs ?? []).map((r) => r.user_id)).size;
+  const active = people ?? [];
+  const subscribed = new Set((subs ?? []).map((r) => r.user_id));
+  // 5.37.0 · A quién no le llega nada, con el WhatsApp ya escrito. El teléfono de la ficha se lee con los permisos de quien mira.
+  const missing = s.can("users", "update") ? active.filter((p) => !subscribed.has(p.id)) : [];
+  const { data: cards } = missing.length
+    ? await supabase.from("players").select("user_id, priv:player_private(phone)").in("user_id", missing.map((p) => p.id)).returns<{ user_id: string; priv: { phone: string | null } | null }[]>()
+    : { data: [] };
+  const cardPhone = new Map((cards ?? []).map((c) => [c.user_id, c.priv?.phone ?? null]));
 
   // Cada uno ve en el historial solo los avisos de lo que puede ver (los de ventas o patrocinios llevan importes)
   const sees: Record<NoticeArea, boolean> = {
@@ -53,9 +64,30 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
         </section>
         <aside className="card space-y-2 text-sm">
           <div className="text-xs font-bold uppercase tracking-wider text-negro/65">Avisos activados</div>
-          <div className="text-3xl font-black">{withPush} <span className="text-base font-semibold text-negro/65">de {people ?? 0} personas</span></div>
-          <p className="text-negro/60">A cada persona le pregunta la app al entrar. También se activan en <b>Mi perfil</b>.</p>
+          <div className="text-3xl font-black">{active.filter((p) => subscribed.has(p.id)).length} <span className="text-base font-semibold text-negro/65">de {active.length} personas</span></div>
+          <p className="text-negro/60">La app se lo recuerda en Inicio a quien no los tiene. También se activan en <b>Mi perfil</b>.</p>
           <p className="text-negro/60">Abajo tienes los avisos que manda la app sola y los últimos que han salido.</p>
+          {missing.length > 0 && (
+            <div className="border-t border-black/5 pt-3">
+              <h2 className="font-bold">Sin avisos ({missing.length})</h2>
+              <p className="mt-0.5 text-xs text-negro/65">Escríbeles: el mensaje va hecho, con el enlace para activarlos.</p>
+              <ul className="mt-1 divide-y divide-black/5">
+                {missing.map((p) => {
+                  const phone = phoneE164(p.phone) ?? phoneE164(cardPhone.get(p.id));
+                  return (
+                    <li key={p.id} className="flex items-center gap-2 py-1">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{p.full_name}</span>
+                        {!phone && <span className="block text-xs text-negro/65">Sin teléfono: eliges tú el chat</span>}
+                      </span>
+                      <a href={whatsappUrl(phone, pushWaText(p.full_name, SITE_URL))} target="_blank" rel="noopener" aria-label={`Escribir por WhatsApp a ${p.full_name}`}
+                        className="grid size-11 shrink-0 place-items-center rounded-lg text-green-700 hover:bg-gris"><MessageCircle size={20} aria-hidden /></a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </aside>
       </div>
 
