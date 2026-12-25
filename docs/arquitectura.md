@@ -169,7 +169,7 @@ src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__)
   plantilla/           Jugadores, logros, medallas y Bota de oro, rachas, cuadro de honor, cumpleaños
   temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón, balance de Don Rayo,
                        gala Rayos de Oro, animaciones de una vez (relevo)
-  fiestas/             Días señalados, sorpresas, estadística absurda, fiesta de cumpleaños
+  fiestas/             Días señalados, sorpresas, estadística absurda (absurdo*.ts), fiesta de cumpleaños
   noticias/            La Voz del Rayo, su editor con IA, Don Rayo, Gemini y voz, SEO
   loteria/             Rifa y lotería: ventas, justificante, bombo, ganador
   finanzas/            Movimientos, filtros, cuotas, patrocinadores
