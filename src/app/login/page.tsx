@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (st.maintenance) {
     const back = backAtLabel(st.until);
     return (
-      <EntryShell title="Estamos de obras">
+      <EntryShell out title="Estamos de obras">
         <div className="space-y-4" data-testid="login-maintenance">
           <p className="whitespace-pre-line text-negro/80">{st.message || "Estamos mejorando la app del Rayo. En un rato vuelve a estar disponible."}</p>
           {back && <p className="rounded-xl bg-dorado/15 px-3 py-2 text-sm font-bold ring-1 ring-dorado/40">Volvemos {back}</p>}
@@ -41,7 +41,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <EntryShell title="Salta al campo">
+    <EntryShell out title="Salta al campo">
       <LoginForm next={next} error={message} />
     </EntryShell>
   );

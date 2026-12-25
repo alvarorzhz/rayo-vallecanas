@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.43.0",
+    date: "2026-12-25",
+    title: "¡Aúpa, Rayo!",
+    quiet: true,
+    changes: [
+      "Recuperar la contraseña y crear una nueva también se hacen desde el túnel de vestuarios. Y en las paredes ya se lee «Aúpa Rayo», en su orden.",
+      { staff: "Solo cambia el aspecto: el enlace por email y «Avisar a un gestor» funcionan igual. Sin SQL." },
+    ],
+  },
+  {
     version: "5.42.1",
     date: "2026-12-25",
     title: "Repaso de las novedades de estos días",

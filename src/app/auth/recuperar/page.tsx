@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { LifeBuoy } from "lucide-react";
-import { AuthShell } from "@/components/auth-shell";
+import { EntryShell } from "@/components/auth/entry-shell";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { requestHelp, requestReset } from "@/app/login/actions";
@@ -14,7 +14,7 @@ export default function RecoverPage() {
   const [state, action] = useActionState(requestReset, undefined);
   const [help, helpAction] = useActionState(requestHelp, undefined);
   return (
-    <AuthShell title="Recuperar acceso" subtitle="Te mandamos un enlace por email">
+    <EntryShell title="Recuperar acceso" subtitle="Te mandamos un enlace por email">
       <KeepForm action={action} state={state} className="space-y-4">
         <div>
           <label className="label" htmlFor="email">Email</label>
@@ -40,6 +40,6 @@ export default function RecoverPage() {
         </SubmitButton>
       </KeepForm>
       <Link href="/login" className="mt-4 block text-center text-sm text-negro/60 hover:text-rojo">Volver</Link>
-    </AuthShell>
+    </EntryShell>
   );
 }
