@@ -40,12 +40,14 @@ function Inner({ icon: Icon, label, badge }: Shortcut) {
   );
 }
 
-export function SectionShortcuts({ label, items }: { label: string; items: Shortcut[] }) {
-  const shown = items.filter((x) => x.show !== false).slice(0, SHORTCUTS_MAX);
+/** `inHeader` (5.36.1): junto al título, en las pantallas anchas de Plantilla; una fila a la derecha, sin tope de 4. */
+export function SectionShortcuts({ label, items, inHeader = false }: { label: string; items: Shortcut[]; inHeader?: boolean }) {
+  const all = items.filter((x) => x.show !== false);
+  const shown = inHeader ? all : all.slice(0, SHORTCUTS_MAX);
   if (!shown.length) return null;
   return (
     // relative z-20: los hijos de la página animan con transform y el desplegable quedaría detrás de lo siguiente
-    <nav aria-label={label} className="relative z-20 mb-6 grid grid-cols-4 gap-2 sm:max-w-lg sm:gap-3">
+    <nav aria-label={label} className={inHeader ? "relative z-20 grid auto-cols-[6rem] grid-flow-col gap-2.5" : "relative z-20 mb-6 grid grid-cols-4 gap-2 sm:max-w-lg sm:gap-3"}>
       {shown.map((x) =>
         x.menu ? (
           <details key={x.label} className="relative open:z-50">
