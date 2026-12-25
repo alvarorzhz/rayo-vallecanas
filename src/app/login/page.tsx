@@ -1,6 +1,6 @@
-import { AuthShell } from "@/components/auth-shell";
 import { getPublicStatus } from "@/lib/sistema/app-settings-server";
 import { backAtLabel } from "@/lib/sistema/app-settings";
+import { EntryShell } from "@/components/auth/entry-shell";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Iniciar sesión" };
@@ -22,28 +22,27 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (st.maintenance) {
     const back = backAtLabel(st.until);
     return (
-      <AuthShell title="Estamos de obras" subtitle="VOLVEMOS ENSEGUIDA">
-        <div className="space-y-4 text-center" data-testid="login-maintenance">
-          <p className="text-5xl" aria-hidden>🚧</p>
+      <EntryShell title="Estamos de obras">
+        <div className="space-y-4" data-testid="login-maintenance">
           <p className="whitespace-pre-line text-negro/80">{st.message || "Estamos mejorando la app del Rayo. En un rato vuelve a estar disponible."}</p>
           {back && <p className="rounded-xl bg-dorado/15 px-3 py-2 text-sm font-bold ring-1 ring-dorado/40">Volvemos {back}</p>}
-          <p className="text-xs text-negro/60">Mientras tanto no se puede entrar. Vuelve a abrir la app en un rato.</p>
+          <p className="text-sm text-negro/65">Mientras tanto no se puede entrar. Vuelve a abrir la app en un rato.</p>
         </div>
         <details className="group mt-5 border-t border-negro/10 pt-3" open={!!message}>
-          <summary className="cursor-pointer list-none text-center text-xs text-negro/50 underline hover:text-rojo [&::-webkit-details-marker]:hidden">
+          <summary className="cursor-pointer list-none py-2 text-sm text-negro/65 underline hover:text-rojo [&::-webkit-details-marker]:hidden">
             Acceso del administrador
           </summary>
           <div className="mt-4">
             <LoginForm next={next} error={message} />
           </div>
         </details>
-      </AuthShell>
+      </EntryShell>
     );
   }
 
   return (
-    <AuthShell title="RAYO VALLECAÑAS" subtitle="Plataforma de gestión del equipo">
+    <EntryShell title="Salta al campo">
       <LoginForm next={next} error={message} />
-    </AuthShell>
+    </EntryShell>
   );
 }
