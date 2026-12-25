@@ -375,10 +375,9 @@ describe("Rayos de Oro", { toca: ["votaciones", "inicio"] }, () => {
 // 5.21.0 · Cambiar de pantalla sin esperar (components/last-view.tsx)
 describe("jugador · cambio de pantalla", { toca: ["marco"] }, () => {
   const isScreen = (u) => u.searchParams.has("_rsc");
-  /** Retrasa (o no contesta nunca) los datos de las pantallas; las precargas pasan. */
+  /** Retrasa los datos de las pantallas; las precargas pasan. */
   const slowServer = (page, ms) => page.route(isScreen, async (r) => {
     if (r.request().headers()["next-router-prefetch"]) return r.continue();
-    if (ms === Infinity) return;
     await new Promise((ok) => setTimeout(ok, ms));
     await r.continue().catch(() => {});
   });
@@ -435,17 +434,58 @@ describe("jugador · cambio de pantalla", { toca: ["marco"] }, () => {
     const s = await signIn(PEOPLE.dani);
     try {
       await visit(s, "/partidos");
-      await slowServer(s.page, Infinity);
+      // Lo retenido se queda retenido: con unroute() Playwright lo suelta, la pantalla llegaba sola y el aviso se quitaba antes de pulsar
+      let open = false;
+      await s.page.route(isScreen, (r) => { if (open || r.request().headers()["next-router-prefetch"]) return r.continue(); });
       await tab(s.page, "Plantilla");
       const notice = s.page.getByRole("heading", { name: "Está tardando demasiado" });
       await s.page.waitForTimeout(8_000);
       assert.equal(await notice.count(), 0, "no debe salir antes de tiempo");
       await notice.waitFor({ timeout: 8_000 });
-      await s.page.unroute(isScreen);
+      open = true;
       await s.page.getByRole("button", { name: "Recargar" }).click();
       await s.page.waitForURL((u) => u.pathname === "/plantilla");
       await s.page.locator("main h1").first().waitFor();
       assert.equal(await notice.count(), 0);
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.36.3 · «Está tardando demasiado» se quita si la pantalla llega al final", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      // Recién abierta (sin precargas) la dirección no cambia hasta que llega la pantalla: ahí se quedaba puesto
+      const held = [];
+      await s.page.route((u) => u.searchParams.has("_rsc"), (r) => { held.push(r); });
+      await s.page.goto(`${BASE}/perfil`);
+      await s.page.locator("main h1").first().waitFor();
+      await tab(s.page, "Plantilla");
+      const notice = s.page.getByRole("heading", { name: "Está tardando demasiado" });
+      await notice.waitFor({ timeout: 18_000 });
+      await s.page.unrouteAll({ behavior: "ignoreErrors" });
+      for (const r of held) r.continue().catch(() => {});
+      await s.page.waitForURL((u) => u.pathname === "/plantilla");
+      await notice.waitFor({ state: "detached", timeout: 3_000 });
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.36.3 · sin cobertura se abre la copia guardada, con aviso y sin recargarse en bucle", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await visit(s, "/partidos");
+      await s.page.evaluate(() => navigator.serviceWorker.ready);
+      await visit(s, "/partidos"); // ya con el service worker: se guarda la copia
+      await eventually(() => s.page.evaluate(async () => !!(await (await caches.open("rv-v2-pages")).match("/partidos"))), "no se guarda la copia de la pantalla");
+      let loads = 0;
+      s.page.on("domcontentloaded", () => { loads++; });
+      await s.ctx.setOffline(true);
+      await s.page.goto(`${BASE}/partidos`, { waitUntil: "commit" });
+      const notice = s.page.getByTestId("sin-poner-al-dia");
+      await notice.waitFor({ timeout: 15_000 });
+      await s.page.waitForTimeout(1500);
+      assert.equal(loads, 1, "la app se recarga sola una y otra vez");
+      await s.ctx.setOffline(false);
+      await notice.waitFor({ state: "detached", timeout: 10_000 });
+      assert.equal(await s.page.locator("main h1").first().innerText(), "PARTIDOS");
     } finally { await s.ctx.close(); }
   });
 

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect } from "react";
+import { STUCK_MS } from "@/lib/sistema/last-view";
 
 declare global {
-  interface Window { __rvStale?: number; __rvQuick?: boolean; __rvReloading?: boolean }
+  interface Window { __rvStale?: number; __rvQuick?: boolean; __rvReloading?: boolean; __rvStuck?: () => void }
 }
 
 const KEY = "rv-splash-visto";
@@ -27,9 +28,11 @@ const PUBLIC = /^\/(rifa|noticias|privacidad|login|auth|mantenimiento|convocator
  * de entrada, y lo quita cuando está lista.
  * 5.31.1 · Desde aquí ya no lo quita nadie en esta página: el temporizador de SplashHide que quedaba pendiente lo
  * escondía y se veía la versión vieja hasta que llegaba la nueva.
+ * 5.36.3 · Si la página nueva no llega en 12 s, pantalla de error con «Recargar»: antes volvía la vieja, ya sin responder.
  */
 export function coverReload() {
   window.__rvReloading = true;
+  setTimeout(() => window.__rvStuck?.(), STUCK_MS);
   try {
     sessionStorage.setItem(SPLASH_KEEP, "1");
   } catch {}

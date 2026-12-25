@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { cancelNav } from "@/lib/sistema/nav-cancel";
 import { Jersey } from "@/components/squad/jersey";
 
 export type LegendData = {
@@ -112,12 +113,12 @@ export function LegendCard({ href, legend, className, style, children }: {
   function onClick(e: React.MouseEvent) {
     if (skipClick.current) {
       skipClick.current = false;
-      e.preventDefault();
+      cancelNav(e);
       return;
     }
     // Con la cara Leyenda, un toque la vuelve a girar
     if (on) {
-      e.preventDefault();
+      cancelNav(e);
       setOn(false);
       setTilting(false);
       setTilt(0.5, 0.5);

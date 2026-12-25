@@ -354,7 +354,7 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 /* 4.70.1 · Pantalla de carga que tapa la recarga por versión nueva (quick-open.tsx): quieta, sin animación de
    entrada, y con su propio «por si algo falla» (otro nombre para que la cuenta empiece de cero) */
 .splash.splash-sigue {
-  animation: splash-auto-sigue 0.4s ease 9s forwards;
+  animation: splash-auto-sigue 0.4s ease 12.5s forwards; /* 5.36.3 · después de la pantalla de error de los 12 s */
 }
 .splash:is(.splash-sigue, .splash-quieta) .splash-franja,
 .splash:is(.splash-sigue, .splash-quieta) .splash-titulo {
