@@ -1,8 +1,8 @@
 // Lo que hace el superadministrador: recorre todas las secciones, apunta un gasto, las palancas del MVP,
 // Salud, deshacer desde Auditoría, el modo mantenimiento y dar de alta a un jugador nuevo.
-import { after, before, describe, test } from "node:test";
+import { after, before } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PHONE, PEOPLE, anonymous, confirmInApp, dismissOverlays, firstDetail, HYDRATION_RETRY, noJsErrors, serviceDb, signIn, withBrowser, visit } from "./helpers.mjs";
+import { BASE, PHONE, PEOPLE, anonymous, confirmInApp, dismissOverlays, firstDetail, HYDRATION_RETRY, noJsErrors, serviceDb, signIn, withBrowser, visit, describe, test, parteDeRuta } from "./helpers.mjs";
 
 withBrowser();
 
@@ -11,7 +11,7 @@ describe("superadministrador", () => {
   before(async () => { s = await signIn("alvaro@rayo.test"); });
   after(async () => { await s?.ctx.close(); });
 
-  test("la barra de abajo enseña las seis secciones", async () => {
+  test("la barra de abajo enseña las seis secciones", { toca: ["marco"] }, async () => {
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
     const labels = await s.page.locator('nav[aria-label="Menú principal"]:visible a').allInnerTexts();
     assert.deepEqual(labels.map((l) => l.trim()), ["Inicio", "Partidos", "Plantilla", "Sorteos", "Finanzas", "Gestión"]);
@@ -25,15 +25,15 @@ describe("superadministrador", () => {
     "/admin", "/admin/usuarios", "/admin/perfiles", "/admin/avisos", "/finanzas/patrocinadores", "/admin/material", "/admin/material/nuevo", "/admin/auditoria", "/admin/auditoria/accesos", "/admin/copia", "/admin/uso", "/admin/uso?v=web", "/admin/uso?v=equipo", "/admin/uso?v=cuando", "/admin/uso?v=avisos", "/admin/uso?v=fallos",
     "/votaciones", "/perfil", "/novedades", "/la-voz", "/la-voz/nueva",
   ];
-  for (const path of SECTIONS) test(`se abre ${path}`, () => visit(s, path));
+  for (const path of SECTIONS) test(`se abre ${path}`, { toca: [parteDeRuta(path), "estilos"] }, () => visit(s, path));
 
-  test("4.70.5 · en su propia ficha de usuario no puede cambiarse el perfil ni los permisos", async () => {
+  test("4.70.5 · en su propia ficha de usuario no puede cambiarse el perfil ni los permisos", { toca: ["gestion"] }, async () => {
     await visit(s, "/admin/usuarios/00000000-0000-4000-8000-000000000001");
     assert.equal(await s.page.locator("select#profile").isDisabled(), true);
     await s.page.getByText("Tu propio perfil no lo puedes cambiar").waitFor();
   });
 
-  test("se abren las fichas de un partido, un jugador y una campaña", async () => {
+  test("se abren las fichas de un partido, un jugador y una campaña", { toca: ["partidos", "plantilla", "sorteos", "estilos"] }, async () => {
     await s.page.goto(BASE + "/partidos", { waitUntil: "networkidle" });
     await visit(s, await firstDetail(s.page, "/partidos"));
     await s.page.goto(BASE + "/plantilla", { waitUntil: "networkidle" });
@@ -45,7 +45,7 @@ describe("superadministrador", () => {
     await visit(s, `${campaign}/participaciones`);
   });
 
-  test("5.20.0 · Novedades carga las versiones antiguas al desplegarlas", async () => {
+  test("5.20.0 · Novedades carga las versiones antiguas al desplegarlas", { toca: ["novedades"] }, async () => {
     await visit(s, "/novedades");
     const group = s.page.locator("details", { hasText: "Versiones 4.0 a 4.9" }).first();
     assert.equal(await group.getByText("v4.7.0").count(), 0, "las antiguas no deben venir ya en la página");
@@ -56,7 +56,7 @@ describe("superadministrador", () => {
     noJsErrors(s);
   });
 
-  test("5.20.0 · se sube y se borra un documento desde la ficha de un jugador", async () => {
+  test("5.20.0 · se sube y se borra un documento desde la ficha de un jugador", { toca: ["plantilla"] }, async () => {
     await s.page.goto(BASE + "/plantilla", { waitUntil: "networkidle" });
     await visit(s, await firstDetail(s.page, "/plantilla"));
     // Los apartados de la ficha van plegados
@@ -74,7 +74,7 @@ describe("superadministrador", () => {
     noJsErrors(s);
   });
 
-  test("una dirección que no existe enseña «Fuera de juego» dentro de la app y lleva a Inicio", async () => {
+  test("una dirección que no existe enseña «Fuera de juego» dentro de la app y lleva a Inicio", { toca: ["marco"] }, async () => {
     for (const path of ["/esto-no-existe", "/partidos/00000000-0000-0000-0000-000000000000"]) {
       // Sin comprobar el 404: la app empieza a enviar la página (pantalla de carga) antes de saber que no existe
       await s.page.goto(BASE + path, { waitUntil: "networkidle" });
@@ -85,7 +85,7 @@ describe("superadministrador", () => {
     await s.page.waitForURL((u) => u.pathname === "/");
   });
 
-  test("5.27.0 · al personalizar los permisos de alguien se parte de los de su perfil", async () => {
+  test("5.27.0 · al personalizar los permisos de alguien se parte de los de su perfil", { toca: ["gestion"] }, async () => {
     const { data: ruben } = await serviceDb().from("profiles").select("id").eq("email", "ruben@rayo.test").single();
     await visit(s, `/admin/usuarios/${ruben.id}`);
     // 5.34.0 · Sin personalizar no hay casillas: se lee lo que le da su perfil
@@ -98,7 +98,7 @@ describe("superadministrador", () => {
     assert.ok(await see.isChecked(), "personalizar no puede quitarle de golpe lo que ya tenía");
   });
 
-  test("5.34.0 · Usuarios: por grupos, con filtros, y un jugador sin usuario lleva a crearle el acceso", async () => {
+  test("5.34.0 · Usuarios: por grupos, con filtros, y un jugador sin usuario lleva a crearle el acceso", { toca: ["gestion"] }, async () => {
     const db = serviceDb();
     await visit(s, "/admin/usuarios");
     const boss = s.page.getByRole("region", { name: /^Al mando/ });
@@ -122,7 +122,7 @@ describe("superadministrador", () => {
     await s.page.getByText("Esta ficha no tiene usuario.").waitFor({ timeout: 10_000 });
   });
 
-  test("la pantalla de la liga explica qué datos se traen y deja buscar la competición", async () => {
+  test("la pantalla de la liga explica qué datos se traen y deja buscar la competición", { toca: ["partidos"] }, async () => {
     await visit(s, "/partidos/liga");
     const data = s.page.getByTestId("league-data");
     await data.getByText("Qué datos se traen").click(); // 5.27.0 · viene plegado
@@ -133,7 +133,7 @@ describe("superadministrador", () => {
     assert.ok(await s.page.getByRole("button", { name: "Buscar al Rayo en futormes" }).isVisible());
   });
 
-  test("apuntar un gasto lo deja en la lista y baja el saldo", async () => {
+  test("apuntar un gasto lo deja en la lista y baja el saldo", { toca: ["finanzas"] }, async () => {
     const balance = async () => {
       await s.page.goto(BASE + "/finanzas", { waitUntil: "networkidle" });
       const t = await s.page.locator("main section .sport").first().innerText();
@@ -152,14 +152,14 @@ describe("superadministrador", () => {
     assert.equal(await balance(), before - 1234, "el saldo no ha bajado 12,34 €");
   });
 
-  test("las pantallas principales caben en un móvil pequeño (320 px)", async () => {
+  test("las pantallas principales caben en un móvil pequeño (320 px)", { toca: ["estilos", "marco"] }, async () => {
     await s.page.setViewportSize({ width: 320, height: 700 });
     for (const path of ["/", "/partidos", "/plantilla", "/loteria", "/finanzas", "/admin/usuarios", "/votaciones", "/perfil"]) await visit(s, path, { width: 320 });
     await s.page.setViewportSize(PHONE);
   });
 });
 
-describe("4.38.7 · cerrar ya la votación del MVP", () => {
+describe("4.38.7 · cerrar ya la votación del MVP", { toca: ["partidos"] }, () => {
   const db = serviceDb();
   let matchId;
   before(async () => {
@@ -211,7 +211,7 @@ describe("4.38.7 · cerrar ya la votación del MVP", () => {
   });
 });
 
-describe("4.38.8 · reabrir, cambiar la hora y repetir la gala del MVP", () => {
+describe("4.38.8 · reabrir, cambiar la hora y repetir la gala del MVP", { toca: ["partidos"] }, () => {
   const db = serviceDb();
   let matchId, A, B;
   /** Si sale la gala sola, se cierra (Escape) y se espera a que se vaya. */
@@ -310,7 +310,7 @@ describe("4.39.0 · más palancas del superadministrador", () => {
   const cleanup = [];
   after(async () => { for (const f of cleanup.reverse()) await Promise.resolve(f()).catch(() => {}); });
 
-  test("salud: un gestor no entra; el superadministrador lanza a mano el cierre del MVP y queda apuntado", { skip: !db && "sin Supabase local" }, async () => {
+  test("salud: un gestor no entra; el superadministrador lanza a mano el cierre del MVP y queda apuntado", { toca: ["gestion"], skip: !db && "sin Supabase local" }, async () => {
     const g = await signIn("ruben@rayo.test");
     await g.page.goto(`${BASE}/admin/salud`, { waitUntil: "networkidle" });
     assert.ok(!g.page.url().includes("/admin/salud"), "un gestor no debería ver la salud");
@@ -342,7 +342,7 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     await s.ctx.close();
   });
 
-  test("votaciones sí/no: quitar un voto y reabrir una cerrada", { skip: !db && "sin Supabase local" }, async () => {
+  test("votaciones sí/no: quitar un voto y reabrir una cerrada", { toca: ["votaciones", "gestion"], skip: !db && "sin Supabase local" }, async () => {
     const { data: me } = await db.from("profiles").select("id").eq("email", "alvaro@rayo.test").single();
     const { data: poll, error } = await db.from("polls").insert({ question: "¿Cena de Navidad el día 20? (prueba)", audience: "all", closes_at: new Date(Date.now() - 3600_000).toISOString(), created_by: me.id }).select("id").single();
     assert.ifError(error);
@@ -378,7 +378,7 @@ describe("4.39.0 · más palancas del superadministrador", () => {
     await s.ctx.close();
   });
 
-  test("auditoría: volver a como estaba y recuperar lo borrado", { skip: !db && "sin Supabase local" }, async () => {
+  test("auditoría: volver a como estaba y recuperar lo borrado", { toca: ["gestion"], skip: !db && "sin Supabase local" }, async () => {
     const { data: me } = await db.from("profiles").select("id").eq("email", "alvaro@rayo.test").single();
     const { data: cat } = await db.from("finance_categories").select("id, kind").limit(1).single();
     const { data: mv, error } = await db.from("finance_movements").insert({ kind: cat.kind, concept: "Balones (prueba)", category_id: cat.id, amount_cents: 4500, created_by: me.id }).select("id").single();
@@ -418,7 +418,7 @@ describe("4.39.0 · más palancas del superadministrador", () => {
 describe("superadministrador · mantenimiento y altas", () => {
   const db = serviceDb();
 
-  test("pone la app en mantenimiento: el jugador ve «Estamos de obras» y él sigue entrando", { skip: !db && "sin Supabase local" }, async () => {
+  test("pone la app en mantenimiento: el jugador ve «Estamos de obras» y él sigue entrando", { toca: ["gestion", "marco"], skip: !db && "sin Supabase local" }, async () => {
     // El jugador entra antes: con el mantenimiento puesto, la página de entrada ya no enseña el formulario
     const j = await signIn(PEOPLE.dani);
     const s = await signIn(PEOPLE.superadmin);
@@ -458,7 +458,7 @@ describe("superadministrador · mantenimiento y altas", () => {
     }
   });
 
-  test("da de alta a un jugador con contraseña provisional y el nuevo entra y elige la suya", { skip: !db && "sin Supabase local" }, async () => {
+  test("da de alta a un jugador con contraseña provisional y el nuevo entra y elige la suya", { toca: ["gestion"], skip: !db && "sin Supabase local" }, async () => {
     const email = `fichaje-${Date.now()}@rayo.test`;
     let uid;
     try {
@@ -500,7 +500,7 @@ describe("superadministrador · mantenimiento y altas", () => {
     }
   });
 
-  test("ensayo de la gala Rayos de Oro: del telón al palmarés, sin guardar nada", { timeout: 90_000 }, async () => {
+  test("ensayo de la gala Rayos de Oro: del telón al palmarés, sin guardar nada", { toca: ["votaciones", "gestion"], timeout: 90_000 }, async () => {
     const s = await signIn(PEOPLE.superadmin);
     // 5.10.0 · Se apunta el volumen de la música para comprobar que suena y que se calla cuando toca
     await s.page.addInitScript(() => {
@@ -539,7 +539,7 @@ describe("superadministrador · mantenimiento y altas", () => {
     await s.ctx.close();
   });
 
-  test("ensayo de las animaciones que se ven una vez", { timeout: 60_000 }, async () => {
+  test("ensayo de las animaciones que se ven una vez", { toca: ["inicio", "gestion"], timeout: 60_000 }, async () => {
     const db = serviceDb();
     // Liga propia mientras dura la prueba; al acabar vuelve la que hubiera (otras pruebas dejan una sin partidos)
     const { data: had } = await db.from("league_sync").select("competition, competition_name, team").eq("id", 1).maybeSingle();
@@ -583,7 +583,7 @@ describe("superadministrador · mantenimiento y altas", () => {
   });
 
   // 5.35.0 · El tiempo: el cielo de la portada, «Según el tiempo» en Estadísticas y el dato en la ficha del partido
-  test("el tiempo de los partidos se ve en la portada, en Estadísticas y en la ficha", async () => {
+  test("el tiempo de los partidos se ve en la portada, en Estadísticas y en la ficha", { toca: ["inicio", "partidos"] }, async () => {
     const db = serviceDb();
     const { data: games, error } = await db.from("matches").select("id, match_date, kickoff").eq("status", "played").neq("competition", "friendly").order("match_date").limit(5);
     assert.equal(error, null);

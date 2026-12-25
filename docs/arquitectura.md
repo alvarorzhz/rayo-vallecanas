@@ -188,7 +188,7 @@ src/assets/fonts/      Letras de las imágenes para compartir
 tests/db/              Pruebas contra el Supabase local
 e2e/                   La app entera con Playwright, un fichero por perfil y formularios (helpers.mjs = lo común)
 scripts/               Datos simulados de futormes, restauración de copias, comparación de la base de datos
-                       con producción, música de la gala e imágenes de arranque del iPhone
+                       con producción, elección de las pruebas de cada PR, música de la gala e imágenes de arranque del iPhone
 public/                Escudo, iconos de la PWA, imágenes de arranque del iPhone (arranque/), logos, música, service worker y las claves de Google y Bing (no borrarlas)
 docs/                  Esta documentación
 ```

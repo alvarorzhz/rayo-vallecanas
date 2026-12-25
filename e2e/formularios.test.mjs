@@ -1,7 +1,6 @@
 // 5.28.0 · Los formularios no pierden lo escrito si el servidor dice que no, y los logos que pesan se reducen solos.
-import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, PEOPLE, eventually, noJsErrors, profileIds, serviceDb, signIn, withBrowser } from "./helpers.mjs";
+import { BASE, PEOPLE, eventually, noJsErrors, profileIds, serviceDb, signIn, withBrowser, describe, test } from "./helpers.mjs";
 
 const db = serviceDb();
 withBrowser();
@@ -21,7 +20,7 @@ const heavyPng = (page, side) => page.evaluate(async (side) => {
 }, side).then((b64) => Buffer.from(b64, "base64"));
 
 describe("formularios", { skip: !db && "sin Supabase local" }, () => {
-  test("5.31.2 · guardar dos veces los permisos de una persona no deshace lo guardado la primera", async (t) => {
+  test("5.31.2 · guardar dos veces los permisos de una persona no deshace lo guardado la primera", { toca: ["gestion", "estilos"] }, async (t) => {
     const { data, error } = await db.auth.admin.createUser({ email: `permisos-${Date.now()}@rayo.test`, password: crypto.randomUUID(), email_confirm: true, user_metadata: { full_name: "Prueba Permisos" } });
     assert.equal(error, null);
     const uid = data.user.id;
@@ -45,7 +44,7 @@ describe("formularios", { skip: !db && "sin Supabase local" }, () => {
     await s.ctx.close();
   });
 
-  test("un gasto con el importe mal escrito conserva lo demás, y «Guardar y apuntar otro» sí vacía", async (t) => {
+  test("un gasto con el importe mal escrito conserva lo demás, y «Guardar y apuntar otro» sí vacía", { toca: ["finanzas", "estilos"] }, async (t) => {
     const s = await signIn(PEOPLE.gestor);
     const page = s.page;
     const concept = `Gasto e2e ${Date.now()}`;
@@ -84,7 +83,7 @@ describe("formularios", { skip: !db && "sin Supabase local" }, () => {
     await s.ctx.close();
   });
 
-  test("una venta que el servidor rechaza conserva el teléfono, las notas y la forma de pago", async (t) => {
+  test("una venta que el servidor rechaza conserva el teléfono, las notas y la forma de pago", { toca: ["sorteos", "estilos"] }, async (t) => {
     const s = await signIn(PEOPLE.gestor);
     const ids = await profileIds(db, [PEOPLE.gestor]);
     const { data: c, error } = await db.from("lottery_campaigns").insert({
@@ -113,7 +112,7 @@ describe("formularios", { skip: !db && "sin Supabase local" }, () => {
     await s.ctx.close();
   });
 
-  test("un logo de varios megas se reduce solo, sin perder el fondo transparente", async (t) => {
+  test("un logo de varios megas se reduce solo, sin perder el fondo transparente", { toca: ["finanzas", "estilos"] }, async (t) => {
     const s = await signIn(PEOPLE.gestor);
     const page = s.page;
     const name = `Patrocinador e2e ${Date.now()}`;
@@ -162,7 +161,7 @@ describe("formularios", { skip: !db && "sin Supabase local" }, () => {
     await s.ctx.close();
   });
 
-  test("en el iPad, que se presenta como un Mac, se explica cómo instalar la app para tener avisos", async () => {
+  test("en el iPad, que se presenta como un Mac, se explica cómo instalar la app para tener avisos", { toca: ["perfil", "estilos", "marco"] }, async () => {
     const s = await signIn(PEOPLE.dani, { width: 820, height: 1180 });
     await s.page.addInitScript(() => {
       Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15" });

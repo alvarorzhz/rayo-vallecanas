@@ -1,8 +1,8 @@
 // Lo que hace un jugador: lo que no puede ver, la convocatoria, el MVP y las notas, y las votaciones.
-import { after, before, describe, test } from "node:test";
+import { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { seasonOf } from "../src/lib/comun/season.ts";
-import { BASE, PEOPLE, dismissOverlays, eventually, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser, visit } from "./helpers.mjs";
+import { BASE, PEOPLE, dismissOverlays, eventually, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser, visit, describe, test, parteDeRuta } from "./helpers.mjs";
 
 withBrowser();
 
@@ -11,7 +11,7 @@ describe("jugador", () => {
   before(async () => { s = await signIn("dani@rayo.test"); });
   after(async () => { await s?.ctx.close(); });
 
-  test("no tiene Finanzas ni Gestión en el menú", async () => {
+  test("no tiene Finanzas ni Gestión en el menú", { toca: ["gestion", "finanzas", "marco"] }, async () => {
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
     const labels = (await s.page.locator('nav[aria-label="Menú principal"]:visible a').allInnerTexts()).map((l) => l.trim());
     assert.ok(labels.includes("Partidos") && labels.includes("Plantilla"), `menú: ${labels}`);
@@ -19,15 +19,15 @@ describe("jugador", () => {
   });
 
   for (const path of ["/finanzas", "/finanzas/movimientos", "/admin/usuarios", "/admin/auditoria", "/admin/uso", "/finanzas/patrocinadores", "/admin/material", "/plantilla/cuotas"]) {
-    test(`no puede entrar en ${path} aunque escriba la dirección`, async () => {
+    test(`no puede entrar en ${path} aunque escriba la dirección`, { toca: [parteDeRuta(path)] }, async () => {
       await s.page.goto(BASE + path, { waitUntil: "networkidle" });
       assert.notEqual(new URL(s.page.url()).pathname, path, `${path} se ha abierto para un jugador`);
     });
   }
 
-  for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, () => visit(s, path));
+  for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, { toca: [parteDeRuta(path), "estilos"] }, () => visit(s, path));
 
-  test("5.13.0 · el máximo goleador luce la Bota de oro en el cromo y en su ficha", async () => {
+  test("5.13.0 · el máximo goleador luce la Bota de oro en el cromo y en su ficha", { toca: ["plantilla"] }, async () => {
     await visit(s, "/plantilla");
     const boot = s.page.locator('a[href^="/plantilla/"]').filter({ has: s.page.getByRole("img", { name: "Bota de oro" }) });
     assert.equal(await boot.count(), 1, "la Bota de oro la luce uno solo");
@@ -39,7 +39,7 @@ describe("jugador", () => {
     assert.equal(goals, Math.max(...data.map((r) => r.goals)));
   });
 
-  test("5.31.1 · al abrir con versión nueva no se ve la antigua: un solo escudo hasta la nueva", async () => {
+  test("5.31.1 · al abrir con versión nueva no se ve la antigua: un solo escudo hasta la nueva", { toca: ["marco", "novedades"] }, async () => {
     const page = await s.ctx.newPage();
     try {
       await page.goto(BASE + "/", { waitUntil: "networkidle" });
@@ -89,7 +89,7 @@ describe("jugador", () => {
     }
   });
 
-  test("5.11.2 · el móvil no guarda como pantalla una redirección, un «no existe» ni un fallo", async () => {
+  test("5.11.2 · el móvil no guarda como pantalla una redirección, un «no existe» ni un fallo", { toca: ["marco"] }, async () => {
     const saved = () => s.page.evaluate(async () => (await (await caches.open("rv-v2-pages")).keys()).map((r) => new URL(r.url).pathname));
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
     await s.page.evaluate(() => navigator.serviceWorker.ready);
@@ -109,7 +109,7 @@ describe("jugador", () => {
     noJsErrors(s);
   });
 
-  test("Navidad: cambia la frase de su felicitación y prepara la imagen", async () => {
+  test("Navidad: cambia la frase de su felicitación y prepara la imagen", { toca: ["inicio"] }, async () => {
     await s.page.goto(BASE + "/?fiesta=navidad", { waitUntil: "networkidle" });
     const card = s.page.locator("#felicitacion");
     const frase = card.locator('[aria-live="polite"]');
@@ -129,7 +129,7 @@ describe("jugador", () => {
     }
   });
 
-  test("5.19.0 · descarga su cromo desde su ficha, y en la de un compañero no sale el botón", async () => {
+  test("5.19.0 · descarga su cromo desde su ficha, y en la de un compañero no sale el botón", { toca: ["plantilla"] }, async () => {
     await s.page.goto(BASE + "/plantilla", { waitUntil: "networkidle" });
     const { data } = await serviceDb().from("players").select("id, nickname, user_id");
     const me = data.find((p) => p.nickname === "Dani"), other = data.find((p) => p.nickname === "Javi");
@@ -143,7 +143,7 @@ describe("jugador", () => {
     noJsErrors(s);
   });
 
-  test("contesta «Voy» a la convocatoria desde Inicio y queda apuntado", async () => {
+  test("contesta «Voy» a la convocatoria desde Inicio y queda apuntado", { toca: ["inicio", "partidos"] }, async () => {
     await s.page.goto(BASE + "/", { waitUntil: "networkidle" });
     const voy = s.page.getByRole("button", { name: /^\W*Voy$/i }).first();
     assert.ok(await voy.isVisible(), "no sale la tarjeta de la convocatoria");
@@ -157,7 +157,7 @@ describe("jugador", () => {
 
   // 5.0.2 · En Automático con el móvil en oscuro, la app va en oscuro; Protección de datos (pública) siempre en claro,
   // también si se llega desde la app sin recargar, y al volver atrás la app vuelve a oscuro.
-  test("modo oscuro automático: la app en oscuro y Protección de datos en claro", async () => {
+  test("modo oscuro automático: la app en oscuro y Protección de datos en claro", { toca: ["estilos", "marco"] }, async () => {
     const dark = () => s.page.evaluate(() => document.documentElement.classList.contains("oscuro"));
     await s.page.emulateMedia({ colorScheme: "dark" });
     try {
@@ -178,7 +178,7 @@ describe("jugador", () => {
 });
 
 // 5.6.0 · Sin hora puesta, la ficha lo dice y no cuenta horas ni segundos hacia un mediodía que nadie ha fijado
-describe("jugador · partido sin hora", () => {
+describe("jugador · partido sin hora", { toca: ["partidos"] }, () => {
   const db = serviceDb();
   test("la ficha dice «Hora por confirmar» y solo cuenta los días; con hora, vuelve la cuenta atrás", { skip: !db && "sin Supabase local" }, async () => {
     const s = await signIn(PEOPLE.dani);
@@ -216,7 +216,7 @@ describe("jugador · contesta, vota y puntúa", () => {
     await s?.ctx.close();
   });
 
-  test("5.31.0 · un fichaje tiene su bienvenida la primera vez que entra, y no vuelve a salir", { skip, timeout: 120_000 }, async () => {
+  test("5.31.0 · un fichaje tiene su bienvenida la primera vez que entra, y no vuelve a salir", { toca: ["inicio", "marco"], skip, timeout: 120_000 }, async () => {
     const { data: before } = await db.from("players").select("created_at").eq("id", dani).single();
     cleanup.push(() => db.from("players").update(before).eq("id", dani));
     await db.from("players").update({ created_at: new Date().toISOString() }).eq("id", dani);
@@ -244,7 +244,7 @@ describe("jugador · contesta, vota y puntúa", () => {
     noJsErrors(s);
   });
 
-  test("contesta «No voy» con un comentario desde el partido", { skip }, async () => {
+  test("contesta «No voy» con un comentario desde el partido", { toca: ["partidos"], skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(6), status: "scheduled", callup_published_at: new Date().toISOString() });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
     await db.from("match_callups").insert([{ match_id: m.id, player_id: dani }, { match_id: m.id, player_id: javi }]);
@@ -270,7 +270,7 @@ describe("jugador · contesta, vota y puntúa", () => {
     noJsErrors(s);
   });
 
-  test("vota al MVP y pone notas a los compañeros, pero no a sí mismo", { skip }, async () => {
+  test("vota al MVP y pone notas a los compañeros, pero no a sí mismo", { toca: ["partidos"], skip }, async () => {
     const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 1, goals_against: 0, report_saved_at: new Date().toISOString() });
     cleanup.push(() => db.from("matches").delete().eq("id", m.id));
     const { data: roster } = await db.from("squad_members_full").select("player_id").eq("season", m.season).not("player_id", "in", `(${dani},${javi})`).limit(1);
@@ -300,7 +300,7 @@ describe("jugador · contesta, vota y puntúa", () => {
     noJsErrors(s);
   });
 
-  test("vota en una votación de sí o no, cambia el voto y elige en una de varias opciones", { skip }, async () => {
+  test("vota en una votación de sí o no, cambia el voto y elige en una de varias opciones", { toca: ["votaciones"], skip }, async () => {
     const closes = new Date(Date.now() + 864e5).toISOString();
     const { data: polls, error } = await db.from("polls").insert([
       { question: "¿Cena de Navidad el día 20? (prueba)", audience: "all", closes_at: closes, created_by: ids[PEOPLE.gestor] },
@@ -329,7 +329,7 @@ describe("jugador · contesta, vota y puntúa", () => {
   });
 });
 
-describe("Rayos de Oro", () => {
+describe("Rayos de Oro", { toca: ["votaciones", "inicio"] }, () => {
   const db = serviceDb();
   test("5.7.2 · la frase del voto se guarda aunque se salga con «atrás» sin tocar fuera de la caja", { skip: !db && "sin Supabase local" }, async () => {
     const { [PEOPLE.dani]: uid } = await profileIds(db, [PEOPLE.dani]);
@@ -380,12 +380,11 @@ describe("Rayos de Oro", () => {
 });
 
 // 5.21.0 · Cambiar de pantalla sin esperar (components/last-view.tsx)
-describe("jugador · cambio de pantalla", () => {
+describe("jugador · cambio de pantalla", { toca: ["marco"] }, () => {
   const isScreen = (u) => u.searchParams.has("_rsc");
-  /** Retrasa (o no contesta nunca) los datos de las pantallas; las precargas pasan. */
+  /** Retrasa los datos de las pantallas; las precargas pasan. */
   const slowServer = (page, ms) => page.route(isScreen, async (r) => {
     if (r.request().headers()["next-router-prefetch"]) return r.continue();
-    if (ms === Infinity) return;
     await new Promise((ok) => setTimeout(ok, ms));
     await r.continue().catch(() => {});
   });
@@ -442,13 +441,15 @@ describe("jugador · cambio de pantalla", () => {
     const s = await signIn(PEOPLE.dani);
     try {
       await visit(s, "/partidos");
-      await slowServer(s.page, Infinity);
+      // Lo retenido se queda retenido: con unroute() Playwright lo suelta, la pantalla llegaba sola y el aviso se quitaba antes de pulsar
+      let open = false;
+      await s.page.route(isScreen, (r) => { if (open || r.request().headers()["next-router-prefetch"]) return r.continue(); });
       await tab(s.page, "Plantilla");
       const notice = s.page.getByRole("heading", { name: "Está tardando demasiado" });
       await s.page.waitForTimeout(8_000);
       assert.equal(await notice.count(), 0, "no debe salir antes de tiempo");
       await notice.waitFor({ timeout: 8_000 });
-      await s.page.unroute(isScreen);
+      open = true;
       await s.page.getByRole("button", { name: "Recargar" }).click();
       await s.page.waitForURL((u) => u.pathname === "/plantilla");
       await s.page.locator("main h1").first().waitFor();
