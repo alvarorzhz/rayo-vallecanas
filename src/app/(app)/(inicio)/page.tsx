@@ -166,7 +166,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           // Votación del MVP (si ya toca, hace el recuento antes de leer el acta)
           final ? fetchMvpBoard(supabase, focus.m.id) : Promise.resolve(null),
           final ? Promise.resolve([]) : fetchCallups(supabase, focus.m),
-          final ? Promise.resolve({ lastH2H: null, topScorer: null, hot: [], ranks: null, stake: null, dato: null }) : fetchMatchdayPreview(supabase, focus.m),
+          final ? Promise.resolve({ lastH2H: null, topScorer: null, hot: [], ranks: null, stake: null, datos: [] }) : fetchMatchdayPreview(supabase, focus.m),
           final && focus.m.report_saved_at ? fetchReport(supabase, focus.m) : Promise.resolve(null),
           // El tiempo en Salamanca a la hora del partido: la víspera y el mismo día
           focus.phase === "eve" || focus.phase === "day" ? fetchMatchWeather(focus.m.match_date, focus.m.kickoff) : Promise.resolve(null),
@@ -392,7 +392,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {teToca}
           <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
             recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}
-            hot={md.hot} ranks={md.ranks} stake={md.stake} dato={md.dato} birthday={bdayMatch} press={md.press}
+            hot={md.hot} ranks={md.ranks} stake={md.stake} datos={md.datos} birthday={bdayMatch} press={md.press}
             hitos={<Suspense fallback={null}><PostMatchHitos m={md.m} report={md.report} /></Suspense>} />
           {/* 4.36.0 · Post partido: cómo queda la liga tras la jornada (los hitos van dentro de la tarjeta del partido) */}
           {(md.phase === "final" || md.phase === "post") && <Suspense fallback={null}><PostMatchBoard m={md.m} report={md.report} hitos={false} /></Suspense>}

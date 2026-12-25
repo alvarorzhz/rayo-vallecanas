@@ -264,14 +264,14 @@ const MULTI: Record<number, string> = { 1: "Gol", 2: "Doblete", 3: "Triplete", 4
 type Scorer = { goals: number; number: number | null; position: string; player: Player };
 
 /** Debajo de la portada: tu convocatoria, los convocados y la previa (o el resumen si ya se jugó). */
-export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent, lastH2H, topScorer, report, mvp = null, gala = null, hot = [], ranks = null, stake = null, dato = null, birthday = null, press = null, hitos = null }: {
+export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent, lastH2H, topScorer, report, mvp = null, gala = null, hot = [], ranks = null, stake = null, datos = [], birthday = null, press = null, hitos = null }: {
   m: MatchRow; phase: MatchdayPhase; callups: CallupRow[]; myPlayerId: string | null; canEdit: boolean;
   recent: MatchRow[]; lastH2H: MatchRow | null; topScorer: Scorer | null; report: ReportView | null; mvp?: MvpBoard | null;
   gala?: (GalaInfo & { votes: number; picked: boolean }) | null;
   /** La previa: jugadores en forma, posición de los dos equipos y qué nos jugamos. */
   hot?: HotPlayer[]; ranks?: MatchRanks | null; stake?: string | null;
-  /** 4.30.2 · Sorpresa: el dato del Departamento de Estadística Absurda. */
-  dato?: Dato | null;
+  /** 4.30.2 · Sorpresa: los datos del Departamento de Estadística Absurda. */
+  datos?: Dato[];
   /** 4.35.0 · Partido de cumpleaños: alguien de la plantilla cumple años ese día. */
   birthday?: string | null;
   /** 4.37.0 · Don Rayo calienta el partido: su rueda de prensa de la previa, con voz. */
@@ -397,7 +397,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
           {lastH2H ? <MatchLine m={lastH2H} /> : <p className="text-sm text-negro/65">Primer enfrentamiento (en la app). ¡A estrenarnos con victoria!</p>}
         </div>
         <InForm hot={hot} top={topScorer} />
-        {dato && <DatoAbsurdo dato={dato} />}
+        <DatoAbsurdo datos={datos} />
       </section>
     </div>
   );

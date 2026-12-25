@@ -4,7 +4,7 @@
  * Sorpresa: Novedades no la cuenta. Para probarla cualquier día: ?fiesta=navidad en Inicio (off la quita).
  */
 import type { Line } from "../plantilla/squad.ts";
-import { hash } from "./absurdo.ts";
+import { hash } from "./absurdo-texto.ts";
 import { fiestaDe, madridParts } from "./fiestas.ts";
 
 /** Año de la Navidad que se felicita, o null si hoy no toca. `forzada`: el valor de ?fiesta= o de su cookie. */

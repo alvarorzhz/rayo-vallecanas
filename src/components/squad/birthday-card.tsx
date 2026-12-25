@@ -157,7 +157,7 @@ export function BirthdayCard({ b, year }: { b: BirthdayToday; year: number }) {
         </ul>
       )}
 
-      {b.dato && <div className="relative mt-4"><DatoAbsurdo dato={b.dato} section="Cumpleaños" /></div>}
+      {b.dato && <div className="relative mt-4"><DatoAbsurdo datos={[b.dato]} section="Cumpleaños" /></div>}
 
       {b.greeting && (
         president ? (
