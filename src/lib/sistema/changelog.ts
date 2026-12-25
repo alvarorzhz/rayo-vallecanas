@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.39.0",
+    date: "2026-12-25",
+    title: "Salta al campo",
+    changes: [
+      "La pantalla de iniciar sesión es ahora el túnel de vestuarios, con el campo iluminado al fondo. Al pulsar «Entrar», sales al césped.",
+      { staff: "El aviso de mantenimiento de esa pantalla lleva el mismo dibujo, y hay un enlace a la web del club. No cambia nada de cómo se entra. Sin SQL." },
+    ],
+  },
+  {
     version: "5.38.0",
     date: "2026-12-25",
     title: "Más sitio en el ordenador y el iPad",
