@@ -50,7 +50,7 @@ export function GoalBurst({ burst, onClose }: { burst: Burst; onClose: () => voi
   if (!burst.us) {
     return createPortal(
       <button type="button" onClick={onClose} role="status" aria-live="polite"
-        className="gb-strip fixed inset-x-0 top-0 z-[90] flex items-center justify-center gap-3 bg-neutral-700/95 px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] text-white shadow-lg">
+        className="gb-strip fixed inset-x-0 top-0 z-[90] flex items-center justify-center gap-3 bg-neutral-700/95 px-4 pb-2.5 pt-[calc(var(--arriba)+0.625rem)] text-white shadow-lg">
         <span className="text-xs font-bold uppercase tracking-widest text-white/70">Gol del rival{burst.minute ? ` · ${burst.minute}` : ""}</span>
         <span className="sport truncate text-lg font-black italic uppercase">{burst.homeName} <span className="tabular-nums">{burst.home}-{burst.away}</span> {burst.awayName}</span>
       </button>,
@@ -65,14 +65,14 @@ export function GoalBurst({ burst, onClose }: { burst: Burst; onClose: () => voi
   return createPortal(
     <div role="alertdialog" aria-modal="true" aria-label={`¡Gol del Rayo! ${burst.homeName} ${burst.home}, ${burst.awayName} ${burst.away}`}
       onClick={onClose}
-      className="gb-screen fixed inset-0 z-[90] flex cursor-pointer flex-col items-center overflow-hidden bg-rojo px-4 pt-[calc(env(safe-area-inset-top)+3.5rem)] text-white">
+      className="gb-screen fixed inset-0 z-[90] flex cursor-pointer flex-col items-center overflow-hidden bg-rojo px-4 pt-[calc(var(--arriba)+3.5rem)] text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.25),transparent_55%)]" />
       <div aria-hidden className="gb-stripes pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0_46px,rgba(0,0,0,0.12)_46px_92px)]" />
       <div aria-hidden className="gb-band pointer-events-none absolute -inset-x-10 bottom-[7%] h-24 -skew-y-[8deg] border-t-[6px] border-dorado bg-negro" />
 
       {talking && (
         <button type="button" onClick={(e) => { e.stopPropagation(); setLocutor(false); setTalking(false); }}
-          className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-10 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30">
+          className="absolute right-3 top-[calc(var(--arriba)+0.75rem)] z-10 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30">
           <VolumeX size={14} aria-hidden /> Silenciar locutor
         </button>
       )}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { cancelNav } from "@/lib/sistema/nav-cancel";
 import { usePathname } from "next/navigation";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { NightLoader, Nightcap, useMadrugada } from "@/components/night-clock";
@@ -53,7 +54,7 @@ export function CrestEgg({ width, height, className = "", win = null }: {
     t.n = now - t.last > 1200 ? 1 : t.n + 1;
     t.last = now;
     // A partir del segundo toque seguido ya no se navega: se están contando toques
-    if (t.n >= 2) e.preventDefault();
+    if (t.n >= 2) cancelNav(e);
     setTap((x) => x + 1);
     if (t.n === 4 && musicWanted()) preloadMusic("final").catch(() => {}); // ya va en serio: que la música llegue a tiempo
     if (t.n >= TOQUES) {
@@ -422,7 +423,7 @@ export function EasterEggs() {
       <RanaEgg />
 
       {s && (
-        <div role="status" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 mx-auto max-w-sm lg:top-6">
+        <div role="status" className="fixed inset-x-3 top-[calc(var(--arriba)+4.5rem)] z-50 mx-auto max-w-sm lg:top-[calc(var(--arriba)+1.5rem)]">
           {!reduced() && (
             <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
               {Array.from({ length: 36 }, (_, i) => (

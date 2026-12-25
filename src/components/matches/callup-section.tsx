@@ -8,6 +8,7 @@ import { CallupWhatsapp } from "@/components/matches/callup-whatsapp";
 import { REPLY_LABEL, REPLY_TONE, tally, type CallupRow, type Reply } from "@/lib/convocatorias/callups";
 import { hhmm, shortDay, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf, shirtName } from "@/lib/plantilla/squad";
+import { OnlyAt } from "@/components/wide";
 import { PorraInline } from "@/components/matches/porra";
 
 const GROUPS: { key: Reply; title: string }[] = [
@@ -93,7 +94,8 @@ export function CallupSection({ m, rows, myPlayerId, canEdit }: { m: MatchRow; r
           {!published && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Solo la veis los gestores. Cuando esté lista, publícala desde «Editar» y les llegará el aviso.</p>}
           <MeetLine m={m} />
           {m.callup_notes && <p className="flex gap-2 rounded-xl bg-gris p-3 text-sm"><StickyNote size={16} className="mt-0.5 shrink-0 text-dorado" /> <span className="whitespace-pre-line">{m.callup_notes}</span></p>}
-          {mine && open && <MyCallupCard m={m} mine={mine} meet={false} />}
+          {/* 5.38.0 · Con dos columnas va en la de la derecha (ficha del partido) */}
+          {mine && open && <OnlyAt wide={false}><MyCallupCard m={m} mine={mine} meet={false} /></OnlyAt>}
 
           <div className="flex flex-wrap gap-2 text-sm" aria-label="Respuestas">
             <span className="badge bg-negro text-white">{t.total} convocados</span>

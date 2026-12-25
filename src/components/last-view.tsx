@@ -4,7 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { RunBar } from "@/components/run-bar";
 import { TroubleScreen } from "@/components/trouble-screen";
-import { freshView, keepable, remember, stuckClock, viewKey, type View } from "@/lib/sistema/last-view";
+import { NAV_CANCEL } from "@/lib/sistema/nav-cancel";
+import { freshView, keepable, remember, stuckClock, STUCK_MS, viewKey, type View } from "@/lib/sistema/last-view";
 
 /**
  * 5.21.0 · Cambiar de pantalla sin esperar.
@@ -35,6 +36,8 @@ let owner = "";
 /** Foto puesta desde el toque hasta que Next cambia de dirección. */
 let hold: { key: string; html: string } | null = null;
 let waitingFor: string | null = null;
+/** Por dónde iba la pantalla antes de poner la foto, por si el toque al final no lleva a ningún sitio. */
+let scrolled = 0;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
@@ -131,6 +134,7 @@ function startWait(href: string) {
   const html = photoOf(key);
   // Dentro de la misma pantalla (filtros, pestañas interiores) no se tapa nada: ya se está viendo
   if (html && key.split("?")[0] !== location.pathname) {
+    scrolled = window.scrollY;
     setHold({ key, html });
     window.scrollTo(0, 0);
   } else setHold(null);
@@ -163,26 +167,37 @@ export function NavWatch({ who, version }: { who: string; version: string }) {
     }
     waitingFor = null;
     setHold(null);
+    // 5.36.3 · Ha llegado: fuera «Está tardando demasiado» (si la dirección cambiaba al final, se quedaba puesto encima)
+    setStuck(null);
   }, [key]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as HTMLElement | null)?.closest("a");
-      if (!a || a.target || a.hasAttribute("download") || a.closest("[data-rv-foto]")) return;
+      if (!a || a.target || a.hasAttribute("download") || a.closest("[data-rv-foto], .trouble-card")) return;
       const to = viewKey(a.href, location.origin);
       if (!to || to === here()) return;
       takePhoto(version);
       startWait(a.href);
     };
+    // 5.36.3 · El toque no llevaba a ningún sitio (girar un cromo, contar toques en el escudo): no se espera nada
+    const onCancel = () => {
+      const back = hold ? scrolled : null;
+      waitingFor = null;
+      setHold(null);
+      if (back !== null) requestAnimationFrame(() => window.scrollTo(0, back));
+    };
     const onPop = () => { waitingFor = null; setHold(null); };
     const onHide = () => { if (document.visibilityState === "hidden") takePhoto(version); };
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPop);
+    window.addEventListener(NAV_CANCEL, onCancel);
     document.addEventListener("visibilitychange", onHide);
     return () => {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", onPop);
+      window.removeEventListener(NAV_CANCEL, onCancel);
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [version]);
@@ -194,7 +209,7 @@ export function NavWatch({ who, version }: { who: string; version: string }) {
     let calm = 0;
     let shown = false;
     const t = setInterval(() => {
-      const loading = !!waitingFor || !!document.querySelector(LOADING);
+      const loading = !!waitingFor || !!document.querySelector(`${LOADING}, [data-rv-carga]`);
       const visible = document.visibilityState === "visible";
       const target = waitingFor ?? location.href;
       if (target !== last) { last = target; clock.reset(); calm = 0; }
@@ -221,17 +236,33 @@ function report(href: string) {
   } catch {}
 }
 
-/** Se quita sola si al final llega la pantalla. */
+/** Se quita sola si al final llega la pantalla. 5.36.3 · Y al volver la cobertura se recarga sin tener que tocar nada. */
 function Stuck({ href }: { href: string }) {
   const offline = navigator.onLine === false;
-  const reload = () => (href === location.href ? location.reload() : location.assign(href));
+  const [busy, setBusy] = useState(false);
+  const reload = () => {
+    setBusy(true);
+    if (href === location.href) location.reload();
+    else location.assign(href);
+  };
+  useEffect(() => {
+    const back = () => (href === location.href ? location.reload() : location.assign(href));
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [href]);
+  // Si la recarga tampoco llega, se puede volver a pulsar
+  useEffect(() => {
+    if (!busy) return;
+    const t = setTimeout(() => setBusy(false), STUCK_MS);
+    return () => clearTimeout(t);
+  }, [busy]);
   return (
-    <div className="fixed inset-0 z-[90] overflow-y-auto bg-negro px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed inset-0 z-[90] overflow-y-auto bg-negro px-4 pt-[var(--arriba)] pb-[env(safe-area-inset-bottom)]">
       <div className="flex min-h-full items-center justify-center">
         <TroubleScreen
           tag={offline ? "Sin cobertura" : "Tiempo muerto"}
           title={offline ? "Sin conexión" : "Está tardando demasiado"}
-          actions={<button type="button" autoFocus onClick={reload} className="btn-primary"><RotateCcw size={18} /> Recargar</button>}
+          actions={<button type="button" autoFocus disabled={busy} onClick={reload} className="btn-primary"><RotateCcw size={18} className={busy ? "animate-spin" : ""} /> {busy ? "Recargando…" : "Recargar"}</button>}
           footer={<p><a href="/reparar" className="underline hover:text-dorado">¿Sigue pasando? Reparar la app</a></p>}
         >
           {offline ? "Parece que no tienes cobertura. Cuando vuelva, dale a «Recargar»." : "La pantalla no acaba de llegar. Suele ser la cobertura: dale a «Recargar» y listo."}

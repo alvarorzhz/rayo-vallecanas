@@ -120,7 +120,7 @@ export function WrappedStories({ slides, entry, imgBase, fileBase, backHref, sco
         )}
 
         {/* Barras de progreso y cabecera */}
-        <div className="relative z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="relative z-20 px-3 pt-[max(0.75rem,var(--arriba))]">
           <div className="flex gap-1" aria-hidden>
             {slides.map((s, n) => (
               <span key={s.key} className={`h-1 flex-1 overflow-hidden rounded-full ${dark ? "bg-white/25" : "bg-negro/20"}`}>

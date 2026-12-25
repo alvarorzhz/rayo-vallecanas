@@ -15,6 +15,8 @@ import { OracleEgg } from "@/components/matches/oracle-egg";
 import { fetchMyOracle, fetchPorra, preloadPorra } from "@/lib/partidos/porra-queries";
 import { porraOpen } from "@/lib/partidos/porra";
 import { MyStatusLine, TeToca, type TeTocaItem } from "@/components/home/te-toca";
+import { Block, Columns } from "@/components/columns";
+import { PushCard } from "@/components/home/push-card";
 import { AppBadge } from "@/components/app-badge";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
@@ -326,7 +328,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       porra={porraFor?.id === statusFor.id ? porraBoard?.mine ?? null : null} />
   ) : null;
   // 4.46.0 · El mismo número, en el icono de la app (src/lib/sistema/pending-server.ts lo cuenta igual para el resto de pantallas)
-  const teToca = <><AppBadge count={toca.length} /><TeToca items={toca} openPolls={polls.length} />{statusLine}</>;
+  const teToca = <><AppBadge count={toca.length} /><TeToca items={toca} openPolls={polls.length} />{statusLine}<PushCard /></>;
 
   // La Voz del Rayo: si hay una noticia destacada (2 días), Inicio se abre como la portada del periódico
   const featured = news.find((a) => isFeaturedNow(a)) ?? null;
@@ -366,6 +368,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // 5.35.0 · Ver cada cielo sin esperar a que haga ese tiempo: /?cielo=lluvia, niebla, helada…
   const skyTest = s.profile.role === "superadmin" && cielo ? SKY_PREVIEW[cielo] ?? null : null;
   const sellNow = campaign && campaign.status === "active" && canSell;
+  // 5.38.0 · Si no hay nada que poner al lado, el partido se queda con todo el ancho
+  const hasSide = toca.length > 0 || polls.length > 0 || !!statusLine || (!rayosFirst && !!rayosCard) || draws.length > 0
+    || (!featured && !!(latest || (!summer && pendingChronicle))) || (!!balance && !summer) || bdayToday.length > 0 || !!(me && clubAnni) || bdaySoon.length > 0
+    || !!ended || !!capsule || (goalsWon.length > 0 && !summer) || !!(campaign && summary);
 
 
   return (
@@ -390,136 +396,156 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {/* 0 · Modo periódico: la noticia destacada abre Inicio (salvo la víspera y el día del partido) */}
       {front && !matchFirst && front}
 
-      {/* 1 · El partido: siempre en portada, según el momento */}
-      {md ? (
-        <>
-          <MatchdayHero m={md.m} phase={md.phase} greeting={greeting} form={recentForm} next={afterMatch ? matchday?.next ?? null : null} weather={skyTest ?? md.weather} weatherLine={skyTest ? null : md.weatherLine}
-            live={md.live} canLive={s.can("matches", "update")} />
-          {/* 5.2.0 · El vestuario, a la vista el día del partido */}
-          {(md.phase === "eve" || md.phase === "day" || md.phase === "live") && showLocker(md.m, md.m.match_date === today) && (
-            <LockerRoomCard matchId={md.m.id} room={md.m.locker_room ?? null} className="mb-6"
-              canSet={canSetLocker({ canEdit: s.can("matches", "update"), reply: md.callups.find((c) => c.player_id === md.myPlayerId)?.reply ?? null, status: md.m.status, published: !!md.m.callup_published_at, isToday: md.m.match_date === today })} />
-          )}
-          {teToca}
-          <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
-            recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}
-            hot={md.hot} ranks={md.ranks} stake={md.stake} datos={md.datos} birthday={bdayMatch} press={md.press}
-            hitos={<Suspense fallback={null}><PostMatchHitos m={md.m} report={md.report} /></Suspense>} />
-          {/* 4.36.0 · Post partido: cómo queda la liga tras la jornada (los hitos van dentro de la tarjeta del partido) */}
-          {(md.phase === "final" || md.phase === "post") && <Suspense fallback={null}><PostMatchBoard m={md.m} report={md.report} hitos={false} /></Suspense>}
-        </>
-      ) : matchday?.next ? (
-        <>
-          <MatchdayHero m={matchday.next} phase="week" greeting={greeting} form={recentForm} weather={skyTest} />
-          {teToca}
-        </>
-      ) : off ? (
-        <SeasonLoading greeting={greeting} title={off.title} kind={off.kind} />
-      ) : (
-        <section className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl sm:p-8">
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.10),transparent_55%)]" />
-          <div className="relative flex items-center gap-4 sm:gap-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/escudo.png" alt="Escudo del Rayo Vallecañas" width={84} height={100} className="w-16 shrink-0 drop-shadow-2xl sm:w-20" />
-            <div className="min-w-0">
-              <p className="sport text-sm font-bold tracking-[0.15em] text-dorado">{greeting}</p>
-              <h1 className="sport text-4xl leading-[0.9] font-black sm:text-5xl">Rayo<br className="sm:hidden" /> Vallecañas</h1>
-              <p className="mt-2 text-sm text-white/60">{fecha(new Date())}{s.can("matches") ? " · Sin partidos programados" : ""}</p>
-            </div>
-          </div>
-        </section>
-      )}
-      {!md && !matchday?.next && teToca}
+      {/* 1 · El partido y, al lado si cabe (5.38.0), lo que te toca y las novedades. En el móvil, en el orden de los números */}
+      <Columns
+        className="-mb-6" // el margen del último bloque ya no se funde con el de los patrocinadores
+        grid={hasSide ? undefined : "ancho:grid-cols-1"}
+        main={
+          <>
+            <Block o={1}>
+              {md ? (
+                <>
+                  <MatchdayHero m={md.m} phase={md.phase} greeting={greeting} form={recentForm} next={afterMatch ? matchday?.next ?? null : null} weather={skyTest ?? md.weather} weatherLine={skyTest ? null : md.weatherLine}
+                    live={md.live} canLive={s.can("matches", "update")} />
+                  {/* 5.2.0 · El vestuario, a la vista el día del partido */}
+                  {(md.phase === "eve" || md.phase === "day" || md.phase === "live") && showLocker(md.m, md.m.match_date === today) && (
+                    <LockerRoomCard matchId={md.m.id} room={md.m.locker_room ?? null} className="mb-6"
+                      canSet={canSetLocker({ canEdit: s.can("matches", "update"), reply: md.callups.find((c) => c.player_id === md.myPlayerId)?.reply ?? null, status: md.m.status, published: !!md.m.callup_published_at, isToday: md.m.match_date === today })} />
+                  )}
+                </>
+              ) : matchday?.next ? (
+                <MatchdayHero m={matchday.next} phase="week" greeting={greeting} form={recentForm} weather={skyTest} />
+              ) : off ? (
+                <SeasonLoading greeting={greeting} title={off.title} kind={off.kind} />
+              ) : (
+                <section className="franja-datos relative mb-6 overflow-hidden rounded-3xl bg-negro p-6 text-white shadow-xl sm:p-8">
+                  <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.10),transparent_55%)]" />
+                  <div className="relative flex items-center gap-4 sm:gap-6">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/escudo.png" alt="Escudo del Rayo Vallecañas" width={84} height={100} className="w-16 shrink-0 drop-shadow-2xl sm:w-20" />
+                    <div className="min-w-0">
+                      <p className="sport text-sm font-bold tracking-[0.15em] text-dorado">{greeting}</p>
+                      <h1 className="sport text-4xl leading-[0.9] font-black sm:text-5xl">Rayo<br className="sm:hidden" /> Vallecañas</h1>
+                      <p className="mt-2 text-sm text-white/60">{fecha(new Date())}{s.can("matches") ? " · Sin partidos programados" : ""}</p>
+                    </div>
+                  </div>
+                </section>
+              )}
+            </Block>
+            <Block o={3}>
+              {md && (
+                <>
+                  <MatchdayDetails m={md.m} phase={md.phase} callups={md.callups} myPlayerId={md.myPlayerId} canEdit={s.can("matches", "update")}
+                    recent={matchday?.recent ?? []} lastH2H={md.lastH2H} topScorer={md.topScorer} report={md.report} mvp={md.mvp} gala={md.gala}
+                    hot={md.hot} ranks={md.ranks} stake={md.stake} datos={md.datos} birthday={bdayMatch} press={md.press}
+                    hitos={<Suspense fallback={null}><PostMatchHitos m={md.m} report={md.report} /></Suspense>} />
+                  {/* 4.36.0 · Post partido: cómo queda la liga tras la jornada (los hitos van dentro de la tarjeta del partido) */}
+                  {(md.phase === "final" || md.phase === "post") && <Suspense fallback={null}><PostMatchBoard m={md.m} report={md.report} hitos={false} /></Suspense>}
+                </>
+              )}
+            </Block>
+            <Block o={5}>{front && matchFirst && front}</Block>
+            <Block o={7}>
+              {/* 2 · Tu ficha: cromo y temporada (fuera tras el partido, mientras el resultado manda en la portada: unas 24 h) */}
+              {me && !summer && !(md && (md.phase === "final" || md.phase === "post")) && <MySeason entry={me} squad={squad} log={myLog} season={season} />}
+            </Block>
+          </>
+        }
+        side={
+          <>
+            <Block o={2}>{teToca}</Block>
+            <Block o={4}>
+              {!rayosFirst && rayosCard}
 
-      {!rayosFirst && rayosCard}
+              {/* 4.51.0 · Número ganador de la rifa (48 h) */}
+              {draws.map((r) => <RaffleWinnerCard key={r.id} r={r} />)}
+            </Block>
+            <Block o={6}>
+              {!featured && <HomeLatest a={latest} pending={summer ? null : pendingChronicle} />}
 
-      {/* 4.51.0 · Número ganador de la rifa (48 h) */}
-      {draws.map((r) => <RaffleWinnerCard key={r.id} r={r} />)}
+              {balance && !summer && <BalanceCard b={balance} />}
 
-      {front && matchFirst && front}
-      {!featured && <HomeLatest a={latest} pending={summer ? null : pendingChronicle} />}
+              {/* Cumpleaños */}
+              {bdayToday.map((b) => <BirthdayCard key={b.playerId} b={b} year={year} />)}
+              {/* 4.50.0 · Aniversario en el club (solo el suyo) */}
+              {me && clubAnni && <ClubAnniversary years={clubAnni} since={fecha(me.player.joined_club_on)} firstName={firstName} playKey={`anni:${me.player_id}:${year}`} />}
+              {bdaySoon.length > 0 && (
+                <p className={`${bdayToday.length ? "-mt-3" : ""} mb-6 flex flex-wrap items-center gap-x-2 text-sm text-negro/70`}>
+                  <span aria-hidden>🎈</span> <b className="text-negro">Próximos cumples:</b> {bdaySoon.map((x) => `${x.name} ${x.when}`).join(" · ")}
+                </p>
+              )}
 
-      {balance && !summer && <BalanceCard b={balance} />}
+              {/* Se acabó la liga: el resumen de cada uno */}
+              {ended && (
+                <Link href={myPlayerId ? `/partidos/resumen/historias?de=c${ended.competition}` : `/partidos/resumen?de=c${ended.competition}`} className="group franja-datos relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-dorado/15 ring-2 ring-dorado"><Award size={24} className="text-dorado" /></span>
+                  <span className="relative min-w-0 flex-1">
+                    <span className="sport block text-xs font-black tracking-[0.2em] text-dorado">¡SE ACABÓ EL {ended.name.toUpperCase()}!</span>
+                    <span className="sport block text-2xl font-black leading-tight">{myPlayerId ? <>Tu Rayo <span className="text-dorado">Wrapped</span></> : "Mira el resumen"}</span>
+                    <span className="block text-sm text-white/75">{myPlayerId ? "Tu temporada en historias: partidos, goles, tu socio de gol, tu mejor partido y tu título." : "Partidos, goles, MVP y el mejor partido de cada uno."}</span>
+                  </span>
+                  <span className="relative shrink-0 text-sm font-bold text-dorado transition group-hover:translate-x-0.5">→</span>
+                </Link>
+              )}
 
-      {/* Cumpleaños */}
-      {bdayToday.map((b) => <BirthdayCard key={b.playerId} b={b} year={year} />)}
-      {/* 4.50.0 · Aniversario en el club (solo el suyo) */}
-      {me && clubAnni && <ClubAnniversary years={clubAnni} since={fecha(me.player.joined_club_on)} firstName={firstName} playKey={`anni:${me.player_id}:${year}`} />}
-      {bdaySoon.length > 0 && (
-        <p className={`${bdayToday.length ? "-mt-3" : ""} mb-6 flex flex-wrap items-center gap-x-2 text-sm text-negro/70`}>
-          <span aria-hidden>🎈</span> <b className="text-negro">Próximos cumples:</b> {bdaySoon.map((x) => `${x.name} ${x.when}`).join(" · ")}
-        </p>
-      )}
+              {/* 4.26.0 · Cápsula del tiempo */}
+              {capsule && (
+                <Link href={capsule.stage === "open" ? `/partidos/capsula/gala?temporada=${capsule.season.replace("/", "-")}` : `/partidos/capsula?temporada=${capsule.season.replace("/", "-")}`}
+                  className="group franja-datos relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
+                  <CapsuleVault state={capsule.stage === "open" ? "open" : "sealed"} size={56} className="relative" />
+                  <span className="relative min-w-0 flex-1">
+                    <span className="sport block text-xs font-black tracking-[0.2em] text-dorado">CÁPSULA DEL TIEMPO {capsule.season}</span>
+                    <span className="sport block text-2xl font-black leading-tight">{capsule.stage === "open" ? "¡Se ha abierto!" : "Deja tu mensaje"}</span>
+                    <span className="block text-sm text-white/75">{capsule.stage === "open"
+                      ? "Las predicciones y los mensajes de principio de temporada, por fin a la luz."
+                      : `Tus predicciones y un mensaje bajo llave hasta final de temporada. Se cierra: ${untilLabel(capsule.writeUntil)}.`}</span>
+                  </span>
+                  <span className="relative shrink-0 text-sm font-bold text-dorado transition group-hover:translate-x-0.5">→</span>
+                </Link>
+              )}
 
-      {/* Se acabó la liga: el resumen de cada uno */}
-      {ended && (
-        <Link href={myPlayerId ? `/partidos/resumen/historias?de=c${ended.competition}` : `/partidos/resumen?de=c${ended.competition}`} className="group franja-datos relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
-          <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-dorado/15 ring-2 ring-dorado"><Award size={24} className="text-dorado" /></span>
-          <span className="relative min-w-0 flex-1">
-            <span className="sport block text-xs font-black tracking-[0.2em] text-dorado">¡SE ACABÓ EL {ended.name.toUpperCase()}!</span>
-            <span className="sport block text-2xl font-black leading-tight">{myPlayerId ? <>Tu Rayo <span className="text-dorado">Wrapped</span></> : "Mira el resumen"}</span>
-            <span className="block text-sm text-white/75">{myPlayerId ? "Tu temporada en historias: partidos, goles, tu socio de gol, tu mejor partido y tu título." : "Partidos, goles, MVP y el mejor partido de cada uno."}</span>
-          </span>
-          <span className="relative shrink-0 text-sm font-bold text-dorado transition group-hover:translate-x-0.5">→</span>
-        </Link>
-      )}
-
-      {/* 4.26.0 · Cápsula del tiempo */}
-      {capsule && (
-        <Link href={capsule.stage === "open" ? `/partidos/capsula/gala?temporada=${capsule.season.replace("/", "-")}` : `/partidos/capsula?temporada=${capsule.season.replace("/", "-")}`}
-          className="group franja-datos relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-negro p-4 text-white shadow-lg transition hover:shadow-xl">
-          <CapsuleVault state={capsule.stage === "open" ? "open" : "sealed"} size={56} className="relative" />
-          <span className="relative min-w-0 flex-1">
-            <span className="sport block text-xs font-black tracking-[0.2em] text-dorado">CÁPSULA DEL TIEMPO {capsule.season}</span>
-            <span className="sport block text-2xl font-black leading-tight">{capsule.stage === "open" ? "¡Se ha abierto!" : "Deja tu mensaje"}</span>
-            <span className="block text-sm text-white/75">{capsule.stage === "open"
-              ? "Las predicciones y los mensajes de principio de temporada, por fin a la luz."
-              : `Tus predicciones y un mensaje bajo llave hasta final de temporada. Se cierra: ${untilLabel(capsule.writeUntil)}.`}</span>
-          </span>
-          <span className="relative shrink-0 text-sm font-bold text-dorado transition group-hover:translate-x-0.5">→</span>
-        </Link>
-      )}
-
-      {/* 4.20.0 · Objetivo de temporada cumplido (3 días) */}
-      {goalsWon.length > 0 && !summer && (
-        <Link href="/partidos/estadisticas#objetivos" className="group relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-dorado/35 to-dorado/10 p-4 ring-1 ring-dorado/60 transition hover:shadow-lg">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-negro text-2xl" aria-hidden>🎯</span>
-          <span className="min-w-0 flex-1">
-            <span className="sport block text-xs font-black tracking-[0.2em] text-[#6b5410]">¡OBJETIVO CUMPLIDO!</span>
-            <span className="sport block text-2xl font-black leading-tight">{goalTitle(goalsWon[0].kind, goalsWon[0].target)}</span>
-            {goalsWon.length > 1 && <span className="block text-sm text-negro/70">Y {goalsWon.length - 1} más estos días.</span>}
-          </span>
-          <span className="shrink-0 text-sm font-bold text-[#6b5410] transition group-hover:translate-x-0.5">→</span>
-        </Link>
-      )}
-
-      {/* 2 · Tu ficha: cromo y temporada (fuera tras el partido, mientras el resultado manda en la portada: unas 24 h) */}
-      {me && !summer && !(md && (md.phase === "final" || md.phase === "post")) && <MySeason entry={me} squad={squad} log={myLog} season={season} />}
-
-      {/* 3 · Lotería o rifa en marcha (solo mientras la campaña está abierta; el resto está en la barra de abajo) */}
-      {campaign && summary && (
-        <section aria-label="Campaña en marcha" className="mb-6">
-          <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-            <Link href={`/loteria/${campaign.id}`} className="group flex items-center gap-2">
-              <Ticket size={18} className="shrink-0 text-rojo" />
-              <span className="min-w-0 flex-1 truncate text-sm font-bold">{campaign.name}</span>
-              <span className="shrink-0 text-xs font-bold text-rojo transition group-hover:translate-x-0.5">Ver →</span>
-            </Link>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="sport text-3xl font-black tabular-nums leading-none">{Math.round((summary.sold / Math.max(1, summary.total)) * 100)}%<span className="ml-1.5 text-sm font-bold text-negro/65">vendido</span></span>
-              <span className="text-right text-xs text-negro/65">
-                {isAdmin ? <>Recaudado <b className="text-negro">{euros(summary.paid_cents)}</b></> : <>Tus {campaign.kind === "raffle" ? "números" : "participaciones"}: <b className="text-negro">{mine.shares}</b>{mine.total - mine.paid > 0 && <> · pendiente <b className="text-negro">{euros(mine.total - mine.paid)}</b></>}</>}
-              </span>
-            </div>
-            <Progress value={summary.sold} total={summary.total} />
-            {sellNow && (
-              <Link href={`/loteria/${campaign.id}/vender`} className="btn-primary mt-1 w-full">
-                <ShoppingCart size={18} /> {campaign.kind === "raffle" ? "Nueva venta de rifa" : "Nueva venta de lotería"}
-              </Link>
-            )}
-          </div>
-        </section>
-      )}
+              {/* 4.20.0 · Objetivo de temporada cumplido (3 días) */}
+              {goalsWon.length > 0 && !summer && (
+                <Link href="/partidos/estadisticas#objetivos" className="group relative mb-6 flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-dorado/35 to-dorado/10 p-4 ring-1 ring-dorado/60 transition hover:shadow-lg">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-negro text-2xl" aria-hidden>🎯</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="sport block text-xs font-black tracking-[0.2em] text-[#6b5410]">¡OBJETIVO CUMPLIDO!</span>
+                    <span className="sport block text-2xl font-black leading-tight">{goalTitle(goalsWon[0].kind, goalsWon[0].target)}</span>
+                    {goalsWon.length > 1 && <span className="block text-sm text-negro/70">Y {goalsWon.length - 1} más estos días.</span>}
+                  </span>
+                  <span className="shrink-0 text-sm font-bold text-[#6b5410] transition group-hover:translate-x-0.5">→</span>
+                </Link>
+              )}
+            </Block>
+            <Block o={8}>
+              {/* 3 · Lotería o rifa en marcha (solo mientras la campaña está abierta; el resto está en la barra de abajo) */}
+              {campaign && summary && (
+                <section aria-label="Campaña en marcha" className="mb-6">
+                  <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+                    <Link href={`/loteria/${campaign.id}`} className="group flex items-center gap-2">
+                      <Ticket size={18} className="shrink-0 text-rojo" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-bold">{campaign.name}</span>
+                      <span className="shrink-0 text-xs font-bold text-rojo transition group-hover:translate-x-0.5">Ver →</span>
+                    </Link>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="sport text-3xl font-black tabular-nums leading-none">{Math.round((summary.sold / Math.max(1, summary.total)) * 100)}%<span className="ml-1.5 text-sm font-bold text-negro/65">vendido</span></span>
+                      <span className="text-right text-xs text-negro/65">
+                        {isAdmin ? <>Recaudado <b className="text-negro">{euros(summary.paid_cents)}</b></> : <>Tus {campaign.kind === "raffle" ? "números" : "participaciones"}: <b className="text-negro">{mine.shares}</b>{mine.total - mine.paid > 0 && <> · pendiente <b className="text-negro">{euros(mine.total - mine.paid)}</b></>}</>}
+                      </span>
+                    </div>
+                    <Progress value={summary.sold} total={summary.total} />
+                    {sellNow && (
+                      <Link href={`/loteria/${campaign.id}/vender`} className="btn-primary mt-1 w-full">
+                        <ShoppingCart size={18} /> {campaign.kind === "raffle" ? "Nueva venta de rifa" : "Nueva venta de lotería"}
+                      </Link>
+                    )}
+                  </div>
+                </section>
+              )}
+            </Block>
+          </>
+        }
+      />
 
       <Suspense fallback={null}><HomeSponsors list={sponsorsP} /></Suspense>
     </>

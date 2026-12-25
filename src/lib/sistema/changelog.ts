@@ -11,6 +11,51 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.38.0",
+    date: "2026-12-25",
+    title: "Más sitio en el ordenador y el iPad",
+    changes: [
+      "En el ordenador y en el iPad tumbado, la app aprovecha el ancho y se baja mucho menos. En el móvil todo sigue igual.",
+      "Inicio: el partido a la izquierda y, al lado, lo que te toca, la gala, La Voz y la lotería.",
+      "Partidos: el calendario y la clasificación, a la vez y sin cambiar de pestaña.",
+      "La ficha del partido lleva al lado tu «Voy», la porra, cómo llegan los dos y el rival.",
+      "En la ficha de cada jugador, el cromo se queda a la vista y los apartados entran ya abiertos.",
+      "Al vender, el boleto, el total y el botón están siempre a mano, a la derecha.",
+      { staff: "En monitores grandes caben más cromos por fila en Plantilla, y Material sale seguido, sin filas a medias. Las dos columnas empiezan a los 1080 px de ancho; el iPad en vertical se queda con una. Sin SQL." },
+    ],
+  },
+  {
+    version: "5.37.0",
+    date: "2026-12-25",
+    title: "Que te lleguen los avisos",
+    changes: [
+      "Si a tu móvil no le llegan los avisos, Inicio te lo dice y los activas con un toque. En iPhone te lleva a los pasos para poner antes el escudo en la pantalla de inicio.",
+      { staff: "Gestión → Avisos: la lista de quién no recibe avisos, con un botón para escribirle por WhatsApp. El mensaje va hecho y lleva un enlace a los pasos para activarlos." },
+      { staff: "La pantalla que pide activar los avisos vuelve a la semana y hasta cuatro veces (antes, al mes y solo dos: quien decía dos veces que no ya no la veía más). A quien ya los recibe en otro dispositivo, como antes. Sin SQL." },
+    ],
+  },
+  {
+    version: "5.36.3",
+    date: "2026-12-25",
+    title: "Si no carga, te lo dice",
+    changes: [
+      "Al abrir la app sin cobertura ya no se recarga una y otra vez: ves lo último que tenías guardado, con un aviso y el botón «Recargar». Cuando vuelve la cobertura, se pone al día sola.",
+      "Si la app se está actualizando y no acaba de llegar, sale una pantalla con «Recargar» en vez de quedarse parada.",
+      "«Está tardando demasiado» se quita en cuanto llega la pantalla, y ya no sale sin motivo al girar un cromo o tocar varias veces el escudo.",
+      "En La Voz, tocar el puesto en la liga abre la clasificación. Antes, a los jugadores les mandaba a Inicio.",
+      { staff: "Sin SQL. Repaso de los fallos apuntados del 18 al 25 de diciembre: los cuatro eran pantallas que no acababan de llegar." },
+    ],
+  },
+  {
+    version: "5.36.2",
+    date: "2026-12-25",
+    title: "En el iPad, la cabecera se ve entera",
+    changes: [
+      "En la app instalada en el iPad, la hora y la batería van sobre una franja negra: ya no se ve borrosa la parte de arriba ni se tapa el escudo.",
+      { staff: "Sin SQL. iPadOS difumina la parte de arriba si no encuentra ahí una franja fija y opaca, y con el menú lateral no la había. El sitio de la barra del sistema va ahora en la variable --arriba (globals.css)." },
+    ],
+  },
+  {
     version: "5.36.1",
     date: "2026-12-25",
     title: "Plantilla aprovecha las pantallas grandes",

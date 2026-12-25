@@ -251,7 +251,7 @@ export function PlayerForm({
           <div><label className="label" htmlFor="joined_club_on">En el club desde</label><input id="joined_club_on" name="joined_club_on" type="date" defaultValue={player?.joined_club_on ?? ""} className="input" /></div>
         </section>
 
-        <div className="space-y-2 lg:sticky lg:top-6">
+        <div className="space-y-2 lg:sticky lg:top-[calc(var(--arriba)+1.5rem)]">
           <FormMessage state={state} />
           {!position && <p className="text-center text-xs text-negro/65">Elige su posición en el campo para poder guardar.</p>}
           <button type="submit" disabled={pending || !position || Boolean(taken)} className="btn-primary w-full py-3 text-lg">{pending ? "Guardando…" : isNew ? "Fichar jugador" : "Guardar cambios"}</button>
