@@ -270,7 +270,7 @@ export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: Gal
       <span aria-hidden className={`ro-curtain ro-curtain-r ${idx > 0 ? "ro-curtain-open" : ""}`} />
       <span aria-hidden className="ro-valance" />
 
-      <div className="relative z-30 flex items-center gap-2 px-3 pt-[calc(env(safe-area-inset-top)+0.7rem)]" onClick={hold}>
+      <div className="relative z-30 flex items-center gap-2 px-3 pt-[calc(var(--arriba)+0.7rem)]" onClick={hold}>
         <button type="button" onClick={() => goTo(idx - 1)} disabled={idx === 0} aria-label="Anterior" className="ro-round disabled:invisible"><ChevronLeft size={20} /></button>
         <span className="flex flex-1 gap-1" aria-hidden>{steps.map((_, i) => <span key={i} className="cap-bar"><i style={{ width: i <= idx ? "100%" : "0%" }} /></span>)}</span>
         <button type="button" onClick={() => setMuted((m) => !m)} aria-pressed={muted} aria-label={muted ? "Poner el sonido" : "Quitar el sonido"} className="ro-round">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>

@@ -39,7 +39,7 @@ export async function ClubShell({ path, children }: { path: "/" | "/club/partido
         </svg>
       </div>
 
-      <header className="relative mx-auto w-full max-w-5xl px-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] sm:px-6">
+      <header className="relative mx-auto w-full max-w-5xl px-4 pt-[calc(var(--arriba)+0.9rem)] sm:px-6">
         <div className="flex items-center justify-between gap-3">
           {home ? <div className="flex min-w-0 items-center gap-2.5">{brand}</div> : <Link href={homeHref} prefetch={false} className="flex min-w-0 items-center gap-2.5">{brand}</Link>}
           <Link href="/login" prefetch={false} className="shrink-0 rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white/90 ring-1 ring-white/15 hover:text-dorado">Soy del equipo</Link>

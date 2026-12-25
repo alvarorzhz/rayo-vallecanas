@@ -147,12 +147,12 @@ function BomboShow({ number, total, buyer, seller, campaign, sold = !!buyer, onC
 
       {locutorSupported() && (
         <button type="button" onClick={(e) => { e.stopPropagation(); toggleSound(); }} aria-label={sound ? "Silenciar al locutor" : "Poner la voz del locutor"} aria-pressed={sound}
-          className="absolute left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-30 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-2 text-xs font-bold text-white/75 ring-1 ring-white/15 hover:text-white">
+          className="absolute left-3 top-[calc(var(--arriba)+0.75rem)] z-30 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-2 text-xs font-bold text-white/75 ring-1 ring-white/15 hover:text-white">
           {sound ? <Volume2 size={16} /> : <VolumeX size={16} />} {sound ? "Locutor" : "Sin voz"}
         </button>
       )}
       <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Cerrar el sorteo"
-        className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
+        className="absolute right-3 top-[calc(var(--arriba)+0.75rem)] z-30 rounded-full bg-black/40 p-2 text-white/75 ring-1 ring-white/15 hover:text-white">
         <X size={20} />
       </button>
 

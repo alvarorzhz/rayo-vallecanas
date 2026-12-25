@@ -28,7 +28,7 @@ export function Sidebar({ items, name, role, version, avatar, win = null }: {
 }) {
   const path = usePathname();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-negro text-white lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-negro pt-[var(--arriba)] text-white lg:flex">
       <Link href="/" className="franja relative flex items-center gap-3 overflow-hidden border-b border-white/10 px-5 py-6">
         <CrestEgg width={44} height={52} win={win} />
         <div className="relative leading-none">

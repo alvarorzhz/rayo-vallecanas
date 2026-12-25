@@ -85,7 +85,7 @@ type Fase = "parte" | "segunda" | "recurso" | "apagando" | "dormido";
 
 function Focos({ off }: { off: number }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex justify-between px-[6%] pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex justify-between px-[6%] pt-[calc(var(--arriba)+0.75rem)]">
       {[0, 1, 2, 3].map((i) => {
         const lit = i >= off;
         return (
@@ -96,7 +96,7 @@ function Focos({ off }: { off: number }) {
               ))}
             </div>
             <div className="h-16 w-[3px] bg-[#3a4060]" />
-            {lit && <div className="noche-haz absolute top-[calc(env(safe-area-inset-top)+2.4rem)] h-[38vh] w-24 -translate-x-0" />}
+            {lit && <div className="noche-haz absolute top-[calc(var(--arriba)+2.4rem)] h-[38vh] w-24 -translate-x-0" />}
           </div>
         );
       })}

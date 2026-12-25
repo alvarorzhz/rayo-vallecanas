@@ -71,12 +71,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-dvh">
       <a href="#contenido" className="sr-only z-50 rounded-xl bg-rojo px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Saltar al contenido</a>
       <Sidebar items={items} name={s.profile.full_name} role={s.profile.role_label} version={APP_VERSION} avatar={s.profile.avatar_url} win={win} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pt-[var(--arriba)]">
         {/* 4.39.1 · Tapa fija y opaca bajo la barra de estado del iPhone: con iOS 26 la zona de la hora se veía
-            difuminada y clara al bajar, porque el sistema solo toma el color de un elemento fijo pegado arriba. */}
-        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[35] h-[env(safe-area-inset-top)] bg-negro lg:hidden" />
+            difuminada y clara al bajar, porque el sistema solo toma el color de un elemento fijo pegado arriba.
+            5.36.3 · También con el menú lateral (iPad en horizontal): el sistema pide que sea opaco, de más de 10 px de
+            alto y del 90 % del ancho; si no, difumina la cabecera. En el ordenador mide 0. */}
+        <div aria-hidden className="fixed inset-x-0 top-0 z-[35] h-[var(--arriba)] bg-negro print:hidden" style={{ boxShadow: "none" }} />
         {/* z-30: por encima de los accesos de cada pestaña (relative z-20) y de lo que anima con transform. */}
-        <header className="franja sticky top-0 z-30 flex items-center justify-between bg-negro px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white shadow-lg lg:hidden">
+        <header className="franja sticky top-0 z-30 flex items-center justify-between bg-negro px-4 pb-3 pt-[calc(var(--arriba)+0.75rem)] text-white shadow-lg lg:hidden">
           <Link href="/" className="flex min-w-0 items-center gap-2">
             <CrestEgg width={32} height={38} win={win} />
             <span className="sport truncate text-xl font-black">
