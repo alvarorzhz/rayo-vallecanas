@@ -1,6 +1,6 @@
 # Base de datos
 
-> Actualizado en la versión 5.34.0. El esquema completo es la suma de `supabase/migrations/` en orden; este documento explica **cómo encajan las piezas** y qué funciones no se pueden tocar a la ligera. Los cambios de cada versión están en [cambios-base-de-datos.md](cambios-base-de-datos.md).
+> Actualizado en la versión 5.35.0. El esquema completo es la suma de `supabase/migrations/` en orden; este documento explica **cómo encajan las piezas** y qué funciones no se pueden tocar a la ligera. Los cambios de cada versión están en [cambios-base-de-datos.md](cambios-base-de-datos.md).
 
 Para mirar el esquema real: `npx supabase start` y abre Studio (<http://127.0.0.1:54323>), o en producción *Database → Tables* del panel de Supabase.
 
@@ -108,6 +108,7 @@ erDiagram
 - `league_tables` (5.32.0): la última clasificación leída de cada liga (filas y calendario en `data`), una fila por competición. La escribe solo el servidor (`src/lib/liga/league-table.ts`) y la lee quien ve Partidos; sirve cuando la web de la liga no contesta o quita una competición antigua.
 - `matches.locker_room` (5.2.0) es el vestuario y `matches.live_break_at` (5.5.0), el descanso del directo. En `match_live_events`, `kind = 'keeper'` (5.1.0) es un cambio de portero.
 - `squad_members_full` (vista) suma las cifras de cada jugador en la temporada: es lo que enseña el cromo. Mandan las actas y no cuentan los amistosos.
+- `match_weather` (5.35.0): el tiempo que hizo en Salamanca durante cada partido jugado (temperatura, lluvia en mm, viento, código WMO del cielo y si era de noche), una fila por partido; se borra con él. `match_at` es el día y la hora (de Madrid) con los que se pidió: si se corrige la hora del partido, se vuelve a pedir. La escribe solo el servidor (`src/lib/partidos/weather-server.ts`, en la tarea `resultado`) y la lee quien ve Partidos.
 - `season_goals`: objetivos de la temporada.
 - `player_suspensions` (4.38.1): sanciones del comité apuntadas a mano en la ficha; la app descuenta los partidos de liga y copa jugados después. Solo gestores y superadmin escriben (`is_manager_role()`).
 

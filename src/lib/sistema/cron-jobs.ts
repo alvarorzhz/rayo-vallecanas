@@ -17,7 +17,7 @@ export type CronJob = {
 };
 
 export const CRON_JOBS: CronJob[] = [
-  { key: "resultado", label: "Liga al día y resultados", what: "Cada mañana trae de la liga horarios, campos y resultados. El día del partido mira más veces y avisa cuando sale el resultado", when: "Cada día a las 8:00; con partido, también a las 14:00, 17:00, 20:00 y 22:30", path: "/api/cron/resultado?vuelta=diaria", maxGapHours: 12 },
+  { key: "resultado", label: "Liga al día y resultados", what: "Cada mañana trae de la liga horarios, campos y resultados. El día del partido mira más veces y avisa cuando sale el resultado. También guarda el tiempo que hizo en cada partido", when: "Cada día a las 8:00; con partido, también a las 14:00, 17:00, 20:00 y 22:30", path: "/api/cron/resultado?vuelta=diaria", maxGapHours: 12 },
   { key: "mvp", label: "Cierre del MVP", what: "Hace el recuento de las votaciones del MVP que ya han cerrado y avisa del ganador", when: "Cada día a las 0:15", path: "/api/cron/mvp", maxGapHours: 26 },
   { key: "mvp-recordatorio", label: "Recordatorio del MVP", what: "Si la votación del MVP cierra mañana, avisa a quien aún no ha votado", when: "Cada noche entre las 23:00 y las 23:59", path: "/api/cron/mvp-recordatorio?turno=manual", maxGapHours: 26 },
   { key: "convocatorias", label: "Convocatorias y plazos", what: "Recuerda la convocatoria, los plazos de patrocinio y los cumpleaños de mañana; el 24 de diciembre, felicita la Navidad", when: "Cada día a las 9:00", path: "/api/cron/convocatorias", maxGapHours: 26 },
@@ -57,7 +57,7 @@ const DETAIL_LABEL: Record<string, string> = {
   pending: "por cerrar", closed: "cerradas", matches: "partidos", sent: "avisos enviados", sponsors: "plazos de patrocinio",
   birthdays: "cumpleaños", greetings: "felicitaciones", newcomers: "fichajes nuevos", next: "siguiente", status: "estado",
   waiting: "partidos por mirar", results: "resultados", sync: "sincronización", announced: "anunciados", error: "error",
-  issues: "problemas", finished: "liga terminada", purge: "limpieza", tables: "tablas", rows: "filas", files: "archivos", voices: "audios comprimidos",
+  issues: "problemas", finished: "liga terminada", purge: "limpieza", tables: "tablas", weather: "partidos con el tiempo guardado", rows: "filas", files: "archivos", voices: "audios comprimidos",
   size: "tamaño", name: "archivo", where: "dónde", opened: "abiertas", delivered: "entregadas",
   madrid_hour: "hora en Madrid", due: "votaciones por recordar", script: "guion de Don Rayo", review: "frases por revisar", reminded: "recordadas",
 };

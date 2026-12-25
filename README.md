@@ -24,7 +24,7 @@ Unas pruebas (`npm test`) fallan si una migración, una tabla o una variable de 
 La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plantilla · Sorteos · Finanzas · Gestión**. Cada persona ve solo lo que le permiten sus permisos.
 
 ### Inicio
-- Portada centrada en el partido, en tres momentos: semana normal, víspera/día de partido (**Especial Matchday**, con cuenta atrás, el tiempo previsto y la previa de Don Rayo) y post partido (resultado en una tarjeta, «La jornada», hitos del partido, MVP y la siguiente convocatoria). Con el acta en vivo, el marcador va en directo.
+- Portada centrada en el partido, en tres momentos: semana normal, víspera/día de partido (**Especial Matchday**, con cuenta atrás, el tiempo previsto y la previa de Don Rayo) y post partido (resultado en una tarjeta, «La jornada», hitos del partido, MVP y la siguiente convocatoria). Con el acta en vivo, el marcador va en directo. La portada cambia con el cielo que va a hacer (lluvia, niebla, sol, luna…).
 - **«Te toca»**: en una sola lista lo que cada uno tiene pendiente (convocatoria, votaciones en una línea, MVP y notas, cuota…). Más la noticia destacada de La Voz y los cumpleaños, con dedicatorias y velas.
 - **Animaciones que se ven una vez** al entrar: bienvenida a un fichaje, primer gol, partido 50 o 100, mañana de partido, fin del Apertura, estreno de la Clausura, fin de temporada y vuelta en septiembre.
 - Los **amistosos** llevan su propia portada clara de pretemporada; entre temporadas (o entre Apertura y Clausura) sale «Cargando la temporada…» con el Wrapped y el cromo de lo jugado.
@@ -44,6 +44,7 @@ La barra inferior del móvil tiene seis apartados: **Inicio · Partidos · Plant
 - **Rayos de Oro**: gala de fin de año con premios votados en secreto, sobres, discurso de Don Rayo y palmarés.
 - **Fin de liga y de temporada** (*Partidos → Liga*): paso de Apertura a Clausura y cierre de la temporada, que también entra solo el 1 de septiembre.
 - **Imágenes para compartir** en WhatsApp o Instagram, en formato publicación o historia: convocatoria con cromos, «Hoy jugamos», resultado, clasificación, tu cromo, portada de La Voz y cartel de la rifa.
+- **El tiempo** que hizo en cada partido y, en Estadísticas, cómo se le da al equipo jugar con lluvia, frío o niebla.
 - Buscador por rival, con el balance de todos los partidos contra él.
 
 ### Plantilla

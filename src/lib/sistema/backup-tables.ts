@@ -32,6 +32,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["match_callups", "Partidos · convocatorias"],
   ["match_appearances", "Partidos · alineaciones"],
   ["match_goals", "Partidos · goles"],
+  ["match_weather", "Partidos · el tiempo que hizo"],
   ["mvp_polls", "Partidos · votación MVP"],
   ["mvp_votes", "Partidos · votos MVP"],
   ["player_ratings", "Partidos · notas de los jugadores"],
