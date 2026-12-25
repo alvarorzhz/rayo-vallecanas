@@ -87,9 +87,7 @@ export function PageSkeleton({ kind = "lista", label = "la página" }: { kind?: 
     return (
       <Wrap label={label}>
         <Header actions />
-        <div className="mb-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {Array.from({ length: 5 }, (_, i) => <Bone key={i} className={`h-16 rounded-2xl ${i > 2 ? "hidden sm:block" : ""}`} />)}
-        </div>
+        <Bone className="mb-5 h-11 w-64 rounded-xl" />
         <Bone className="mb-3 h-5 w-28" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
