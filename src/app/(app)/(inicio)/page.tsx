@@ -398,6 +398,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {/* 1 · El partido y, al lado si cabe (5.38.0), lo que te toca y las novedades. En el móvil, en el orden de los números */}
       <Columns
+        className="-mb-6" // el margen del último bloque ya no se funde con el de los patrocinadores
         grid={hasSide ? undefined : "ancho:grid-cols-1"}
         main={
           <>
