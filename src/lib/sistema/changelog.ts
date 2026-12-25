@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.33.0",
+    date: "2026-12-25",
+    title: "Los cromos, lo primero",
+    changes: [
+      "Al entrar en Plantilla ves los cromos enseguida, sin tener que bajar.",
+      "Ordenar, filtrar por línea o estado y cambiar de temporada están ahora en el botón de filtros, junto a la lupa. Los números del equipo, al final.",
+      { staff: "Fichar, Historia, Documentos, Exportar y Preparar temporada están en el botón «···», arriba a la derecha. Si hay documentos por caducar, el botón lleva el número. Sin SQL." },
+    ],
+  },
+  {
     version: "5.32.1",
     date: "2026-12-25",
     title: "El escudo, quieto al actualizar",

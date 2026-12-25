@@ -1,6 +1,6 @@
 import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import Link from "next/link";
-import { CalendarPlus, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, MoreHorizontal, Plus, Shirt } from "lucide-react";
+import { CalendarPlus, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, MoreHorizontal, Shirt, UserPlus } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { seasonOf } from "@/lib/comun/season";
@@ -98,41 +98,39 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
       <div className="relative z-20">
         <PageHeader
           title="Plantilla"
-          subtitle={<><span className="hidden sm:inline">Temporada </span><b>{season}</b>{inSquad.length > 0 && <span className="max-[350px]:hidden"> · {inSquad.length} {inSquad.length === 1 ? "jugador" : "jugadores"}</span>}</>}
+          subtitle={<><span className="max-[380px]:hidden">Temporada </span><b>{season}</b>{inSquad.length > 0 && <> · {inSquad.length} {inSquad.length === 1 ? "jugador" : "jugadores"}</>}</>}
           actions={
-            <div className="flex items-center gap-2">
-              {canCreate && <Link href={`/plantilla/nuevo?temporada=${seasonSlug(season)}`} className="btn-primary max-sm:!px-3.5"><Plus size={18} /> Fichar</Link>}
-              {tools ? (
-                <details className="group relative">
-                  <summary aria-label="Más de la plantilla" title="Más de la plantilla"
-                    className="relative grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-white text-negro/70 ring-1 ring-black/10 transition hover:text-rojo hover:ring-rojo/40 active:scale-90 group-open:bg-negro group-open:text-white [&::-webkit-details-marker]:hidden">
-                    <MoreHorizontal size={20} aria-hidden />
-                    {docAlerts > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-xs font-black text-[#080808] ring-2 ring-gris">{docAlerts}</span>}
-                  </summary>
-                  <nav aria-label="Herramientas de la plantilla" className="anim-rise absolute right-0 top-full z-40 mt-2 w-64 space-y-1 rounded-2xl bg-white p-2 text-left shadow-xl ring-1 ring-black/10">
-                    <Link href="/plantilla/historia" className={MENU_ITEM}><History size={16} /> Historia</Link>
-                    {canPrivate && (
-                      <Link href={docAlerts > 0 ? "/plantilla/documentos?filtro=caducan" : "/plantilla/documentos"} className={MENU_ITEM}>
-                        <FolderLock size={16} /> Documentos
-                        {docAlerts > 0 && <span className="ml-auto rounded-full bg-amber-500 px-2 text-xs font-black text-[#080808]">{docAlerts} por caducar</span>}
-                      </Link>
-                    )}
-                    {canCreate && current && preparingTime(todayMadrid()) && !seasons.includes(nextSeason(season)) && roster.length > 0 && (
-                      <Link href={`/plantilla/nueva-temporada?desde=${seasonSlug(season)}`} className={MENU_ITEM}><CalendarPlus size={16} /> Preparar {nextSeason(season)}</Link>
-                    )}
-                    {s.can("squad", "update") && roster.length > 0 && (
-                      <>
-                        <a href={`/api/plantilla/exportar?temporada=${seasonSlug(season)}&formato=xlsx`} className={MENU_ITEM}><FileSpreadsheet size={16} className="text-green-700" /> Excel de la plantilla</a>
-                        <a href={`/api/plantilla/exportar?temporada=${seasonSlug(season)}&formato=pdf`} target="_blank" rel="noopener" className={MENU_ITEM}><FileText size={16} className="text-rojo" /> PDF de la plantilla</a>
-                        {canPrivate && <a href={`/api/plantilla/exportar?temporada=${seasonSlug(season)}&formato=xlsx&datos=1`} className={MENU_ITEM}><FolderLock size={16} /> Excel con datos personales</a>}
-                      </>
-                    )}
-                  </nav>
-                </details>
-              ) : (
-                <Link href="/plantilla/historia" className="btn-ghost"><History size={16} /> Historia</Link>
-              )}
-            </div>
+            tools ? (
+              <details className="group relative">
+                <summary aria-label="Más de la plantilla" title="Más de la plantilla"
+                  className="relative grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-white text-negro/70 ring-1 ring-black/10 transition hover:text-rojo hover:ring-rojo/40 active:scale-90 group-open:bg-negro group-open:text-white [&::-webkit-details-marker]:hidden">
+                  <MoreHorizontal size={20} aria-hidden />
+                  {docAlerts > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-xs font-black text-[#080808] ring-2 ring-gris">{docAlerts}</span>}
+                </summary>
+                <nav aria-label="Herramientas de la plantilla" className="anim-rise absolute right-0 top-full z-40 mt-2 w-64 space-y-1 rounded-2xl bg-white p-2 text-left shadow-xl ring-1 ring-black/10">
+                  {canCreate && <Link href={`/plantilla/nuevo?temporada=${seasonSlug(season)}`} className={MENU_ITEM}><UserPlus size={16} className="text-rojo" /> Fichar</Link>}
+                  <Link href="/plantilla/historia" className={MENU_ITEM}><History size={16} /> Historia</Link>
+                  {canPrivate && (
+                    <Link href={docAlerts > 0 ? "/plantilla/documentos?filtro=caducan" : "/plantilla/documentos"} className={MENU_ITEM}>
+                      <FolderLock size={16} /> Documentos
+                      {docAlerts > 0 && <span className="ml-auto rounded-full bg-amber-500 px-2 text-xs font-black text-[#080808]">{docAlerts} por caducar</span>}
+                    </Link>
+                  )}
+                  {canCreate && current && preparingTime(todayMadrid()) && !seasons.includes(nextSeason(season)) && roster.length > 0 && (
+                    <Link href={`/plantilla/nueva-temporada?desde=${seasonSlug(season)}`} className={MENU_ITEM}><CalendarPlus size={16} /> Preparar {nextSeason(season)}</Link>
+                  )}
+                  {s.can("squad", "update") && roster.length > 0 && (
+                    <>
+                      <a href={`/api/plantilla/exportar?temporada=${seasonSlug(season)}&formato=xlsx`} className={MENU_ITEM}><FileSpreadsheet size={16} className="text-green-700" /> Excel de la plantilla</a>
+                      <a href={`/api/plantilla/exportar?temporada=${seasonSlug(season)}&formato=pdf`} target="_blank" rel="noopener" className={MENU_ITEM}><FileText size={16} className="text-rojo" /> PDF de la plantilla</a>
+                      {canPrivate && <a href={`/api/plantilla/exportar?temporada=${seasonSlug(season)}&formato=xlsx&datos=1`} className={MENU_ITEM}><FolderLock size={16} /> Excel con datos personales</a>}
+                    </>
+                  )}
+                </nav>
+              </details>
+            ) : (
+              <Link href="/plantilla/historia" className="btn-ghost"><History size={16} /> Historia</Link>
+            )
           }
         />
       </div>
