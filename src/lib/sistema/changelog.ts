@@ -23,6 +23,18 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: "5.34.0",
+    date: "2026-12-25",
+    title: "El equipo, de un vistazo",
+    changes: [
+      { staff: "Gestión → Equipo: la lista de personas va por grupos (al mando, jugadores y sin acceso) y en filas, con el dorsal y un botón para escribirles por WhatsApp. Cabe el doble de gente en la pantalla." },
+      { staff: "Filtros para ver solo a quien sigue con la contraseña provisional, tiene permisos a medida o no tiene acceso. Y un aviso con los jugadores de la plantilla que aún no tienen usuario: al tocar un nombre se abre su ficha para crearle el acceso." },
+      { staff: "En el carnet de cada persona, botones para escribirle, llamarla o abrir su ficha de jugador. Los permisos salen resumidos (Gestiona, Solo ve, No entra) y las casillas solo aparecen al personalizar. Dar de baja pasa al final." },
+      { staff: "Perfiles: quién tiene cada uno, qué gestiona y qué solo ve. Lo demás, en «Ver el detalle» y «Comparar perfiles»." },
+      { staff: "Sin SQL. La última conexión de cada persona solo la ve el superadministrador. Los vendedores sin acceso ya no cuentan en Perfiles. En modo oscuro vuelve a verse el sello del carnet." },
+    ],
+  },
+  {
     version: "5.33.0",
     date: "2026-12-25",
     title: "Los cromos, lo primero",

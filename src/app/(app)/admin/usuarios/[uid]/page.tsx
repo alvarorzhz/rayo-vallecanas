@@ -6,7 +6,10 @@ import { Avatar } from "@/components/avatar";
 import { bandOf } from "@/components/admin-office";
 import { RemoveMemberForm, ResetPasswordForm, UserEditForm } from "@/components/admin-forms";
 import { removeMember, resetPassword, setUserAccess, updateUser } from "../actions";
-import { Lock, LockOpen, UserX } from "lucide-react";
+import { KeyRound, Lock, LockOpen, MessageCircle, Phone, Shirt, UserX } from "lucide-react";
+import Link from "next/link";
+import { seasonOf } from "@/lib/comun/season";
+import { phoneE164, ultimaConexion } from "@/lib/comun/format";
 import { FounderBadge } from "@/components/founder-badge";
 import { EDITABLE_MODULES, fetchProfileDefs, profileKey } from "@/lib/sistema/roles";
 import { madridFormat } from "@/lib/comun/dates";
@@ -17,13 +20,17 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
   const { uid } = await params;
   const s = await requirePerm("users", "read");
   const supabase = await createClient();
-  const [{ data: profile }, defs, { data: userPerms }] = await Promise.all([
+  const isSuper = s.profile.role === "superadmin";
+  const [{ data: profile }, defs, { data: userPerms }, { data: player }, { data: seen }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", uid).single(),
     fetchProfileDefs(supabase),
     supabase.from("user_permissions").select("*").eq("user_id", uid),
+    supabase.from("players").select("id, squad_members(number, season)").eq("user_id", uid).limit(1).maybeSingle(),
+    isSuper ? supabase.from("user_activity").select("last_seen_at").eq("user_id", uid).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   if (!profile) notFound();
-  const isSuper = s.profile.role === "superadmin";
+  const number = (player?.squad_members as { number: number | null; season: string }[] | undefined)?.find((m) => m.season === seasonOf())?.number;
+  const phone = phoneE164(profile.phone);
   const removed = Boolean(profile.removed_at);
   // 4.46.1 · A un gestor solo lo cambia el superadministrador, y nadie salvo él se cambia a sí mismo el perfil o los permisos
   const lockedForMe = !isSuper && (profile.role === "admin" || profile.role === "superadmin" || uid === s.user.id);
@@ -46,12 +53,13 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
         <div className="relative flex min-w-0 flex-1 items-center gap-4 p-4 pb-12 sm:p-5 sm:pb-5 sm:pr-48">
           <Avatar name={profile.full_name} url={profile.avatar_url} size={76} className={profile.active ? "" : "opacity-50 grayscale"} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-bold uppercase tracking-[0.2em] text-negro/60">Carnet del club</p>
-            <p className="sport truncate text-2xl font-black leading-tight">{profile.full_name}</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-negro/65">
+            <div className="flex flex-wrap items-center gap-2">
               <span className={`badge ${band}`}>{def?.name ?? profile.role}</span>
-              {profile.phone && <span>{profile.phone}</span>}
+              {(userPerms ?? []).length > 0 && <span className="badge bg-gris">Permisos a medida</span>}
+              {profile.must_change_password && profile.active && <span className="badge gap-1 bg-dorado/25"><KeyRound size={11} aria-hidden /> Contraseña provisional</span>}
             </div>
+            {profile.phone && <p className="mt-1.5 text-sm font-semibold">{profile.phone}</p>}
+            {isSuper && !removed && <p className="mt-1 text-xs text-negro/65">Última conexión: {seen ? ultimaConexion(seen.last_seen_at) : "ninguna todavía"}</p>}
             {founder && <FounderBadge full className="mt-2.5" />}
           </div>
           <span key={String(profile.active)} className={`ink-stamp absolute bottom-3 right-4 text-sm sm:bottom-auto sm:top-1/2 sm:-mt-3.5 ${profile.active ? "text-green-700" : "text-rojo"}`}>
@@ -59,6 +67,14 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
           </span>
         </div>
       </section>
+      {/* 5.34.0 · Lo que más se hace con una persona, a un toque */}
+      {!removed && (phone || player) && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {phone && <a href={`https://api.whatsapp.com/send?phone=${phone}`} target="_blank" rel="noopener" className="btn-ghost"><MessageCircle size={16} className="text-green-700" aria-hidden /> WhatsApp</a>}
+          {phone && <a href={`tel:+${phone}`} className="btn-ghost"><Phone size={16} aria-hidden /> Llamar</a>}
+          {player && s.can("squad") && <Link href={`/plantilla/${player.id}`} className="btn-ghost"><Shirt size={16} aria-hidden /> Ficha de jugador{number != null && ` · ${number}`}</Link>}
+        </div>
+      )}
       {removed ? (
         <section className="card mb-6 ring-2 ring-rojo/40">
           <h2 className="flex items-center gap-2"><UserX size={18} className="text-rojo" /> Dado de baja</h2>
@@ -78,7 +94,7 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
           </h2>
           <p className="mt-1 text-sm text-negro/60">
             {profile.active
-              ? "Si lo deshabilitas, no podrá entrar en la app hasta que lo vuelvas a habilitar. No se borra nada: sus ventas y datos se conservan."
+              ? "Si lo deshabilitas, no podrá entrar hasta que lo vuelvas a habilitar. No se borra nada."
               : "No puede entrar en la app. Sus ventas y datos se conservan. Habilítalo cuando quieras que vuelva a tener acceso."}
           </p>
         </div>
@@ -101,12 +117,6 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
             <ResetPasswordForm action={resetPassword.bind(null, uid)} />
           </div>
         )}
-        {canRemove && (
-          <div className="basis-full halfway pt-4">
-            <p className="mb-2 text-sm text-negro/60">¿Se ha ido del club y no va a volver? Puedes darle de baja y borrar sus datos personales.</p>
-            <RemoveMemberForm action={removeMember.bind(null, uid)} name={profile.full_name} />
-          </div>
-        )}
       </section>
       <UserEditForm
         action={updateUser.bind(null, uid)}
@@ -117,6 +127,13 @@ export default async function UserPage({ params }: { params: Promise<{ uid: stri
         canEdit={canEdit}
         self={uid === s.user.id}
       />
+      {canRemove && (
+        <section className="mt-8 border-t border-black/10 pt-5">
+          <h2 className="mb-1 font-bold">Dar de baja</h2>
+          <p className="mb-3 text-sm text-negro/65">¿Se ha ido del club y no va a volver? Puedes darle de baja y borrar sus datos personales.</p>
+          <RemoveMemberForm action={removeMember.bind(null, uid)} name={profile.full_name} />
+        </section>
+      )}
         </>
       )}
     </>

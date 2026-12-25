@@ -88,12 +88,38 @@ describe("superadministrador", () => {
   test("5.27.0 · al personalizar los permisos de alguien se parte de los de su perfil", async () => {
     const { data: ruben } = await serviceDb().from("profiles").select("id").eq("email", "ruben@rayo.test").single();
     await visit(s, `/admin/usuarios/${ruben.id}`);
+    // 5.34.0 · Sin personalizar no hay casillas: se lee lo que le da su perfil
     const see = s.page.getByRole("checkbox", { name: "Finanzas: Consultar" });
-    assert.ok(await see.isDisabled(), "sin personalizar no se debería poder tocar");
-    const before = await see.isChecked();
-    await s.page.getByRole("checkbox", { name: "Finanzas: personalizar" }).check();
+    assert.equal(await see.count(), 0, "sin personalizar no se debería poder tocar");
+    const toggle = s.page.getByRole("checkbox", { name: "Finanzas: personalizar" });
+    assert.match(await s.page.getByRole("listitem").filter({ has: toggle }).innerText(), /Gestiona/);
+    await toggle.check();
     assert.ok(await see.isEnabled());
-    assert.equal(await see.isChecked(), before, "personalizar no puede quitarle de golpe lo que ya tenía");
+    assert.ok(await see.isChecked(), "personalizar no puede quitarle de golpe lo que ya tenía");
+  });
+
+  test("5.34.0 · Usuarios: por grupos, con filtros, y un jugador sin usuario lleva a crearle el acceso", async () => {
+    const db = serviceDb();
+    await visit(s, "/admin/usuarios");
+    const boss = s.page.getByRole("region", { name: /^Al mando/ });
+    assert.ok(await boss.getByRole("link", { name: "Rubén López", exact: true }).isVisible());
+    assert.ok(await s.page.getByRole("region", { name: /^Jugadores/ }).getByRole("link", { name: "Dani García", exact: true }).isVisible());
+
+    const { data: dani } = await db.from("profiles").select("id").eq("email", "dani@rayo.test").single();
+    try {
+      await db.from("profiles").update({ must_change_password: true }).eq("id", dani.id);
+      await visit(s, "/admin/usuarios?ver=provisional");
+      assert.ok(await s.page.getByRole("link", { name: "Dani García", exact: true }).isVisible());
+      assert.equal(await s.page.getByRole("link", { name: "Rubén López", exact: true }).count(), 0);
+    } finally {
+      await db.from("profiles").update({ must_change_password: false }).eq("id", dani.id);
+    }
+
+    await visit(s, "/admin/usuarios");
+    await s.page.getByText("Ver quiénes").click();
+    await s.page.getByRole("link", { name: /Óscar Cabrera/ }).click();
+    await s.page.waitForURL((u) => u.pathname.startsWith("/plantilla/"));
+    await s.page.getByText("Esta ficha no tiene usuario.").waitFor({ timeout: 10_000 });
   });
 
   test("la pantalla de la liga explica qué datos se traen y deja buscar la competición", async () => {
