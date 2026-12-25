@@ -1,6 +1,6 @@
 # Arquitectura
 
-> Actualizado en la versión 4.64.4. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
+> Actualizado en la versión 5.35.0. Si cambias una pieza de las que salen aquí (un servicio nuevo, una tarea automática, otra forma de entrar), actualiza este documento en el mismo PR.
 
 ## De un vistazo
 
@@ -56,7 +56,7 @@ flowchart LR
 | Pieza | Qué hace | Dónde está |
 |---|---|---|
 | **Next.js 16 (App Router)** | Pinta las pantallas en el servidor y ejecuta las acciones de los formularios (Server Actions). Casi no hay lógica en el navegador. | `src/app/`, `src/components/` |
-| **Proxy** | En cada petición renueva la sesión de Supabase y manda al login a quien no la tiene, salvo en las rutas públicas (`/rifa`, `/noticias`, `/club`, `/privacidad`, `/reparar`, `/mantenimiento`, `/api/cron`, respuestas desde avisos…). A quien no ha entrado nunca en ese navegador (sin cookie `rv-app`) le enseña en la portada `/` la web del club, y `/club` le lleva a `/`; quien usa la app ve esa web en `/club` (5.24.1). Al abrir la app con la copia guardada, el service worker solo le pregunta (cabecera `x-rv-check`) si la sesión vale y de qué despliegue es: contesta 204 con `X-Rv-Build` sin preparar la pantalla, y la copia nueva se guarda unos segundos después (4.70.4). Solo se guardan pantallas buenas: si lo que llega es un fallo, un «no existe» o una redirección (Next los manda con un 200), no se guarda (5.11.2). | `src/proxy.ts`, `public/sw.js` |
+| **Proxy** | En cada petición renueva la sesión de Supabase y manda al login a quien no la tiene, salvo en las rutas públicas (lista `PUBLIC_PATHS`: `/rifa`, `/noticias`, `/club`, `/privacidad`, `/reparar`, `/mantenimiento`, `/api/cron`, respuestas desde avisos…). A quien no ha entrado nunca en ese navegador (sin cookie `rv-app`) le enseña en la portada `/` la web del club, y `/club` le lleva a `/`; quien usa la app ve esa web en `/club` (5.24.1). Al abrir la app con la copia guardada, el service worker solo le pregunta (cabecera `x-rv-check`) si la sesión vale y de qué despliegue es: contesta 204 con `X-Rv-Build` sin preparar la pantalla, y la copia nueva se guarda unos segundos después (4.70.4). Solo se guardan pantallas buenas: si lo que llega es un fallo, un «no existe» o una redirección (Next los manda con un 200), no se guarda (5.11.2). | `src/proxy.ts`, `public/sw.js` |
 | **Supabase Auth** | Entrar con email y contraseña. El registro abierto está apagado: solo entra quien da de alta un gestor. | `src/lib/sistema/session.ts`, `src/app/login`, `src/app/auth` |
 | **Postgres + RLS** | Toda la seguridad está también en la base de datos: cada tabla tiene políticas que preguntan a `has_perm()`. Aunque alguien manipule la app, solo lee y cambia lo que su perfil permite. | `supabase/migrations/` |
 | **Funciones SQL (RPC)** | Lo delicado (vender números, cobrar, sortear, votar, dar de baja…) se hace dentro de una función SQL, en una sola transacción. | ver [base-de-datos.md](base-de-datos.md#funciones-sql-críticas) |
@@ -72,7 +72,7 @@ flowchart LR
 
 1. **Con la sesión de la persona** (`src/lib/supabase/server.ts`, clave *anon* + cookie). Es lo normal: manda RLS.
 2. **Con la clave de servicio** (`src/lib/supabase/admin.ts`, `SUPABASE_SERVICE_ROLE_KEY`). Se salta RLS, así que solo se usa en el servidor y para cosas concretas: dar de alta usuarios, mandar avisos, tareas automáticas, copias, respuestas desde los botones de los avisos y el registro de accesos.
-3. **Sin sesión** (clave *anon*). Solo para lo público: la página de la rifa (`raffle_public`, `raffle_public_check`), las noticias públicas (`news_public*`) y el estado de mantenimiento (`app_public_status`).
+3. **Sin sesión** (clave *anon*). Solo para lo público: la página de la rifa (`raffle_public`, `raffle_public_check`), las noticias públicas (`news_public*`), la web del club (`club_public`, `club_season_public`) y el estado de mantenimiento (`app_public_status`).
 
 ### Responder desde el aviso sin iniciar sesión
 
@@ -83,6 +83,22 @@ Desde 4.60.0 el gestor puede mandar la convocatoria por WhatsApp, uno a uno (bot
 ### Avisos que se abren (4.69.0)
 
 Cada aviso se apunta en `push_log` antes de salir y lleva su número (`pid`) dentro. Al tocarlo, el service worker (`public/sw.js`, `markOpened`) llama a `/api/avisos/abierto` con la sesión de la persona, que lo apunta en `push_opens` con `push_opened()` (una vez por aviso y persona). Si no hay sesión no se apunta nada. Lo ve el superadministrador en *Gestión → Uso → Avisos y botones*.
+
+### Marcador en el aviso (5.5.0)
+
+Con el acta en vivo, `notifyLive()` (`src/app/(app)/partidos/live-actions.ts`) avisa de cada gol, del descanso y del final. Todos los avisos de un partido llevan la misma etiqueta (`partido-<id>`), así que en la pantalla bloqueada solo queda el último. Solo salen el día del partido y no le llegan a quien lleva el acta. Textos: `src/lib/partidos/live-push.ts`.
+
+### La liga: quién manda (5.3.1, 5.29.0, 5.32.0)
+
+futormes se lee cada mañana, el día del partido varias veces y con el botón. `mergeMatch()` (`src/lib/liga/league-plan.ts`) compara con la última lectura (`league_sync.last_summary.seen`): lo que un gestor haya corregido a mano se respeta, y solo entra lo que la liga publique nuevo. Con el acta guardada no se toca nada; si la liga da otro marcador, llega un aviso. Las pantallas esperan a la web de la liga 0,8 s como mucho y, si no contesta, enseñan la clasificación guardada en `league_tables` con su fecha.
+
+### Lo que habla y se guarda una vez
+
+La voz de Don Rayo (crónicas, cumpleaños, balance, gala) se graba **una vez para todos** y se guarda en `news-press`: el plan gratis de Gemini tiene pocas grabaciones al día. Las notas del balance y los premios de la gala salen de los datos, nunca de la IA, que recibe apodos y cifras. Código: `src/lib/temporada/balance*.ts`, `src/lib/temporada/rayos-oro*.ts`.
+
+### Animaciones que se ven una vez (5.30.0, 5.31.0)
+
+Qué toca y cuándo está en `src/lib/temporada/relevo.ts` (reglas puras, con pruebas) y `relevo-server.ts` (datos); las escenas, en `src/components/relevo/`. Lo visto se apunta en la cuenta de la persona (`user_metadata`), para que no se repita en otro dispositivo. Si coinciden varias, sale una al día.
 
 ### Calendario de partidos (4.32.4)
 
@@ -118,7 +134,7 @@ Las horas de Vercel Cron van en **UTC** (en invierno, una hora menos que en Madr
 
 ## Cómo viaja un cambio
 
-1. Rama `claude/…` → PR. GitHub Actions (`.github/workflows/tests.yml`) pasa las pruebas de lógica, tipos, lint, las pruebas contra un Supabase local y la prueba de humo.
+1. Rama `claude/…` → PR. GitHub Actions (`.github/workflows/tests.yml`) pasa las pruebas de lógica, tipos, lint, las pruebas contra un Supabase local (`tests/db`) y la app entera con Playwright (`e2e`).
 2. Si el PR trae una migración nueva, se ejecuta **antes** a mano en el *SQL Editor* de producción y se apunta en [cambios-base-de-datos.md](cambios-base-de-datos.md).
 3. Al fusionar en `main`, Vercel despliega solo. La app avisa a cada móvil de que hay versión nueva (*Novedades*).
 
@@ -137,32 +153,38 @@ src/app/rifa/          Página pública de las rifas
 src/app/noticias/      Noticias públicas de La Voz del Rayo
 src/app/club/          Web pública del club: próximo partido y, durante un día, el resultado; /partidos (calendario y resultados), /calendario.ics (para suscribirse), /clasificacion; quiénes somos y acceso a La Voz (sale en Google)
 src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de WhatsApp
-src/app/mantenimiento, reparar/   Pantalla de obras y reparación de la app en el móvil
+src/app/privacidad/    Política de la web y de quien compra lotería; /equipo, la del equipo
+src/app/mantenimiento, reparar, offline/   Pantalla de obras, reparación de la app en el móvil y sin conexión
+src/app/oscuro.css     Colores del modo oscuro
 src/app/api/           Exportaciones, imágenes, copia, respuestas desde avisos y tareas automáticas
 src/lib/               Lógica de cada módulo (pura y con pruebas en __tests__), consultas (*-queries.ts),
                        una carpeta por dominio (desde 4.65.1):
   comun/               Utilidades que usan varios dominios (fechas, formatos, errores de BD, buscador…)
   supabase/            Clientes de la base de datos (sesión, servicio, público, navegador)
-  partidos/            Partidos, directo y acta, post partido, calendario, tiempo, sanciones, porra
+  partidos/            Partidos, directo, acta y acta express, vestuario, post partido, calendario, tiempo,
+                       sanciones, porra, datos de la web del club
   convocatorias/       Convocatoria y sus avisos por push y WhatsApp
   mvp/                 Votación del MVP y notas del partido
   liga/                futormes: lectura, sincronización, clasificación, «¿Subimos?», escudos
-  plantilla/           Jugadores, logros, rachas, cuadro de honor, cumpleaños
-  temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón, balance de Don Rayo
-  fiestas/             Días señalados, sorpresas, estadística absurda, fiesta de cumpleaños
-  noticias/            La Voz del Rayo, Don Rayo, Gemini y voz, SEO
+  plantilla/           Jugadores, logros, medallas y Bota de oro, rachas, cuadro de honor, cumpleaños
+  temporada/           Objetivos, resumen de temporada, Wrapped, cápsula, parón, balance de Don Rayo,
+                       gala Rayos de Oro, animaciones de una vez (relevo)
+  fiestas/             Días señalados, sorpresas, estadística absurda (absurdo*.ts), fiesta de cumpleaños
+  noticias/            La Voz del Rayo, su editor con IA, Don Rayo, Gemini y voz, SEO
   loteria/             Rifa y lotería: ventas, justificante, bombo, ganador
   finanzas/            Movimientos, filtros, cuotas, patrocinadores
   push/                Avisos al móvil y tokens de sus botones
   votaciones/          Votaciones y su aviso
-  imagenes/            Imágenes para compartir (pósters) y su caché
+  imagenes/            Imágenes para compartir (partido, cromo, clasificación, noticia, rifa, gala) y su caché
   material/            Inventario de material
-  auditoria/           Auditoría, accesos, uso y registro de fallos
-  sistema/             Mandos, sesión y perfiles, tutorial, versiones, tareas automáticas, copias, cabecera
+  auditoria/           Auditoría, accesos, uso, visitas de la web y registro de fallos
+  sistema/             Mandos, sesión, perfiles y lista de personas, tutorial, versiones, tareas automáticas, copias, cabecera
 src/components/        Componentes de pantalla compartidos
+src/assets/fonts/      Letras de las imágenes para compartir
 tests/db/              Pruebas contra el Supabase local
-e2e/                   La app entera con Playwright, un fichero por perfil (helpers.mjs = lo común)
-scripts/               Datos simulados de futormes, restauración de copias e imágenes de arranque del iPhone
-public/                Escudo, iconos de la PWA, imágenes de arranque del iPhone (arranque/), logos y service worker
+e2e/                   La app entera con Playwright, un fichero por perfil y formularios (helpers.mjs = lo común)
+scripts/               Datos simulados de futormes, restauración de copias, comparación de la base de datos
+                       con producción, música de la gala e imágenes de arranque del iPhone
+public/                Escudo, iconos de la PWA, imágenes de arranque del iPhone (arranque/), logos, música, service worker y las claves de Google y Bing (no borrarlas)
 docs/                  Esta documentación
 ```

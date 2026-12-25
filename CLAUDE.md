@@ -26,7 +26,7 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 - Cambio en texto = lo ven todos. `{ staff: "…" }` = solo gestores y superadministradores; di ahí si lleva SQL o no («Sin SQL.» / «Con SQL: …»).
 - `quiet: true` = retoque que no abre la ventana de Novedades.
 - `src/lib/__tests__/changelog.test.ts` exige orden, fechas que no retroceden y **ningún hueco** en la numeración. Si un número reservado acaba saliendo con otro, añade una entrada «Mantenimiento interno» con `quiet: true` para ese número.
-- Los componentes de cliente importan de `src/lib/sistema/changelog-core.ts`, nunca de `changelog.ts` (pesa más de 120 KB y entraría en todas las pantallas).
+- Los componentes de cliente importan de `src/lib/sistema/changelog-core.ts`, nunca de `changelog.ts` (pesa más de 220 KB y entraría en todas las pantallas).
 - Si cambia mucho el recorrido de bienvenida, sube `TOUR_VERSION` en `src/lib/sistema/tour.ts`.
 
 ## Base de datos
@@ -41,15 +41,18 @@ PWA de gestión del Rayo Vallecañas, equipo amateur de **fútbol 7** (F7 4ª Di
 
 ## Código
 
-- `src/app/(app)/`: pantallas con sesión (Inicio, partidos, plantilla, loteria, mis-ventas, finanzas, la-voz, votaciones, perfil, novedades, admin = Gestión). Públicas: `rifa/`, `noticias/`, `convocatoria/[token]`, `privacidad/`, `mantenimiento/`, `reparar/`, `offline/`. Rutas públicas declaradas en `src/proxy.ts`.
+- `src/app/(app)/`: pantallas con sesión (Inicio, partidos, plantilla, loteria, mis-ventas, finanzas, la-voz, votaciones, perfil, novedades, admin = Gestión). Públicas: `club/` (web del club, también en `/` sin sesión), `rifa/`, `noticias/`, `convocatoria/[token]`, `privacidad/` (y `privacidad/equipo`), `mantenimiento/`, `reparar/`, `offline/`. Rutas públicas declaradas en `src/proxy.ts`.
 - `src/lib/`: lógica de cada módulo, pura y con pruebas en `src/lib/__tests__/` (los libs con pruebas se importan entre sí con rutas relativas `./x.ts` o `../dominio/x.ts`); consultas en `*-queries.ts` y `*-server.ts`. Una carpeta por dominio (`partidos/`, `liga/`, `loteria/`, `finanzas/`, `push/`, `sistema/`…, lista en `docs/arquitectura.md`); `comun/` solo para lo que usan varios dominios. Un fichero nuevo va a la carpeta de su dominio, no suelto en `src/lib/`.
 - Fechas: «qué día/hora es en Madrid» siempre con `src/lib/comun/dates.ts` (`madridDay`, `madridNow`, `madridToUtc`); la temporada de una fecha, con `seasonOf` de `src/lib/comun/season.ts`. Para enseñar fechas y horas en pantalla, `madridFormat({ … })` del mismo fichero. No crees formateadores propios con `timeZone: "Europe/Madrid"` ni uses `getHours()`/`getFullYear()` del servidor (va en UTC). Las fechas sin hora («2026-11-08») se calculan con `T12:00:00Z` y se formatean en UTC.
 - Permisos en el servidor: `getSession()`, `requirePerm(módulo, acción)` y `requireOn(apartado)` de `src/lib/sistema/session.ts`. La sesión, permisos y mandos llegan en una sola petición (`session_bundle()`).
 - Clave de servicio (`src/lib/supabase/admin.ts`) solo en el servidor y para lo justo (altas, avisos, tareas automáticas, copias, enlaces firmados). Lo normal es la sesión de la persona (`src/lib/supabase/server.ts`), bajo RLS.
+- Formularios con `useActionState`: `<KeepForm action state>` (`src/components/keep-form.tsx`), no `<form action>` a secas, que React lo vacía aunque falle (salvo si los campos van con estado propio). Imágenes de formulario, con `ImageInput`. Importes, con `parseEuros` (`src/lib/comun/format.ts`).
+- Todo lo visible se comprueba en claro y en **oscuro** (`src/app/oscuro.css`); lo que deba quedarse claro lleva `.siempre-claro`. Las páginas públicas van siempre en claro.
+- Lo que sale sin sesión (`club_public()`, `club_season_public()`, `/club/calendario.ics`) no lleva jugadores, notas ni convocatorias. Si cambia qué datos se guardan o se enseñan, se actualiza la política que toque en `src/app/privacidad/`.
 - Enlaces sin sesión (botones de avisos, convocatoria por WhatsApp, calendario `.ics`): firmados con `src/lib/push/signed-token.ts` / `token-guard.ts`; caducan y se anulan al cerrar las sesiones de esa persona.
 - Tareas automáticas: `vercel.json` (horas en UTC) → `src/app/api/cron/*`, protegidas con `CRON_SECRET` (`src/lib/sistema/cron.ts`, fallan cerradas con 503). Si añades una, regístrala también en el panel Salud (`src/lib/sistema/cron-jobs.ts`) y en `docs/arquitectura.md`.
 - Variable de entorno nueva → `docs/variables-de-entorno.md` y `.env.example` (lo exige `docs.test.ts`).
-- Ahorro (plan gratis de Vercel): no precargar pantallas enteras, nada de sondeos rápidos, animaciones con CSS/GPU y quietas con «reducir movimiento». No usar `experimental.viewTransition` (pasa React al canal experimental).
+- Ahorro (plan gratis de Vercel): en la barra, la cabecera, el pie e Inicio, `CalmLink` en vez de `next/link`; no precargar pantallas enteras, nada de sondeos rápidos, animaciones con CSS/GPU y quietas con «reducir movimiento». No usar `experimental.viewTransition` (pasa React al canal experimental).
 - IA: Gemini (`src/lib/noticias/gemini.ts`) recibe solo **apodos**, nunca nombres. La clave lleva signos: no la «limpies».
 - Si cambias una pieza de la arquitectura (servicio nuevo, tarea automática, otra forma de entrar), actualiza `docs/arquitectura.md` en el mismo PR.
 
@@ -61,7 +64,7 @@ npx tsc --noEmit && npm run lint
 npx supabase start            # Supabase local con supabase/seed.sql (necesita Docker)
 npm run test:db               # contra el Supabase local; se niega si la URL no es localhost
 npm run build && npm start &  # para la prueba de humo
-npm run test:e2e              # Playwright: flujos de verdad por perfil (e2e/superadmin, gestor, jugador, publico)
+npm run test:e2e              # Playwright: flujos de verdad por perfil (e2e/superadmin, gestor, jugador, publico, formularios)
 npm run test:live             # lee la web de la liga de verdad (futormes)
 ```
 
@@ -76,7 +79,7 @@ Trampas del entorno local:
 
 ## Liga
 
-Datos de futormes (`src/lib/liga/league-*.ts`): calendario, resultados y clasificación con histórico por competición (Apertura y Clausura en la misma temporada). Las actas de la app mandan sobre las cifras de la web. Cuando cambie la división habrá un enlace nuevo de futormes.
+Datos de futormes (`src/lib/liga/league-*.ts`): calendario, resultados y clasificación con histórico por competición (Apertura y Clausura en la misma temporada). Se sincroniza sola cada mañana (`/api/cron/resultado?vuelta=diaria`). Las actas de la app y lo corregido a mano mandan sobre la web (`mergeMatch()` en `league-plan.ts`). Cuando cambie la división habrá un enlace nuevo de futormes.
 
 ## Pendiente conocido
 

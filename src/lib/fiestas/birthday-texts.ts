@@ -2,7 +2,7 @@
  * 4.35.0 · Frases de los cumpleaños (puras, con pruebas): el aviso de la víspera y el
  * «partido de cumpleaños» de la previa. Cambian de un cumple a otro, pero siempre igual para el mismo.
  */
-import { hash } from "./absurdo.ts";
+import { hash } from "./absurdo-texto.ts";
 
 /** Largo máximo de una dedicatoria (como en la base de datos). */
 export const WISH_MAX = 140;

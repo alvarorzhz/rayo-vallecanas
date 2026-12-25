@@ -375,10 +375,9 @@ describe("Rayos de Oro", () => {
 // 5.21.0 · Cambiar de pantalla sin esperar (components/last-view.tsx)
 describe("jugador · cambio de pantalla", () => {
   const isScreen = (u) => u.searchParams.has("_rsc");
-  /** Retrasa (o no contesta nunca) los datos de las pantallas; las precargas pasan. */
+  /** Retrasa los datos de las pantallas; las precargas pasan. */
   const slowServer = (page, ms) => page.route(isScreen, async (r) => {
     if (r.request().headers()["next-router-prefetch"]) return r.continue();
-    if (ms === Infinity) return;
     await new Promise((ok) => setTimeout(ok, ms));
     await r.continue().catch(() => {});
   });
@@ -435,13 +434,15 @@ describe("jugador · cambio de pantalla", () => {
     const s = await signIn(PEOPLE.dani);
     try {
       await visit(s, "/partidos");
-      await slowServer(s.page, Infinity);
+      // Lo retenido se queda retenido: con unroute() Playwright lo suelta, la pantalla llegaba sola y el aviso se quitaba antes de pulsar
+      let open = false;
+      await s.page.route(isScreen, (r) => { if (open || r.request().headers()["next-router-prefetch"]) return r.continue(); });
       await tab(s.page, "Plantilla");
       const notice = s.page.getByRole("heading", { name: "Está tardando demasiado" });
       await s.page.waitForTimeout(8_000);
       assert.equal(await notice.count(), 0, "no debe salir antes de tiempo");
       await notice.waitFor({ timeout: 8_000 });
-      await s.page.unroute(isScreen);
+      open = true;
       await s.page.getByRole("button", { name: "Recargar" }).click();
       await s.page.waitForURL((u) => u.pathname === "/plantilla");
       await s.page.locator("main h1").first().waitFor();
