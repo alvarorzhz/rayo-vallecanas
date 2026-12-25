@@ -347,11 +347,11 @@ input[type="file"] { overflow: hidden; text-overflow: ellipsis; white-space: now
 .splash.splash-sigue {
   animation: splash-auto-sigue 0.4s ease 9s forwards;
 }
-.splash.splash-sigue .splash-franja,
-.splash.splash-sigue .splash-titulo {
+.splash:is(.splash-sigue, .splash-quieta) .splash-franja,
+.splash:is(.splash-sigue, .splash-quieta) .splash-titulo {
   animation: none;
 }
-.splash.splash-sigue .splash-escudo {
+.splash:is(.splash-sigue, .splash-quieta) .splash-escudo {
   animation: splash-latido 1.6s ease-in-out var(--fase-latido, 0s) infinite;
 }
 @keyframes splash-auto-sigue {

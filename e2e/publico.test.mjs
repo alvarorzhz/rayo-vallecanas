@@ -35,6 +35,16 @@ describe("sin iniciar sesión", () => {
       });
       await page.route("**/_next/static/**/*.js", () => {}); // sin arrancar, el escudo se queda puesto
       await page.goto(BASE + "/login", { waitUntil: "domcontentloaded" });
+      // 5.32.2 · El iPhone abre con la imagen de arranque de su medida; el escudo de la página la releva sin volver a entrar
+      const start = await page.evaluate(() => ({
+        crest: getComputedStyle(document.querySelector("#splash .splash-escudo")).animationName,
+        title: getComputedStyle(document.querySelector("#splash .splash-titulo")).animationName,
+        images: [...document.querySelectorAll('link[rel="apple-touch-startup-image"]')].filter((l) => l.media.includes("(device-width: 402px) and (device-height: 874px)")).map((l) => l.href),
+      }));
+      assert.deepEqual([start.crest, start.title], ["splash-latido", "none"], "el escudo vuelve a hacer su entrada");
+      assert.equal(start.images.length, 1, "falta la imagen de arranque de este iPhone");
+      const image = await fetch(start.images[0]);
+      assert.deepEqual([image.status, image.headers.get("content-type")], [200, "image/png"]);
       const look = () => page.evaluate(() => {
         // Sin el latido, que mueve un poco el escudo
         const crest = document.querySelector("#splash .splash-escudo");
