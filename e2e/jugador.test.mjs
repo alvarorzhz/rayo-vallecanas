@@ -260,6 +260,13 @@ describe("jugador · contesta, vota y puntúa", () => {
     await s.page.reload({ waitUntil: "networkidle" });
     assert.ok(await s.page.getByText("Tu respuesta: no va").isVisible(), "la respuesta no se queda guardada al volver");
     assert.ok(await s.page.getByText("«Estoy de boda (prueba)»").isVisible(), "el comentario no sale en la lista");
+    // 5.38.0 · La tarjeta va en otro sitio según el ancho, pero solo hay una
+    const size = s.page.viewportSize();
+    for (const width of [1280, 820, 390]) {
+      await s.page.setViewportSize({ width, height: 844 });
+      await s.page.waitForFunction(() => document.querySelectorAll("#reply-note").length === 1 && document.querySelector("#reply-note").checkVisibility(), null, { timeout: 5000 });
+    }
+    await s.page.setViewportSize(size);
     noJsErrors(s);
   });
 

@@ -117,7 +117,7 @@ export default async function MaterialPage({ searchParams }: { searchParams: Pro
                       <b>{it.name}</b>: {t.usable ? `quedan ${t.usable} en buen estado` : "no queda ninguna en buen estado"} y el mínimo es {it.min_qty}. <b>Faltan {short}.</b>
                     </Link>
                     {canBuy && (
-                      <Link href={purchaseHref(it, short)} prefetch={false} className="btn-ghost shrink-0 !bg-white !py-1.5 text-xs">
+                      <Link href={purchaseHref(it, short)} prefetch={false} className="btn-ghost shrink-0 bg-white !py-1.5 text-xs">
                         <ShoppingCart size={14} /> Apuntar la compra
                       </Link>
                     )}
