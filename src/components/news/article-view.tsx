@@ -85,7 +85,7 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
             {press}
             {sheet && !sheetFirst && <div className="mt-8 lg:hidden"><MatchSheetBox sheet={sheet} link={sheetLink} /></div>}
           </div>
-          {sheet && <div className="mt-6 hidden lg:sticky lg:top-6 lg:block lg:self-start"><MatchSheetBox sheet={sheet} link={sheetLink} /></div>}
+          {sheet && <div className="mt-6 hidden lg:sticky lg:top-[calc(var(--arriba)+1.5rem)] lg:block lg:self-start"><MatchSheetBox sheet={sheet} link={sheetLink} /></div>}
         </div>
 
         {reactions}

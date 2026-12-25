@@ -257,7 +257,7 @@ function Stuck({ href }: { href: string }) {
     return () => clearTimeout(t);
   }, [busy]);
   return (
-    <div className="fixed inset-0 z-[90] overflow-y-auto bg-negro px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed inset-0 z-[90] overflow-y-auto bg-negro px-4 pt-[var(--arriba)] pb-[env(safe-area-inset-bottom)]">
       <div className="flex min-h-full items-center justify-center">
         <TroubleScreen
           tag={offline ? "Sin cobertura" : "Tiempo muerto"}

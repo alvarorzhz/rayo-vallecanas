@@ -1,6 +1,6 @@
 # Variables de entorno
 
-> Actualizado en la versión 4.32.1. En local van en `.env.local` (copia `.env.example`); en producción, en Vercel → *Settings → Environment Variables*. Tras cambiar una en Vercel hay que pulsar **Redeploy**. Una prueba (`src/lib/__tests__/docs.test.ts`) falla si el código usa una variable que no está en esta página.
+> Actualizado en la versión 5.35.0. En local van en `.env.local` (copia `.env.example`); en producción, en Vercel → *Settings → Environment Variables*. Tras cambiar una en Vercel hay que pulsar **Redeploy**. Una prueba (`src/lib/__tests__/docs.test.ts`) falla si el código usa una variable que no está en esta página.
 
 Las claves de los avisos push (VAPID) y la de firmar los botones de los avisos **no son variables**: se generan solas la primera vez y se guardan en la tabla `app_secrets`.
 
@@ -18,7 +18,7 @@ Sin ellas la app no arranca o no funciona lo básico.
 | `NEXT_PUBLIC_SITE_URL` | Navegador y servidor | URL pública (`https://rayo-vallecanas.vercel.app`): enlaces de invitación, justificantes, rifa pública | Enlaces que apuntan a `localhost` |
 | `VERCEL_ENV` | Servidor | La pone Vercel sola (`production`, `preview`…). Solo en producción se avisa a los buscadores de que hay noticia pública (IndexNow) | No se avisa; los buscadores pasan por su cuenta |
 | `GOOGLE_SITE_VERIFICATION` | Servidor | Código de la etiqueta HTML de Google Search Console (solo el valor de `content`). Va en todas las páginas | Nada: desde la 5.16.0 la web se verifica con el archivo `public/google647fdfc69151380f.html` (no borrarlo) |
-| `CRON_SECRET` | Solo servidor | Vercel la manda en cada tarea automática (`Authorization: Bearer …`) y la app la comprueba (`src/lib/sistema/cron.ts`) | **Ninguna tarea automática funciona** (cumpleaños, convocatorias, liga, resultado, fichajes, MVP, cápsula, copia): responden 503 y lo apuntan en los registros de Vercel como `[cron] … falta CRON_SECRET`. Desde 4.32.1 la app falla cerrada; antes, sin ella, cualquiera podía lanzarlas desde Internet. En local, para probar una tarea, pon una cualquiera en `.env.local` y llama con `curl -H "Authorization: Bearer <la clave>" http://localhost:3000/api/cron/…` |
+| `CRON_SECRET` | Solo servidor | Vercel la manda en cada tarea automática (`Authorization: Bearer …`) y la app la comprueba (`src/lib/sistema/cron.ts`) | **Ninguna tarea automática funciona** (cumpleaños, convocatorias, liga, resultado, fichajes, MVP, cápsula, gala, copia): responden 503 y lo apuntan en los registros de Vercel como `[cron] … falta CRON_SECRET`. Desde 4.32.1 la app falla cerrada; antes, sin ella, cualquiera podía lanzarlas desde Internet. En local, para probar una tarea, pon una cualquiera en `.env.local` y llama con `curl -H "Authorization: Bearer <la clave>" http://localhost:3000/api/cron/…` |
 
 ## Opcionales
 
@@ -26,7 +26,7 @@ Si faltan, la función correspondiente se apaga o usa un plan B.
 
 | Variable | Para qué | Si falta |
 |---|---|---|
-| `GEMINI_API_KEY` | Borradores con IA en La Voz del Rayo y la voz de Don Rayo (Google AI Studio, plan gratis). Puede llevar signos: no la «limpies» | El editor solo ofrece copiar las instrucciones para la IA; Don Rayo sin voz |
+| `GEMINI_API_KEY` | Ayuda de la IA en el editor de La Voz del Rayo, y textos y voz de Don Rayo (Google AI Studio, plan gratis). Puede llevar signos: no la «limpies» | El editor solo ofrece copiar las instrucciones para la IA; Don Rayo sin voz |
 | `GEMINI_MODEL` | Otro modelo de texto si Google cambia los nombres (se prueba después de los de serie) | Se usan los de serie. Mejor vacía |
 | `GEMINI_TTS_MODEL` | Otro modelo de voz para Don Rayo | Se usan los de serie |
 | `GEMINI_BASE_URL` | Otra dirección para la API de Gemini (pruebas o un proxy) | `https://generativelanguage.googleapis.com` |
@@ -40,7 +40,7 @@ No van en Vercel.
 
 | Variable | Para qué |
 |---|---|
-| `E2E_URL` | Dirección de la app para la prueba de humo (`npm run test:e2e`). Por defecto `http://localhost:3000` |
+| `E2E_URL` | Dirección de la app para las pruebas de la app entera (`npm run test:e2e`). Por defecto `http://localhost:3000` |
 | `LEAGUE_LIVE`, `LEAGUE_COMPETITION`, `LEAGUE_TEAM` | `npm run test:live`: lee la web de la liga de verdad (competición y equipo de futormes; por defecto la Apertura 2026/27) |
 | `RESTORE_SUPABASE_URL`, `RESTORE_SERVICE_ROLE_KEY` | `scripts/restaurar-copia.mjs`: proyecto de destino de una restauración, ver [recuperacion.md](recuperacion.md) |
 | `PROD_SUPABASE_URL`, `PROD_SERVICE_ROLE_KEY` | `scripts/comparar-bd.mjs`: producción, para comparar su base de datos con la del repositorio (solo lee), ver [cambios-base-de-datos.md](cambios-base-de-datos.md) |
