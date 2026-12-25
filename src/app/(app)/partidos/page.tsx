@@ -19,7 +19,7 @@ import { getForecast, getForecastQuick, getLeagueTableQuick, getTableOrSaved } f
 import { matchRanks, rivalRow, type MatchRanks } from "@/lib/liga/standings";
 import { oddsFor } from "@/lib/liga/league-forecast";
 import { ForecastLine, MatchOdds } from "@/components/matches/league-forecast";
-import { StandingsTable, type TableRival } from "@/components/matches/league-table";
+import { StandingsMini, StandingsTable, type TableRival } from "@/components/matches/league-table";
 import { LeagueOutlook } from "@/components/matches/league-outlook";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { competitionShort } from "@/lib/temporada/season-summary-queries";
@@ -104,6 +104,11 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
     ? oddsFor(forecast, rivalRow(standings.rows, hero.rival)?.teamId, hero.match_date)
     : null;
 
+  // 5.38.0 · Con sitio (iPad en horizontal y ordenador), la clasificación va al lado del calendario. Es la tabla que ya se
+  // ha pedido para los puestos de los rivales. El Día de los Inocentes no sale: destaparía la broma de la otra pestaña
+  const beside = !tableView && !searching && !!standings && !!league && matches.length > 0 && (!selected || selected === league.competition)
+    && !(await inocentesHoy());
+
   return (
     <>
       <PageHeader
@@ -126,6 +131,8 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         { href: "/partidos/liga", icon: Trophy, label: "Liga", show: s.can("matches", "update") },
       ]} />
 
+      <div className={beside ? "ancho:grid ancho:grid-cols-[minmax(0,1fr)_20rem] ancho:items-start ancho:gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]" : ""}>
+      <div className="min-w-0">
       {!tableView && !searching && hero && (
         <section className="mb-6">
           <h2 className="sport mb-2 text-xl font-black">{hero === next ? "Próximo partido" : "Último resultado"}</h2>
@@ -194,9 +201,20 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           )}
         </div>
       )}
+      </div>
+      {beside && (
+        <aside aria-label="Clasificación" className="hidden ancho:sticky ancho:top-6 ancho:block">
+          <StandingsMini all table={standings!} us={league!.team} href={link({ ver: "clasificacion" })}
+            rivals={[...new Map(matches.map((m) => [m.rival.id, { ...m.rival, ext_id: m.rival.ext_id ?? null }])).values()]} />
+        </aside>
+      )}
+      </div>
     </>
   );
 }
+
+/** 4.34.0 · Día de los Inocentes: el Rayo líder hasta que se toca la tabla (?fiesta=inocentes para probar) */
+const inocentesHoy = async () => todayMadrid().slice(5) === "12-28" || (await cookies()).get("rv-fiesta")?.value === "inocentes";
 
 type TableProps = { supabase: SupabaseClient; competition: string; team: string; /** 4.28.0 · una liga anterior: sin previsión ni «Lo que queda» */ final?: boolean };
 
@@ -219,9 +237,7 @@ async function FullTable(p: TableProps) {
       </Empty>
     );
   }
-  // 4.34.0 · Día de los Inocentes: el Rayo líder hasta que se toca la tabla (?fiesta=inocentes para probar)
-  const day = todayMadrid().slice(5);
-  const inocentes = !p.final && (day === "12-28" || (await cookies()).get("rv-fiesta")?.value === "inocentes");
+  const inocentes = !p.final && (await inocentesHoy());
   // 4.35.1 · El «¿Subimos?» y la previsión van con la tabla de verdad: debajo de la de broma la destapaban
   const real = (
     <>

@@ -98,7 +98,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
   const team = (t: typeof a, side: "left" | "right") => (
     <div className={`flex min-w-0 flex-1 flex-col items-center gap-2 text-center ${side === "left" ? "md-in-left" : "md-in-right"}`}>
       <span className="md-crest"><Crest us={t.us} rival={t.us ? null : m.rival} size={76} /></span>
-      <span className="sport block w-full truncate text-xl font-black leading-tight sm:text-3xl">
+      <span className="sport block w-full truncate text-xl font-black leading-tight sm:text-3xl ancho:max-xl:text-xl">
         <span className="sm:hidden">{t.us ? CLUB_SHORT : rivalShort(m.rival)}</span>
         <span className="hidden sm:inline">{t.name}</span>
       </span>
@@ -135,7 +135,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
           </p>
         </div>
         <h1 className="mt-2 text-center">
-          <span className={`md-title sport block font-black leading-[0.85] ${phase === "day" || phase === "live" || phase === "final" ? "text-6xl sm:text-8xl" : "text-5xl sm:text-7xl"}`}>{title}</span>
+          <span className={`md-title sport block font-black leading-[0.85] ${phase === "day" || phase === "live" || phase === "final" ? "text-6xl sm:text-8xl ancho:max-xl:text-7xl" : "text-5xl sm:text-7xl ancho:max-xl:text-5xl"}`}>{title}</span>
           <span className="sr-only"> · {a.name} contra {b.name}</span>
         </h1>
 
@@ -354,7 +354,7 @@ export function MatchdayDetails({ m, phase, callups, myPlayerId, canEdit, recent
   const going = callups.filter((r) => r.reply !== "no");
 
   return (
-    <div className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="mb-6 grid gap-4 lg:max-ancho:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="card anim-rise min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="sport flex items-center gap-2 text-xl font-black"><ClipboardList size={20} className="text-rojo" /> Convocatoria</h2>

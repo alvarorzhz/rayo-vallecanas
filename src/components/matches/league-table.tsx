@@ -130,20 +130,20 @@ export function StandingsTable({ table, us, rivals }: Props) {
   );
 }
 
-/** Mini tabla: nuestra posición con los equipos de alrededor. */
-export function StandingsMini({ table, us, rivals, href }: Props & { href: string }) {
+/** Mini tabla: nuestra posición con los equipos de alrededor o, con `all`, la liga entera (al lado del calendario, 5.38.0). */
+export function StandingsMini({ table, us, rivals, href, all = false }: Props & { href: string; all?: boolean }) {
   const rows = table.rows;
   const me = rows.findIndex((r) => r.teamId === us);
   if (me < 0) return null;
   const from = Math.max(0, Math.min(me - 2, rows.length - 5));
-  const slice = rows.slice(from, from + 5);
+  const slice = all ? rows : rows.slice(from, from + 5);
   const sit = situation(rows, us);
   return (
-    <Link href={href} className="group mb-6 block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-dorado">
+    <Link href={href} className="group block overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-dorado">
       <div className="flex items-center justify-between gap-3 bg-negro px-4 py-2.5 text-white">
         <span className="sport inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-black"><Trophy size={16} className="text-dorado" /> Clasificación</span>
         <span className="inline-flex min-w-0 items-center gap-1 text-right text-xs font-bold text-dorado">
-          {sit ? <><b className="sport text-base">{ord(sit.me.pos)}</b><span className="hidden truncate sm:inline">· {sit.note}</span></> : "Ver tabla"}
+          {sit ? <><b className="sport text-base">{ord(sit.me.pos)}</b>{!all && <span className="hidden truncate sm:inline">· {sit.note}</span>}</> : "Ver tabla"}
           <ChevronRight size={14} className="shrink-0 transition group-hover:translate-x-0.5" />
         </span>
       </div>
@@ -156,7 +156,7 @@ export function StandingsMini({ table, us, rivals, href }: Props & { href: strin
               <span className="sport w-6 text-base font-black">{r.pos}</span>
               <Crest us={mine} rival={mine ? null : rivalOf(rivals, r)} size={20} className="shrink-0" />
               <span className={`min-w-0 flex-1 truncate ${mine ? "text-rojo" : ""}`}>{teamName(r, us, rivals)}</span>
-              <span className="hidden w-8 text-center text-xs text-negro/60 tabular-nums sm:inline" title="Partidos jugados">{r.played}</span>
+              <span className="hidden w-8 text-center text-xs text-negro/60 tabular-nums sm:max-ancho:inline xl:inline" title="Partidos jugados">{r.played}</span>
               <span className="w-9 text-center text-xs text-negro/60 tabular-nums" title="Diferencia de goles">{r.gd > 0 ? `+${r.gd}` : r.gd}</span>
               <span className="sport w-8 text-right text-base font-black tabular-nums">{r.points}</span>
             </li>

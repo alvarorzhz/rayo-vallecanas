@@ -96,7 +96,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </header>
         <AppStrips settings={s.settings} isSuper={s.realRole === "superadmin"} viewingAs={s.viewingAs} />
         {strip && <TodayStrip match={strip} />}
-        <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 outline-none px-4 pb-28 pt-5 sm:px-6 lg:pb-10 lg:pt-8">
+        <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 outline-none 2xl:max-w-[88rem] px-4 pb-28 pt-5 sm:px-6 lg:pb-10 lg:pt-8">
           <Stage>{children}</Stage>
           <footer className="mt-10 text-center text-xs text-negro/60">
             <Link href="/novedades" className="hover:text-rojo lg:hidden">Rayo Vallecañas · v{APP_VERSION} · Novedades · </Link>
