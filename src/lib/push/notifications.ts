@@ -71,6 +71,8 @@ export const NOTICE_CATALOG: NoticeKind[] = [
 
   { area: "news", title: "🗞️ La Voz del Rayo", when: "Al publicar una pieza por primera vez, si se deja marcado «Avisar al equipo». Lleva el titular y el principio del texto.", who: "Todo el que puede leer La Voz del Rayo (menos quien publica).", how: "opt" },
   { area: "news", title: "🎙️ La Voz del Rayo quiere entrevistarte", when: "Al mandarle las preguntas de una entrevista (o al volver a mandárselas).", who: "El jugador entrevistado.", how: "manual" },
+  { area: "news", title: "🎙️ Zona mixta: una pregunta y te dejamos ir", when: "Al guardar el acta por primera vez, si el partido es de esa semana. También cuando la redacción pregunta a alguien más.", who: "Tres de los que han jugado y tienen la app (primero goleadores, portero sin encajar y expulsados, sin repetir a los de la vez anterior si se puede).", how: "auto" },
+  { area: "news", title: "🎙️ …, en la zona mixta", when: "Cuando un jugador contesta su pregunta, con la frase.", who: "Quien puede editar La Voz.", how: "auto" },
   { area: "news", title: "🎙️ … ha contestado la entrevista", when: "Cuando el jugador entrega sus respuestas. Dice cuántas ha contestado.", who: "Quien le mandó las preguntas.", how: "auto" },
 
   { area: "lottery", title: "¡Ya puedes vender! 🎟️", when: "Al abrir un sorteo.", who: "Sus vendedores.", how: "auto" },

@@ -10,6 +10,7 @@ import { fetchLeagueDraft } from "@/lib/partidos/league-draft-server";
 import { CLUB_NAME, type MatchRow } from "@/lib/partidos/matches";
 import { shirtName, type Player } from "@/lib/plantilla/squad";
 import { activeUsers, announceMvpOpen } from "@/lib/mvp/mvp-server";
+import { openZone } from "@/lib/noticias/mixed-zone-server";
 import { mvpClosesAt, untilLabel } from "@/lib/mvp/mvp";
 import { canExpress } from "@/lib/partidos/acta-express";
 import { madridDay } from "@/lib/comun/dates";
@@ -98,6 +99,8 @@ async function afterReport(supabase: DB, me: string, m: MatchRow, draft: ReportD
   // Se abre la votación del MVP (o, si ya estaba abierta, se ponen al día los candidatos)
   const closes = mvpClosesAt();
   const { data: opened } = await supabase.rpc("mvp_open", { p_match: matchId, p_candidates: Object.keys(draft.apps), p_closes: closes.toISOString() });
+  // 5.42.0 · Acta nueva: La Voz pregunta a tres de los que han jugado (por detrás; con La Voz apagada, no)
+  if (opened && !(await getSession()).settings.modules_off.includes("news")) after(() => openZone(m, draft));
   if (opened || notify) {
     const ids = [...new Set(draft.goals.map((g) => g.scorer).filter((x) => x && x !== "own"))];
     const { data: ps } = ids.length ? await supabase.from("players").select("*").in("id", ids).returns<Player[]>() : { data: [] as Player[] };

@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { refreshHeader } from "@/lib/sistema/header-cache";
+import { refreshNews } from "@/lib/noticias/news-refresh";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
@@ -21,17 +21,6 @@ import { UNTITLED, type Snap } from "@/lib/noticias/news-draft";
 import { ASSIST_MAX, MASK_RULE, buildAssistPrompt, maskNames, maskPhotos, readAssist, taskOf, type AssistInput, type AssistResult } from "@/lib/noticias/news-assist";
 
 export type NewsState = { error?: string; ok?: string } | undefined;
-
-function refresh(id?: string) {
-  refreshHeader(); // 4.56.0 · cabecera común (sello de La Voz, fichajes nuevos)
-  revalidatePath("/la-voz", "layout");
-  if (id) revalidatePath(`/la-voz/${id}`);
-  revalidatePath("/");
-  // 4.38.3 · Las noticias públicas se guardan hechas unos minutos: cualquier cambio las renueva al momento
-  revalidatePath("/noticias", "layout");
-  // 4.52.0 · y el mapa del sitio para Google (entra o sale la noticia)
-  revalidatePath("/sitemap.xml");
-}
 
 /** 5.17.0 · Avisa a los buscadores, ya contestada la petición, de que una noticia pública ha entrado, cambiado o salido. */
 const pingNews = (slug: string | null | undefined) => {
@@ -115,11 +104,11 @@ export async function saveArticle(bound: string | null, _: NewsState, f: FormDat
   if (publish && f.get("notify") === "on") await announce(aid!, s.user.id);
   if (sendInterview) {
     const r = await sendInterviewTo(aid!, draft.player_id!, questions, s.user.id);
-    refresh(aid!);
+    refreshNews(aid!);
     if (r.error) redirect(`/la-voz/${aid}/editar?entrevista=${r.error}`);
     redirect(`/la-voz/${aid}/editar?enviada=1`);
   }
-  refresh(aid!);
+  refreshNews(aid!);
   redirect(publish ? `/la-voz/${aid}?publicada=1` : `/la-voz/${aid}/editar`);
 }
 
@@ -152,7 +141,7 @@ export async function autosaveDraft(i: { id: string | null; base: string | null;
     const fresh = idOrNull(i.fresh);
     const { data, error: e } = await supabase.from("news_articles").insert({ ...(fresh ? { id: fresh } : {}), ...row, status: "draft", created_by: s.user.id }).select("id, updated_at").single();
     if (data) {
-      if (i.done) refresh();
+      if (i.done) refreshNews();
       return { id: data.id as string, updatedAt: data.updated_at as string };
     }
     // 23505: ya se creó en el intento anterior; se sigue con ese
@@ -174,7 +163,7 @@ export async function autosaveDraft(i: { id: string | null; base: string | null;
   if (e) { logDbError({ error: e }, "guardar solo el borrador"); return { error: "No se pudo guardar" }; }
   if (!data?.length) return { conflict: "changed", updatedAt: old.updated_at };
   if (pressGone) await dropPressAudio(old.press_audio_url);
-  if (i.done) refresh(id);
+  if (i.done) refreshNews(id);
   return { id, updatedAt: data[0].updated_at as string };
 }
 
@@ -185,7 +174,7 @@ export async function unpublishArticle(id: string): Promise<NewsState> {
   const supabase = await createClient();
   const { error } = await supabase.from("news_articles").update({ status: "draft", published_at: null }).eq("id", id);
   if (error) return { error: "No se pudo retirar" };
-  refresh(id);
+  refreshNews(id);
   redirect(`/la-voz/${id}/editar?retirada=1`);
 }
 
@@ -198,7 +187,7 @@ export async function deleteArticle(id: string): Promise<NewsState> {
   await dropPressAudio(a?.press_audio_url);
   const path = a?.cover_url?.split("/news-photos/")[1];
   if (path) await supabase.storage.from("news-photos").remove([decodeURIComponent(path)]);
-  refresh();
+  refreshNews();
   redirect("/la-voz?eliminada=1");
 }
 
@@ -374,7 +363,7 @@ export async function setNewsPublic(id: string, on: boolean): Promise<NewsState 
   }
   const { error } = await supabase.from("news_articles").update(on ? { is_public: true, public_slug: slug } : { is_public: false }).eq("id", id);
   if (error) return { error: "No se pudo cambiar. ¿Eres superadministrador?" };
-  refresh(id);
+  refreshNews(id);
   revalidatePath("/noticias", "layout");
   pingNews(slug);
   return { ok: on ? "Hecha pública. Ya puedes compartir el enlace." : "Ya no es pública: el enlace deja de funcionar.", slug };
@@ -437,7 +426,7 @@ export async function writePress(id: string): Promise<PressState> {
   const { error } = await p.supabase.from("news_articles").update({ ...NO_PRESS, press_text: text, press_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: "No se pudo guardar la rueda de prensa" };
   await dropPressAudio(p.a.press_audio_url);
-  refresh(id);
+  refreshNews(id);
   return { text };
 }
 
@@ -452,7 +441,7 @@ export async function savePressText(id: string, raw: string): Promise<PressState
   const { error } = await p.supabase.from("news_articles").update({ ...NO_PRESS, press_text: text, press_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: "No se pudo guardar" };
   await dropPressAudio(p.a.press_audio_url);
-  refresh(id);
+  refreshNews(id);
   return { text };
 }
 
@@ -477,7 +466,7 @@ export async function voicePress(id: string): Promise<PressState> {
     return { error: "El texto ha cambiado mientras se creaba la voz. Vuelve a crearla." };
   }
   await dropPressAudio(p.a.press_audio_url);
-  refresh(id);
+  refreshNews(id);
   return { text, voiced: true };
 }
 
@@ -488,6 +477,6 @@ export async function removePress(id: string): Promise<PressState> {
   const { error } = await p.supabase.from("news_articles").update(NO_PRESS).eq("id", id);
   if (error) return { error: "No se pudo quitar" };
   await dropPressAudio(p.a.press_audio_url);
-  refresh(id);
+  refreshNews(id);
   return {};
 }

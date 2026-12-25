@@ -53,6 +53,7 @@ export const BACKUP_TABLES: [string, string][] = [
   ["poll_votes", "Votaciones · votos"],
   ["news_articles", "La Voz del Rayo · noticias"],
   ["news_interviews", "La Voz del Rayo · entrevistas"],
+  ["mixed_zone", "La Voz del Rayo · zona mixta"],
   ["news_reactions", "La Voz del Rayo · reacciones"],
   ["news_reads", "La Voz del Rayo · lectores"],
   ["push_log", "Avisos enviados"],

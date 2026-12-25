@@ -33,6 +33,7 @@ import { fetchDisplay, type Showcase } from "@/lib/finanzas/sponsors";
 import type { Poll } from "@/lib/votaciones/polls";
 import { fetchMvpBoard } from "@/lib/mvp/mvp-server";
 import { galaFresh } from "@/lib/mvp/mvp";
+import { fetchMyZone } from "@/lib/noticias/mixed-zone-server";
 import { countPublished, fetchMyPendingInterviews, fetchPendingChronicle, fetchPublished } from "@/lib/noticias/news-queries";
 import { isFeaturedNow } from "@/lib/noticias/news";
 import { HomeFront, HomeLatest } from "@/components/news/home";
@@ -199,7 +200,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       })()
     : null);
 
-  const [campaign, roster, bdayRows, [matchday], board, [news, newsCount, pendingChronicle], league, myInterviews, myPlayerId, goalsWon, sales, myLog, wishData, { afterMatch, nextCallups }, mdRaw, capsuleRaw, oracle] = await Promise.all([
+  const [campaign, roster, bdayRows, [matchday], board, [news, newsCount, pendingChronicle], league, myInterviews, myZone, myPlayerId, goalsWon, sales, myLog, wishData, { afterMatch, nextCallups }, mdRaw, capsuleRaw, oracle] = await Promise.all([
     campaignP, rosterP, bdayP, matchdayP,
     // Votaciones abiertas
     supabase.rpc("poll_board", { p_limit: 10 }),
@@ -211,6 +212,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     leagueP,
     // Entrevistas que me ha mandado la redacción y aún no he entregado
     canNews ? fetchMyPendingInterviews(supabase, s.user.id) : Promise.resolve([]),
+    canNews ? fetchMyZone(supabase, s.user.id) : Promise.resolve([]),
     myPlayerIdP,
     // 4.20.0 · Objetivos de temporada cumplidos en los últimos 3 días
     canMatches
@@ -315,6 +317,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     ...(callupFor && callupFor.mine.reply === "pending" ? [{ kind: "callup" as const, ...callupFor }] : []),
     ...(md && (md.phase === "final" || md.phase === "post") && md.mvp?.open && !md.mvp.my_vote
       ? [{ kind: "mvp" as const, m: md.m, closesAt: md.mvp.closes_at, voters: md.mvp.voters, eligible: md.mvp.eligible }] : []),
+    ...myZone.map((z) => ({ kind: "zone" as const, id: z.id, question: z.question })),
     ...unvoted.map((p) => ({ kind: "poll" as const, p })),
     ...(porraFor && porraBoard?.open && !porraBoard.mine ? [{ kind: "porra" as const, m: porraFor, count: porraBoard.count }] : []),
     ...myInterviews.map((iv) => ({ kind: "interview" as const, id: iv.id, questions: iv.questions.length, answered: iv.questions.filter((x) => x.a).length })),

@@ -16,7 +16,7 @@ const longDate = madridFormat({ weekday: "long", day: "numeric", month: "long", 
 export type PlayerLine = { name: string; number: number | null; position: string; apps: number; goals: number };
 
 /** La noticia entera, igual dentro de la app que en su página pública. */
-export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, share, notice, reactions, press, pressTeaser, sheetLink = true, speakers, shareQuote, podium, after }: {
+export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, share, notice, reactions, press, pressTeaser, sheetLink = true, speakers, shareQuote, zone, podium, after }: {
   a: ArticleCard;
   sheet: MatchSheet | null;
   player: PlayerLine | null;
@@ -36,6 +36,8 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
   /** 5.41.0 · Foto y dorsal de quienes hablan, y el botón para compartir cada cita (solo dentro de la app). */
   speakers?: Speakers;
   shareQuote?: (n: number) => React.ReactNode;
+  /** 5.42.0 · La zona mixta: lo que han dicho los jugadores al acabar el partido. */
+  zone?: React.ReactNode;
   /** 5.41.0 · Los tres mejores con su nota (solo dentro de la app). */
   podium?: React.ReactNode;
   /** 5.41.0 · Cómo queda la tabla y el próximo partido, si la crónica es la del último. */
@@ -113,6 +115,7 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
           <div className="min-w-0">
             {player && <PlayerCard a={a} p={player} />}
             <ArticleBody body={a.body} drop={!official} speakers={speakers} share={shareQuote} title={a.kind === "previa" ? "La previa en 20 segundos" : undefined} />
+            {zone}
             {podium}
             {official && (
               <div className="mt-8 flex items-center gap-3">

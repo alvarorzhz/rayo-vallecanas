@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.42.0",
+    date: "2026-12-25",
+    title: "La zona mixta",
+    changes: [
+      "Después de cada partido, La Voz hace una pregunta a tres jugadores. Si te toca, te llega un aviso y contestas en una frase desde el móvil. O dices que hoy no hablas con la prensa.",
+      "Lo que contestáis sale en la crónica, con vuestra cara, y la mejor frase, en la portada. Cada una se puede compartir como imagen.",
+      "Tienes tres días para contestar, cambiar lo que has dicho o retirarlo.",
+      { staff: "Las preguntas salen solas al guardar el acta, según lo que hizo cada uno. En La Voz, el botón «Zona mixta» enseña quién ha contestado y deja preguntar a alguien más, retirar una pregunta o quitar una respuesta. En la web solo sale lo que saque un superadministrador, sin foto. Con SQL: 20261225000550_mixed_zone.sql." },
+    ],
+  },
+  {
     version: "5.41.0",
     date: "2026-12-25",
     title: "La Voz del Rayo da un salto",

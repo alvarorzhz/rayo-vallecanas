@@ -22,6 +22,7 @@ export type TeTocaItem =
   | { kind: "poll"; p: Poll }
   | { kind: "porra"; m: MatchRow; count: number }
   | { kind: "interview"; id: string; questions: number; answered: number }
+  | { kind: "zone"; id: string; question: string }
   | { kind: "acta"; m: MatchRow };
 
 const vsRival = (m: MatchRow) => `${m.is_home ? "contra" : "en casa de"} ${m.rival.name}`;
@@ -108,6 +109,17 @@ function Item({ it }: { it: TeTocaItem }) {
           </Link>
         </li>
       );
+    case "zone":
+      // 5.42.0 · La zona mixta: una pregunta al salir del campo
+      return (
+        <li>
+          <Link href={`/la-voz/zona-mixta/${it.id}`} prefetch={false} className="group flex items-center gap-3 px-4 py-3 transition hover:bg-gris/60">
+            <Icon gold><Mic size={18} /></Icon>
+            <span className="min-w-0 flex-1"><Head title={it.question} sub="Zona mixta de La Voz · contesta en una frase" /></span>
+            <span className="btn-dark shrink-0 px-3 py-1.5 text-sm">Contestar</span>
+          </Link>
+        </li>
+      );
     case "interview":
       return (
         <li>
@@ -142,7 +154,7 @@ export function TeToca({ items, openPolls }: { items: TeTocaItem[]; openPolls: n
         <span className="text-xs text-negro/60">Contesta y sale de aquí</span>
       </div>
       <ul className="divide-y divide-black/5">
-        {items.map((it) => <Item key={it.kind === "poll" ? it.p.id : `${it.kind}-${"m" in it ? it.m.id : it.kind === "interview" ? it.id : ""}`} it={it} />)}
+        {items.map((it) => <Item key={it.kind === "poll" ? it.p.id : `${it.kind}-${"m" in it ? it.m.id : it.kind === "interview" || it.kind === "zone" ? it.id : ""}`} it={it} />)}
       </ul>
       {morePolls > 0 && (
         <Link href="/votaciones" className="flex items-center justify-between gap-2 border-t border-black/5 px-4 py-2.5 text-sm font-bold text-rojo hover:bg-gris/60">
