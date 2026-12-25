@@ -15,6 +15,8 @@ import { MvpGala } from "@/components/matches/mvp-gala";
 import type { GalaInfo } from "@/components/matches/mvp-section";
 import { timeLeft } from "@/lib/votaciones/polls";
 import { skyOf, weatherTip, type MatchWeather } from "@/lib/partidos/weather";
+import { skyScene } from "@/lib/partidos/match-sky";
+import { MatchSky } from "@/components/matches/match-sky";
 import { Crest } from "@/components/matches/crest";
 import { FormStrip, KickoffPending, MatchLine } from "@/components/matches/match-bits";
 import { MeetLine, callupOpen } from "@/components/matches/callup-section";
@@ -52,14 +54,16 @@ function WaitingResult() {
  * Portada de Inicio, siempre dedicada al partido: el próximo en una semana normal (week),
  * la víspera, el día de partido, en juego, el final y el post partido (hasta 24 horas después de acabar).
  */
-export function MatchdayHero({ m, phase, greeting, form = [], next = null, weather = null, live = null, canLive = false }: {
+export function MatchdayHero({ m, phase, greeting, form = [], next = null, weather = null, weatherLine = null, live = null, canLive = false }: {
   m: MatchRow; phase: MatchdayPhase; greeting: string;
   /** En juego: lo apuntado en el acta en vivo (el marcador se va poniendo al día solo). */
   live?: LiveView | null;
   /** Puede llevar el acta en vivo (el día del partido). */
   canLive?: boolean;
-  /** La víspera y el día del partido: el tiempo en Salamanca a la hora del partido. */
+  /** Desde la víspera hasta el post partido: el tiempo en Salamanca a la hora del partido (5.35.0: pinta el cielo de la portada). */
   weather?: MatchWeather | null;
+  /** 5.35.0 · Cómo se nos da ese tiempo: «Con lluvia no hemos perdido nunca…». */
+  weatherLine?: string | null;
   /** Últimos resultados (el más reciente al final), para la racha de la portada en semana normal. */
   form?: MatchRow[];
   /** En el final y el post partido, el siguiente partido (con su convocatoria, si ya está publicada). */
@@ -87,7 +91,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
     run ? `Racha: ${run}` : null,
     next ? `Siguiente: ${next.rival.name}` : null,
     m.venue,
-    weather ? `${skyOf(weather).icon} ${weather.temp}° · lluvia ${weather.rain}%` : null,
+    weather ? `${skyOf(weather).icon} ${weather.temp}°${ahead ? ` · lluvia ${weather.rain}%` : ""}` : null,
     "¡Aúpa Rayo! ⚡",
   ].filter(Boolean) as string[];
 
@@ -118,6 +122,8 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
         <div className="franja anim-sweep absolute inset-0 opacity-60" />
       </div>
       )}
+      {/* 5.35.0 · El cielo del partido, sobre el estadio */}
+      {weather && <MatchSky s={skyScene(weather)} />}
       {done && o === "W" && <Confetti />}
 
       <div className="relative px-5 pb-4 pt-5 sm:px-8 sm:pt-7">
@@ -173,7 +179,7 @@ export function MatchdayHero({ m, phase, greeting, form = [], next = null, weath
             <span className="ticket-chip"><CalendarClock size={15} className="text-dorado" /> <span className="first-letter:uppercase">{phase === "post" && when ? `${when}, ` : ""}{longDay(m.match_date)}</span></span>
             {m.venue && <span className="inline-flex items-center gap-1.5"><MapPin size={15} className="text-dorado" /> {m.venue}</span>}
           </div>
-          {ahead && weather && <WeatherChip w={weather} time={time} />}
+          {ahead && weather && <WeatherChip w={weather} time={time} line={weatherLine} />}
           {run && <div className="flex items-center gap-2 text-sm font-bold text-white/90"><FormStrip rows={form} label={false} /> <span>🔥 {run}</span></div>}
           {!run && phase === "week" && form.length > 0 && <FormStrip rows={form} />}
           {!done && phase !== "live" && <MeetLine m={m} className="text-white/90" />}
@@ -227,8 +233,11 @@ function RayoBolt() {
 }
 
 /** El tiempo en Salamanca a la hora del partido: cielo, temperatura, lluvia y viento. */
-function WeatherChip({ w, time }: { w: MatchWeather; time: string | null }) {
-  const { icon, text } = skyOf(w);
+function WeatherChip({ w, time, line }: { w: MatchWeather; time: string | null; line: string | null }) {
+  const sky = skyOf(w);
+  const text = sky.text;
+  // De noche y sin nubes, la luna
+  const icon = w.night && w.code <= 2 ? "🌙" : sky.icon;
   const at = w.hour && time ? ` a las ${time}` : " ese día";
   const tip = weatherTip(w);
   const wet = w.rain >= 30;
@@ -254,6 +263,7 @@ function WeatherChip({ w, time }: { w: MatchWeather; time: string | null }) {
         )}
       </div>
       {tip && <p className="text-center text-xs text-white/75">{tip}</p>}
+      {line && <p className="text-center text-xs font-bold text-dorado">📊 {line}</p>}
     </div>
   );
 }

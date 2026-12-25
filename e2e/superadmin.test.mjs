@@ -581,4 +581,30 @@ describe("superadministrador · mantenimiento y altas", () => {
       ]) assert.equal(r.error, null);
     }
   });
+
+  // 5.35.0 · El tiempo: el cielo de la portada, «Según el tiempo» en Estadísticas y el dato en la ficha del partido
+  test("el tiempo de los partidos se ve en la portada, en Estadísticas y en la ficha", async () => {
+    const db = serviceDb();
+    const { data: games, error } = await db.from("matches").select("id, match_date, kickoff").eq("status", "played").neq("competition", "friendly").order("match_date").limit(5);
+    assert.equal(error, null);
+    const ids = games.map((g) => g.id);
+    const s = await signIn(PEOPLE.superadmin);
+    try {
+      const rows = games.map((g) => ({ match_id: g.id, match_at: `${g.match_date}T${g.kickoff}`, temp: 8, rain_mm: 2.4, wind: 12, code: 61, night: true }));
+      assert.equal((await db.from("match_weather").upsert(rows)).error, null);
+      await visit(s, "/partidos/estadisticas");
+      const board = s.page.getByRole("region", { name: "Según el tiempo" });
+      await board.getByText("Lluvia", { exact: true }).waitFor();
+      await visit(s, `/partidos/${ids[0]}`);
+      await s.page.getByText("8° · Lluvia").waitFor();
+      for (const [sky, cls] of [["lluvia", "wx-k-rain"], ["niebla", "wx-k-fog"], ["helada", "wx-frost"]]) {
+        await visit(s, `/?cielo=${sky}`);
+        assert.equal(await s.page.locator(`.matchday .${cls}`).count(), 1, sky);
+      }
+      noJsErrors(s);
+      await s.ctx.close();
+    } finally {
+      assert.equal((await db.from("match_weather").delete().in("match_id", ids)).error, null);
+    }
+  });
 });

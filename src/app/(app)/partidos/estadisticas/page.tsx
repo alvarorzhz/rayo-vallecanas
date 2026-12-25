@@ -16,6 +16,9 @@ import { Ball } from "@/components/squad/ball";
 import { CountUp } from "@/components/squad/count-up";
 import { FormStrip } from "@/components/matches/match-bits";
 import { fetchGoalsBoard } from "@/lib/temporada/season-goals-server";
+import { WeatherBoard } from "@/components/matches/weather-board";
+import { fetchPlayedWeather } from "@/lib/partidos/weather-server";
+import { weatherStats } from "@/lib/partidos/weather-history";
 import { SeasonGoals } from "@/components/matches/season-goals";
 import { ViewTabs } from "@/components/view-tabs";
 import { SectionShortcuts } from "@/components/section-shortcuts";
@@ -34,7 +37,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   const current = season === seasonOf();
   // Puesto en la liga (solo la temporada actual y sin esperar más de 2,5 s a la web de la liga)
   const rankP = current ? leagueRank(supabase).catch(() => null) : Promise.resolve(null);
-  const [{ data: rosterData }, { data: allMatches }, seasons, rank, { data: ratingData }, goals] = await Promise.all([
+  const [{ data: rosterData }, { data: allMatches }, seasons, rank, { data: ratingData }, goals, weather] = await Promise.all([
     supabase.from("squad_members_full").select("*, player:players!inner(*)").eq("season", season).returns<Row[]>(),
     supabase.from("matches").select("*, rival:rivals!inner(*)").eq("status", "played").order("match_date").returns<MatchRow[]>(),
     fetchMatchSeasons(supabase),
@@ -42,6 +45,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     supabase.rpc("rating_season", { p_season: season }),
     // 4.20.0 · Objetivos de la temporada
     fetchGoalsBoard(supabase, season),
+    // 5.35.0 · El tiempo que hizo en cada partido
+    fetchPlayedWeather(supabase),
   ]);
   const roster = sortRoster(rosterData ?? []) as Row[];
   // 4.59.4 · Los amistosos no cuentan en las cifras de la temporada (se ven en su ficha)
@@ -90,6 +95,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <div className="lg:col-start-1 lg:row-start-1">
           {played.length > 0 && <Balance rec={rec} rank={rank} last={last} />}
           {goals && <SeasonGoals goals={goals} season={season} canEdit={current && sess.can("matches", "update")} editHref={`/partidos/objetivos?temporada=${ss}`} />}
+          <WeatherBoard stats={weatherStats(played, weather)} />
           {history.length > 0 && <div className="hidden lg:block"><Seasons history={history} season={season} /></div>}
         </div>
 
