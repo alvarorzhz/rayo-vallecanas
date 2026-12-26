@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 /**
- * 5.40.0 · El túnel de vestuarios: paredes en perspectiva de verdad (CSS 3D) y, al fondo, el campo con los focos.
+ * 5.39.0 · El túnel de vestuarios: paredes en perspectiva de verdad (CSS 3D) y, al fondo, el campo con los focos.
  * Mientras se entra, la cámara avanza hacia la luz (globals.css, «.tunel»). Es solo dibujo: no baja ninguna imagen
  * aparte del escudo, que ya está en la app.
  */
@@ -38,8 +38,8 @@ export function Tunnel() {
           </div>
           <div className="tunel-techo" />
           <div className="tunel-suelo" />
-          <div className="tunel-pared tunel-pared-i"><span>Rayo</span></div>
-          <div className="tunel-pared tunel-pared-d"><span>Aúpa</span></div>
+          <div className="tunel-pared tunel-pared-i"><span>Aúpa</span></div>
+          <div className="tunel-pared tunel-pared-d"><span>Rayo</span></div>
         </div>
       </div>
       <div className="tunel-rotulo">

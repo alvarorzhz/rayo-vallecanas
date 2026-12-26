@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { AuthShell } from "@/components/auth-shell";
+import { EntryShell } from "@/components/auth/entry-shell";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordInput } from "@/components/password-input";
@@ -14,7 +14,7 @@ function NewPasswordForm() {
   const provisional = useSearchParams().get("provisional") === "1";
   const [state, action] = useActionState(setPassword, undefined);
   return (
-    <AuthShell title="Crea tu contraseña" subtitle="Mínimo 10 caracteres, con letras y números">
+    <EntryShell out title="Crea tu contraseña" subtitle="Mínimo 10 caracteres, con letras y números">
       {provisional && (
         <p className="mb-4 rounded-xl bg-dorado/15 px-3 py-2 text-sm text-negro/80">
           Has entrado con una contraseña provisional. Elige ahora la tuya para seguir.
@@ -35,7 +35,7 @@ function NewPasswordForm() {
           <Link href="/auth/recuperar" className="block text-center text-sm font-bold text-rojo">Pedir otro enlace</Link>
         )}
       </KeepForm>
-    </AuthShell>
+    </EntryShell>
   );
 }
 
