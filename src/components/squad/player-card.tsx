@@ -1,6 +1,7 @@
 import { Cross, Flame, Plane } from "lucide-react";
 import { Jersey } from "@/components/squad/jersey";
 import { LegendCard } from "@/components/squad/legend-card";
+import { Gorro, type Disfraz } from "@/components/squad/disfraces";
 import { Bolt } from "@/components/squad/secret-card";
 import { LINE_TONE, POSITION_LABEL, STAT_LABEL, cardStats, lineOf, shirtName, type RosterEntry } from "@/lib/plantilla/squad";
 
@@ -88,14 +89,15 @@ export function BootMedal({ lg = false, className = "" }: { lg?: boolean; classN
   );
 }
 
-export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, boot = false, black = false }: { entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean; black?: boolean }) {
+export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, boot = false, black = false, disfraz, soloGorro = false }: { disfraz?: Disfraz; soloGorro?: boolean; entry: RosterEntry; size?: "sm" | "lg"; form?: boolean; suspended?: number; ribbon?: number | null; boot?: boolean; black?: boolean }) {
   const { player: p } = entry;
   const line = lineOf(entry.position);
   const lg = size === "lg";
   // 5.14.0 · El Rayo Negro manda sobre la plata y sobre «En forma» (sus señales, lesión o MVP, se siguen viendo)
   const silver = entry.status !== "active" && !black;
   const inForm = form && entry.status === "active";
-  const hot = black || inForm; // cara oscura con letras doradas
+  const vest = soloGorro ? undefined : disfraz;
+  const hot = vest ? vest.dark : black || inForm; // cara oscura con letras doradas
   const stats = cardStats(line);
   const face = black
     ? "bg-[radial-gradient(circle_at_58%_30%,#3a2f10_0%,#121008_48%,#050505_100%)]"
@@ -110,18 +112,18 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, b
     // siempre-claro: el cromo lleva su propio color (oro, plata o «En forma»); de noche sus letras no pasan a claras
     <div className={`siempre-claro relative w-full ${entry.status === "left" ? "grayscale" : ""}`} style={{ aspectRatio: "0.72" }}>
       {/* Borde exterior oscuro y cara metálica */}
-      <div className={`absolute inset-0 ${hot ? "bg-dorado" : "bg-negro"}`} style={{ clipPath: SHAPE }} />
-      <div className={`absolute inset-[3px] ${face} ${silver ? "" : "cromo-shine"}`} style={{ clipPath: SHAPE }}>
+      <div className={`absolute inset-0 ${hot ? "bg-dorado" : "bg-negro"}`} style={{ clipPath: SHAPE, ...(vest && { background: vest.edge }) }} />
+      <div className={`absolute inset-[3px] ${face} ${silver ? "" : "cromo-shine"}`} style={{ clipPath: SHAPE, ...(vest && { background: vest.face }) }}>
         {/* Brillo y franja del Rayo */}
         <span aria-hidden className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.55)_0_18%,transparent_18%_100%)] opacity-40" />
         {black && <Bolt className="rayo-negro absolute -top-[3%] left-[25%] h-[58%] text-dorado" />}
-        <span aria-hidden className={`absolute inset-0 ${black
+        {!vest && <span aria-hidden className={`absolute inset-0 ${black
           ? "bg-[linear-gradient(115deg,transparent_0_70%,rgba(213,175,50,0.9)_70%_78%,rgba(255,246,208,0.9)_78%_79%,transparent_79%)]"
-          : "bg-[linear-gradient(115deg,transparent_0_70%,rgba(210,13,23,0.9)_70%_78%,rgba(8,8,8,0.85)_78%_80%,transparent_80%)]"} [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_58%)]`} />
+          : "bg-[linear-gradient(115deg,transparent_0_70%,rgba(210,13,23,0.9)_70%_78%,rgba(8,8,8,0.85)_78%_80%,transparent_80%)]"} [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_58%)]`} />}
         <span aria-hidden className="absolute inset-x-[8%] top-[4%] h-[54%] rounded-[40%] bg-[radial-gradient(circle,rgba(255,255,255,0.45),transparent_65%)]" />
 
         {/* Dorsal y posición (en pequeño) */}
-        <div className={`absolute z-10 flex flex-col items-center leading-none ${hot ? "text-dorado" : "text-negro"} ${lg ? "left-[9%] top-[9%]" : "left-[8%] top-[9%]"}`}>
+        <div className={`absolute z-10 flex flex-col items-center leading-none ${hot ? "text-dorado" : "text-negro"} ${lg ? "left-[9%] top-[9%]" : "left-[8%] top-[9%]"}`} style={vest?.dark ? { color: vest.accent } : undefined}>
           <span className={`sport font-black ${lg ? "text-3xl" : "text-[1.35rem] sm:text-2xl"}`}>{entry.number ?? "–"}</span>
           <span className={`sport font-black ${lg ? "mt-0.5 text-sm" : "mt-0.5 text-[11px] sm:text-xs"}`}>{entry.position}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -163,7 +165,7 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, b
 
         {/* Nombre */}
         <div className={`absolute inset-x-[6%] top-[57%] text-center ${ink}`}>
-          <div className={`sport truncate font-black leading-none ${hot ? "text-dorado" : ""} ${lg ? "text-2xl" : "text-[0.95rem] sm:text-lg"}`}>{shirtName(p)}</div>
+          <div className={`sport truncate font-black leading-none ${hot ? "text-dorado" : ""} ${lg ? "text-2xl" : "text-[0.95rem] sm:text-lg"}`} style={vest?.dark ? { color: vest.accent } : undefined}>{shirtName(p)}</div>
           <div className={`mx-auto mt-[3%] h-px w-[80%] ${rule}`} />
         </div>
 
@@ -180,7 +182,10 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, b
             </div>
           ))}
         </div>
+        {vest && <div className={`sport absolute inset-x-0 text-center font-black uppercase leading-none ${lg ? "top-[91%] text-xs" : "top-[90.5%] text-[9px]"}`} style={{ color: vest.accent }}>{vest.label}</div>}
       </div>
+      {disfraz && <Gorro d={disfraz} className="absolute z-20 drop-shadow-[0_3px_3px_rgba(0,0,0,0.45)]"
+        style={soloGorro ? { width: "36%", right: "-5%", top: "-9%", transform: "rotate(16deg)" } : p.photo_url ? { width: "46%", left: "36%", top: "-13%", transform: "rotate(5deg)" } : { width: "42%", left: "29%", top: "1%", transform: "rotate(-3deg)" }} />}
     </div>
   );
 }
