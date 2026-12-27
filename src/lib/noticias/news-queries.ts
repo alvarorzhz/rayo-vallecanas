@@ -48,7 +48,7 @@ export async function fetchSponsorOptions(supabase: DB): Promise<SponsorCard[]> 
   return ((data ?? []) as SponsorCard[]);
 }
 
-const CARD = "*, match:matches(id, match_date, is_home, goals_for, goals_against, status, round, competition, rival:rivals(name, short_name, crest_url, color)), player:players(id, first_name, last_name, nickname, photo_url)";
+export const CARD = "*, match:matches(id, match_date, is_home, goals_for, goals_against, status, round, competition, rival:rivals(name, short_name, crest_url, color)), player:players(id, first_name, last_name, nickname, photo_url)";
 
 /** Piezas publicadas, de la más reciente a la más antigua. */
 export async function fetchPublished(supabase: DB, opts: { kind?: NewsKind | null; limit?: number } = {}): Promise<ArticleCard[]> {

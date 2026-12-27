@@ -14,6 +14,7 @@ import {
 } from "@/lib/partidos/matches";
 import { seasonSlug } from "@/lib/plantilla/squad";
 import { PageHeader } from "@/components/ui";
+import { MatchVoiceBox } from "@/components/news/voice-box";
 import { Block, Columns } from "@/components/columns";
 import { OnlyAt } from "@/components/wide";
 import { FoldCard } from "@/components/squad/fold-card";
@@ -142,6 +143,8 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
                 )}
               </div>
             </Block>
+            {/* 5.45.0 · Lo que ha contado La Voz de este partido */}
+            {s.can("news") && !s.off("news") && <Block o={1}><Suspense fallback={null}><MatchVoiceBox matchId={m.id} /></Suspense></Block>}
             <Block o={4}>
               {m.status === "played" && <MvpSection m={m} board={mvp} pool={mvpPool} canEdit={canEdit} canClose={s.profile.role === "superadmin"} gala={gala} />}
             </Block>

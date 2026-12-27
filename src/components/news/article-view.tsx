@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ExternalLink, Shirt } from "lucide-react";
 import { KIND_LABEL, NEWS_NAME, plainText, readingMinutes } from "@/lib/noticias/news";
 import type { ArticleCard, MatchSheet } from "@/lib/noticias/news-queries";
@@ -9,6 +10,7 @@ import { ReadBar } from "@/components/news/read-bar";
 import { KIND_TAG, StoryArt, StoryThumb } from "@/components/news/story";
 import { leadSize } from "@/lib/noticias/news-front";
 import type { Speakers } from "@/lib/noticias/news-layout";
+import { isExpired, scoreOf } from "@/lib/noticias/voice-box";
 import { madridFormat } from "@/lib/comun/dates";
 
 const longDate = madridFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -16,7 +18,7 @@ const longDate = madridFormat({ weekday: "long", day: "numeric", month: "long", 
 export type PlayerLine = { name: string; number: number | null; position: string; apps: number; goals: number };
 
 /** La noticia entera, igual dentro de la app que en su página pública. */
-export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, share, notice, reactions, press, pressTeaser, sheetLink = true, speakers, shareQuote, zone, podium, after }: {
+export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, share, notice, reactions, press, pressTeaser, sheetLink = true, speakers, shareQuote, zone, podium, after, sequel }: {
   a: ArticleCard;
   sheet: MatchSheet | null;
   player: PlayerLine | null;
@@ -42,6 +44,8 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
   podium?: React.ReactNode;
   /** 5.41.0 · Cómo queda la tabla y el próximo partido, si la crónica es la del último. */
   after?: React.ReactNode;
+  /** 5.45.0 · En la previa de un partido ya jugado: adónde seguir (la crónica o el partido). */
+  sequel?: { href: string; label: string } | null;
 }) {
   const official = a.kind === "comunicado";
   const promo = a.kind === "promocion";
@@ -86,6 +90,7 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
               </div>
             </header>
             {strip && <ScoreStrip sheet={sheet!} />}
+            {isExpired(a) && <PlayedBar score={scoreOf(a.match!)} sequel={sequel} />}
             {a.cover_url && a.cover_caption && <p className="news-caption mt-1.5">{a.cover_caption}</p>}
             {signature}
           </>
@@ -149,6 +154,19 @@ export function ArticleView({ a, sheet, player, others, home, hrefOf, actions, s
         </section>
       )}
     </div>
+  );
+}
+
+/** 5.45.0 · La previa ya es historia: cómo quedó el partido y la crónica. */
+function PlayedBar({ score, sequel }: { score: string; sequel?: { href: string; label: string } | null }) {
+  return (
+    <aside aria-label="Resultado del partido" className="rojo-fijo -mx-[var(--paper-x)] flex items-center gap-4 bg-rojo px-[var(--paper-x)] py-3 text-white sm:mx-0 sm:px-6">
+      <span className="news-head whitespace-nowrap text-[3.4rem] leading-[0.85] tabular-nums">{score}</span>
+      <span className="min-w-0">
+        <span className="news-head block text-xl leading-tight">Este partido ya se ha jugado</span>
+        {sequel && <Link href={sequel.href} className="inline-block py-1 text-[15px] font-bold underline underline-offset-4 hover:text-dorado">{sequel.label}</Link>}
+      </span>
+    </aside>
   );
 }
 

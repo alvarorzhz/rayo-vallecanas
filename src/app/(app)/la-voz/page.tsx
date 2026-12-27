@@ -10,6 +10,9 @@ import { NewsStripBar } from "@/components/news/strip";
 import { Rotativa } from "@/components/news/rotativa";
 import { fetchLatestZone, fetchZones } from "@/lib/noticias/mixed-zone-server";
 import { frontNumber, quoteItems } from "@/lib/noticias/news-layout";
+import { splitExpired } from "@/lib/noticias/voice-box";
+import { fetchGoalNames } from "@/lib/noticias/voice-box-server";
+import { rivalRow } from "@/lib/liga/standings";
 import { NewsFrontPage } from "@/components/news/front";
 import { StoryThumb, kickerOf, newsDate } from "@/components/news/story";
 import { matchesWords, searchWords } from "@/lib/comun/search";
@@ -42,7 +45,15 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
   ]);
   // 5.42.0 · La frase de la portada, mejor de la zona mixta: hace falta saber de qué partidos son las primeras crónicas
   const reports = !kind && !words.length ? quoteItems(items).filter((a) => a.kind === "cronica" && a.match_id) : [];
-  const said = await fetchZones(supabase, reports.map((a) => a.match_id));
+  // 5.45.0 · Si el último partido ya se ha jugado y no hay crónica, la portada abre con el resultado
+  const over = !kind && !words.length ? splitExpired(items).result?.match ?? null : null;
+  const [said, scored] = await Promise.all([
+    fetchZones(supabase, reports.map((a) => a.match_id)),
+    over && s.can("matches") ? fetchGoalNames(supabase, over.id) : Promise.resolve([]),
+  ]);
+  const result = over && s.can("matches")
+    ? { goals: scored, leader: over.competition === "league" && !!strip?.table && rivalRow(strip.table.rows, { ...over.rival, ext_id: null })?.pos === 1, href: `/partidos/${over.id}` }
+    : null;
   const zones = new Map(reports.map((a) => [a.id, said.get(a.match_id!) ?? []]));
   const found = archive?.filter((a) => matchesWords(words, a.title, a.kicker, a.summary, a.body, a.byline, a.match?.rival.name, a.player?.nickname)) ?? null;
   const clear = kind ? `/la-voz?tipo=${kind}` : "/la-voz";
@@ -113,7 +124,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
         </div>
       ) : (
         <NewsFrontPage items={items} base="/la-voz" league={strip?.table ?? null} leagueHref="/partidos?ver=clasificacion"
-          extras={kind ? undefined : { number: frontNumber(goals, strip?.table ?? null), fixture: strip?.fixture ?? null, zones }} />
+          extras={kind ? undefined : { number: frontNumber(goals, strip?.table ?? null), fixture: strip?.fixture ?? null, zones, result }} />
       )}
     </Rotativa>
   );

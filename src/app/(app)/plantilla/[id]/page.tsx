@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Camera, ClipboardList, Cross, FolderLock, Mail, Pencil, Phone, Plane, ShieldAlert, Shirt, Unlink, UserCheck, Wallet } from "lucide-react";
@@ -37,6 +38,7 @@ import { Streaks } from "@/components/squad/streaks";
 import { fetchDiscipline } from "@/lib/partidos/discipline-queries";
 import { CardCycle } from "@/components/squad/card-cycle";
 import { OpenFoldsWhenWide } from "@/components/wide";
+import { PlayerVoiceBox } from "@/components/news/voice-box";
 import { FoldCard } from "@/components/squad/fold-card";
 import { fetchSuspensions } from "@/lib/partidos/suspension-queries";
 import { partidos } from "@/lib/partidos/suspensions";
@@ -389,6 +391,9 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
               </div>
             </FoldCard>
           )}
+
+          {/* 5.45.0 · Sus frases y sus entrevistas en La Voz */}
+          {s.can("news") && !s.off("news") && <Suspense fallback={null}><PlayerVoiceBox player={player} numbers={seasons.map((x) => x.number)} /></Suspense>}
 
           {/* Trayectoria y estadísticas por temporada */}
           <FoldCard openWide title="Trayectoria en el Rayo" meta={seasons.length > 0 && <span className="text-xs font-bold uppercase tracking-wider text-negro/60">{seasons.length} {seasons.length === 1 ? "temporada" : "temporadas"}</span>}>

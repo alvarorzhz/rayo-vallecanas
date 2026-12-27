@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Crest } from "@/components/matches/crest";
 import { FixtureBox, LeagueBox, NumberBox, PressBox, QuoteBox, type FrontLeague } from "@/components/news/boxes";
-import { LeadStory, StoryCard, StoryHeadline, StoryLine } from "@/components/news/story";
+import { LeadStory, ResultLead, StoryCard, StoryHeadline, StoryLine } from "@/components/news/story";
 import { frontQuote, planFront, type FrontNumber } from "@/lib/noticias/news-layout";
 import { zoneBy, type ZoneQuote } from "@/lib/noticias/mixed-zone";
 import type { ArticleCard, Fixture } from "@/lib/noticias/news-queries";
 import { splitSentences } from "@/lib/noticias/president";
+import { goalsLine, resultTitle, splitExpired, type ResultGoal } from "@/lib/noticias/voice-box";
 
 export type { FrontLeague };
 /** 5.41.0 · Lo que acompaña a las noticias en la portada. En una sección (Crónicas, Previas…) no sale. */
-export type FrontExtras = { number: FrontNumber | null; fixture: Fixture | null; /** 5.42.0 · Lo dicho en la zona mixta, por pieza. */ zones?: Map<string, ZoneQuote[]> };
+export type FrontExtras = { number: FrontNumber | null; fixture: Fixture | null; /** 5.42.0 · Lo dicho en la zona mixta, por pieza. */ zones?: Map<string, ZoneQuote[]>; /** 5.45.0 · Del partido recién jugado: nuestros goles, si el rival va primero y dónde verlo. */ result?: { goals: ResultGoal[]; leader: boolean; href: string } | null };
 
 /**
  * La portada de La Voz, igual en la app que en la web.
@@ -17,8 +18,10 @@ export type FrontExtras = { number: FrontNumber | null; fixture: Fixture | null;
  * partido, la clasificación y las crónicas partido a partido. Lo que no tiene datos, no sale.
  */
 export function NewsFrontPage({ items, base, league, leagueHref, extras }: { items: ArticleCard[]; base: string; league: FrontLeague | null; leagueHref: string; extras?: FrontExtras }) {
-  const { lead, heads, cards, reports, lines } = planFront(items);
-  if (!lead) return null;
+  // 5.45.0 · En la portada, la previa de un partido ya jugado deja el sitio al resultado (en su sección sale como siempre)
+  const { fresh, expired, result } = extras ? splitExpired(items) : { fresh: items, expired: [], result: null };
+  const { lead, heads, cards, reports, lines } = planFront(fresh, { result: !!result, expired });
+  if (!lead && !result) return null;
   const href = (a: ArticleCard) => `${base}/${a.id}`;
   const quote = extras ? frontQuote(items, undefined, (a) => (extras.zones?.get(a.id) ?? []).map((z) => ({ text: z.answer, by: zoneBy(z) }))) : null;
   // Don Rayo, si ha hablado del último partido contado
@@ -32,7 +35,10 @@ export function NewsFrontPage({ items, base, league, leagueHref, extras }: { ite
   return (
     <>
       <div className={`-mx-[var(--paper-x)] sm:mx-0 sm:mt-5 ${side ? "xl:grid xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-6" : ""}`}>
-        <LeadStory a={lead} href={href(lead)} />
+        {result
+          ? <ResultLead a={result} title={resultTitle(result.match!, result.match!.rival.name, extras?.result?.leader)} goals={goalsLine(extras?.result?.goals ?? [])}
+              matchHref={extras?.result?.href ?? href(result)} previewHref={href(result)} />
+          : <LeadStory a={lead!} href={href(lead!)} />}
         {side && (
           <div>
             {quote && <QuoteBox text={quote.text} by={quote.by} label={quote.label} href={`${href(quote.item)}${quote.zone ? "#zona-mixta" : ""}`} />}

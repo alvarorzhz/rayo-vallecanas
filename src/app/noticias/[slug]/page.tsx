@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { NEWS_NAME, teaser } from "@/lib/noticias/news";
-import { loadPublicArticle, loadPublicList } from "@/lib/noticias/news-public";
+import { PUBLIC_MAX, loadPublicArticle, loadPublicList } from "@/lib/noticias/news-public";
 import { AfterMatch } from "@/components/news/after-match";
 import { fetchPublicZones } from "@/lib/noticias/mixed-zone-server";
+import { isExpired } from "@/lib/noticias/voice-box";
 import { ZoneBox } from "@/components/news/zone-box";
 import { loadPublicTeam } from "../front-data";
 import { ArticleView } from "@/components/news/article-view";
@@ -40,6 +41,7 @@ export default async function PublicArticlePage({ params }: { params: Promise<{ 
   if (!p) notFound();
   // La crónica del último partido acaba con la tabla y lo que viene
   const [team, zones] = p.card.kind === "cronica" ? await Promise.all([loadPublicTeam(), fetchPublicZones([slug])]) : [null, null];
+  const report = isExpired(p.card) ? (await loadPublicList(PUBLIC_MAX)).find((x) => x.kind === "cronica" && x.match?.id === p.card.match!.id) : undefined;
   const zone = zones?.get(slug) ?? [];
   const isLast = !!team?.last && !!p.card.match && team.last.match_date === p.card.match.match_date && team.last.rival.name === p.card.match.rival.name;
   return (
@@ -47,6 +49,7 @@ export default async function PublicArticlePage({ params }: { params: Promise<{ 
     <JsonLd data={articleLd(p.card)} />
     <ArticleView a={p.card} sheet={p.sheet} player={p.player} others={list.filter((x) => x.id !== p.card.id).slice(0, 3)}
       home="/noticias" hrefOf={(x) => `/noticias/${x.id}`} sheetLink={false}
+      sequel={report ? { href: `/noticias/${report.id}`, label: "Leer la crónica" } : { href: "/club/partidos", label: "Ver los resultados" }}
       zone={zone.length ? <ZoneBox zone={zone} /> : undefined}
       after={isLast ? <AfterMatch league={team!.league} fixture={team!.fixture} leagueHref="/club/clasificacion" /> : undefined}
       actions={<ShareButton title={p.card.title} />} share={<ShareButton title={p.card.title} />} />

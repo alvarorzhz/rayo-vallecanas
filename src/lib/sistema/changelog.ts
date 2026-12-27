@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.45.0",
+    date: "2026-12-27",
+    title: "La Voz, también en el partido y en tu ficha",
+    changes: [
+      "En la página de cada partido sale lo que ha contado La Voz: la crónica, la mejor frase de los nuestros, la previa y si ha hablado Don Rayo.",
+      "En la ficha de cada jugador sale lo que ha dicho en La Voz: sus frases de la zona mixta y de las crónicas, y sus entrevistas.",
+      "Cuando se juega un partido, la previa deja el sitio al resultado en la portada de La Voz, con los goleadores, hasta que llega la crónica. Y si abres una previa antigua, te dice cómo quedó.",
+      "En la web, La Voz tiene secciones (crónicas, previas, entrevistas…) y un buscador, para que cualquiera encuentre las noticias públicas.",
+      { staff: "Las frases de las crónicas se reconocen por el mote con el que firmas la cita (y por el dorsal, si lo pones). La web enseña y busca solo entre las 60 noticias públicas más recientes. Las secciones y el buscador no salen en Google; las noticias, como siempre. Sin SQL." },
+    ],
+  },
+  {
     version: "5.43.0",
     date: "2026-12-25",
     title: "¡Aúpa, Rayo!",

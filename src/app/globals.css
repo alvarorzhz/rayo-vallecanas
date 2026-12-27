@@ -1033,6 +1033,10 @@ a.card:active, .card-link:active, .lift:active { transform: scale(0.985); transi
 .masthead-title .bolt { height: 0.86em; width: auto; margin: 0 0.1em 0 0.14em; fill: var(--color-dorado); }
 .masthead-date { border-bottom: 3px solid var(--ink, #141210); }
 
+/* 5.45.0 · La Voz en el partido y en la ficha: la misma cabecera, en pequeño */
+.voice-box { --paper-x: 1rem; }
+.voice-box .masthead-title { font-size: 1.6rem; }
+
 /* Portada: la foto y, encima, el titular */
 .lead { position: relative; display: flex; flex-direction: column; background: #080808; color: #fff; }
 .lead-text { position: relative; margin-top: -3.5rem; padding: 3rem 1rem 1.1rem; background: linear-gradient(to bottom, transparent, rgb(8 8 8 / 0.82) 2.9rem, #080808 4.4rem); }

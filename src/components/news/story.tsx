@@ -27,7 +27,7 @@ export const KIND_TAG: Record<NewsKind, string> = {
 const artKey = (a: ArticleCard) => `${a.kind}:${a.title}`;
 
 /** Imagen de la pieza: la foto de portada o, si no hay, una portada hecha con los datos (marcador, jugador o sello). */
-export function StoryArt({ a, tall = false, fill = false }: { a: ArticleCard; tall?: boolean; /** En ordenador, la foto ocupa todo el alto que quede. */ fill?: boolean }) {
+export function StoryArt({ a, tall = false, fill = false, bare = false }: { a: ArticleCard; tall?: boolean; /** Sin la etiqueta de la esquina. */ bare?: boolean; /** En ordenador, la foto ocupa todo el alto que quede. */ fill?: boolean }) {
   const ratio = fill ? "aspect-[4/3] sm:aspect-[16/9] xl:aspect-auto xl:min-h-[21rem]" : tall ? "aspect-[4/3] sm:aspect-[16/9]" : "aspect-[16/10]";
   if (a.cover_url)
     return (
@@ -38,13 +38,14 @@ export function StoryArt({ a, tall = false, fill = false }: { a: ArticleCard; ta
     );
   const m = a.match;
   if (m && (a.kind === "cronica" || a.kind === "previa")) {
-    const played = m.status === "played" && m.goals_for != null;
+    // 5.45.0 · La previa se queda en «vs» aunque ya se haya jugado: el resultado lo cuenta la franja de debajo
+    const played = a.kind === "cronica" && m.status === "played" && m.goals_for != null;
     const left = m.is_home ? { us: true } : { rival: m.rival };
     const right = m.is_home ? { rival: m.rival } : { us: true };
     const score = played ? (m.is_home ? `${m.goals_for}-${m.goals_against}` : `${m.goals_against}-${m.goals_for}`) : "vs";
     // 5.3.0 · Cada noticia sale con uno de varios fondos (siempre el mismo para ella) y el marcador entra animado
     const art = pickArt(artKey(a), MATCH_ART);
-    const label = artLabel(a.kind, m);
+    const label = bare ? null : artLabel(a.kind, a.kind === "previa" ? { ...m, status: "scheduled" } : m);
     return (
       <div className={`va va-${art} relative flex items-center justify-center gap-3 overflow-hidden text-white sm:gap-6 ${tall ? "va-tall" : ""} ${ratio}`}>
         <MatchBackdrop art={art} />
@@ -152,6 +153,32 @@ export function LeadStory({ a, href = `/la-voz/${a.id}` }: { a: ArticleCard; hre
         </div>
       </article>
     </Link>
+  );
+}
+
+/**
+ * 5.45.0 · La portada cuando el último partido ya se ha jugado y nadie ha escrito aún la crónica: el resultado ocupa el
+ * sitio de la previa.
+ */
+export function ResultLead({ a, title, goals, matchHref, previewHref }: { a: ArticleCard; title: string; goals: string; matchHref: string; previewHref: string }) {
+  const round = a.match?.round?.trim();
+  const btn = "inline-flex min-h-11 items-center px-4 text-[15px] font-bold";
+  return (
+    <article className="lead h-full min-w-0">
+      <div className="press-in-2 grid flex-1"><StoryArt a={{ ...a, kind: "cronica", cover_url: null }} tall fill bare /></div>
+      <div className="lead-text press-in-3">
+        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="news-tag rojo-fijo bg-rojo text-white">Final</span>
+          {round && <span className="news-kicker !text-dorado">{round}</span>}
+        </p>
+        <h2 className={`news-head lead-title mt-2 ${leadSize(title)}`}>{title}</h2>
+        <p className="news-deck mt-2.5 max-w-[60ch] text-[17px] leading-snug text-white/90">{goals ? `${goals} ` : ""}La crónica está en camino.</p>
+        <p className="mt-4 flex flex-wrap gap-2.5">
+          <Link href={matchHref} className={`${btn} bg-dorado text-[#080808] hover:brightness-110`}>Ver el partido</Link>
+          <Link href={previewHref} className={`${btn} text-white ring-2 ring-inset ring-white hover:bg-white/10`}>Leer la previa</Link>
+        </p>
+      </div>
+    </article>
   );
 }
 
