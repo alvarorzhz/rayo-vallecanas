@@ -42,6 +42,8 @@ import { fetchLiveView } from "@/lib/partidos/live-queries";
 import { birthdays, whenLabel, type BirthdayRow } from "@/lib/plantilla/birthdays";
 import { fraseInicial, frasesNavidad, navidadDe } from "@/lib/fiestas/felicitacion";
 import { Felicitacion } from "@/components/home/felicitacion";
+import { carnavalDe, repartirDisfraces } from "@/lib/fiestas/carnaval";
+import { disfrazDe } from "@/components/squad/disfraces";
 import { clubYears } from "@/lib/fiestas/anniversary";
 import { ClubAnniversary } from "@/components/fx/club-anniversary";
 import { BirthdayCard, type BirthdayToday } from "@/components/squad/birthday-card";
@@ -345,6 +347,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // 5.9.0 · Navidad: la felicitación con su cromo (24 y 25 de diciembre)
   const navidad = me && me.status !== "left" ? navidadDe(new Date(), fiesta ?? (await cookies()).get("rv-fiesta")?.value) : null;
   const frases = me && navidad ? frasesNavidad(lineOf(me.position), navidad) : [];
+  // 5.44.0 · Carnaval: su cromo de «Tu temporada», con el mismo disfraz que en Plantilla
+  const carnaval = me ? carnavalDe(new Date(), fiesta ?? (await cookies()).get("rv-fiesta")?.value) : null;
   const greeting = oracle?.nostradamus ? "¡Hola, Nostradamus! 🔮" : `¡Hola, ${firstName}! ⚡`;
   const recentForm = form(matchday?.recent ?? []);
   // 5.31.0 · Animaciones de una sola vez: solo se prepara la más importante de las que toquen y no se hayan visto
@@ -450,7 +454,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <Block o={5}>{front && matchFirst && front}</Block>
             <Block o={7}>
               {/* 2 · Tu ficha: cromo y temporada (fuera tras el partido, mientras el resultado manda en la portada: unas 24 h) */}
-              {me && !summer && !(md && (md.phase === "final" || md.phase === "post")) && <MySeason entry={me} squad={squad} log={myLog} season={season} />}
+              {me && !summer && !(md && (md.phase === "final" || md.phase === "post")) && <MySeason entry={me} squad={squad} log={myLog} season={season} disfraz={carnaval ? disfrazDe(repartirDisfraces(squad, carnaval).get(me.player_id)) : undefined} />}
             </Block>
           </>
         }
