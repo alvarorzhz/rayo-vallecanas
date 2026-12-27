@@ -122,10 +122,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <ButtonSpark />
       {/* 4.56.0 · Si la pantalla salió de la copia del móvil, la pone al día */}
       <QuickOpen />
+      {/* 5.46.0 · Fuera del Suspense: dentro arrancan un momento más tarde que los enlaces, y si se tocaba uno nada más
+          abrir se quedaban sin arrancar, sin barra de carga ni aviso si la pantalla no llegaba */}
+      <NavProgress />
+      {/* 5.21.0 · La última vista de cada pantalla al momento, y «Está tardando demasiado» si no llega */}
+      <NavWatch who={`${s.user.id}:${s.viewingAs?.key ?? ""}`} version={APP_VERSION} />
       <Suspense>
-        <NavProgress />
-        {/* 5.21.0 · La última vista de cada pantalla al momento, y «Está tardando demasiado» si no llega */}
-        <NavWatch who={`${s.user.id}:${s.viewingAs?.key ?? ""}`} version={APP_VERSION} />
         <RefreshOnVisit />
         <UsageTracker />
       </Suspense>

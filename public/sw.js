@@ -15,6 +15,18 @@ const PHOTO_PATH = /\/storage\/v1\/object\/public\/(avatars|player-photos|rival-
 const PHOTO_MAX = 300;
 const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/badge-96.png"];
 
+// 5.46.0 · Lo que se lee de la caché lleva un tope: si no contesta, `undefined` (como si no hubiera copia) y a la red. En
+// Chrome, cerrar una pantalla mientras se guardaba su copia deja a veces la caché entera sin contestar, y la app se
+// quedaba esperándola para siempre, también con cobertura.
+const CACHE_TIMEOUT = 1500;
+function soon(read) {
+  let timer;
+  const late = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(undefined), CACHE_TIMEOUT);
+  });
+  return Promise.race([read, late]).finally(() => clearTimeout(timer));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
@@ -40,7 +52,7 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.startsWith("/_next/static/") || /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/.test(url.pathname)) {
     event.respondWith(
-      caches.match(req).then(
+      soon(caches.match(req)).then(
         (hit) =>
           hit ||
           fetch(req).then((res) => {
@@ -57,14 +69,14 @@ self.addEventListener("fetch", (event) => {
 });
 
 function photo(req) {
-  return caches.open(PHOTOS).then((c) =>
-    c.match(req).then(
+  return soon(caches.open(PHOTOS)).then((c) =>
+    (c ? soon(c.match(req)) : Promise.resolve()).then(
       (hit) =>
         hit ||
         // Se pide en modo CORS (Supabase lo permite) para guardar la foto de verdad y no una respuesta «opaca»,
         // que en Chrome cuenta como ~7 MB de espacio cada una. Si falla, se pide como lo pediría el <img>.
         fetch(req.url, { mode: "cors", credentials: "omit" }).catch(() => fetch(req)).then((res) => {
-          if (res.ok) {
+          if (c && res.ok) {
             c.put(req, res.clone())
               .then(() => c.keys())
               .then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.length - PHOTO_MAX)).map((k) => c.delete(k))))
@@ -107,11 +119,12 @@ function keepPage(c, key, res) {
 const pending = new Map();
 
 function quickOpen(req, event) {
-  return caches.open(PAGES).then((c) =>
-    c.match(req).then((hit) => {
+  return soon(caches.open(PAGES)).then((c) =>
+    (c ? soon(c.match(req)) : Promise.resolve()).then((hit) => {
       const age = hit ? Date.now() - new Date(hit.headers.get("date") || 0).getTime() : Infinity;
       if (!hit || IS_WEB(hit) || !(age >= 0 && age < STALE_MAX)) return navigate(req);
-      const page = hit.text().then((html) => {
+      const page = soon(hit.text()).then((html) => {
+        if (html === undefined) return navigate(req);
         // Una copia mala guardada por una versión anterior: fuera, y a la red
         if (NOT_A_PAGE.test(html)) return c.delete(req).then(() => navigate(req));
         const result = refreshPage(req, hit, c);
@@ -194,7 +207,7 @@ const LAST_RESORT = `<!doctype html><html lang="es"><head><meta charset="utf-8">
 const lastResort = () => new Response(LAST_RESORT, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
 function navigate(req) {
-  const fromCache = () => caches.match(req).then((hit) => hit || caches.match("/offline")).then((hit) => hit || lastResort());
+  const fromCache = () => soon(caches.match(req)).then((hit) => hit || soon(caches.match("/offline"))).then((hit) => hit || lastResort());
   const net = fetch(req).then((res) => {
     // Safari (la app instalada del iPhone) no acepta que el service worker le dé una página que llegó tras
     // una redirección (p. ej. «/» → «/login» con la sesión caducada) y se queda en blanco: se rehace como

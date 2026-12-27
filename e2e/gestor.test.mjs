@@ -3,6 +3,7 @@
 // y lo que no puede tocar. Cada prueba prepara sus datos con la clave de servicio y los borra al acabar.
 import { after, before } from "node:test";
 import assert from "node:assert/strict";
+import { seasonOf } from "../src/lib/comun/season.ts";
 import { BASE, PEOPLE, PHONE, anonymous, confirmInApp, madridDayPlus, noJsErrors, profileIds, serviceDb, signIn, testMatch, withBrowser, describe, test } from "./helpers.mjs";
 
 withBrowser();
@@ -213,6 +214,36 @@ describe("gestor", () => {
     await bar.getByRole("link", { name: "Leer la crónica" }).click();
     await s.page.waitForURL((u) => u.pathname === `/la-voz/${cronica}`);
     assert.equal(await bar.count(), 0);
+    noJsErrors(s);
+  });
+
+  test("5.46.0 · al acabar una liga sale el número especial; antes, los jugadores no lo ven", { toca: ["voz"], skip }, async () => {
+    const competition = String(Date.now()).slice(-9);
+    const { error } = await db.from("league_competitions").insert({ competition, name: "F7 - LIGA DE PRUEBA APERTURA", season: seasonOf(), team: "1" });
+    assert.ifError(error);
+    cleanup.push(() => db.from("league_competitions").delete().eq("competition", competition));
+    const games = [];
+    for (const [i, [gf, ga]] of [[1, 3], [2, 2], [3, 1], [1, 0], [2, 0]].entries()) {
+      games.push(await testMatch(db, { match_date: madridDayPlus(-2 - (4 - i)), status: "played", competition: "league", league_competition: competition, round: `Jornada ${i + 1}`, goals_for: gf, goals_against: ga }));
+    }
+    const pending = await testMatch(db, { match_date: madridDayPlus(5), competition: "league", league_competition: competition });
+    const ids = [...games, pending].map((m) => m.id);
+    cleanup.push(() => db.from("matches").delete().in("id", ids));
+    const page = s.page;
+    const url = `${BASE}/la-voz/especial/${competition}`;
+    await page.goto(url, { waitUntil: "networkidle" });
+    assert.equal(await page.getByRole("heading", { name: "Así fue el Apertura" }).count(), 0, "aún falta un partido");
+    assert.equal((await page.request.get(`${BASE}/api/noticias/especial/${competition}`)).status(), 404);
+
+    await db.from("matches").update({ status: "cancelled" }).eq("id", pending.id);
+    await page.goto(`${BASE}/la-voz`, { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: /Número especial Así fue el Apertura/ }).click();
+    await page.waitForURL(url);
+    await page.getByRole("heading", { level: 1, name: "Así fue el Apertura" }).waitFor();
+    await page.getByText("Cinco partidos, tres victorias y 9 goles.").waitFor();
+    assert.equal(await page.getByRole("region", { name: "Los puntos" }).getByText("10", { exact: true }).count(), 1);
+    assert.equal(await page.getByRole("region", { name: "Partido a partido" }).getByRole("link").count(), 5);
+    assert.equal((await page.request.get(`${BASE}/api/noticias/especial/${competition}`)).status(), 200);
     noJsErrors(s);
   });
 
