@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.46.0",
+    date: "2026-12-27",
+    title: "La Voz prepara un número especial",
+    quiet: true,
+    changes: [
+      "Cuando acabe el Apertura, La Voz sacará un número especial: partido a partido, los goles, lo que se dijo, los más votados y la nota de Don Rayo. Con su portada para mandar al grupo.",
+      { staff: "Sale solo dos días después del último partido de la liga, con el acta y el MVP ya cerrados, y abre la portada de La Voz tres semanas; luego queda enlazado al final. No hay que escribir nada: sale de las actas y las crónicas. Un superadministrador ya puede ver cómo va quedando en La Voz → Redacción → «Cómo va el especial». Solo dentro de la app. Sin SQL." },
+    ],
+  },
+  {
     version: "5.45.0",
     date: "2026-12-27",
     title: "La Voz, también en el partido y en tu ficha",

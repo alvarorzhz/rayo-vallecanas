@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Mic, PenLine, Sparkles } from "lucide-react";
+import { Mic, Newspaper, PenLine, Sparkles } from "lucide-react";
 import { requirePerm } from "@/lib/sistema/session";
 import { createClient } from "@/lib/supabase/server";
 import { KINDS, NEWS_NAME, kindOf } from "@/lib/noticias/news";
@@ -13,6 +13,8 @@ import { frontNumber, quoteItems } from "@/lib/noticias/news-layout";
 import { splitExpired } from "@/lib/noticias/voice-box";
 import { fetchGoalNames } from "@/lib/noticias/voice-box-server";
 import { rivalRow } from "@/lib/liga/standings";
+import { fetchSpecials } from "@/lib/noticias/special-server";
+import { PastSpecials, SpecialBanner } from "@/components/news/special";
 import { NewsFrontPage } from "@/components/news/front";
 import { StoryThumb, kickerOf, newsDate } from "@/components/news/story";
 import { matchesWords, searchWords } from "@/lib/comun/search";
@@ -29,7 +31,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
   // 4.70.0 · Buscador de la hemeroteca: titular, antetítulo, entradilla, texto, firma, rival y entrevistado
   const q = (sp.q ?? "").trim().slice(0, 60);
   const words = searchWords(q);
-  const [items, total, drafts, pending, strip, newest, archive, goals, zoneNow] = await Promise.all([
+  const [items, total, drafts, pending, strip, newest, archive, goals, zoneNow, specials] = await Promise.all([
     fetchPublished(supabase, { kind, limit: 40 }),
     countPublished(supabase),
     writer ? fetchDrafts(supabase) : Promise.resolve([]),
@@ -42,6 +44,8 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
     // 5.41.0 · El número de la portada: quién lleva la racha de goles
     !kind && !words.length && s.can("matches") ? fetchRecentGoals(supabase) : Promise.resolve([]),
     writer ? fetchLatestZone(supabase) : Promise.resolve(null),
+    // 5.46.0 · Los números especiales de cada liga acabada
+    !kind && !words.length && s.can("matches") ? fetchSpecials() : Promise.resolve([]),
   ]);
   // 5.42.0 · La frase de la portada, mejor de la zona mixta: hace falta saber de qué partidos son las primeras crónicas
   const reports = !kind && !words.length ? quoteItems(items).filter((a) => a.kind === "cronica" && a.match_id) : [];
@@ -56,6 +60,8 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
     : null;
   const zones = new Map(reports.map((a) => [a.id, said.get(a.match_id!) ?? []]));
   const found = archive?.filter((a) => matchesWords(words, a.title, a.kicker, a.summary, a.body, a.byline, a.match?.rival.name, a.player?.nickname)) ?? null;
+  const special = specials.find((x) => x.front);
+  const rehearsal = s.profile.role === "superadmin" ? specials.find((x) => x.preview) : undefined;
   const clear = kind ? `/la-voz?tipo=${kind}` : "/la-voz";
   const stamp = editionStamp((newest ?? items)[0]?.published_at);
 
@@ -85,6 +91,7 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
             {zoneNow && (
               <Link href={`/la-voz/zona-mixta/partido/${zoneNow.matchId}`} className="btn-ghost !py-2 text-sm"><Mic size={16} /> Zona mixta ({zoneNow.answered} de {zoneNow.asked})</Link>
             )}
+            {rehearsal && <Link href={`/la-voz/especial/${rehearsal.competition}`} className="btn-ghost !py-2 text-sm"><Newspaper size={16} /> Cómo va el especial</Link>}
             {pending && (
               <Link href={`/la-voz/nueva?tipo=cronica&partido=${pending.id}`} className="btn-dark !py-2 text-sm">
                 <Sparkles size={16} /> Crónica vs {pending.rival}
@@ -123,8 +130,12 @@ export default async function NewsFront({ searchParams }: { searchParams: Promis
           <p className="news-body mt-2 text-[#141210]/70">{writer ? "Escribe la primera pieza y saldrá aquí, en portada." : "Muy pronto, las crónicas de cada partido."}</p>
         </div>
       ) : (
+        <>
+        {special && <SpecialBanner s={special} />}
         <NewsFrontPage items={items} base="/la-voz" league={strip?.table ?? null} leagueHref="/partidos?ver=clasificacion"
           extras={kind ? undefined : { number: frontNumber(goals, strip?.table ?? null), fixture: strip?.fixture ?? null, zones, result }} />
+        <PastSpecials list={specials.filter((x) => x.out && !x.front)} />
+        </>
       )}
     </Rotativa>
   );

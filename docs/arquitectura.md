@@ -155,7 +155,7 @@ src/app/(app)/         Pantallas con sesión: (inicio), partidos, plantilla, lot
                        salud, ensayo)
 src/app/login, auth/   Entrar, salir, invitaciones y recuperar contraseña
 src/app/rifa/          Página pública de las rifas
-src/app/noticias/      Noticias públicas de La Voz del Rayo; /seccion/[tipo] y /buscar (5.45.0, no se indexan)
+src/app/noticias/      Noticias públicas de La Voz del Rayo; /seccion/[tipo] y /buscar (5.45.0, no se indexan). El número especial de cada liga (5.46.0) va solo en la app: `la-voz/especial/[liga]`
 src/app/club/          Web pública del club: foto con el cielo de ahora, próximo partido (o, durante un día, el resultado), últimos resultados y goleador; /juega (escribir al club), /partidos (calendario y resultados), /calendario.ics (para suscribirse), /clasificacion; quiénes somos y acceso a La Voz (sale en Google)
 src/app/convocatoria/  Responder a la convocatoria desde el enlace personal de WhatsApp
 src/app/privacidad/    Política de la web y de quien compra lotería; /equipo, la del equipo
