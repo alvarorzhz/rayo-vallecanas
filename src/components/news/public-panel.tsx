@@ -59,7 +59,7 @@ export function PublicPanel({ slug, canToggle, toggle }: {
       {link && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <code className="min-w-0 basis-full truncate rounded-lg bg-white/10 px-3 py-2 text-xs sm:basis-0 sm:flex-1">{link}</code>
-          <button type="button" onClick={copy} className="btn !bg-white !py-2 text-sm text-negro"><Copy size={15} /> {copied ? "Copiado" : "Copiar"}</button>
+          <button type="button" onClick={copy} className="btn !bg-white !py-2 text-sm !text-negro"><Copy size={15} /> {copied ? "Copiado" : "Copiar"}</button>
         </div>
       )}
       <div className="mt-2"><FormMessage state={msg} /></div>

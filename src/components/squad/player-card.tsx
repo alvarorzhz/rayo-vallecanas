@@ -170,12 +170,12 @@ export function FutCard({ entry, size = "sm", form = false, suspended, ribbon, b
         </div>
 
         {/* Seis estadísticas en dos columnas */}
-        <div className={`absolute inset-x-[14%] top-[66%] grid grid-cols-2 ${ink} ${lg ? "gap-x-4" : "gap-x-2"}`}>
+        <div className={`absolute inset-x-[14%] grid grid-cols-2 ${ink} ${lg ? "top-[67.5%] gap-x-4" : "top-[66%] gap-x-2"}`}>
           {[stats.slice(0, 3), stats.slice(3)].map((col, i) => (
             <div key={i} className={`${i === 0 ? `border-r ${hot ? "border-dorado/50" : "border-negro/25"} pr-[6%]` : "pl-[2%]"}`}>
               {col.map((k) => (
                 <div key={k} className="flex items-baseline justify-center gap-1 leading-tight" title={STAT_LABEL[k].long}>
-                  <span className={`sport font-black tabular-nums ${lg ? "text-lg" : "text-[0.8rem] sm:text-sm"}`}>{entry[k]}</span>
+                  <span className={`sport font-black tabular-nums ${lg ? "text-lg/[1.2]" : "text-[0.8rem] sm:text-sm"}`}>{entry[k]}</span>
                   <span className={`font-bold opacity-70 ${lg ? "text-xs" : "text-[10px] sm:text-[11px]"}`}>{STAT_LABEL[k].short}</span>
                 </div>
               ))}
