@@ -101,6 +101,8 @@ test("se puede forzar para probar cualquiera", () => {
   assert.ok(fiestaForzada("inocentes", now)?.adornos.includes("monigote"));
   assert.equal(fiestaForzada("cualquiera", now), null);
   for (const f of FIESTAS) {
+    // Carnaval no saluda: solo viste el escudo y los cromos
+    if (f === "carnaval") { assert.deepEqual(fiestaForzada(f, now), { adornos: ["antifaz"], saludos: [], year: 2027 }); continue; }
     assert.equal(fiestaForzada(f, now)?.saludos[0].f, f);
     assert.ok(saludoDe(f, 2026).title);
   }

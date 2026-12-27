@@ -27,6 +27,25 @@ describe("jugador", () => {
 
   for (const path of ["/", "/partidos", "/plantilla", "/votaciones", "/perfil", "/la-voz"]) test(`se abre ${path}`, { toca: [parteDeRuta(path), "estilos"] }, () => visit(s, path));
 
+  test("5.44.0 · en Carnaval los cromos van disfrazados, con el mismo disfraz en la ficha, y al acabar se lo quitan", { toca: ["plantilla"] }, async () => {
+    const disfraz = s.page.locator("main [data-disfraz]");
+    await visit(s, "/plantilla");
+    assert.equal(await disfraz.count(), 0, "fuera de Carnaval no hay disfraces");
+    try {
+      await s.ctx.addCookies([{ name: "rv-fiesta", value: "carnaval", url: BASE }]);
+      await visit(s, "/plantilla");
+      const cards = s.page.locator('main a[href^="/plantilla/"]').filter({ has: s.page.locator("[data-disfraz]") });
+      assert.ok(await cards.count() > 1, "los cromos salen disfrazados");
+      const key = await cards.first().locator("[data-disfraz]").getAttribute("data-disfraz");
+      await visit(s, await cards.first().getAttribute("href"));
+      assert.equal(await disfraz.first().getAttribute("data-disfraz"), key);
+    } finally {
+      await s.ctx.clearCookies({ name: "rv-fiesta" });
+    }
+    await visit(s, "/plantilla");
+    assert.equal(await disfraz.count(), 0);
+  });
+
   test("5.13.0 · el máximo goleador luce la Bota de oro en el cromo y en su ficha", { toca: ["plantilla"] }, async () => {
     await visit(s, "/plantilla");
     const boot = s.page.locator('a[href^="/plantilla/"]').filter({ has: s.page.getByRole("img", { name: "Bota de oro" }) });
