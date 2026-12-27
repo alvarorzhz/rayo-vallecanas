@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.44.0",
+    date: "2026-12-27",
+    title: "Pequeños retoques",
+    quiet: true,
+    changes: [
+      "Pequeños retoques en la Plantilla.",
+      { staff: "Un día señalado más en el calendario. Es una sorpresa: no se cuenta a los jugadores. Sin SQL." },
+    ],
+  },
+  {
     version: "5.43.0",
     date: "2026-12-25",
     title: "¡Aúpa, Rayo!",

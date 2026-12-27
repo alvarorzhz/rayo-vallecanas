@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { carnavalDe, repartirDisfraces } from "@/lib/fiestas/carnaval";
+import { disfrazDe } from "@/components/squad/disfraces";
 import { matchesWordsOrNumber, searchWords } from "@/lib/comun/search";
 import Link from "next/link";
 import { CalendarPlus, Download, FileSpreadsheet, FileText, FolderLock, History, LayoutGrid, List, MoreHorizontal, Shirt, UserPlus } from "lucide-react";
@@ -73,6 +76,10 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
   const suspLeft = (id: string) => suspMap?.get(id)?.active?.left;
   const ribbonOf = (id: string) => honours?.ribbons.get(id)?.step ?? null;
   const hasBoot = (id: string) => !!honours?.boot?.holders.includes(id);
+
+  // 5.44.0 · Carnaval: cromos disfrazados (solo los de esta temporada)
+  const carnaval = current ? carnavalDe(new Date(), (await cookies()).get("rv-fiesta")?.value) : null;
+  const disfraces = carnaval ? repartirDisfraces(roster, carnaval) : null;
 
   const inSquad = roster.filter((r) => r.status !== "left");
   const shown = orderRoster(roster.filter(
@@ -271,15 +278,15 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
                 <span className="sport text-lg font-black text-negro/60">{rows.length}</span>
                 <span aria-hidden className="h-0.5 flex-1 bg-[linear-gradient(90deg,var(--color-dorado),transparent)]" />
               </div>
-              <div className={CARD_GRID}>
-                {rows.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} black={blackSet.has(r.player_id)} />)}
+              <div className={`${CARD_GRID} ${disfraces ? "pt-5 !gap-y-10" : ""}`}>
+                {rows.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} black={blackSet.has(r.player_id)} disfraz={disfrazDe(disfraces?.get(r.player_id))} />)}
               </div>
             </section>
           ))}
         </div>
       ) : (
-        <div className={CARD_GRID}>
-          {shown.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} black={blackSet.has(r.player_id)} />)}
+        <div className={`${CARD_GRID} ${disfraces ? "pt-5 !gap-y-10" : ""}`}>
+          {shown.map((r, i) => <PlayerCard key={r.id} entry={r} href={hrefFor(r.player_id)} index={i} form={r.player_id === lastMvp} suspended={suspLeft(r.player_id)} ribbon={ribbonOf(r.player_id)} boot={hasBoot(r.player_id)} black={blackSet.has(r.player_id)} disfraz={disfrazDe(disfraces?.get(r.player_id))} />)}
         </div>
       )}
 

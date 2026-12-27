@@ -4,6 +4,7 @@ import { POSITION_LABEL, STATUS_LABEL, lineOf, ratio, seasonSlug, shirtName, typ
 import { outcomeOf, shortDay, sides, type MatchRow } from "@/lib/partidos/matches";
 import type { Appearance } from "@/lib/partidos/reports";
 import { OutcomeDot } from "@/components/matches/match-bits";
+import type { Disfraz } from "@/components/squad/disfraces";
 import { PlayerCard } from "@/components/squad/player-card";
 import { CountUp } from "@/components/squad/count-up";
 
@@ -20,7 +21,7 @@ const runOf = (log: LogRow[], ok: (r: LogRow) => boolean) => {
 };
 
 /** «Tu temporada» en Inicio: el cromo del usuario, sus números y cómo le van los últimos partidos. */
-export function MySeason({ entry, squad, log, season }: { entry: RosterEntry; squad: RosterEntry[]; log: LogRow[]; season: string }) {
+export function MySeason({ entry, squad, log, season, disfraz }: { disfraz?: Disfraz; entry: RosterEntry; squad: RosterEntry[]; log: LogRow[]; season: string }) {
   const gk = lineOf(entry.position) === "GK";
   const href = `/plantilla/${entry.player_id}?temporada=${seasonSlug(season)}`;
   const stats: [string, number][] = gk
@@ -54,7 +55,7 @@ export function MySeason({ entry, squad, log, season }: { entry: RosterEntry; sq
         <span aria-hidden className="sport pointer-events-none absolute -bottom-8 right-2 select-none text-[10rem] font-black leading-none text-white/[0.05] sm:text-[13rem]">{entry.number}</span>
       )}
       <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-7 sm:p-6">
-        <div className="mx-auto w-36 shrink-0 sm:mx-0 sm:w-44"><PlayerCard entry={entry} href={href} /></div>
+        <div className={`mx-auto w-36 shrink-0 sm:mx-0 sm:w-44 ${disfraz ? "mt-5" : ""}`}><PlayerCard entry={entry} href={href} disfraz={disfraz} /></div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">

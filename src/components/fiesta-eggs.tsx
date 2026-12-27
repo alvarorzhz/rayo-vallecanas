@@ -82,6 +82,7 @@ export function CrestAdornos({ adornos, width, year }: { adornos: Adorno[]; widt
       {adornos.map((a) => {
         if (a === "monigote") return inocentes ? <Monigote key={a} size={width * 0.55} year={year} /> : null;
         if (a === "farolillos") return <Farolillos key={a} width={width} />;
+        if (a === "antifaz") return <Antifaz key={a} width={width} />;
         if (a === "cotillon") return <PartyHat key={a} size={width * 0.62} />;
         const e = EMOJI[a];
         if (!e) return null;
@@ -94,6 +95,18 @@ export function CrestAdornos({ adornos, width, year }: { adornos: Adorno[]; widt
         return <span key={a} aria-hidden className="pointer-events-none absolute select-none leading-none drop-shadow" style={style}>{e}</span>;
       })}
     </>
+  );
+}
+
+/** 5.44.0 · Carnaval: antifaz dorado sobre el escudo. */
+function Antifaz({ width }: { width: number }) {
+  return (
+    <svg aria-hidden viewBox="0 0 60 34" width={width * 0.92} height={width * 0.52} className="pointer-events-none absolute drop-shadow"
+      style={{ left: "50%", top: "20%", transform: "translateX(-50%) rotate(-6deg)" }}>
+      <path d="M2 8 Q16 2 30 10 Q44 2 58 8 Q59 29 43 29 Q35 29 30 21 Q25 29 17 29 Q1 29 2 8 Z" fill="#D5AF32" stroke="#080808" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M9 15 Q17 10 25 18 Q21 23 16 23 Q9 22 9 15 Z M51 15 Q43 10 35 18 Q39 23 44 23 Q51 22 51 15 Z" fill="#080808" />
+      <path d="M30 10 L26 2 L30 4.5 L34 2 Z" fill="#D20D17" stroke="#080808" strokeWidth="1" strokeLinejoin="round" />
+    </svg>
   );
 }
 

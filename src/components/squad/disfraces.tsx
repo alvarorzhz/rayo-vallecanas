@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import type { Line } from "@/lib/plantilla/squad";
+import type { DisfrazKey } from "@/lib/fiestas/carnaval";
 
 /**
- * Disfraces de Carnaval para los cromos. El gorro va colgado del marco: la foto no se toca.
+ * 5.44.0 · Disfraces de Carnaval para los cromos (quién va de qué, en lib/fiestas/carnaval.ts). El gorro va colgado del marco: la foto no se toca.
  * Sin degradados ni patrones SVG con id: hay muchos cromos en la misma pantalla.
+ * Solo se importa desde el servidor: los dibujos no deben entrar en lo que se baja el móvil.
  */
 export type Disfraz = {
-  key: string; label: string; line: Line;
+  key: DisfrazKey; label: string;
   /** Cara oscura: letras claras. */
   dark: boolean;
   face: string; edge: string; accent: string;
@@ -18,7 +19,7 @@ const st = { stroke: N, strokeWidth: 2.4, strokeLinejoin: "round" as const, stro
 
 export const DISFRACES: Disfraz[] = [
   {
-    key: "pulpo", label: "Pulpo", line: "GK", dark: true, edge: "#ffb3a0", accent: "#ffd9ce",
+    key: "pulpo", label: "Pulpo", dark: true, edge: "#ffb3a0", accent: "#ffd9ce",
     face: "radial-gradient(circle at 20% 88%,rgba(255,255,255,.16) 0 5%,transparent 5.5%),radial-gradient(circle at 84% 70%,rgba(255,255,255,.12) 0 4%,transparent 4.5%),radial-gradient(circle at 88% 20%,rgba(255,255,255,.14) 0 6%,transparent 6.5%),linear-gradient(180deg,#1f8fb5,#0b4a72 60%,#06283f)",
     hat: <g {...st}>
       {["M34 62 Q14 60 12 78 Q11 88 20 87", "M46 68 Q34 76 36 92", "M74 68 Q86 76 84 92", "M86 62 Q106 60 108 78 Q109 88 100 87", "M60 70 V94"].map((d) => <g key={d}><path d={d} fill="none" strokeWidth={13} /><path d={d} fill="none" stroke="#f0644a" strokeWidth={8.5} /></g>)}
@@ -30,7 +31,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "astronauta", label: "Astronauta", line: "GK", dark: true, edge: "#dfe6ee", accent: "#ffd34d",
+    key: "astronauta", label: "Astronauta", dark: true, edge: "#dfe6ee", accent: "#ffd34d",
     face: "radial-gradient(circle at 22% 62%,#fff 0 .7%,transparent 1%),radial-gradient(circle at 80% 12%,#fff 0 .9%,transparent 1.2%),radial-gradient(circle at 88% 58%,#fff 0 .7%,transparent 1%),radial-gradient(circle at 12% 45%,#fff 0 .8%,transparent 1.1%),radial-gradient(circle at 78% 92%,#fff 0 .7%,transparent 1%),radial-gradient(circle at 92% 34%,#8a93c9 0 11%,transparent 11.5%),linear-gradient(170deg,#2b2f77,#12143d 55%,#070818)",
     hat: <g {...st}>
       <path d="M92 26 L104 10" /><circle cx="105" cy="8" r="5" fill="#e0202a" />
@@ -42,7 +43,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "romano", label: "Romano", line: "DEF", dark: true, edge: "#e3c255", accent: "#ffe08a",
+    key: "romano", label: "Romano", dark: true, edge: "#e3c255", accent: "#ffe08a",
     face: "repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 6%,transparent 6% 14%),linear-gradient(180deg,#b3202a,#7d0f18 60%,#4b070d)",
     hat: <g {...st}>
       <path d="M22 34 Q24 0 60 0 Q96 0 98 34 L84 38 Q82 18 60 18 Q38 18 36 38 Z" fill="#d20d17" />
@@ -54,7 +55,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "vikingo", label: "Vikingo", line: "DEF", dark: true, edge: "#c9ccd1", accent: "#ffd98a",
+    key: "vikingo", label: "Vikingo", dark: true, edge: "#c9ccd1", accent: "#ffd98a",
     face: "repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1.2%,transparent 1.2% 13%),linear-gradient(180deg,#8a5a34,#5f3a1e 60%,#38200f)",
     hat: <g {...st}>
       <path d="M30 58 Q4 54 6 16 Q16 38 38 40 Z" fill="#f5ead0" /><path d="M90 58 Q116 54 114 16 Q104 38 82 40 Z" fill="#f5ead0" />
@@ -67,7 +68,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "toro", label: "Toro", line: "DEF", dark: false, edge: "#7a1016", accent: "#ffffff",
+    key: "toro", label: "Toro", dark: false, edge: "#7a1016", accent: "#ffffff",
     face: "radial-gradient(70% 12% at 50% 100%,#c8102e 0 98%,transparent 100%),radial-gradient(74% 13.5% at 50% 100%,#fff 0 98%,transparent 100%),linear-gradient(180deg,#f7d98b,#e7b04a)",
     hat: <g {...st}>
       <path d="M36 46 Q6 46 8 10 Q18 28 44 30 Z" fill="#f7efdc" /><path d="M84 46 Q114 46 112 10 Q102 28 76 30 Z" fill="#f7efdc" />
@@ -79,7 +80,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "mago", label: "Mago", line: "MID", dark: true, edge: "#d5af32", accent: "#ffe08a",
+    key: "mago", label: "Mago", dark: true, edge: "#d5af32", accent: "#ffe08a",
     face: "radial-gradient(circle at 16% 48%,#ffe08a 0 1.3%,transparent 1.7%),radial-gradient(circle at 86% 16%,#ffe08a 0 1.6%,transparent 2%),radial-gradient(circle at 90% 54%,#ffe08a 0 1%,transparent 1.4%),radial-gradient(circle at 24% 92%,#ffe08a 0 1%,transparent 1.4%),linear-gradient(165deg,#6b3fb8,#3a1d78 55%,#1c0c40)",
     hat: <g {...st}>
       <path d="M34 72 Q44 34 52 16 Q58 2 78 6 Q70 12 74 26 Q80 50 88 72 Z" fill="#4a2a9a" />
@@ -90,7 +91,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "payaso", label: "Payaso", line: "MID", dark: false, edge: "#d20d17", accent: "#c10c15",
+    key: "payaso", label: "Payaso", dark: false, edge: "#d20d17", accent: "#c10c15",
     face: "radial-gradient(circle at 14% 58%,#e0202a 0 4.5%,transparent 5%),radial-gradient(circle at 88% 14%,#1f7fd1 0 5%,transparent 5.5%),radial-gradient(circle at 90% 50%,#21a366 0 4%,transparent 4.5%),radial-gradient(circle at 10% 84%,#1f7fd1 0 3.4%,transparent 3.9%),radial-gradient(circle at 90% 84%,#e0202a 0 3.8%,transparent 4.3%),linear-gradient(180deg,#fff6c9,#ffd94a)",
     hat: <g {...st}>
       {[[24, 56, 15], [30, 38, 14], [96, 56, 15], [90, 38, 14], [22, 74, 12], [98, 74, 12], [46, 30, 13], [74, 30, 13]].map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#f0641e" />)}
@@ -102,7 +103,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "chef", label: "Cocinero", line: "MID", dark: false, edge: "#c10c15", accent: "#c10c15",
+    key: "chef", label: "Cocinero", dark: false, edge: "#c10c15", accent: "#c10c15",
     face: "repeating-linear-gradient(90deg,rgba(210,13,23,.13) 0 8%,transparent 8% 16%),repeating-linear-gradient(0deg,rgba(210,13,23,.13) 0 5.8%,transparent 5.8% 11.6%),linear-gradient(180deg,#fff,#f3ece2)",
     hat: <g {...st}>
       <path d="M36 56 Q12 52 18 32 Q24 16 42 22 Q46 4 62 5 Q78 5 80 21 Q98 16 103 33 Q106 52 84 56 L84 82 Q60 89 36 82 Z" fill="#fff" />
@@ -110,7 +111,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "arlequin", label: "Arlequín", line: "MID", dark: true, edge: "#d5af32", accent: "#ffe08a",
+    key: "arlequin", label: "Arlequín", dark: true, edge: "#d5af32", accent: "#ffe08a",
     face: "linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(0,0,0,.62) 62%),repeating-conic-gradient(from 28deg at 50% 50%,#d20d17 0 34.5%,#101010 0 50%) 0 0/25% 21%",
     hat: <g {...st}>
       <path d="M60 30 Q34 -2 12 34 Q30 30 34 72 L60 76 Z" fill="#d20d17" /><path d="M60 30 Q86 -2 108 34 Q90 30 86 72 L60 76 Z" fill="#1b1b1b" stroke="#d5af32" />
@@ -120,7 +121,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "pirata", label: "Pirata", line: "FWD", dark: true, edge: "#d9b26a", accent: "#ffe0a0",
+    key: "pirata", label: "Pirata", dark: true, edge: "#d9b26a", accent: "#ffe0a0",
     face: "radial-gradient(ellipse at 50% 110%,#0a2230 0 40%,transparent 40.5%),radial-gradient(ellipse at 20% 104%,#12384c 0 38%,transparent 38.5%),radial-gradient(circle at 84% 18%,#f6e7b8 0 9%,transparent 9.5%),linear-gradient(180deg,#27566b,#173a4c 60%,#0c212d)",
     hat: <g {...st}>
       <path d="M10 66 Q18 60 24 44 Q34 8 60 10 Q86 8 96 44 Q102 60 110 66 Q90 84 60 78 Q30 84 10 66 Z" fill="#1b1b1b" stroke="#d9b26a" />
@@ -131,7 +132,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "superheroe", label: "Superhéroe", line: "FWD", dark: true, edge: "#ffd34d", accent: "#ffd34d",
+    key: "superheroe", label: "Superhéroe", dark: true, edge: "#ffd34d", accent: "#ffd34d",
     face: "radial-gradient(circle,rgba(255,255,255,.22) 0 22%,transparent 24%) 0 0/7% 5%,linear-gradient(180deg,rgba(6,20,60,0) 45%,rgba(6,20,60,.75) 70%),repeating-conic-gradient(from 0deg at 56% 32%,#1f63d1 0 15deg,#174aa3 15deg 30deg)",
     hat: <g {...st}>
       <path d="M12 44 Q32 34 60 46 Q88 34 108 44 Q110 78 84 78 Q68 78 60 66 Q52 78 36 78 Q10 78 12 44 Z" fill="#d20d17" />
@@ -140,7 +141,7 @@ export const DISFRACES: Disfraz[] = [
     </g>,
   },
   {
-    key: "vaquero", label: "Vaquero", line: "FWD", dark: false, edge: "#6b3b1a", accent: "#4a2008",
+    key: "vaquero", label: "Vaquero", dark: false, edge: "#6b3b1a", accent: "#4a2008",
     face: "radial-gradient(circle at 82% 18%,#fff2c4 0 10%,transparent 10.5%),radial-gradient(ellipse at 20% 112%,#e8904a 0 45%,transparent 45.5%),radial-gradient(ellipse at 88% 112%,#e27f38 0 42%,transparent 42.5%),linear-gradient(180deg,#ffc56b,#f39a4a)",
     hat: <g {...st}>
       <path d="M34 66 Q36 18 48 14 Q56 12 60 20 Q64 12 72 14 Q84 18 86 66 Z" fill="#8f5527" />
@@ -151,6 +152,5 @@ export const DISFRACES: Disfraz[] = [
   },
 ];
 
-export function Gorro({ d, className, style }: { d: Disfraz; className?: string; style?: React.CSSProperties }) {
-  return <svg aria-hidden viewBox="0 -8 120 104" className={className} style={{ overflow: "visible", ...style }}>{d.hat}</svg>;
-}
+const POR_CLAVE = new Map(DISFRACES.map((d) => [d.key, d]));
+export const disfrazDe = (key: DisfrazKey | undefined): Disfraz | undefined => (key ? POR_CLAVE.get(key) : undefined);

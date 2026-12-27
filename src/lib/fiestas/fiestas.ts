@@ -5,19 +5,22 @@
  * 3.13.0 · Navidad, Nochevieja y Año Nuevo.
  * 4.34.0 · Reyes, El Gordo, Inocentes, San Valentín, Halloween, los cambios de estación y las fechas
  * de Salamanca: Lunes de Aguas, Nochevieja Universitaria y Ferias. Puro, con pruebas.
+ * 5.44.0 · Carnaval: antifaz en el escudo, sin saludo; los cromos se disfrazan (carnaval.ts).
  */
 import { madridDay } from "../comun/dates.ts";
 export type Fiesta =
   | "navidad" | "nochevieja" | "anonuevo" | "reyes" | "gordo" | "inocentes" | "sanvalentin" | "halloween"
-  | "primavera" | "verano" | "otono" | "invierno" | "aguas" | "nocheuni" | "ferias";
+  | "primavera" | "verano" | "otono" | "invierno" | "aguas" | "nocheuni" | "ferias" | "carnaval";
+/** Carnaval no saluda al entrar: solo viste el escudo y los cromos. */
+export type ConSaludo = Exclude<Fiesta, "carnaval">;
 export type Adorno =
   | "gorro" | "purpurina" | "corona" | "monigote" | "corazon" | "calabaza" | "hornazo" | "farolillos" | "cotillon"
-  | "flores" | "gafas" | "hojas" | "bufanda";
+  | "flores" | "gafas" | "hojas" | "bufanda" | "antifaz";
 /** Un saludo y la clave con la que se recuerda que ya salió (por día o una vez por fiesta). */
-export type Saludo = { f: Fiesta; key: string };
+export type Saludo = { f: ConSaludo; key: string };
 export type DiaFiesta = { adornos: Adorno[]; saludos: Saludo[]; year: number };
 
-export const FIESTAS: Fiesta[] = ["navidad", "nochevieja", "anonuevo", "reyes", "gordo", "inocentes", "sanvalentin", "halloween", "primavera", "verano", "otono", "invierno", "aguas", "nocheuni", "ferias"];
+export const FIESTAS: Fiesta[] = ["navidad", "nochevieja", "anonuevo", "reyes", "gordo", "inocentes", "sanvalentin", "halloween", "primavera", "verano", "otono", "invierno", "aguas", "nocheuni", "ferias", "carnaval"];
 /** Saludos que se montan con los datos del club (los pide el navegador al servidor). */
 export const CON_DATOS: Fiesta[] = ["reyes", "gordo", "sanvalentin", "halloween", "primavera", "verano", "otono", "invierno"];
 
@@ -41,6 +44,9 @@ export function easter(y: number): string {
 
 /** Lunes de Aguas: el lunes siguiente al de Pascua, a merendar el hornazo junto al Tormes. */
 export const lunesDeAguas = (y: number) => addDays(easter(y), 8);
+
+/** Martes de Carnaval: 47 días antes de Pascua. */
+export const martesDeCarnaval = (y: number) => addDays(easter(y), -47);
 
 /**
  * Nochevieja Universitaria de Salamanca: el jueves entre el 11 y el 17 de diciembre, una semana antes de las
@@ -78,8 +84,8 @@ export function fiestaDe(d: Date): DiaFiesta {
   const today = iso(year, month, day);
   const adornos: Adorno[] = [];
   const saludos: Saludo[] = [];
-  const once = (f: Fiesta, y = year) => saludos.push({ f, key: `${f}-${y}` });
-  const daily = (f: Fiesta) => saludos.push({ f, key: `${f}-${today}` });
+  const once = (f: ConSaludo, y = year) => saludos.push({ f, key: `${f}-${y}` });
+  const daily = (f: ConSaludo) => saludos.push({ f, key: `${f}-${today}` });
 
   // Diciembre y enero
   const navidad = (month === 12 && day >= 15) || (month === 1 && day <= 4);
@@ -93,6 +99,8 @@ export function fiestaDe(d: Date): DiaFiesta {
   if (today === nocheUniversitaria(year)) { adornos.push("cotillon"); once("nocheuni"); }
 
   // Resto del año
+  const martes = martesDeCarnaval(year);
+  if (today >= addDays(martes, -4) && today <= martes) adornos.push("antifaz");
   if (month === 2 && day === 14) { adornos.push("corazon"); once("sanvalentin"); }
   if ((month === 10 && day === 31) || (month === 11 && day === 1)) { adornos.push("calabaza"); if (day === 31) once("halloween"); }
   if (today === lunesDeAguas(year)) { adornos.push("hornazo"); once("aguas"); }
@@ -121,19 +129,19 @@ export function fiestaForzada(nombre: string | null, now: Date): DiaFiesta | nul
   const dic = month >= 7 ? year : year - 1;
   const at: Record<Fiesta, string> = {
     navidad: iso(dic, 12, 24), nochevieja: iso(dic, 12, 31), anonuevo: iso(dic + 1, 1, 1), reyes: iso(dic + 1, 1, 6),
-    gordo: iso(dic, 12, 22), inocentes: iso(dic, 12, 28), nocheuni: nocheUniversitaria(dic), sanvalentin: iso(dic + 1, 2, 14),
+    gordo: iso(dic, 12, 22), inocentes: iso(dic, 12, 28), nocheuni: nocheUniversitaria(dic), sanvalentin: iso(dic + 1, 2, 14), carnaval: martesDeCarnaval(dic + 1),
     aguas: lunesDeAguas(dic + 1), halloween: iso(dic, 10, 31), ferias: iso(dic, 9, 8),
     primavera: estaciones(dic + 1).primavera, verano: estaciones(dic + 1).verano, otono: estaciones(dic).otono, invierno: estaciones(dic).invierno,
   };
   const d = fiestaDe(new Date(`${at[f]}T12:00:00Z`));
   // Solo el saludo pedido, y con clave de prueba para que salga cada vez
-  return { ...d, saludos: [{ f, key: `prueba-${f}` }] };
+  return { ...d, saludos: f === "carnaval" ? [] : [{ f, key: `prueba-${f}` }] };
 }
 
 export type Texto = { emoji: string; title: string; text: string; lines?: string[] };
 
 /** Los saludos que no necesitan datos (y lo que sale si los datos no llegan). */
-export function saludoDe(f: Fiesta, year: number): Texto {
+export function saludoDe(f: ConSaludo, year: number): Texto {
   switch (f) {
     case "navidad": return { emoji: "🎄", title: "¡Feliz Navidad, familia rayista!", text: "Que Papá Noel traiga goles, puntos y ninguna lesión. ¡Aúpa Rayo! ⚡" };
     case "nochevieja": return { emoji: "🥂", title: "¡Feliz salida de año!", text: `Las doce uvas, una por cada gol que nos falta. Que el ${year + 1} venga cargado de victorias. ⚡` };

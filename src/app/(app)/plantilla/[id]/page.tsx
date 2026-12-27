@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { carnavalDe, repartirDisfraces } from "@/lib/fiestas/carnaval";
+import { disfrazDe, type Disfraz } from "@/components/squad/disfraces";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Camera, ClipboardList, Cross, FolderLock, Mail, Pencil, Phone, Plane, ShieldAlert, Shirt, Unlink, UserCheck, Wallet } from "lucide-react";
@@ -135,6 +138,14 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   const ribbon = honours.ribbons.get(id) ?? null;
   // La Bota de oro es de la temporada en curso: no sale al mirar una temporada pasada
   const boot = season === seasonOf() && honours.boot?.holders.includes(id) ? honours.boot : null;
+  // 5.44.0 · Carnaval: el mismo disfraz que lleva en Plantilla (el reparto mira a todos los de la temporada)
+  const carnaval = member && season === seasonOf() ? carnavalDe(new Date(), (await cookies()).get("rv-fiesta")?.value) : null;
+  let disfraz: Disfraz | undefined;
+  if (carnaval) {
+    const res = await supabase.from("squad_members").select("player_id, position, status").eq("season", season).returns<Pick<Membership, "player_id" | "position" | "status">[]>();
+    logDbError(res, "disfraces de Carnaval");
+    disfraz = disfrazDe(repartirDisfraces(res.data ?? [], carnaval).get(id));
+  }
   const isFounder = !!player.user_id && founderRes.data === player.user_id;
   const held = (materialRes.data ?? []).map((l) => ({ ...l, item: Array.isArray(l.item) ? l.item[0] ?? null : l.item }))
     .sort((a, b) => (a.item?.name ?? "").localeCompare(b.item?.name ?? "", "es"));
@@ -201,9 +212,9 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
           </span>
         )}
         <div className="relative flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-8 ancho:flex-col ancho:gap-3 ancho:p-4">
-          <div className="anim-deal group w-52 shrink-0 drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)] sm:w-60 ancho:w-52" style={{ animationDelay: "120ms" }}>
+          <div className={`anim-deal group w-52 shrink-0 drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)] sm:w-60 ancho:w-52 ${disfraz ? "mt-5" : ""}`} style={{ animationDelay: "120ms" }}>
             {member ? (
-              <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} ribbon={ribbon?.step} boot={!!boot} black={black.mine} />
+              <FutCard entry={{ ...member, player }} size="lg" suspended={susp.active?.left} ribbon={ribbon?.step} boot={!!boot} black={black.mine} disfraz={disfraz} />
             ) : player.photo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={player.photo_url} alt="" className="aspect-square w-full rounded-3xl object-cover ring-4 ring-dorado" />
