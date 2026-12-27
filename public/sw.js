@@ -19,10 +19,13 @@ const PRECACHE = ["/offline", "/escudo.png", "/icons/icon-192.png", "/icons/badg
 // Chrome, cerrar una pantalla mientras se guardaba su copia deja a veces la caché entera sin contestar, y la app se
 // quedaba esperándola para siempre, también con cobertura.
 const CACHE_TIMEOUT = 1500;
-function soon(read) {
+// 5.46.1 · Si la red ya ha fallado, lo guardado es lo único que queda: se le da más tiempo (un móvil que acaba de
+// despertar puede tardar más de 1,5 s, y salía «La app no acaba de cargar» teniendo la copia).
+const CACHE_LAST = 6000;
+function soon(read, ms = CACHE_TIMEOUT) {
   let timer;
   const late = new Promise((resolve) => {
-    timer = setTimeout(() => resolve(undefined), CACHE_TIMEOUT);
+    timer = setTimeout(() => resolve(undefined), ms);
   });
   return Promise.race([read, late]).finally(() => clearTimeout(timer));
 }
@@ -51,15 +54,19 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
 
   if (url.pathname.startsWith("/_next/static/") || /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/.test(url.pathname)) {
+    const saved = caches.match(req);
     event.respondWith(
-      soon(caches.match(req)).then(
+      soon(saved).then(
         (hit) =>
           hit ||
-          fetch(req).then((res) => {
-            const copy = res.clone();
-            caches.open(STATIC).then((c) => c.put(req, copy));
-            return res;
-          }),
+          fetch(req).then(
+            (res) => {
+              const copy = res.clone();
+              caches.open(STATIC).then((c) => c.put(req, copy));
+              return res;
+            },
+            () => soon(saved, CACHE_LAST).then((late) => late || Response.error()),
+          ),
       ),
     );
     return;
@@ -126,7 +133,7 @@ function quickOpen(req, event) {
       const page = soon(hit.text()).then((html) => {
         if (html === undefined) return navigate(req);
         // Una copia mala guardada por una versión anterior: fuera, y a la red
-        if (NOT_A_PAGE.test(html)) return c.delete(req).then(() => navigate(req));
+        if (NOT_A_PAGE.test(html)) return soon(c.delete(req)).then(() => navigate(req));
         const result = refreshPage(req, hit, c);
         pending.set(keyOf(req.url), { at: Date.now(), result });
         event.waitUntil(result.catch(() => {}));
@@ -207,7 +214,8 @@ const LAST_RESORT = `<!doctype html><html lang="es"><head><meta charset="utf-8">
 const lastResort = () => new Response(LAST_RESORT, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
 function navigate(req) {
-  const fromCache = () => soon(caches.match(req)).then((hit) => hit || soon(caches.match("/offline"))).then((hit) => hit || lastResort());
+  // Las dos a la vez: si la caché no contesta, se espera una sola vez
+  const fromCache = () => Promise.all([soon(caches.match(req), CACHE_LAST), soon(caches.match("/offline"), CACHE_LAST)]).then(([hit, off]) => hit || off || lastResort());
   const net = fetch(req).then((res) => {
     // Safari (la app instalada del iPhone) no acepta que el service worker le dé una página que llegó tras
     // una redirección (p. ej. «/» → «/login» con la sesión caducada) y se queda en blanco: se rehace como

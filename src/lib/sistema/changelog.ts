@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.46.1",
+    date: "2026-12-27",
+    title: "Repaso de las novedades de estos días",
+    quiet: true,
+    changes: [
+      "Sin cobertura, si al móvil le cuesta arrancar, vuelve a salir lo último que viste en vez de «La app no acaba de cargar».",
+      "En el cromo grande de la ficha, la última fila de números ya no pisa el borde.",
+      "En oscuro, en las noticias públicas de La Voz ya se lee el botón «Copiar» del enlace.",
+      { staff: "Repaso de la 5.43.0 a la 5.46.0. Lo de la cobertura venía de la 5.46.0: el tope de 1,5 s para leer lo guardado (public/sw.js) se aplicaba también cuando la red ya había fallado; ahora, en ese caso, se esperan hasta 6 s. Con prueba nueva (sw.test.ts). Sin SQL." },
+    ],
+  },
+  {
     version: "5.46.0",
     date: "2026-12-27",
     title: "La Voz prepara un número especial",
