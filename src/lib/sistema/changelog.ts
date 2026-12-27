@@ -17,7 +17,9 @@ export const CHANGELOG: Release[] = [
     quiet: true,
     changes: [
       "Cuando acabe el Apertura, La Voz sacará un número especial: partido a partido, los goles, lo que se dijo, los más votados y la nota de Don Rayo. Con su portada para mandar al grupo.",
+      "Arreglado: a veces la app se quedaba esperando al abrir, aunque hubiera cobertura.",
       { staff: "Sale solo dos días después del último partido de la liga, con el acta y el MVP ya cerrados, y abre la portada de La Voz tres semanas; luego queda enlazado al final. No hay que escribir nada: sale de las actas y las crónicas. Un superadministrador ya puede ver cómo va quedando en La Voz → Redacción → «Cómo va el especial». Solo dentro de la app. Sin SQL." },
+      { staff: "Sin SQL. El arreglo: public/sw.js leía la caché de pantallas sin límite de tiempo. En Chrome, cerrar una pantalla justo mientras se guardaba su copia deja a veces la caché sin contestar, y no se abría ninguna pantalla más. Ahora, si en 1,5 s no contesta, se va a la red. Visto en las pruebas automáticas (1 de cada 15-20 veces al forzarlo); en móviles de verdad no hay constancia." },
     ],
   },
   {
