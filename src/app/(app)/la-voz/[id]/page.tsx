@@ -18,6 +18,8 @@ import { DonRayo, DonRayoTeaser } from "@/components/news/don-rayo";
 import { Podium, type TopPlayer } from "@/components/news/boxes";
 import { fetchRatingBoard } from "@/lib/mvp/mvp-server";
 import { fetchZones } from "@/lib/noticias/mixed-zone-server";
+import { isExpired } from "@/lib/noticias/voice-box";
+import { fetchReportId } from "@/lib/noticias/voice-box-server";
 import { ZoneBox } from "@/components/news/zone-box";
 import { shirtName } from "@/lib/plantilla/squad";
 import { PressDesk } from "@/components/news/press-desk";
@@ -81,10 +83,11 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
         ]).then(([r, m]) => (r.error || m.error ? null : readersSummary(r.data ?? [], m.data ?? [])))
       : Promise.resolve(null),
   ]);
-  const [speakers, top, zones] = await Promise.all([
+  const [speakers, top, zones, report] = await Promise.all([
     fetchSpeakers(supabase, [a.body]),
     a.kind === "cronica" && a.match_id ? fetchTop(supabase, a.match_id, sheet) : Promise.resolve([]),
     a.kind === "cronica" && a.match_id ? fetchZones(supabase, [a.match_id]) : Promise.resolve(null),
+    isExpired(a) ? fetchReportId(supabase, a.match_id!) : Promise.resolve(null),
   ]);
   const zone = zones?.get(a.match_id!) ?? [];
   const writer = s.can("news", "create") || s.can("news", "update");
@@ -133,6 +136,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
           </>
         }
         speakers={speakers}
+        sequel={report ? { href: `/la-voz/${report}`, label: "Leer la crónica" } : a.match_id && s.can("matches") ? { href: `/partidos/${a.match_id}`, label: "Ver el partido" } : null}
         shareQuote={a.status === "published" ? (n) => <ShareImageButton url={`/api/noticias/${a.id}/imagen?cita=${n}`} name={`la-frase-${a.published_at?.slice(0, 10) ?? "rayo"}-${n + 1}`} title="La frase" label="Compartir" className="quote-share" /> : undefined}
         zone={zone.length ? (
           <ZoneBox zone={zone} share={a.status === "published" ? (z) => <ShareImageButton url={`/api/noticias/${a.id}/imagen?zona=${z.id}`} name={`zona-mixta-${a.published_at?.slice(0, 10) ?? "rayo"}`} title="Zona mixta" label="Compartir" className="quote-share" /> : undefined}

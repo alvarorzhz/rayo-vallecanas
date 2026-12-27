@@ -149,13 +149,17 @@ export const nth = (n: number) => NTH[n] ?? `${n}º`;
 export const fixtureTitle = (rival: string, row: Pick<StandingRow, "pos" | "points"> | null) =>
   row ? `${rival} llega ${nth(row.pos)}, con ${row.points} ${row.points === 1 ? "punto" : "puntos"}` : `Toca ${rival}`;
 
-/** Reparte las piezas de la portada: la grande, dos titulares, hasta cuatro con foto, las crónicas por partido y el resto. */
-export function planFront<T extends { kind: string; cover_url: string | null; match?: { goals_for: number | null } | null }>(items: T[]) {
-  const [lead, ...rest] = items;
+/**
+ * Reparte las piezas de la portada: la grande, dos titulares, hasta cuatro con foto, las crónicas por partido y el resto.
+ * 5.45.0 · `result`: abre el resultado de un partido, así que ninguna va de grande. `expired`: previas ya jugadas, al final.
+ */
+export function planFront<T extends { kind: string; cover_url: string | null; match?: { goals_for: number | null } | null }>(items: T[], { result = false, expired = [] }: { result?: boolean; expired?: T[] } = {}) {
+  const lead = result ? null : items[0];
+  const rest = result ? items : items.slice(1);
   const heads = rest.slice(0, 2);
   const left = rest.slice(2);
   const report = (a: T) => a.kind === "cronica" && a.match?.goals_for != null;
   const cards = left.filter((a) => a.cover_url || !report(a)).slice(0, 4);
   const others = left.filter((a) => !cards.includes(a));
-  return { lead: lead ?? null, heads, cards, reports: others.filter(report), lines: others.filter((a) => !report(a)) };
+  return { lead: lead ?? null, heads, cards, reports: others.filter(report), lines: [...others.filter((a) => !report(a)), ...expired] };
 }

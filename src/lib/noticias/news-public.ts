@@ -3,7 +3,8 @@ import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { COMPETITION_LABEL, hhmm, longDay, type Competition, type MatchRow } from "@/lib/partidos/matches";
 import { POSITION_LABEL } from "@/lib/plantilla/squad";
-import { isNewsSlug, type NewsKind } from "@/lib/noticias/news";
+import { logDbError } from "@/lib/comun/db-result";
+import { isNewsSlug, plainText, type NewsKind } from "@/lib/noticias/news";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sponsorCards, type ArticleCard, type MatchSheet } from "@/lib/noticias/news-queries";
 
@@ -88,6 +89,17 @@ export const loadPublicArticle = cache(async (slug: string): Promise<PublicArtic
     player: r.player && pi ? { name: r.player.name, number: pi.number, position: POSITION_LABEL[pi.position] ?? "Jugador", apps: pi.apps, goals: pi.goals } : null,
   };
 });
+
+/** Lo más que da la base de datos de una vez (`news_public_list`). */
+export const PUBLIC_MAX = 60;
+
+/** 5.45.0 · El texto de lo público, para buscar en él: la lista llega sin texto. Solo piezas publicadas y abiertas. */
+export async function loadPublicBodies(): Promise<Map<string, string>> {
+  const r = await createAdminClient().from("news_articles").select("public_slug, body").eq("is_public", true).eq("status", "published")
+    .order("published_at", { ascending: false }).limit(PUBLIC_MAX).returns<{ public_slug: string | null; body: string }[]>();
+  logDbError(r, "texto de lo público (buscador)");
+  return new Map((r.data ?? []).flatMap((a) => (a.public_slug ? [[a.public_slug, plainText(a.body)] as const] : [])));
+}
 
 export const loadPublicList = cache(async (limit = 30): Promise<ArticleCard[]> => {
   const supabase = createPublicClient();

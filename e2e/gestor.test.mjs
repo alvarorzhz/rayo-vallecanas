@@ -172,6 +172,17 @@ describe("gestor", () => {
     assert.equal((await page.request.get(`${BASE}/api/noticias/${a.id}/imagen?zona=${z.id}`)).status(), 200);
     assert.equal((await page.request.get(`${BASE}/api/noticias/${a.id}/imagen?zona=${m.id}`)).status(), 404);
 
+    // 5.45.0 · Sale también en la página del partido y en la ficha del jugador
+    await page.goto(`${BASE}/partidos/${m.id}`, { waitUntil: "networkidle" });
+    const inMatch = page.getByRole("region", { name: "Este partido en La Voz del Rayo" });
+    await inMatch.getByText(/Zona de prueba/).waitFor();
+    await inMatch.getByText("«Si llega a entrar, me retiro»").waitFor();
+    const { data: dani } = await db.from("mixed_zone").select("player_id").eq("match_id", m.id).single();
+    await page.goto(`${BASE}/plantilla/${dani.player_id}`, { waitUntil: "networkidle" });
+    const said = page.getByRole("region", { name: "Lo que ha dicho Dani" });
+    await said.getByRole("link", { name: "«Si llega a entrar, me retiro»" }).click();
+    await page.waitForURL((u) => u.pathname === `/la-voz/${a.id}` && u.hash === "#zona-mixta");
+
     // Si la redacción la quita, deja de salir
     await page.goto(desk, { waitUntil: "networkidle" });
     assert.equal(await page.getByRole("button", { name: "Sacarla en la web" }).count(), 0, "a la web solo la saca un superadministrador");
@@ -181,6 +192,28 @@ describe("gestor", () => {
     assert.equal(await zone.count(), 0);
     noJsErrors(s);
     noJsErrors(d);
+  });
+
+  test("5.45.0 · la previa de un partido jugado manda al partido y, cuando la hay, a la crónica", { toca: ["voz"], skip }, async () => {
+    const m = await testMatch(db, { match_date: madridDayPlus(-1), status: "played", competition: "cup", goals_for: 3, goals_against: 1 });
+    cleanup.push(() => db.from("matches").delete().eq("id", m.id));
+    const write = async (kind, days) => {
+      const { data, error } = await db.from("news_articles").insert({ kind, title: `${kind} de prueba ${Date.now()}`, body: "Texto de prueba.", status: "published", published_at: new Date(Date.now() - days * 86_400_000).toISOString(), match_id: m.id }).select("id").single();
+      assert.ifError(error);
+      cleanup.push(() => db.from("news_articles").delete().eq("id", data.id));
+      return data.id;
+    };
+    const previa = await write("previa", 3);
+    const bar = s.page.getByRole("complementary", { name: "Resultado del partido" });
+    await s.page.goto(`${BASE}/la-voz/${previa}`, { waitUntil: "networkidle" });
+    await bar.getByText("Este partido ya se ha jugado").waitFor();
+    assert.equal(await bar.getByRole("link", { name: "Ver el partido" }).getAttribute("href"), `/partidos/${m.id}`);
+    const cronica = await write("cronica", 0);
+    await s.page.reload({ waitUntil: "networkidle" });
+    await bar.getByRole("link", { name: "Leer la crónica" }).click();
+    await s.page.waitForURL((u) => u.pathname === `/la-voz/${cronica}`);
+    assert.equal(await bar.count(), 0);
+    noJsErrors(s);
   });
 
   test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { toca: ["sorteos"], skip }, async () => {

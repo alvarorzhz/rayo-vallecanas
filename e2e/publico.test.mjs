@@ -194,6 +194,34 @@ describe("sin iniciar sesión", () => {
     }
   });
 
+  test("5.45.0 · La Voz en la web: secciones y buscador", { toca: ["publico", "voz"], skip: !db && "sin Supabase local" }, async () => {
+    const slug = `entrevista-e2e-${Date.now()}`;
+    const word = `zurriagazo${Date.now()}`;
+    const { error } = await db.from("news_articles").insert([
+      { kind: "entrevista", title: "Entrevista de prueba", body: `Aquel ${word} fue a la escuadra.`, status: "published", published_at: new Date().toISOString(), is_public: true, public_slug: slug },
+      { kind: "entrevista", title: "Entrevista que no es pública", body: `Aquel ${word}.`, status: "published", published_at: new Date().toISOString(), is_public: false },
+    ]);
+    assert.equal(error, null);
+    const { ctx, page, errors } = await anonymous();
+    try {
+      await page.goto(`${BASE}/noticias/buscar?q=${word}`, { waitUntil: "networkidle" });
+      await page.getByText(`1 noticia con «${word}»`).waitFor();
+      assert.equal(await page.getByText("Entrevista que no es pública").count(), 0);
+      await page.getByRole("link", { name: "Entrevistas" }).click();
+      await page.getByRole("heading", { level: 1, name: "Entrevistas" }).waitFor();
+      await page.getByRole("button", { name: "Buscar en La Voz" }).click();
+      await page.getByRole("searchbox").fill("nadaquever999");
+      await page.getByRole("searchbox").press("Enter");
+      await page.getByText("No hay ninguna noticia con esas palabras.", { exact: false }).waitFor();
+      assert.equal((await page.goto(`${BASE}/noticias/seccion/otra`)).status(), 404);
+      for (const path of ["/noticias/buscar?q=x", "/noticias/seccion/cronica"]) assert.match(await (await fetch(BASE + path)).text(), /<meta name="robots" content="noindex, follow"/, path);
+      assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+    } finally {
+      await ctx.close();
+      await db.from("news_articles").delete().like("body", `%${word}%`);
+    }
+  });
+
   // 5.16.0 · Google puede guardar la web del club y La Voz pública, y nada más
   test("solo la web del club y las noticias se abren a los buscadores", { toca: ["publico", "voz"] }, async () => {
     const tag = async (path) => (await fetch(BASE + path, { redirect: "manual" })).headers.get("x-robots-tag");
