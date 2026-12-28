@@ -431,6 +431,89 @@ describe("jugador · cambio de pantalla", { toca: ["marco"] }, () => {
     } finally { await s.ctx.close(); }
   });
 
+  /** Sale de la app y vuelve al cabo de `ms`, sin esperar de verdad. */
+  const awayAndBack = (page, ms) => page.evaluate((ms) => {
+    const now = Date.now.bind(Date);
+    Date.now = () => now() + ms;
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, ms);
+
+  test("5.46.2 · en una pestaña ya vista, al volver a la app no salta arriba", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await visit(s, "/plantilla");
+      await s.page.waitForTimeout(2500); // la foto se guarda con la pantalla quieta
+      await tab(s.page, "Partidos");
+      await s.page.waitForURL(/\/partidos$/);
+      await s.page.waitForTimeout(1500);
+      await tab(s.page, "Plantilla");
+      await s.page.waitForURL(/\/plantilla$/);
+      await photo(s.page).waitFor({ state: "detached", timeout: 10_000 });
+      assert.equal(await s.page.evaluate(() => window.scrollY), 0, "la pestaña se abre por arriba");
+      await s.page.evaluate(() => window.scrollTo(0, 500));
+      const fresh = s.page.waitForResponse((r) => isScreen(new URL(r.url())) && !r.request().headers()["next-router-prefetch"]);
+      await awayAndBack(s.page, 150_000);
+      await fresh;
+      await s.page.waitForTimeout(1000);
+      assert.equal(await s.page.evaluate(() => window.scrollY), 500);
+      noJsErrors(s);
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.46.2 · tocar otra pestaña y enseguida la propia no deja la app cargando", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await visit(s, "/plantilla");
+      await s.page.waitForTimeout(2500);
+      await tab(s.page, "Partidos");
+      await s.page.waitForURL(/\/partidos$/);
+      await s.page.waitForTimeout(2500);
+      const title = await s.page.locator("main h1").first().innerText();
+      await slowServer(s.page, 1500);
+      await s.page.evaluate(() => {
+        const now = Date.now.bind(Date);
+        Date.now = () => now() + 150_000; // lo guardado en memoria ya es viejo: hay que pedir la pantalla
+        const go = (href) => [...document.querySelectorAll('nav[aria-label="Menú principal"] a')].find((a) => a.getAttribute("href") === href && a.offsetParent).click();
+        go("/plantilla");
+        setTimeout(() => go("/partidos"), 0);
+      });
+      await s.page.waitForTimeout(4000);
+      assert.equal(new URL(s.page.url()).pathname, "/partidos");
+      assert.equal(await photo(s.page).count(), 0, "se ha quedado puesta la foto de la otra pestaña");
+      assert.equal(await s.page.locator("main h1").first().innerText(), title);
+      noJsErrors(s);
+    } finally { await s.ctx.close(); }
+  });
+
+  test("5.46.2 · con algo escrito y una versión nueva publicada, al volver a la app no se pide la pantalla", async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      let server = "99.0.0";
+      let asked = 0;
+      await s.page.route("**/api/app-status", async (r) => {
+        const res = await r.fetch();
+        const body = await res.json();
+        await r.fulfill({ response: res, json: { ...body, version: server ?? body.version } });
+      });
+      await visit(s, "/perfil");
+      await s.page.locator("#current").evaluate((el) => { const d = el.closest("details"); if (d) d.open = true; });
+      s.page.on("request", (r) => {
+        if (r.isNavigationRequest() || (isScreen(new URL(r.url())) && !r.headers()["next-router-prefetch"])) asked++;
+      });
+      const box = s.page.locator("#current"); // la contraseña actual, en «Cambiar contraseña»
+      await box.fill("a medias");
+      await awayAndBack(s.page, 150_000);
+      await s.page.waitForTimeout(2000);
+      assert.equal(await box.inputValue(), "a medias");
+      assert.equal(asked, 0, "se ha pedido la pantalla: con otra versión en el servidor se recarga y se pierde lo escrito");
+      // Con la misma versión sí se pone al día, y lo escrito sigue
+      server = null;
+      await awayAndBack(s.page, 150_000);
+      await eventually(() => asked > 0, "no se han pedido los datos nuevos");
+      assert.equal(await box.inputValue(), "a medias");
+    } finally { await s.ctx.close(); }
+  });
+
   test("5.21.0 · las fotos de otra persona no salen nunca", async () => {
     const s = await signIn(PEOPLE.dani);
     try {

@@ -3,23 +3,11 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { coverReload } from "@/components/splash";
 import { needsReload, needsVersionReload } from "@/lib/sistema/app-settings";
+import { doneTyping, isTyping } from "@/lib/sistema/typing";
 
 const KEY = "rv_reload_seen";
 const EVERY = 60_000;
 const VERSION_KEY = "rv_version_try";
-
-/**
- * 4.38.6 · ¿Ha escrito algo en esta pantalla que aún no ha enviado? Entonces la versión nueva espera a que cambie de
- * pantalla: si no, al volver a la app (p. ej. de copiar algo en WhatsApp) se recargaba y perdía lo escrito.
- */
-let typing = false;
-if (typeof document !== "undefined") {
-  document.addEventListener("input", (e) => {
-    const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === "TEXTAREA" || t.isContentEditable || (t.tagName === "INPUT" && !["checkbox", "radio", "range", "button", "submit"].includes((t as HTMLInputElement).type)))) typing = true;
-  }, true);
-  document.addEventListener("submit", () => { typing = false; }, true);
-}
 
 /**
  * Fotos y escudos guardados en el móvil (public/sw.js). Cada subida lleva nombre nuevo, así que nunca se quedan
@@ -88,7 +76,7 @@ export function ForceUpdate({ reloadAt, stamp, version }: { reloadAt: string | n
 
   useEffect(() => {
     // Ha cambiado de pantalla: lo que estuviera escribiendo ya no está
-    typing = false;
+    doneTyping();
     const look = async () => {
       // 4.70.1 · La app se ha abierto con una copia guardada y aún no se sabe si hay versión nueva: de eso se encarga
       // quick-open.tsx (recarga una sola vez, tapada). Si no, recargaban los dos a la vez. Se mira en la siguiente.
@@ -103,8 +91,12 @@ export function ForceUpdate({ reloadAt, stamp, version }: { reloadAt: string | n
         // 4.38.5 · Versión nueva publicada: se recarga al abrir, cambiar de pantalla o volver a la app (nunca a mitad
         // de escribir algo) y al cargar la nueva sale la ventana de Novedades
         // 4.38.6 · …salvo si tiene algo escrito sin enviar: se mira otra vez en cuanto cambie de pantalla
-        if (typing && st.version && st.version !== version) last.current = 0;
-        else if (newVersion(version, st.version)) return void hardReload();
+        // 5.46.2 · …y sin pedir datos nuevos: con otra versión en el servidor, Next recargaría la página entera
+        if (isTyping() && st.version && st.version !== version) {
+          last.current = 0;
+          return;
+        }
+        if (newVersion(version, st.version)) return void hardReload();
         const t = (x: string | null) => (x ? new Date(x).getTime() : 0);
         if (st.updated_at && t(st.updated_at) !== t(stampRef.current)) router.refresh();
       } catch { /* sin conexión: ya mirará en la siguiente */ }

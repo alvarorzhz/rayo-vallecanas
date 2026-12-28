@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.46.2",
+    date: "2026-12-28",
+    title: "La pantalla ya no salta sola",
+    quiet: true,
+    changes: [
+      "Arreglado: al volver a la app, o al contestar «Voy» o «No voy», la pantalla a veces saltaba arriba del todo.",
+      "Arreglado: si dejabas un comentario a medias, salías de la app y justo se publicaba una versión nueva, al volver se perdía lo escrito.",
+      "Arreglado: si tocabas una pestaña y enseguida volvías a tocar la tuya, la app se podía quedar cargando.",
+      { staff: "Sin SQL. El salto pasaba al volver a una pantalla ya vista: al llegar la de verdad, aún estaba escondida detrás de su última vista, Next no podía subir arriba y se lo dejaba pendiente para el siguiente refresco (components/last-view.tsx). Lo del texto: con otra versión en el servidor, pedir datos nuevos recarga la página entera; ahora, con algo escrito, se mira antes la versión (lib/sistema/typing.ts)." },
+    ],
+  },
+  {
     version: "5.46.1",
     date: "2026-12-27",
     title: "Repaso de las novedades de estos días",

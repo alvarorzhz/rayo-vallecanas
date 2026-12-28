@@ -116,9 +116,16 @@ export function LastView({ children }: { children: React.ReactNode }) {
   return <Photo html={first} />;
 }
 
-/** El hueco de la página. Desde que se toca un enlace hasta que Next cambia, enseña la foto de la pantalla a la que se va. */
+/**
+ * El hueco de la página. Desde que se toca un enlace hasta que Next cambia, enseña la foto de la pantalla a la que se va.
+ * 5.46.2 · La foto se quita en el mismo paso en que llega la pantalla. Antes se quitaba un instante después: Next se la
+ * encontraba escondida, no podía subir arriba y se lo dejaba pendiente para el siguiente refresco (volver a la app,
+ * contestar «Voy»…), que hacía saltar la pantalla ya bajada.
+ */
 export function Stage({ children }: { children: React.ReactNode }) {
-  const held = useSyncExternalStore(subscribe, () => hold, () => null);
+  const now = useSyncExternalStore(subscribe, () => hold, () => null);
+  const key = `${usePathname()}?${useSearchParams()}`.replace(/\?$/, "");
+  const held = now && now.key !== key ? now : null;
   return (
     <>
       <div id="rv-escena" className="page-enter" hidden={!!held}>{children}</div>
@@ -135,6 +142,9 @@ function startWait(href: string) {
   // Dentro de la misma pantalla (filtros, pestañas interiores) no se tapa nada: ya se está viendo
   if (html && key.split("?")[0] !== location.pathname) {
     scrolled = window.scrollY;
+    // Tras una foto, la de verdad entra sin animarse (se pone ya: cuando llega, sale a la vez que se quita la foto)
+    const el = stage();
+    if (el) el.dataset.seguido = "1";
     setHold({ key, html });
     window.scrollTo(0, 0);
   } else setHold(null);
@@ -177,7 +187,13 @@ export function NavWatch({ who, version }: { who: string; version: string }) {
       const a = (e.target as HTMLElement | null)?.closest("a");
       if (!a || a.target || a.hasAttribute("download") || a.closest("[data-rv-foto], .trouble-card")) return;
       const to = viewKey(a.href, location.origin);
-      if (!to || to === here()) return;
+      if (!to) return;
+      // 5.46.2 · Toca otra pestaña y, antes de que llegue, la suya otra vez: se queda donde estaba. La dirección no cambia
+      // y nadie quitaba la foto de la otra: se quedaba cargando hasta «Está tardando demasiado»
+      if (to === here()) {
+        if (waitingFor) onCancel();
+        return;
+      }
       takePhoto(version);
       startWait(a.href);
     };
