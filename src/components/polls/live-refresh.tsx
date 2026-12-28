@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { safeToRefresh } from "@/lib/sistema/typing";
 
 let last = 0;
 
@@ -14,7 +15,7 @@ export function LiveRefresh({ every = 30_000 }: { every?: number }) {
     const id = setInterval(() => {
       if (document.visibilityState !== "visible" || Date.now() - last < every - 500) return;
       last = Date.now();
-      router.refresh();
+      void safeToRefresh().then((ok) => { if (ok) router.refresh(); });
     }, every);
     return () => clearInterval(id);
   }, [router, every]);
