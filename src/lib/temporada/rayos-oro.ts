@@ -76,6 +76,16 @@ export const galaTime = (e: Pick<Edition, "closes_at" | "opens_at">, now = new D
 /** ¿Toca tener grabada la voz de Don Rayo? Desde que se cierra la votación hasta un día después de la gala. */
 export const voiceWanted = (e: Pick<Edition, "closes_at" | "opens_at">, now = new Date()) => galaStage(e, now) === "counting" || justOpened(e, now);
 
+/**
+ * 5.46.3 · Guion con las frases de reserva (la IA no contestó): ¿se vuelve a pedir? Solo antes de la gala y si el discurso no está ya
+ * grabado. Con la gala abierta ya no se cambia, que hay gente viéndola.
+ */
+export const askAgain = (s: { reserve?: boolean; closing_url: string | null }, e: Pick<Edition, "closes_at" | "opens_at">, now = new Date()) =>
+  !!s.reserve && !s.closing_url && galaStage(e, now) !== "open";
+/** A partir de cuándo se graba el discurso de reserva si no hay otro: la tarea de la mañana (09:15) ya no espera más. */
+export const RESERVE_HOURS = 4;
+export const reserveGoes = (e: Pick<Edition, "opens_at">, now = new Date()) => new Date(e.opens_at).getTime() - now.getTime() <= RESERVE_HOURS * 3_600_000;
+
 /** «30 de diciembre a las 23:59». Un cierre a las 00:00 se dice como el último minuto del día anterior. */
 export function whenText(iso: string): string {
   let d = new Date(iso);

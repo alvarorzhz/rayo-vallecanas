@@ -1,8 +1,10 @@
-import { CalmLink as Link } from "@/components/calm-link";
+import { GalaLink } from "@/components/gala/gala-link";
 import { AWARDS, closesText, justOpened, whenText } from "@/lib/temporada/rayos-oro";
 import { untilLabel } from "@/lib/temporada/capsule";
 import { Countdown } from "@/components/matches/countdown";
 import type { GalaHome } from "@/lib/temporada/rayos-oro-server";
+
+const Enter = () => <span className="mt-4 inline-block rounded-full bg-dorado px-6 py-2.5 text-base font-black text-negro">🎬 Ver la gala →</span>;
 
 /** 5.4.0 · Tarjeta de los Rayos de Oro (Inicio y Votaciones): lo que falta por votar, la espera o la gala. */
 export function RayosCard({ h, className = "mb-6" }: { h: GalaHome; className?: string }) {
@@ -17,7 +19,7 @@ export function RayosCard({ h, className = "mb-6" }: { h: GalaHome; className?: 
     : "Se abre el telón. Don Rayo tiene los sobres: entra y mira si te llevas algo.";
   const cta = stage === "open" ? "Ver la gala" : stage === "counting" ? null : mine === 0 ? "Votar" : mine < total ? "Seguir votando" : "Ver mis votos";
   return (
-    <Link href={stage === "open" ? "/votaciones/rayos-de-oro/gala" : "/votaciones/rayos-de-oro"}
+    <GalaLink opensAt={e.opens_at} open={stage === "open"}
       className={`ro-card group relative block overflow-hidden rounded-2xl p-4 text-white shadow-lg ring-1 ring-dorado/60 transition hover:shadow-xl ${className}`}>
       <span aria-hidden className="ro-cup absolute bottom-3 right-4 text-6xl">🏆</span>
       <span className="relative block pr-20">
@@ -32,7 +34,7 @@ export function RayosCard({ h, className = "mb-6" }: { h: GalaHome; className?: 
         {cta && <span className="rounded-full bg-dorado px-4 py-1.5 text-sm font-black text-negro">{cta} →</span>}
         {stage === "voting" && <span className="text-xs text-white/75">{untilLabel(e.closes_at)}{voters > 1 ? ` · ya han votado ${voters}` : ""}</span>}
       </span>
-    </Link>
+    </GalaLink>
   );
 }
 
@@ -41,7 +43,7 @@ export function RayosHero({ h }: { h: GalaHome }) {
   const { edition: e, stage } = h;
   const open = stage === "open";
   return (
-    <Link href={open ? "/votaciones/rayos-de-oro/gala" : "/votaciones/rayos-de-oro"} data-testid="gala-portada"
+    <GalaLink opensAt={e.opens_at} open={open} testId="gala-portada"
       className="ro-card group relative mb-6 block overflow-hidden rounded-3xl px-5 py-7 text-center text-white shadow-xl ring-2 ring-dorado/70 sm:py-9">
       <span aria-hidden className="md-light md-light-l" />
       <span aria-hidden className="md-light md-light-r" />
@@ -53,9 +55,9 @@ export function RayosHero({ h }: { h: GalaHome }) {
           {open ? "Don Rayo tiene los sobres: entra y mira si te llevas algo." : `Votación cerrada. Don Rayo abre los sobres ${closesText(e.opens_at)}.`}
         </span>
         {open
-          ? <span className="mt-4 inline-block rounded-full bg-dorado px-6 py-2.5 text-base font-black text-negro">🎬 Ver la gala →</span>
-          : <span className="mt-4 block"><Countdown to={e.opens_at} label="Cuenta atrás para la gala" done="¡Empieza la gala!" /></span>}
+          ? <Enter />
+          : <span className="mt-4 block"><Countdown to={e.opens_at} label="Cuenta atrás para la gala" done={<Enter />} /></span>}
       </span>
-    </Link>
+    </GalaLink>
   );
 }

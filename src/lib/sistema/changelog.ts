@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.46.3",
+    date: "2026-12-29",
+    title: "La gala, sin destripar",
+    quiet: true,
+    changes: [
+      "El 31 a las 13:00, si estás mirando la cuenta atrás de los Rayos de Oro, el botón te mete directo en la gala.",
+      "El primer día, el palmarés sale tapado hasta que veas la gala, para que nadie te fastidie la sorpresa.",
+      { staff: "Salió al ensayar la gala con el reloj adelantado. La cuenta atrás llevaba a la página del palmarés, con el ganador a la vista (components/gala/gala-link.tsx). Además, si la IA fallaba justo al cerrarse la votación, Don Rayo se quedaba para siempre con el discurso de reserva y se grababa ese; ahora se le vuelve a pedir y el de reserva solo se graba en la tarea de la mañana del 31. Y a la IA ya no le llega el nombre de quien no tiene ficha de jugador. Sin SQL." },
+    ],
+  },
+  {
     version: "5.46.2",
     date: "2026-12-28",
     title: "La pantalla ya no salta sola",

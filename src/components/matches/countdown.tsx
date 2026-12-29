@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 /** Cuenta atrás hasta el partido (o hasta otra cosa, con su rótulo): días, horas, minutos y segundos, como un videomarcador. */
-export function Countdown({ to, label = "Cuenta atrás para el partido", done = "¡A jugar! ⚽" }: { to: string; label?: string; done?: string }) {
+export function Countdown({ to, label = "Cuenta atrás para el partido", done = "¡A jugar! ⚽" }: { to: string; label?: string; done?: ReactNode }) {
   const target = new Date(to).getTime();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -11,7 +11,7 @@ export function Countdown({ to, label = "Cuenta atrás para el partido", done = 
     return () => clearInterval(t);
   }, []);
   const left = Math.max(0, target - (now ?? target));
-  if (now != null && left === 0) return <p className="sport text-center text-lg font-black text-dorado">{done}</p>;
+  if (now != null && left === 0) return typeof done !== "string" ? done : <p className="sport text-center text-lg font-black text-dorado">{done}</p>;
   const parts: [string, number][] = [
     ["días", Math.floor(left / 864e5)],
     ["h", Math.floor(left / 36e5) % 24],
