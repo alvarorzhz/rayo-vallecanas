@@ -415,6 +415,46 @@ describe("Rayos de Oro", { toca: ["votaciones", "inicio"] }, () => {
   });
 });
 
+// 5.47.0 · La barra flotante no se sube a media pantalla: el iPhone a veces se queda con la altura del teclado ya cerrado
+describe("jugador · barra de abajo", { toca: ["marco"] }, () => {
+  for (const installed of [true, false]) test(`5.47.0 · se queda abajo aunque el iPhone recuerde el teclado (${installed ? "app instalada" : "Safari"})`, async () => {
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await s.ctx.addInitScript((installed) => {
+        let height = null;
+        Object.defineProperty(visualViewport, "height", { get: () => height ?? innerHeight });
+        window.__alto = (h) => { height = h; visualViewport.dispatchEvent(new Event("resize")); };
+        const real = window.matchMedia.bind(window);
+        window.matchMedia = (q) => (q.includes("standalone") ? { matches: installed, addEventListener() {}, removeEventListener() {} } : real(q));
+      }, installed);
+      await visit(s, "/partidos");
+      const bar = () => s.page.evaluate(() => {
+        const nav = document.querySelector('nav.fixed[aria-label="Menú principal"]');
+        return { hueco: innerHeight - nav.querySelector(".barra-vidrio").getBoundingClientRect().bottom, visible: getComputedStyle(nav).visibility === "visible" };
+      });
+      const quiet = await bar();
+      assert.ok(quiet.visible && quiet.hueco >= 0 && quiet.hueco <= 30, JSON.stringify(quiet));
+      await s.page.evaluate(() => {
+        const i = Object.assign(document.createElement("input"), { id: "prueba-teclado" });
+        i.style.cssText = "position:fixed;top:200px;left:20px";
+        document.body.append(i);
+        i.focus();
+        window.__alto(innerHeight - 340);
+      });
+      await s.page.waitForTimeout(600);
+      assert.equal((await bar()).visible, false, "escondida mientras se escribe");
+      await s.page.evaluate(() => { document.getElementById("prueba-teclado").blur(); });
+      await s.page.waitForTimeout(600);
+      assert.deepEqual(await bar(), quiet, "al cerrar el teclado, en su sitio");
+      await s.page.evaluate(() => { scrollTo(0, 400); visualViewport.dispatchEvent(new Event("scroll")); });
+      await s.page.waitForTimeout(300);
+      assert.deepEqual(await bar(), quiet, "al bajar la página, en su sitio");
+    } finally {
+      await s.ctx.close();
+    }
+  });
+});
+
 // 5.21.0 · Cambiar de pantalla sin esperar (components/last-view.tsx)
 describe("jugador · cambio de pantalla", { toca: ["marco"] }, () => {
   const isScreen = (u) => u.searchParams.has("_rsc");

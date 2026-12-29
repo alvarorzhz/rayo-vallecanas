@@ -407,7 +407,7 @@ export function EasterEggs() {
       {dressed && <div aria-hidden className="egg-final-bg pointer-events-none fixed inset-0 -z-10" />}
       {until && (
         <>
-          <div id="rv-final-aviso" role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] right-3 z-40 flex items-center gap-2 rounded-full bg-negro py-1 pl-3 pr-1 text-xs font-bold text-dorado shadow-xl ring-1 ring-dorado/60 lg:bottom-4">
+          <div id="rv-final-aviso" role="status" className="fixed bottom-[calc(var(--sobre-barra)+0.25rem)] right-3 z-40 flex items-center gap-2 rounded-full bg-negro py-1 pl-3 pr-1 text-xs font-bold text-dorado shadow-xl ring-1 ring-dorado/60 lg:bottom-4">
             <span aria-hidden>🏆</span>
             <span className="sport tracking-wide">Noche de final · {mm}:{ss}</span>
             <span className="flex">

@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.47.0",
+    date: "2026-12-29",
+    title: "La barra de abajo, de cristal",
+    changes: [
+      "La barra de abajo del móvil ahora flota y es de cristal ahumado: al bajar se intuye lo que pasa por detrás, y los nombres de las pestañas se leen mejor.",
+      { staff: "Primer paso de la maqueta «Vidrio y luz ambiental»: solo la barra. El <nav> sigue pegado al borde de abajo para no tocar el arreglo del iPhone (nav-anchor.ts) y dentro va la cápsula (.barra-vidrio en globals.css). Lisa, sin difuminar, en Android con 4 GB o menos y con «Reducir transparencia». Lo que se queda pegado encima usa --sobre-barra. Sin SQL." },
+    ],
+  },
+  {
     version: "5.46.4",
     date: "2026-12-29",
     title: "Lista para el Clausura",

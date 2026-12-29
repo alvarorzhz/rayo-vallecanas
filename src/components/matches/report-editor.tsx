@@ -181,7 +181,7 @@ export function ReportEditor({ action, prefill, match, pool, initial }: {
         </section>
 
         {/* 4.48.0 · Guardar siempre a mano en el móvil (antes quedaba tras unas tres pantallas de jugadores) */}
-        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-20 flex items-center gap-3 rounded-2xl bg-negro p-2 pl-4 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:hidden">
+        <div className="sticky bottom-[var(--sobre-barra)] z-20 flex items-center gap-3 rounded-2xl bg-negro p-2 pl-4 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:hidden">
           <span className="min-w-0 flex-1 truncate"><b>{played.length}</b> jugaron{goalsFor > 0 ? <> · <b>{named}/{goalsFor}</b> goles</> : null}</span>
           <button type="submit" disabled={pending} className="btn-primary shrink-0">{pending ? "Guardando…" : match.report_saved_at ? "Guardar cambios" : "Guardar acta"}</button>
         </div>

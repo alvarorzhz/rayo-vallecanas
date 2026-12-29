@@ -202,7 +202,7 @@ export function RayosVoter({ year, lines, goals, votes, until }: { year: number;
             <p role="status" className={`mt-2 min-h-5 text-sm font-semibold ${st === "error" ? "text-rojo" : "text-negro/70"}`}>
               {st === "saving" ? "Guardando…" : st === "error" ? error : mine && same(kept[award.key], mine) ? "✓ Voto guardado" : ""}
             </p>
-            <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-20 -mx-2 mt-2 flex items-center gap-2 rounded-2xl bg-negro p-2 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:bottom-4">
+            <div className="sticky bottom-[var(--sobre-barra)] z-20 -mx-2 mt-2 flex items-center gap-2 rounded-2xl bg-negro p-2 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:bottom-4">
               <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Premio anterior" className="grid h-11 w-9 shrink-0 place-items-center rounded-xl disabled:opacity-30"><ChevronLeft size={20} /></button>
               <span className="min-w-0 flex-1 leading-tight">
                 {mine ? <><span className="block text-xs text-white/75">Tu voto</span><b className="block truncate text-base text-dorado">{nameOf(mine)}</b></> : <span className="text-white/75">Toca al que se lo merece</span>}

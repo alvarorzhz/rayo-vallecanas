@@ -222,7 +222,7 @@ export function ActaExpress({ matchId, home, rival, players, initial, score, sou
       )}
 
       {/* Barra fija: siempre a mano en el móvil */}
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-20 flex items-center gap-2 rounded-2xl bg-negro p-2 pl-3 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:bottom-4">
+      <div className="sticky bottom-[var(--sobre-barra)] z-20 flex items-center gap-2 rounded-2xl bg-negro p-2 pl-3 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:bottom-4">
         {step > 0 && (
           <button type="button" onClick={() => setStep(step - 1)} aria-label="Paso anterior" className="rounded-xl p-2 text-white/80 hover:bg-white/10"><ChevronLeft size={20} /></button>
         )}
