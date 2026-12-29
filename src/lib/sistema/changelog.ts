@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.47.1",
+    date: "2026-12-29",
+    title: "Avisos de carga más finos",
+    quiet: true,
+    changes: [
+      "Si abres la app, bloqueas el móvil y vuelves al rato, ya no te sale de golpe que «está tardando demasiado».",
+      { staff: "Los 12 s del vigía de arranque, de la recarga por versión nueva y de «No se ha podido poner al día» cuentan solo con la app a la vista (visibleTimeout en lib/sistema/last-view.ts). Gestión → Uso → Fallos: cada atasco enseña si la conexión respondía, qué faltaba por llegar, cómo acabó, la versión que tenía el móvil y su sistema (lib/auditoria/load-report.ts); van dentro del texto del fallo. Actualizada la política de privacidad del equipo. Sin SQL." },
+    ],
+  },
+  {
     version: "5.47.0",
     date: "2026-12-29",
     title: "La barra de abajo, de cristal",

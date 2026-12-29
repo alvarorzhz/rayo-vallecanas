@@ -224,16 +224,22 @@ export function NavWatch({ who, version }: { who: string; version: string }) {
     let last = "";
     let calm = 0;
     let shown = false;
+    let since = 0;
+    let seen = 0;
     const t = setInterval(() => {
       const loading = !!waitingFor || !!document.querySelector(`${LOADING}, [data-rv-carga]`);
       const visible = document.visibilityState === "visible";
       const target = waitingFor ?? location.href;
-      if (target !== last) { last = target; clock.reset(); calm = 0; }
+      const moved = target !== last;
+      if (moved) { last = target; clock.reset(); calm = 0; }
       const now = clock.tick(loading, visible, STEP);
+      // Desde cuándo se espera y cuánto de eso con la app a la vista (para los datos del fallo)
+      if (!loading || moved) { since = Date.now(); seen = 0; }
+      else if (visible) seen += STEP;
       if (now !== shown) {
         shown = now;
         setStuck(now ? target : null);
-        if (now) report(target);
+        if (now) report(target, since, Math.max(0, Date.now() - since - seen));
       }
       if (loading) calm = 0;
       else if (visible && ++calm === 3) takePhoto(version);
@@ -244,12 +250,10 @@ export function NavWatch({ who, version }: { who: string; version: string }) {
   return stuck ? <Stuck href={stuck} /> : null;
 }
 
-/** Queda apuntado en Gestión → Uso → Fallos. Con sendBeacon: las acciones de Next esperarían detrás de la pantalla atascada. */
-function report(href: string) {
-  try {
-    const body = JSON.stringify({ path: new URL(href).pathname, online: navigator.onLine, screen: true });
-    navigator.sendBeacon?.("/api/fallo-carga", new Blob([body], { type: "application/json" }));
-  } catch {}
+/** Queda apuntado en Gestión → Uso → Fallos, con sus datos (LOAD_REPORT_SCRIPT, en lib/auditoria/load-report.ts). */
+function report(href: string, t0: number, away: number) {
+  const done = () => (!waitingFor || waitingFor !== href) && !document.querySelector(`${LOADING}, [data-rv-carga]`);
+  window.__rvInforme?.({ path: new URL(href, location.origin).pathname, screen: true, t0, away, done });
 }
 
 /** Se quita sola si al final llega la pantalla. 5.36.3 · Y al volver la cobertura se recarga sin tener que tocar nada. */

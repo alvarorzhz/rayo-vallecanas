@@ -15,6 +15,22 @@ export const STUCK_MS = 12_000;
 
 export type View = { html: string; at: number };
 
+/**
+ * 5.47.1 · Como setTimeout, pero solo cuenta con la app a la vista. En el iPhone los temporizadores pendientes saltan todos
+ * de golpe al volver a la app, y salían avisos de «no carga» sin haber esperado nada. Devuelve cómo pararlo.
+ */
+export function visibleTimeout(fn: () => void, ms: number, step = 500): () => void {
+  let seen = 0;
+  const t = setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    seen += step;
+    if (seen < ms) return;
+    clearInterval(t);
+    fn();
+  }, step);
+  return () => clearInterval(t);
+}
+
 /** Dirección que identifica una pantalla: ruta y filtros, sin el ancla. */
 export function viewKey(href: string, origin: string): string | null {
   try {
