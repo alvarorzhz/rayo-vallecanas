@@ -136,7 +136,7 @@ export default async function LeaguePage() {
           <p className="text-sm text-negro/70">
             {seasonClosed
               ? <>Inicio enseña a todos «Cargando la temporada {nextSeason(season)}», sin nada de la temporada pasada, hasta que haya un partido nuevo programado.</>
-              : <>Tras el último partido, dala por terminada: Inicio pasa a «Cargando la temporada {nextSeason(season)}» y deja de enseñar la temporada pasada. Si no lo haces, pasa solo el 1 de septiembre.</>}
+              : <>Tras el último partido de la temporada (después de la Clausura, no del Apertura), dala por terminada: Inicio pasa a «Cargando la temporada {nextSeason(season)}» y deja de enseñar la temporada pasada. Si no lo haces, pasa solo el 1 de septiembre.</>}
           </p>
           {!seasonClosed && !!pendingSeason && <p className="text-sm font-semibold text-rojo">Ojo: aún quedan {pendingSeason} {pendingSeason === 1 ? "partido programado" : "partidos programados"} esta temporada. Mientras haya un partido a la vista, Inicio lo sigue enseñando.</p>}
           {s.realRole === "superadmin"

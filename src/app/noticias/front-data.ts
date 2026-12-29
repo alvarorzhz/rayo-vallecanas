@@ -3,7 +3,7 @@ import { cache } from "react";
 import { loadClubSeason } from "@/app/club/club-data";
 import type { FrontLeague } from "@/components/news/boxes";
 import { getLeagueTableQuick } from "@/lib/liga/league-table";
-import { rivalRow } from "@/lib/liga/standings";
+import { leagueStarted, rivalRow } from "@/lib/liga/standings";
 import type { Fixture } from "@/lib/noticias/news-queries";
 import { splitSeason, type ClubMatch } from "@/lib/partidos/club-web";
 
@@ -21,10 +21,10 @@ export const loadPublicTeam = cache(async (): Promise<PublicTeam> => {
     const next = coming.find((m) => m.status === "scheduled");
     const ext = next && season.rivals.find((r) => r.name === next.rival.name)?.ext_id;
     return {
-      league: table && season.league ? { rows: table.rows, us: season.league.team } : null,
+      league: table && season.league && leagueStarted(table.rows) ? { rows: table.rows, us: season.league.team } : null,
       fixture: next ? {
         href: null, date: next.match_date, kickoff: next.kickoff, round: next.round, home: next.is_home, rival: next.rival,
-        row: table && next.competition === "league" ? rivalRow(table.rows, { name: next.rival.name, ext_id: ext ?? null }) : null,
+        row: table && next.competition === "league" && leagueStarted(table.rows) ? rivalRow(table.rows, { name: next.rival.name, ext_id: ext ?? null }) : null,
       } : null,
       last: played[0] ?? null,
     };

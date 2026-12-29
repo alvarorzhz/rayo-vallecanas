@@ -34,7 +34,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ competic
     crest, sponsors,
     competition: competitionShort(table.competition).toUpperCase(),
     round: table.round,
-    me: sit ? { pos: sit.me.pos, points: sit.me.points, note: sit.down ? null : sit.note } : null,
+    me: sit?.started ? { pos: sit.me.pos, points: sit.me.points, note: sit.down ? null : sit.note } : null,
     form: (sit?.me.form ?? []).slice(-5),
     rows: await Promise.all(table.rows.map(async (r) => {
       const isUs = r.teamId === us;

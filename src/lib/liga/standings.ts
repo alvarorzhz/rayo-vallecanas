@@ -24,6 +24,12 @@ export function rivalRow(rows: StandingRow[], rival: RivalLike): StandingRow | n
   return n ? rows.find((x) => norm(x.name) === n) ?? null : null;
 }
 
+/**
+ * 5.46.4 · ¿Ha jugado ya alguien? Con la liga recién publicada la tabla está a cero y el orden no significa nada: sin esto, el Rayo
+ * salía «11º, en zona de descenso» antes de la primera jornada.
+ */
+export const leagueStarted = (rows: Pick<StandingRow, "played">[]) => rows.some((r) => r.played > 0);
+
 const withTotal = (r: StandingRow | null | undefined, total: number): Rank | null => (r ? { ...r, total } : null);
 
 /**
@@ -32,7 +38,7 @@ const withTotal = (r: StandingRow | null | undefined, total: number): Rank | nul
  */
 export function matchRanks(rows: StandingRow[], us: string, matches: MatchLike[], season: string): Map<string, MatchRanks> {
   const out = new Map<string, MatchRanks>();
-  if (!rows.length) return out;
+  if (!leagueStarted(rows)) return out;
   const me = withTotal(rows.find((r) => r.teamId === us), rows.length);
   for (const m of matches) {
     if (m.competition !== "league" || m.season !== season || m.status === "played" || m.status === "cancelled") continue;
@@ -80,7 +86,7 @@ export const perGame = (goals: number, played: number) => (played ? (goals / pla
  */
 export function stakes(rows: StandingRow[], us: string, rival: StandingRow | null, rivalName: string): string | null {
   const me = rows.find((r) => r.teamId === us);
-  if (!me || !rows.length) return null;
+  if (!me || !leagueStarted(rows)) return null;
   const win = me.points + 3;
   const best = 1 + rows.filter((r) => r.teamId !== us && r.points > win).length;
   const last = rows.at(-1)!.pos;
@@ -126,11 +132,12 @@ export function zones(rows: StandingRow[]) {
 export function situation(rows: StandingRow[], us: string) {
   const me = rows.find((r) => r.teamId === us);
   if (!me) return null;
+  if (!leagueStarted(rows)) return { me, note: "Aún no se ha jugado ningún partido", down: false, started: false };
   const z = zones(rows);
   const top = z.find((x) => x.from === 1);
   const bottom = z.find((x) => x.to === rows.at(-1)?.pos && x !== top);
   let note: string;
-  if (me.pos === 1) note = me.played ? "¡Líderes de la liga!" : "Arrancamos la liga";
+  if (me.pos === 1) note = "¡Líderes de la liga!";
   else if (top && me.pos <= top.to) note = `En zona de ${top.label}`;
   else if (bottom && me.pos >= bottom.from) {
     const safe = rows.find((r) => r.pos === bottom.from - 1);
@@ -143,7 +150,7 @@ export function situation(rows: StandingRow[], us: string) {
     const leader = rows[0];
     note = `A ${leader.points - me.points} puntos del líder`;
   }
-  return { me, note, down: !!bottom && me.pos >= bottom.from };
+  return { me, note, down: !!bottom && me.pos >= bottom.from, started: true };
 }
 
 type TableRival = { name: string; short_name: string | null; color: string | null; crest_url: string | null; ext_id: string | null };
