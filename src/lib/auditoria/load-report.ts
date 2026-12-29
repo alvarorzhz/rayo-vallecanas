@@ -24,6 +24,10 @@ export type LoadReport = {
   /** Lo que tardó en llegar lo primero de la página, o los datos de la pantalla (ms). */
   first?: unknown;
   copy?: unknown;
+  /** 5.47.2 · Recarga por versión nueva: si salió del móvil, si el servidor contestó (y en cuánto) y si se pidió otra vez. */
+  nav?: unknown;
+  navMs?: unknown;
+  again?: unknown;
   /** Cómo acabó y a los cuántos segundos de espera. */
   end?: unknown;
   endAt?: unknown;
@@ -42,13 +46,25 @@ export function phoneSystem(ua: string): string {
   return `${/iPad/.test(ua) ? "iPad" : "iPhone"}${v ? ` iOS ${v[1]}` : ""}`;
 }
 
+/** La versión que tenía el móvil, o null si no la dice (anterior a la 5.47.1). */
+export function phoneVersion(r: LoadReport): string | null {
+  return typeof r.v === "string" && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(r.v) ? r.v : null;
+}
+
 /** Los datos en una línea que se entienda. `now` es la hora del servidor. */
 export function loadDetails(r: LoadReport, ua: string, now: number): string {
   const out: string[] = [];
   const ping = num(r.ping);
   if (ping !== null) out.push(ping < 0 ? "la conexión no respondía" : `la conexión respondía en ${secs(ping)}`);
   const files = num(r.files, 999), total = num(r.total, 999), first = num(r.first);
-  if (r.step === "recarga") out.push("recargando por versión nueva");
+  if (r.step === "recarga") {
+    out.push("recargando por versión nueva");
+    const ms = num(r.navMs);
+    if (r.nav === "sin-pedir") out.push("el móvil no llegó a pedir la página");
+    else if (r.nav === "esperando") out.push("el servidor aún no había contestado");
+    else if (r.nav === "contestada") out.push(`el servidor contestó${ms === null ? "" : ` en ${secs(ms)}`}, pero el móvil no cambió de página`);
+    if (r.again === true) out.push("se pidió otra vez");
+  }
   else if (r.step === "pagina") out.push("la página llegaba a medias");
   else if (r.step === "archivos" && files !== null && total !== null) out.push(`faltaban ${total - files} de ${total} archivos de la app`);
   else if (r.step === "arranque") out.push("estaba todo bajado, pero no arrancaba");
@@ -68,7 +84,9 @@ export function loadDetails(r: LoadReport, ua: string, now: number): string {
   // Entre el atasco y el envío pasan hasta 8 s; lo que se pase de ahí es que el móvil no podía mandarlo
   if (late >= 20 && late < 86_400) out.push(`el aviso llegó ${late} s después`);
   if (r.copy === true) out.push("abierta con la copia del móvil");
-  if (typeof r.v === "string" && /^\d+\.\d+\.\d+$/.test(r.v)) out.push(`móvil con la v${r.v}`);
+  const v = phoneVersion(r);
+  // Sin versión, el aviso lo manda una página de antes de que existieran estos datos: por eso no trae más
+  out.push(v ? `móvil con la v${v}` : "el móvil aún tenía una versión anterior a la 5.47.1, que no manda más datos");
   const sys = phoneSystem(ua);
   if (sys) out.push(sys);
   if (typeof r.app === "boolean") out.push(r.app ? "app instalada" : "navegador");
@@ -108,7 +126,7 @@ b.app=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mo
 var c=navigator.connection;if(c&&c.effectiveType)b.net=c.effectiveType;
 b.copy=window.__rvStale===1;
 try{var res=P.getEntriesByType("resource"),nav=P.getEntriesByType("navigation")[0];
-if(window.__rvReloading)b.step="recarga";
+if(window.__rvReloading){b.step="recarga";var N=window.__rvNav;if(N){b.nav=N.state;b.again=N.again;if(N.ms!==null)b.navMs=N.ms}}
 else if(document.readyState==="loading"){b.step="pagina"}
 else if(o.screen){var from=P.now()-ms0-50,hit=res.filter(function(r){return r.startTime>=from&&r.responseEnd>0&&r.name.indexOf("_rsc=")>0&&new URL(r.name).pathname===o.path})[0];b.step=hit?"pintar":"datos";if(hit)b.first=Math.round(hit.duration)}
 else{var got={},all={},t=0,f=0;res.forEach(function(r){if(r.responseEnd>0)got[r.name]=1});

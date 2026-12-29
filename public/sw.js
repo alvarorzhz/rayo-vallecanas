@@ -200,6 +200,7 @@ self.addEventListener("message", (event) => {
     const href = new URL(d.key, self.location.origin).href;
     if (STALE_OK(new URL(href))) event.waitUntil(savePage(href).catch(() => {}));
   }
+  if (d.type === "rv-nav?" && event.source) event.source.postMessage({ type: "rv-nav", nav: lastNav });
   // Al salir o entrar con otra cuenta no se guarda ninguna pantalla de la sesión anterior
   if (d.type === "rv-clear-pages") event.waitUntil(caches.delete(PAGES));
 });
@@ -213,10 +214,16 @@ const NAV_TIMEOUT = 10000;
 const LAST_RESORT = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080808"><title>Rayo Vallecañas</title><style>body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;color:#fff;font:16px/1.4 system-ui,-apple-system,sans-serif;background:#080808 linear-gradient(115deg,transparent 0 62%,rgba(210,13,23,.45) 62% 76%,rgba(213,175,50,.45) 76% 78%,transparent 78%)}h1{margin:0;font-size:24px}p{max-width:330px;margin:8px 0 0;opacity:.8}a{display:inline-block;margin:18px 5px 0;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;background:#d20d17;color:#fff}</style></head><body><h1>La app no acaba de cargar</h1><p>Suele ser la cobertura. Dale a «Recargar» y, si sigue igual, prueba en un rato.</p><a href="">Recargar</a><script>addEventListener("online",function(){location.reload()})</script></body></html>`;
 const lastResort = () => new Response(LAST_RESORT, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
+// 5.47.2 · Cómo va la última página pedida: cuándo salió y cuándo contestó el servidor. Con eso la app sabe si una recarga
+// por versión nueva se ha perdido por el camino y la pide otra vez (reloadCovered, en components/splash.tsx).
+let lastNav = null;
+
 function navigate(req) {
+  const nav = (lastNav = { at: Date.now(), answered: null });
   // Las dos a la vez: si la caché no contesta, se espera una sola vez
   const fromCache = () => Promise.all([soon(caches.match(req), CACHE_LAST), soon(caches.match("/offline"), CACHE_LAST)]).then(([hit, off]) => hit || off || lastResort());
   const net = fetch(req).then((res) => {
+    nav.answered = Date.now();
     // Safari (la app instalada del iPhone) no acepta que el service worker le dé una página que llegó tras
     // una redirección (p. ej. «/» → «/login» con la sesión caducada) y se queda en blanco: se rehace como
     // una redirección normal para que el navegador la siga él.

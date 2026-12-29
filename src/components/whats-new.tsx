@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
 import { laterVersion, pickRelease, type Release } from "@/lib/sistema/changelog-core";
 import { afterSplash } from "@/components/fx/play";
-import { saveSeenAction } from "@/app/account-actions";
+import { saveSeenVersion } from "@/components/save-seen";
 
 const KEY = "rv-version-vista";
 /** 5.31.1 · Lo que se deja ver la pantalla, ya sin el escudo, antes de abrir la ventana. */
@@ -26,12 +26,13 @@ async function freshSeen(): Promise<string | null> {
  * renueva la sesión y la pantalla se vuelve a pintar; si la renovación falla (la sesión de ese móvil ya se había
  * renovado en otro sitio), la cuenta seguía diciendo la versión anterior y se volvía a apuntar sin parar:
  * medido en local, ~90 llamadas y ~20 repintados de Inicio en 10 segundos, y la app iba a tirones.
+ * 5.47.2 · Ya no es una acción: se apunta sin repintar la pantalla (save-seen.ts).
  */
 let savedFor: string | null = null;
 function saveSeenOnce(version: string) {
   if (!version || savedFor === version) return;
   savedFor = version;
-  saveSeenAction({ novedades: version }).catch(() => {});
+  saveSeenVersion(version);
 }
 
 /**

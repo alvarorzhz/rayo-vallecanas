@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { LOAD_REPORT_SCRIPT, loadDetails, phoneSystem, splitDetails, withDetails } from "../auditoria/load-report.ts";
+import { LOAD_REPORT_SCRIPT, loadDetails, phoneSystem, phoneVersion, splitDetails, withDetails } from "../auditoria/load-report.ts";
 import { groupErrors, STUCK_SCRIPT, type ErrorRow } from "../auditoria/error-log.ts";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
@@ -12,11 +12,19 @@ test("los datos del atasco se cuentan en una línea", () => {
     loadDetails({ v: "5.47.1", at: now - 5000, away: 0, app: true, ping: 230, step: "archivos", files: 25, total: 28, first: 800, copy: true, end: "entro", endAt: 14 }, IPHONE, now),
     "la conexión respondía en 0,2 s · faltaban 3 de 28 archivos de la app · primera respuesta en 0,8 s · acabó entrando a los 14 s · abierta con la copia del móvil · móvil con la v5.47.1 · iPhone iOS 26 · app instalada",
   );
-  assert.match(loadDetails({ ping: -1, step: "datos", end: "sigue", endAt: 20, at: now - 240_000 }, "", now), /^la conexión no respondía · no llegaban los datos de la pantalla · a los 20 s seguía igual · el aviso llegó 240 s después$/);
+  assert.match(loadDetails({ v: "5.47.1", ping: -1, step: "datos", end: "sigue", endAt: 20, at: now - 240_000 }, "", now), /^la conexión no respondía · no llegaban los datos de la pantalla · a los 20 s seguía igual · el aviso llegó 240 s después · móvil con la v5\.47\.1$/);
+});
+
+test("5.47.2 · de una recarga por versión nueva dice si el servidor contestó", () => {
+  const r = { v: "5.47.2", step: "recarga" };
+  assert.match(loadDetails({ ...r, nav: "contestada", navMs: 1200, again: true }, "", 0), /recargando por versión nueva · el servidor contestó en 1,2 s, pero el móvil no cambió de página · se pidió otra vez/);
+  assert.match(loadDetails({ ...r, nav: "esperando", again: false }, "", 0), /nueva · el servidor aún no había contestado · móvil/);
+  assert.match(loadDetails({ ...r, nav: "sin-pedir" }, "", 0), /el móvil no llegó a pedir la página/);
 });
 
 test("lo que no cuadra no se guarda", () => {
-  assert.equal(loadDetails({ v: "<b>", net: "x".repeat(50), ping: "1", step: "otro", end: "nada", endAt: Infinity, app: "si" }, "", 0), "");
+  assert.equal(loadDetails({ v: "<b>", net: "x".repeat(50), ping: "1", step: "otro", end: "nada", endAt: Infinity, app: "si" }, "", 0), "el móvil aún tenía una versión anterior a la 5.47.1, que no manda más datos");
+  assert.equal(phoneVersion({ v: "<b>" }), null);
   assert.equal(phoneSystem("Mozilla/5.0 (Linux; Android 15; K) Chrome/140"), "Android 15");
 });
 

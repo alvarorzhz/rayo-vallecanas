@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { saveSeenAction } from "@/app/account-actions";
+import { saveSeen } from "@/components/save-seen";
 import { afterSplash } from "@/components/fx/play";
 import type { RosterEntry } from "@/lib/plantilla/squad";
 
@@ -38,7 +38,7 @@ export function SigningsOnEnter({ entries, init, now, me }: { entries: RosterEnt
     // 4.69.1 · Una vez por marca: si la sesión no se renovaba, la cuenta no se enteraba y se volvía a apuntar sin parar
     if (savedMarks.has(mark)) return;
     savedMarks.add(mark);
-    saveSeenAction({ fichajes: mark }).catch(() => {});
+    saveSeen({ fichajes: mark });
   }, [me]);
 
   useEffect(() => {

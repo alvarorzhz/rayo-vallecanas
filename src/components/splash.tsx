@@ -1,9 +1,10 @@
 "use client";
 import { useEffect } from "react";
 import { STUCK_MS, visibleTimeout } from "@/lib/sistema/last-view";
+import { reloadLost, reloadState, type NavState, type ReloadState } from "@/lib/sistema/reload-watch";
 
 declare global {
-  interface Window { __rvStale?: number; __rvQuick?: boolean; __rvReloading?: number; __rvStuck?: () => void }
+  interface Window { __rvStale?: number; __rvQuick?: boolean; __rvReloading?: number; __rvStuck?: () => void; __rvNav?: { state: ReloadState; ms: number | null; again: boolean } }
 }
 
 const KEY = "rv-splash-visto";
@@ -40,6 +41,44 @@ export function coverReload() {
   if (!el) return;
   el.classList.add("splash-sigue");
   el.classList.remove("splash-gone", "splash-out");
+}
+
+/** Qué sabe el service worker de la última página pedida. undefined si no contesta (uno de antes de la 5.47.2, o ninguno). */
+function askNav(): Promise<NavState | undefined> {
+  const sw = navigator.serviceWorker;
+  if (!sw?.controller) return Promise.resolve(undefined);
+  return new Promise((ok) => {
+    const done = (r?: NavState) => { clearTimeout(t); sw.removeEventListener("message", on); ok(r); };
+    const on = (e: MessageEvent) => { if (e.data?.type === "rv-nav") done((e.data.nav ?? null) as NavState); };
+    const t = setTimeout(done, 1000);
+    sw.addEventListener("message", on);
+    sw.controller!.postMessage({ type: "rv-nav?" });
+  });
+}
+
+/**
+ * 5.47.2 · Recarga, ya tapada (coverReload), y se asegura de que llega: si el móvil no ha llegado a pedir la página, o la
+ * tiene y no cambia, la pide otra vez, una sola. Hasta ahora se quedaba en la vieja hasta «La app está tardando demasiado».
+ * Lo que va viendo queda en __rvNav para los datos del fallo (lib/auditoria/load-report.ts).
+ */
+export function reloadCovered() {
+  let since = Date.now();
+  let asking = false;
+  setInterval(async () => {
+    if (asking || document.visibilityState !== "visible") return;
+    asking = true;
+    const nav = await askNav();
+    asking = false;
+    if (nav === undefined) return;
+    const again = window.__rvNav?.again ?? false;
+    const state = reloadState(nav, since);
+    window.__rvNav = { state, ms: state === "contestada" ? nav!.answered! - nav!.at : null, again };
+    if (again || !reloadLost(nav, since, Date.now())) return;
+    window.__rvNav.again = true;
+    since = Date.now();
+    location.reload();
+  }, 1000);
+  location.reload();
 }
 
 /**
