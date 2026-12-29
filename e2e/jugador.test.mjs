@@ -6,6 +6,13 @@ import { BASE, PEOPLE, dismissOverlays, eventually, madridDayPlus, noJsErrors, p
 
 withBrowser();
 
+/**
+ * 5.47.2 · En Chrome, cerrar una pantalla mientras se guarda su copia puede dejar la caché sin contestar para siempre, y la
+ * prueba siguiente se quedaba colgada hasta los 20 minutos. Antes de cerrarla, se espera a que esté guardada.
+ */
+const copySaved = (page) =>
+  page.waitForFunction(async () => (await (await caches.open("rv-v2-pages")).match("/"))?.headers.get("x-rv-build") !== "vieja" && !!(await caches.match("/")), null, { timeout: 10_000, polling: 200 }).catch(() => {});
+
 describe("jugador", () => {
   let s;
   before(async () => { s = await signIn("dani@rayo.test"); });
@@ -58,6 +65,43 @@ describe("jugador", () => {
     assert.equal(goals, Math.max(...data.map((r) => r.goals)));
   });
 
+  test("5.47.2 · si la recarga por versión nueva se pierde, la app la pide otra vez sola", { toca: ["marco", "novedades"] }, async () => {
+    const page = await s.ctx.newPage();
+    try {
+      await page.goto(BASE + "/", { waitUntil: "networkidle" });
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.reload({ waitUntil: "networkidle" });
+      const marked = await page.evaluate(async () => {
+        const c = await caches.open("rv-v2-pages");
+        const hit = await c.match("/");
+        if (!hit) return false;
+        const headers = new Headers(hit.headers);
+        headers.set("x-rv-build", "vieja");
+        await c.put("/", new Response(await hit.text(), { status: 200, headers }));
+        return true;
+      });
+      assert.ok(marked, "la portada está guardada en el móvil");
+      // La primera vez el servidor contesta, pero el navegador se queda en la página que tenía (un 204 hace justo eso)
+      let asked = 0;
+      await s.ctx.route(BASE + "/", async (route) => {
+        const r = route.request();
+        if (r.method() !== "GET" || r.headers()["x-rv-check"]) return route.continue().catch(() => {});
+        if (++asked === 1) return route.fulfill({ status: 204 });
+        return route.continue().catch(() => {});
+      });
+      await page.goto(BASE + "/");
+      // Primero, que se haya vuelto a pedir: la copia vieja también está «lista» hasta que se sabe que hay versión nueva
+      for (let i = 0; i < 44 && asked < 2; i++) await page.waitForTimeout(250);
+      await page.waitForFunction(() => !window.__rvReloading && window.__rvReady && document.getElementById("splash")?.classList.contains("splash-gone"), null, { timeout: 11_000 });
+      assert.equal(asked, 2, "se ha pedido dos veces, ni una más");
+      assert.equal(await page.locator("#rv-atasco").count(), 0, "sin pantalla de error");
+    } finally {
+      await s.ctx.unroute(BASE + "/");
+      await copySaved(page);
+      await page.close();
+    }
+  });
+
   test("5.31.1 · al abrir con versión nueva no se ve la antigua: un solo escudo hasta la nueva", { toca: ["marco", "novedades"] }, async () => {
     const page = await s.ctx.newPage();
     try {
@@ -104,6 +148,7 @@ describe("jugador", () => {
       assert.deepEqual(seen, [{ fuera: false }, { fuera: true }], "la copia vieja no se destapa; la nueva sí");
     } finally {
       await s.ctx.unroute(BASE + "/");
+      await copySaved(page);
       await page.close();
     }
   });

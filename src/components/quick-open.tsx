@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { RunBar } from "@/components/run-bar";
-import { coverReload } from "@/components/splash";
+import { coverReload, reloadCovered } from "@/components/splash";
 import { STUCK_MS, visibleTimeout } from "@/lib/sistema/last-view";
 
 /** 4.70.4 · Cuándo se guarda la copia nueva de la pantalla tras ponerse al día. */
@@ -48,7 +48,7 @@ export function QuickOpen() {
       window.__rvQuick = false;
       if (result === "build") {
         coverReload();
-        return location.reload();
+        return reloadCovered();
       }
       if (result === "go" && url && url.startsWith("/")) return location.replace(url);
       setWaiting(false);

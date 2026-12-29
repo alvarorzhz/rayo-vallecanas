@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { coverReload } from "@/components/splash";
+import { coverReload, reloadCovered } from "@/components/splash";
 import { needsReload, needsVersionReload } from "@/lib/sistema/app-settings";
 import { doneTyping, isTyping } from "@/lib/sistema/typing";
 
@@ -28,7 +28,7 @@ async function hardReload() {
     await Promise.race([Promise.all(regs.map((r) => r.update().catch(() => undefined))), new Promise((ok) => setTimeout(ok, 3000))]);
     if ("caches" in window) await Promise.all((await caches.keys()).filter((k) => k !== KEEP_CACHE).map((k) => caches.delete(k)));
   } catch { /* recarga igualmente */ }
-  location.reload();
+  reloadCovered();
 }
 
 /** 4.38.5 · ¿Hay versión nueva publicada? Se apunta para intentarlo una sola vez por versión. */

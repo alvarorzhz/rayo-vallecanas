@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { saveSeenAction } from "@/app/account-actions";
+import { saveSeen } from "@/components/save-seen";
 import { afterSplash } from "@/components/fx/play";
 import { madridDay } from "@/lib/comun/dates";
 import { seenField, type TurnData } from "@/lib/temporada/relevo";
@@ -47,7 +47,7 @@ export function TurnOnEnter({ data, me }: { data: TurnData; me: string }) {
       for (const k of keys) localStorage.setItem(slot(k, me), k);
       localStorage.setItem(`${DAY}:${me}`, madridDay());
     } catch {}
-    saveSeenAction({ escenas: keys }).catch(() => {});
+    saveSeen({ escenas: keys });
   }, [data, me]);
 
   return show && <TurnShow data={show} onClose={close} />;

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Sparkles, Trophy, UserRound, X, Newspaper } from "lucide-react";
 import { BoardIcon, CoinsIcon, CrestIcon, KitIcon, MatchdayIcon, TicketIcon } from "@/components/club-icons";
-import { saveSeenAction } from "@/app/account-actions";
+import { saveSeen, saveSeenVersion } from "@/components/save-seen";
 import { trackButton } from "@/components/usage-tracker";
 import type { TourStep } from "@/lib/sistema/tour";
 
@@ -55,11 +55,11 @@ export function Tour({ steps, version, seen, appVersion }: { steps: TourStep[]; 
       localStorage.setItem("rv-version-vista", appVersion);
     } catch {}
     if (seen >= version) {
-      saveSeenAction({ novedades: appVersion }).catch(() => {});
+      saveSeenVersion(appVersion);
       return;
     }
     // Se guarda en la cuenta para que no vuelva a salir en otros móviles u ordenadores
-    saveSeenAction({ tutorial: version, novedades: appVersion }).catch(() => {});
+    saveSeen({ tutorial: version, novedades: appVersion });
   }, [seen, version, appVersion]);
 
   const step = i === null ? null : steps[i];

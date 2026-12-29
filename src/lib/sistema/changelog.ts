@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.47.2",
+    date: "2026-12-29",
+    title: "Actualizar sin quedarse a medias",
+    quiet: true,
+    changes: [
+      "Al abrir la app cuando hay versión nueva, si la actualización se queda a medias, lo vuelve a intentar sola en vez de dejarte con el escudo.",
+      { staff: "Fallo del 29-12 a las 17:02: con la recarga por versión nueva, el servidor tenía Inicio preparado a los ~5 s y a los 12 s el iPhone seguía en la página vieja. Ahora el service worker dice si la página salió del móvil y si ha contestado el servidor, y si se ha perdido se pide otra vez, una sola (reloadCovered en components/splash.tsx, reglas en lib/sistema/reload-watch.ts). Apuntar la versión vista ya no prepara Inicio otra vez a la vez que se abre (components/save-seen.ts). Gestión → Uso → Fallos: la versión es la del móvil y no la del servidor; si el móvil tenía una anterior a la 5.47.1, lo dice; y en las recargas, si el servidor llegó a contestar y en cuánto. Sin SQL." },
+    ],
+  },
+  {
     version: "5.47.1",
     date: "2026-12-29",
     title: "Avisos de carga más finos",

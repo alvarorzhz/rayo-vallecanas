@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { logDbError } from "@/lib/comun/db-result";
 
 export const dynamic = "force-dynamic";
 
@@ -19,4 +20,17 @@ export async function GET() {
     if (typeof v === "string") seen = v;
   } catch {}
   return NextResponse.json({ seen }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** 5.47.2 · Apunta en la cuenta la versión vista y renueva la sesión, sin volver a preparar la pantalla (components/save-seen.ts). */
+export async function POST(request: Request) {
+  const { version } = (await request.json().catch(() => ({}))) as { version?: unknown };
+  if (typeof version !== "string" || !/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(version)) return new NextResponse(null, { status: 400 });
+  try {
+    const supabase = await createClient();
+    const res = await supabase.auth.updateUser({ data: { novedades: version } });
+    logDbError(res, "novedades vistas");
+    if (!res.error) await supabase.auth.refreshSession();
+  } catch {}
+  return new NextResponse(null, { status: 204 });
 }
