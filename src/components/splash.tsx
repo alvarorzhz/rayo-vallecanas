@@ -1,9 +1,9 @@
 "use client";
 import { useEffect } from "react";
-import { STUCK_MS } from "@/lib/sistema/last-view";
+import { STUCK_MS, visibleTimeout } from "@/lib/sistema/last-view";
 
 declare global {
-  interface Window { __rvStale?: number; __rvQuick?: boolean; __rvReloading?: boolean; __rvStuck?: () => void }
+  interface Window { __rvStale?: number; __rvQuick?: boolean; __rvReloading?: number; __rvStuck?: () => void }
 }
 
 const KEY = "rv-splash-visto";
@@ -31,8 +31,8 @@ const PUBLIC = /^\/(rifa|noticias|privacidad|login|auth|mantenimiento|convocator
  * 5.36.3 · Si la página nueva no llega en 12 s, pantalla de error con «Recargar»: antes volvía la vieja, ya sin responder.
  */
 export function coverReload() {
-  window.__rvReloading = true;
-  setTimeout(() => window.__rvStuck?.(), STUCK_MS);
+  window.__rvReloading = Date.now();
+  visibleTimeout(() => window.__rvStuck?.(), STUCK_MS);
   try {
     sessionStorage.setItem(SPLASH_KEEP, "1");
   } catch {}

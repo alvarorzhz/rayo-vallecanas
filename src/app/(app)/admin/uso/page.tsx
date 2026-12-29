@@ -359,7 +359,7 @@ async function UsageView({ view, days, today, fromDay, fromTs }: { view: Exclude
     return (
       <section className="card" id="fallos">
         <h2 className="h2 flex items-center gap-2"><Bug size={18} className="text-rojo" /> Fallos</h2>
-        <p className="mb-3 text-xs text-negro/60">Lo que le ha fallado a alguien en estos días: en qué pantalla, el texto del error y con qué versión. No se guarda nada de lo que estaba escribiendo.</p>
+        <p className="mb-3 text-xs text-negro/60">Lo que le ha fallado a alguien en estos días: en qué pantalla, el texto del error y con qué versión. Si la app se queda cargando, también qué faltaba por llegar y si la conexión respondía. No se guarda nada de lo que estaba escribiendo.</p>
         {errorsRes.error ? (
           <p className="text-sm text-negro/70">El registro de fallos todavía no está activado en la base de datos. Hay que ejecutar el SQL de la versión 4.19.0.</p>
         ) : errors.length === 0 ? (
@@ -379,6 +379,14 @@ async function UsageView({ view, days, today, fromDay, fromTs }: { view: Exclude
                   {e.versions.length > 0 && ` · v${e.versions.join(", v")}`}
                   {e.digest && ` · código ${e.digest}`}
                 </p>
+                {e.cases.length > 0 && (
+                  <ul className="mt-2 space-y-1.5 border-l-2 border-dorado/60 pl-3 text-xs text-negro/70">
+                    {e.cases.slice(0, 5).map((c) => (
+                      <li key={c.user_id + c.at} className="break-words"><b className="text-negro/80">{names.get(c.user_id) ?? "1 persona"}, {ultimaConexion(c.at)}:</b> {c.details}.</li>
+                    ))}
+                    {e.cases.length > 5 && <li>Y {e.cases.length - 5} más.</li>}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

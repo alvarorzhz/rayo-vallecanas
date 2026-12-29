@@ -72,7 +72,7 @@ export default function TeamPrivacyPage() {
           te llegan, si usas la app instalada o el navegador y si es un móvil o un ordenador. Las horas a las que se entra se cuentan
           sin saber quién. No guardamos lo que escribes ni el resto de clics. Sirve para saber qué partes de la app se usan y cuáles sobran.</p>
         <p><b>Lectores de La Voz:</b> qué artículos has abierto en la app y cuándo, para saber cuánto se lee cada uno.</p>
-        <p><b>Fallos:</b> si algo se rompe, en qué pantalla te pasó y con qué tipo de dispositivo, para poder arreglarlo.</p>
+        <p><b>Fallos:</b> si algo se rompe, en qué pantalla te pasó y con qué tipo de dispositivo. Si la app se queda cargando, también la versión de tu móvil, cómo iba la conexión y qué faltaba por llegar. Es para poder arreglarlo.</p>
         <p>Los accesos, el uso, los lectores y los fallos solo los ve el superadministrador.</p>
         <p><b>Notificaciones:</b> si activas los avisos, guardamos el identificador técnico que da tu navegador para poder enviártelos. Puedes
           desactivarlos cuando quieras.</p>

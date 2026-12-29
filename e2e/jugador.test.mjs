@@ -664,9 +664,12 @@ describe("jugador · cambio de pantalla", { toca: ["marco"] }, () => {
       // sola y a veces quitaba el aviso justo antes de pulsar «Recargar»
       let open = false;
       await page.route("**/_next/static/**/*.js", (route) => { if (open) return route.continue(); });
-      const logged = page.waitForRequest((r) => r.url().endsWith("/api/fallo-carga"), { timeout: 20_000 });
+      const logged = page.waitForRequest((r) => r.url().endsWith("/api/fallo-carga"), { timeout: 30_000 });
       page.goto(`${BASE}/partidos`).catch(() => {});
-      await logged;
+      // 5.47.1 · El aviso va con los datos para saber por qué: aquí la conexión va bien y lo que falta son archivos
+      const why = (await logged).postDataJSON();
+      assert.equal(why.step, "archivos");
+      assert.ok(why.files < why.total && why.ping >= 0 && why.end === "sigue", JSON.stringify(why));
       const notice = page.locator("#rv-atasco");
       await notice.waitFor();
       const box = await notice.boundingBox();

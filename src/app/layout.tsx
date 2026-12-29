@@ -20,6 +20,8 @@ import { RegisterSW } from "@/components/register-sw";
 import { Splash } from "@/components/splash";
 import { ConfirmHost } from "@/components/confirm-dialog";
 import { EARLY_ERROR_SCRIPT, STUCK_SCRIPT } from "@/lib/auditoria/error-log";
+import { LOAD_REPORT_SCRIPT } from "@/lib/auditoria/load-report";
+import { APP_VERSION } from "@/lib/sistema/changelog";
 import { SITE_URL, googleVerification } from "@/lib/comun/site";
 import { STARTUP_IMAGES } from "@/lib/sistema/startup-images";
 import { TEMA_SCRIPT } from "@/lib/sistema/tema";
@@ -56,6 +58,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: TEMA_SCRIPT }} />
         {/* 4.19.0 · Apunta los fallos desde el primer momento (también el repintado de React al arrancar) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_SCRIPT }} />
+        {/* 5.47.1 · Con qué datos se apunta un atasco (y la versión de esta página, que puede no ser la del servidor) */}
+        <script dangerouslySetInnerHTML={{ __html: `window.__rvV="${APP_VERSION}";${LOAD_REPORT_SCRIPT}` }} />
         {/* 4.30.4 · Si la app no arranca en 12 s, lo apunta y ofrece recargar o repararla */}
         <script dangerouslySetInnerHTML={{ __html: STUCK_SCRIPT }} />
       </head>

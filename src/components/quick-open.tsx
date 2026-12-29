@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { RunBar } from "@/components/run-bar";
 import { coverReload } from "@/components/splash";
-import { STUCK_MS } from "@/lib/sistema/last-view";
+import { STUCK_MS, visibleTimeout } from "@/lib/sistema/last-view";
 
 /** 4.70.4 · Cuándo se guarda la copia nueva de la pantalla tras ponerse al día. */
 const SAVE_MS = 8000;
@@ -44,7 +44,7 @@ export function QuickOpen() {
       if (done) return;
       done = true;
       sw?.removeEventListener("message", onMessage);
-      clearTimeout(timer);
+      stopTimer();
       window.__rvQuick = false;
       if (result === "build") {
         coverReload();
@@ -63,7 +63,7 @@ export function QuickOpen() {
       const d = e.data as { type?: string; key?: string; result?: string; url?: string | null } | null;
       if (d?.type === "rv-fresh" && d.key === key) finish(d.result ?? "same", d.url);
     };
-    const timer = setTimeout(() => finish("fail"), WAIT_MS);
+    const stopTimer = visibleTimeout(() => finish("fail"), WAIT_MS);
     if (!sw?.controller) {
       finish("same");
       return;
@@ -75,7 +75,7 @@ export function QuickOpen() {
       clearTimeout(saveLater);
       window.__rvQuick = false;
       sw.removeEventListener("message", onMessage);
-      clearTimeout(timer);
+      stopTimer();
     };
   }, [router]);
 
@@ -86,8 +86,8 @@ export function QuickOpen() {
   // La versión es la misma, pero los datos nuevos no acaban de llegar
   useEffect(() => {
     if (!refreshing) return;
-    const t = setTimeout(() => setSlow(true), STUCK_MS);
-    return () => { clearTimeout(t); setSlow(false); };
+    const stop = visibleTimeout(() => setSlow(true), STUCK_MS);
+    return () => { stop(); setSlow(false); };
   }, [refreshing]);
 
   // Vuelve la cobertura: se pone al día sola
