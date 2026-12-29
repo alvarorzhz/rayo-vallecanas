@@ -18,5 +18,5 @@ export default async function RayosGalaPage() {
   if (voiceWanted(e)) after(() => galaVoiceTick(e));
   const data = await fetchGalaShow(supabase, e, s.user.id);
   if (!data.awards.length) redirect("/votaciones/rayos-de-oro");
-  return <RayosShow g={data} closeHref="/votaciones/rayos-de-oro" />;
+  return <RayosShow g={data} closeHref="/votaciones/rayos-de-oro?vista=1" />;
 }

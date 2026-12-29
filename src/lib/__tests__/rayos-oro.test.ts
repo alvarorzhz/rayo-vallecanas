@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rehearsalShow } from "../temporada/gala-rehearsal.ts";
 import type { RosterEntry } from "../plantilla/squad.ts";
-import { AWARDS, buildGalaPrompt, closesText, fallbackLines, galaFirst, galaStage, galaTime, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf, voiceWanted } from "../temporada/rayos-oro.ts";
+import { AWARDS, askAgain, buildGalaPrompt, closesText, fallbackLines, galaFirst, galaStage, galaTime, goalId, isAward, joinNames, whenText, justOpened, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, reserveGoes, turnoutOf, voiceWanted } from "../temporada/rayos-oro.ts";
 
 const e = { closes_at: "2026-12-30T23:00:00Z", opens_at: "2026-12-31T12:00:00Z" };
 
@@ -124,4 +124,16 @@ test("5.7.2 · el recordatorio dice «mañana» o «hoy» según el día en que 
   assert.equal(closesText(closes, new Date("2026-12-29T23:30:00Z")), "hoy a las 23:59"); // ya es día 30 en Madrid
   assert.equal(closesText(closes, new Date("2026-12-30T12:00:00Z")), "hoy a las 23:59");
   assert.equal(closesText(closes, new Date("2026-12-27T12:00:00Z")), "el 30 de diciembre a las 23:59");
+});
+
+test("5.46.3 · si la IA no contestó, el guion de reserva se vuelve a pedir hasta la gala, y no se graba antes de la mañana", () => {
+  const at = (iso: string) => new Date(iso);
+  const night = at("2026-12-30T23:01:00Z"), cron = at("2026-12-31T08:15:00Z"), started = at("2026-12-31T12:00:00Z");
+  assert.ok(askAgain({ reserve: true, closing_url: null }, e, night));
+  assert.ok(askAgain({ reserve: true, closing_url: null }, e, cron));
+  assert.ok(!askAgain({ reserve: true, closing_url: "x" }, e, cron), "ya grabado, no se cambia el texto");
+  assert.ok(!askAgain({ closing_url: null }, e, night), "un guion bueno no se vuelve a pedir");
+  assert.ok(!askAgain({ reserve: true, closing_url: null }, e, started), "con la gala empezada no se cambia");
+  assert.ok(!reserveGoes(e, night));
+  assert.ok(reserveGoes(e, cron), "la tarea de las 09:15 graba lo que haya");
 });

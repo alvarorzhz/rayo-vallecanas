@@ -10,7 +10,7 @@ import { askGemini, geminiConfigured, speakWithGemini } from "@/lib/noticias/gem
 import { pressCues, rateOf, readCues, speechScript, splitSentences, type PressCues } from "@/lib/noticias/president";
 import { saveVoice } from "@/lib/noticias/voice-store";
 import {
-  AWARDS, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, turnoutOf, voiceWanted,
+  AWARDS, askAgain, buildGalaPrompt, closesText, fallbackLines, galaStage, goalId, joinNames, numberAwards, numberGoals, onHome, parseGalaLines, peopleAwards, reserveGoes, turnoutOf, voiceWanted,
   type AwardKey, type Edition, type GalaLines, type GalaStage, type GoalRow, type NumberAward, type PeopleRow, type Turnout,
 } from "@/lib/temporada/rayos-oro";
 
@@ -104,7 +104,7 @@ export async function fetchGoals(supabase: Pick<DB, "from">, year: number, userI
 // ───────────────────────── La gala ─────────────────────────
 
 type ResultRow = { award: AwardKey; player_id: string; match_id: string | null; nth: number | null; winner: boolean; reason: string | null };
-type ScriptRow = { year: number; lines: Partial<GalaLines> & { mentions?: Mention[] }; numbers: NumberAward[]; welcome_url: string | null; welcome_cues: unknown; closing_url: string | null; closing_cues: unknown; tried_at: string };
+type ScriptRow = { year: number; lines: Partial<GalaLines> & { mentions?: Mention[]; reserve?: boolean }; numbers: NumberAward[]; welcome_url: string | null; welcome_cues: unknown; closing_url: string | null; closing_cues: unknown; tried_at: string };
 
 export type Speech = { text: string; audioUrl: string | null; cues: PressCues | null };
 export type Nominee = { key: string; name: string; photo: string | null; number: number | null; entry: RosterEntry | null; winner: boolean; me: boolean; detail: string | null; reason: string | null };
@@ -238,6 +238,8 @@ async function record(year: number, part: "welcome" | "closing", text: string, b
  * Prepara la gala con la votación ya cerrada: congela los premios de las cifras, escribe lo que dice Don Rayo y graba
  * la bienvenida y el discurso. Se puede llamar varias veces: solo hace lo que falta. A la IA van apodos y cifras,
  * nunca los votos ni las frases del equipo.
+ * 5.46.3 · Si la IA no contesta, el guion se queda con las frases de reserva pero apuntado (`reserve`): se le vuelve a pedir en el
+ * siguiente intento y el discurso no se graba hasta cuatro horas antes de la gala.
  */
 export async function ensureGalaScript(e: Edition, waitMs = 6 * 60_000): Promise<"ok" | "sin-voz" | "busy"> {
   const admin = createAdminClient();
@@ -256,7 +258,7 @@ export async function ensureGalaScript(e: Edition, waitMs = 6 * 60_000): Promise
     if (error) return "busy";
     row = data;
   }
-  if (!row?.lines?.closing) {
+  if (!row?.lines?.closing || askAgain({ reserve: row.lines.reserve, closing_url: row.closing_url }, e)) {
     const { rows, roster, players, goals } = await readResults(db, e);
     const nameOf = (id: string) => { const p = roster.find((r) => r.player_id === id)?.player ?? players.get(id); return p ? shirtName(p) : "un excompañero"; };
     const winners = winnersOf(rows, nameOf);
@@ -264,10 +266,11 @@ export async function ensureGalaScript(e: Edition, waitMs = 6 * 60_000): Promise
     const fb = fallbackLines(e.year, winners);
     const best = rows.filter((r) => r.winner && r.award === "golazo");
     const g = best.length === 1 ? goals.get(goalId({ match: best[0].match_id!, player: best[0].player_id, nth: best[0].nth! })) : undefined;
-    let lines = fb;
+    let lines: GalaLines & { reserve?: boolean } = fb;
+    // Sin los premiados sin ficha (`others`): de ellos solo se sabe el nombre, y a la IA solo van apodos
     if (geminiConfigured() && Object.keys(winners).length) {
-      const r = await askGemini(buildGalaPrompt(e.year, winners, { golazo: g?.assist ? `a pase de ${g.assist}` : null, numbers: numbers.map((n) => `${n.label}: ${numberNames(n, nameOf)}, ${n.value}`) }), { maxTokens: 3000 });
-      lines = (r.text ? parseGalaLines(r.text, fb) : null) ?? fb;
+      const r = await askGemini(buildGalaPrompt(e.year, winners, { golazo: g?.assist ? `a pase de ${g.assist}` : null, numbers: numbers.filter((n) => n.players.length).map((n) => `${n.label}: ${joinNames(n.players.map(nameOf))}, ${n.value}`) }), { maxTokens: 3000 });
+      lines = (r.text ? parseGalaLines(r.text, fb) : null) ?? { ...fb, reserve: true };
     }
     const mentions = await readMentions(db, e, roster, rows, numbers);
     row = must(await admin.from("gala_scripts").update({ lines: { ...lines, mentions }, numbers }).eq("year", e.year).select("*").single<ScriptRow>(), "guardar el guion de la gala").data;
@@ -276,6 +279,7 @@ export async function ensureGalaScript(e: Edition, waitMs = 6 * 60_000): Promise
   let ok = true;
   for (const part of ["welcome", "closing"] as const) {
     if (row[`${part}_url`]) continue;
+    if (part === "closing" && row.lines.reserve && !reserveGoes(e)) { ok = false; continue; }
     const saved = await record(e.year, part, row.lines[part] ?? "", 100_000).catch((err) => { console.error(`[gala] voz «${part}»:`, err instanceof Error ? err.message : err); return null; });
     if (saved) logDbError(await admin.from("gala_scripts").update(saved).eq("year", e.year), "gala (voz)");
     else ok = false;

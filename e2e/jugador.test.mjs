@@ -375,6 +375,23 @@ describe("Rayos de Oro", { toca: ["votaciones", "inicio"] }, () => {
     }
   });
 
+  test("5.46.3 · quien mira la cuenta atrás entra en la gala, no en el palmarés", { skip: !db && "sin Supabase local" }, async () => {
+    const { data: before } = await db.from("gala_editions").select("year, closes_at, opens_at, opened").order("year", { ascending: false }).limit(1).single();
+    const inSecs = (n) => new Date(Date.now() + n * 1000).toISOString();
+    const s = await signIn(PEOPLE.dani);
+    try {
+      await db.from("gala_editions").update({ closes_at: inSecs(-60), opens_at: inSecs(20), opened: true }).eq("year", before.year);
+      await visit(s, "/votaciones");
+      const card = s.page.locator("a.ro-card");
+      assert.equal(await card.getAttribute("href"), "/votaciones/rayos-de-oro");
+      await s.page.locator('a.ro-card[href="/votaciones/rayos-de-oro/gala"]').waitFor({ timeout: 40_000 });
+      noJsErrors(s);
+    } finally {
+      await db.from("gala_editions").update({ closes_at: before.closes_at, opens_at: before.opens_at, opened: before.opened }).eq("year", before.year);
+      await s.ctx.close();
+    }
+  });
+
   test("5.11.0 · con la gala abierta, Inicio empieza por ella; el 31 la app va de dorado", { skip: !db && "sin Supabase local" }, async () => {
     const { data: before } = await db.from("gala_editions").select("year, closes_at, opens_at, opened").order("year", { ascending: false }).limit(1).single();
     const inHours = (h) => new Date(Date.now() + h * 3_600_000).toISOString();
