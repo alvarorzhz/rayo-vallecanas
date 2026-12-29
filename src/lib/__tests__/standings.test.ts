@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gapLabel, matchRanks, perGame, rivalOfRow, rivalRow, situation, stakes, teamGames, zones } from "../liga/standings.ts";
+import { leagueStarted, gapLabel, matchRanks, perGame, rivalOfRow, rivalRow, situation, stakes, teamGames, zones } from "../liga/standings.ts";
 import { parseCalendar, parseTable } from "../liga/league-parse.ts";
 import { readFileSync } from "node:fs";
 import type { StandingRow } from "../liga/league-parse.ts";
@@ -96,4 +96,17 @@ test("5.19.0 · el rival de una fila lleva el nombre de Rivales y, si no está, 
   const r = { name: "Los Charros", short_name: "CHA", color: null, crest_url: null, ext_id: "futormes:10" };
   assert.equal(rivalOfRow([r], { teamId: "10", name: "CHARROS FC" }).name, "Los Charros");
   assert.equal(rivalOfRow([r], { teamId: "11", name: "BZ FC" }).name, "BZ FC");
+});
+
+test("5.46.4 · con la tabla a cero (liga recién publicada) no hay puesto ni descenso", () => {
+  const zero = z([row(1, "a", "A", 0, 0), row(2, "b", "B", 0, 0), row(3, "us", "Rayo", 0, 0)], 1, 3);
+  assert.equal(leagueStarted(zero), false);
+  assert.equal(situation(zero, "us")!.down, false);
+  assert.equal(situation(zero, "us")!.started, false);
+  assert.equal(stakes(zero, "us", zero[0], "A"), null);
+  assert.equal(matchRanks(zero, "us", [m("1", { name: "A" })], "2026/27").size, 0);
+  // En cuanto juega alguien, sí
+  zero[0].played = 1;
+  assert.ok(leagueStarted(zero));
+  assert.equal(matchRanks(zero, "us", [m("1", { name: "A" })], "2026/27").size, 1);
 });

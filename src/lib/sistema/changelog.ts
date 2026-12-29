@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.46.4",
+    date: "2026-12-29",
+    title: "Lista para el Clausura",
+    quiet: true,
+    changes: [
+      "Cuando salga la liga nueva y aún no haya jugado nadie, la app ya no dirá que vamos los últimos: pone «Por empezar».",
+      "En el resumen de temporada, «1 asistencia» en vez de «1 asistencias».",
+      { staff: "Ensayo de enero con el reloj adelantado: último partido, fin del Apertura, especial de La Voz, liga nueva en futormes, cambio en Partidos → Liga y primera jornada. Con la tabla a cero salía el puesto (y «en zona de descenso») en Partidos, Estadísticas, La Voz, los objetivos y las imágenes; ahora se mira antes si alguien ha jugado (leagueStarted en lib/liga/standings.ts). En Partidos → Liga, «Dar la temporada por terminada» dice que es para después de la Clausura. /api/voz-prueba?gala=1 prueba el discurso de la gala. Sin SQL." },
+    ],
+  },
+  {
     version: "5.46.3",
     date: "2026-12-29",
     title: "La gala, sin destripar",

@@ -53,9 +53,9 @@ export function StandingsTable({ table, us, rivals }: Props) {
             <div className="min-w-0 pr-10">
               <div className="text-[11px] font-bold uppercase tracking-wider text-dorado">{table.competition ?? "Clasificación"}</div>
               <div className="sport flex items-baseline gap-3 text-5xl font-black leading-none">
-                {ord(sit.me.pos)}
-                <span className="text-xl text-white/80">{sit.me.points} {Math.abs(sit.me.points) === 1 ? "punto" : "puntos"}</span>
-                <Move v={sit.me.move} />
+                {sit.started ? ord(sit.me.pos) : "Por empezar"}
+                {sit.started && <span className="text-xl text-white/80">{sit.me.points} {Math.abs(sit.me.points) === 1 ? "punto" : "puntos"}</span>}
+                {sit.started && <Move v={sit.me.move} />}
               </div>
               <div className="mt-1 text-sm font-semibold text-white/85">{sit.note}</div>
             </div>
@@ -143,7 +143,7 @@ export function StandingsMini({ table, us, rivals, href, all = false }: Props & 
       <div className="flex items-center justify-between gap-3 bg-negro px-4 py-2.5 text-white">
         <span className="sport inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-black"><Trophy size={16} className="text-dorado" /> Clasificación</span>
         <span className="inline-flex min-w-0 items-center gap-1 text-right text-xs font-bold text-dorado">
-          {sit ? <><b className="sport text-base">{ord(sit.me.pos)}</b>{!all && <span className="hidden truncate sm:inline">· {sit.note}</span>}</> : "Ver tabla"}
+          {sit?.started ? <><b className="sport text-base">{ord(sit.me.pos)}</b>{!all && <span className="hidden truncate sm:inline">· {sit.note}</span>}</> : "Ver tabla"}
           <ChevronRight size={14} className="shrink-0 transition group-hover:translate-x-0.5" />
         </span>
       </div>

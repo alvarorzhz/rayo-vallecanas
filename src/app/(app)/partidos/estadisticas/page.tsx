@@ -7,7 +7,7 @@ import { fetchMatchSeasons } from "@/lib/partidos/match-queries";
 import { form, outcomeOf, record, type MatchRow } from "@/lib/partidos/matches";
 import { lineOf, ratio, seasonFromSlug, seasonSlug, shirtName, sortRoster, type Membership, type Player } from "@/lib/plantilla/squad";
 import { getLeagueTableQuick } from "@/lib/liga/league-table";
-import { perGame } from "@/lib/liga/standings";
+import { leagueStarted, perGame } from "@/lib/liga/standings";
 import { fmtScore, seasonRatingPool, type SeasonRating } from "@/lib/mvp/ratings";
 import { appsLine, assistsLine, goalsLine, joinNames, pct, plural, rankBy, type Ranked } from "@/lib/plantilla/stats-board";
 import { Empty, PageHeader } from "@/components/ui";
@@ -163,7 +163,7 @@ async function leagueRank(supabase: Awaited<ReturnType<typeof createClient>>) {
   const me = t?.rows.find((r) => r.teamId === l.team);
   // 4.30.3 · En la Clausura el puesto es el de la Clausura (los puntos de al lado son de toda la temporada): se dice cuál
   const half = (l.competition_name ?? "").match(/\b(apertura|clausura)\b/i)?.[1];
-  return me && t ? { pos: me.pos, total: t.rows.length, label: half ? half[0].toUpperCase() + half.slice(1).toLowerCase() : null } : null;
+  return me && t && leagueStarted(t.rows) ? { pos: me.pos, total: t.rows.length, label: half ? half[0].toUpperCase() + half.slice(1).toLowerCase() : null } : null;
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {

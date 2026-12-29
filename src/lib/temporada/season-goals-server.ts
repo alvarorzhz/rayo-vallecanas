@@ -5,6 +5,7 @@ import { getCompetitionStandings } from "@/lib/liga/league-table";
 import { competitionShort } from "@/lib/temporada/season-summary-queries";
 import { goalState } from "@/lib/liga/league-outlook";
 import { goalProgress, goalTitle, type GoalFacts, type GoalProgress, type SeasonGoal } from "@/lib/temporada/season-goals";
+import { leagueStarted } from "@/lib/liga/standings";
 import { seasonOf } from "@/lib/comun/season";
 import { sendPush } from "@/lib/push/push";
 
@@ -18,7 +19,7 @@ function leagueFacts(standings: Standings): GoalFacts["league"] {
   if (!standings) return null;
   const rows = standings.table.rows;
   const me = rows.find((r) => r.teamId === standings.us);
-  if (!me) return null;
+  if (!me || !leagueStarted(rows)) return null;
   const mine = { points: me.points, left: me.left ?? 0 };
   const others = rows.filter((r) => r.teamId !== standings.us).map((r) => ({ points: r.points, left: r.left ?? 0 }));
   const known = !!standings.table.withCalendar;

@@ -113,7 +113,7 @@ export function badgeOf(s: Omit<PlayerSummary, "badge">, played: number): { titl
   if (s.gkApps >= 2 && s.cleanSheets >= 1) return { title: "El Muro", line: `${g(s.cleanSheets, "portería a cero", "porterías a cero")} bajo palos` };
   if (s.gkApps >= 2) return { title: "Bajo palos", line: `${g(s.gkApps, "partido", "partidos")} defendiendo la portería` };
   if (played > 0 && s.apps === played) return { title: "Fijo", line: `Jugó los ${played} partidos` };
-  if (s.goals + s.assists >= 3) return { title: "Dinamita", line: `${s.goals} goles y ${s.assists} asistencias` };
+  if (s.goals + s.assists >= 3) return { title: "Dinamita", line: `${g(s.goals, "gol", "goles")} y ${g(s.assists, "asistencia", "asistencias")}` };
   if (s.called >= 3 && s.said_yes === s.called) return { title: "Siempre está", line: `Dijo «Voy» a las ${s.called} convocatorias` };
   if (s.wins >= 3) return { title: "Talismán", line: `${s.wins} victorias con él en el campo` };
   if (s.apps > 0) return { title: "Del Rayo", line: `${g(s.apps, "partido", "partidos")} defendiendo la camiseta` };

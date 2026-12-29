@@ -5,7 +5,7 @@ import { seasonOf } from "@/lib/comun/season";
 import { COMPETITION_LABEL, form, hhmm, longDay, outcomeOf, relativeDay, shortDay, type MatchRow } from "@/lib/partidos/matches";
 import { fetchCallups, fetchMatch, fetchMatchday, fetchReport } from "@/lib/partidos/match-queries";
 import { getStandings, type StandingRow } from "@/lib/liga/league-table";
-import { rivalRow } from "@/lib/liga/standings";
+import { leagueStarted, rivalRow } from "@/lib/liga/standings";
 import { POSITION_LABEL, shirtName, type Membership, type Player } from "@/lib/plantilla/squad";
 import type { FrontGoal, Speakers } from "@/lib/noticias/news-layout";
 import { quotesOf, who } from "@/lib/noticias/news-layout";
@@ -114,7 +114,7 @@ export async function fetchMatchSheet(supabase: DB, matchId: string, opts: { sta
   }
   const apps = report?.appearances ?? [];
   const rank = (r: { pos: number; points: number } | null | undefined, total: number) => (r ? { pos: r.pos, points: r.points, total } : null);
-  const rows = standings?.table.rows ?? [];
+  const rows = standings && leagueStarted(standings.table.rows) ? standings.table.rows : [];
   const before = (recent.data ?? []).filter((x) => x.id !== m.id || played);
   const outcomes = form(before, 5).map((x) => ({ W: "V", D: "E", L: "D" })[outcomeOf(x)!]).join("");
 
@@ -269,7 +269,8 @@ export async function fetchNewsStrip(supabase: DB): Promise<NewsStrip | null> {
   const [{ next, recent }, standings] = await Promise.all([fetchMatchday(supabase, 1), getStandings(supabase, 1500)]);
   const l = recent[0];
   const lastOutcome = l ? outcomeOf(l) : null;
-  const us = standings?.table.rows.find((r) => r.teamId === standings.us) ?? null;
+  const started = !!standings && leagueStarted(standings.table.rows);
+  const us = started ? standings.table.rows.find((r) => r.teamId === standings.us) ?? null : null;
   const strip: NewsStrip = {
     last: l && lastOutcome
       ? { id: l.id, score: l.is_home ? `${l.goals_for}-${l.goals_against}` : `${l.goals_against}-${l.goals_for}`, outcome: lastOutcome, rival: l.rival.name }
@@ -280,7 +281,7 @@ export async function fetchNewsStrip(supabase: DB): Promise<NewsStrip | null> {
     next: next ? { id: next.id, day: ["Hoy", "Mañana"].includes(relativeDay(next.match_date) ?? "") ? relativeDay(next.match_date)! : shortDay(next.match_date).replace(/\s\S+$/, "").replace(",", ""), time: hhmm(next.kickoff), rival: next.rival.name, home: next.is_home } : null,
     fixture: next ? {
       href: `/partidos/${next.id}`, date: next.match_date, kickoff: next.kickoff, round: next.round, home: next.is_home, rival: next.rival,
-      row: next.competition === "league" && standings ? rivalRow(standings.table.rows, next.rival) : null,
+      row: next.competition === "league" && started ? rivalRow(standings.table.rows, next.rival) : null,
     } : null,
   };
   return strip.last || strip.league || strip.next ? strip : null;
