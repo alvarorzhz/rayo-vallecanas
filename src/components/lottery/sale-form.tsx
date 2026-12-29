@@ -320,7 +320,7 @@ export function SaleForm({ ticket, action, priceCents, available, mode, availabl
       <div className="order-1">{ticket}</div>
       <div className="hidden ancho:order-2 ancho:block">{totalBar}</div>
       <div className="order-3 empty:hidden"><FormMessage state={state} /></div>
-      <div className="sticky bottom-20 z-10 order-4 rounded-2xl bg-gris/80 p-1.5 backdrop-blur lg:bottom-4 ancho:static ancho:bg-transparent ancho:p-0 ancho:backdrop-blur-none">
+      <div className="sticky bottom-[var(--sobre-barra)] z-10 order-4 rounded-2xl bg-gris/80 p-1.5 backdrop-blur lg:bottom-4 ancho:static ancho:bg-transparent ancho:p-0 ancho:backdrop-blur-none">
         <SubmitButton pendingText="Registrando venta…" className="btn-primary w-full py-4 text-base shadow-lg shadow-rojo/30"
           disabled={quantity < 1 || (mode !== "manual" && quantity > available) || Boolean(manualError)}>
           Registrar venta · {euros(total)}

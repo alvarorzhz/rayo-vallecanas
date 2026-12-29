@@ -329,7 +329,7 @@ export function NightEgg({ watch = false }: { watch?: boolean }) {
       )}
 
       {until && (
-        <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] right-3 z-40 flex items-center gap-2 rounded-full bg-[#0f1530] py-1.5 pl-3 pr-1.5 text-xs font-bold text-white shadow-xl ring-1 ring-[#D20D17]/70 lg:bottom-4">
+        <div role="status" className="fixed bottom-[calc(var(--sobre-barra)+0.25rem)] right-3 z-40 flex items-center gap-2 rounded-full bg-[#0f1530] py-1.5 pl-3 pr-1.5 text-xs font-bold text-white shadow-xl ring-1 ring-[#D20D17]/70 lg:bottom-4">
           <span aria-hidden className="inline-block h-3.5 w-2.5 rounded-[2px] bg-[#D20D17]" />
           <Timer size={13} aria-hidden className="text-white/70" />
           <span className="sport tracking-wide">Descuento · {mm}:{ss}</span>

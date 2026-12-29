@@ -92,21 +92,23 @@ export function BottomNav({ items }: { items: NavItem[] }) {
   const activeIdx = visible.findIndex((it) => isActive(path, it.href, it.also, it.not));
   const ref = useRef<HTMLElement>(null);
   useAnchorToScreenBottom(ref);
+  usePlainOnSlowPhones(ref);
   return (
+    // 5.47.0 · El <nav> sigue pegado al borde de abajo (es lo que mide useAnchorToScreenBottom) pero es transparente y
+    // deja pasar los toques; lo que se ve es la cápsula de vidrio de dentro (.barra-vidrio en globals.css).
     <nav
       ref={ref}
       aria-label="Menú principal"
-      className="fixed inset-x-0 bottom-0 z-30 grid border-t border-white/10 bg-negro/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
-      style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-2.5 pb-[var(--bajo-barra)] lg:hidden print:hidden"
     >
+     <div className="barra-vidrio pointer-events-auto relative mx-auto grid max-w-xl px-1" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}>
       {/* Marcador rojo: se desliza de una pestaña a otra */}
       <span
         aria-hidden
-        className={`nav-slider pointer-events-none absolute left-0 top-0 flex flex-col items-center ${activeIdx < 0 ? "opacity-0" : ""}`}
-        style={{ width: `${100 / visible.length}%`, transform: `translateX(${Math.max(activeIdx, 0) * 100}%)` }}
+        className={`nav-slider pointer-events-none absolute left-1 top-2 flex justify-center ${activeIdx < 0 ? "opacity-0" : ""}`}
+        style={{ width: `calc((100% - 0.5rem) / ${visible.length})`, transform: `translateX(${Math.max(activeIdx, 0) * 100}%)` }}
       >
-        <span className="h-[3px] w-10 -skew-x-[25deg] rounded-b bg-dorado" />
-        <span className="mt-[7px] h-8 w-12 -skew-x-[10deg] rounded-xl bg-rojo shadow-[0_6px_18px_-4px_rgba(210,13,23,0.9)]" />
+        <span className="barra-marca h-8 w-12 -skew-x-[10deg] rounded-xl" />
       </span>
       {visible.map((it) => {
         const Icon = ICONS[it.icon];
@@ -117,7 +119,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             href={it.href}
             data-tour={it.href}
             aria-current={active ? "page" : undefined}
-            className={`nav-tab relative flex min-w-0 flex-col items-center gap-1 pb-2 pt-2.5 text-xs font-semibold transition-colors duration-200 ${active ? "text-white" : "text-white/50"}`}
+            className={`nav-tab relative flex min-w-0 flex-col items-center gap-1 pb-1.5 pt-2 text-xs font-semibold transition-colors duration-200 ${active ? "text-white" : "text-white/85"}`}
           >
             <span className="nav-ico flex h-8 w-12 items-center justify-center" style={active ? GOLD : undefined}>
               <Icon key={active ? "on" : "off"} size={20} className={active ? "nav-ico-on" : ""} />
@@ -126,8 +128,20 @@ export function BottomNav({ items }: { items: NavItem[] }) {
           </Link>
         );
       })}
+     </div>
     </nav>
   );
+}
+
+/**
+ * 5.47.0 · Los móviles Android con poca memoria (4 GB o menos) llevan la barra lisa: misma forma, sin difuminar lo de detrás.
+ * El iPhone no dice su memoria y se queda con el vidrio; quien pide «Reducir transparencia» la ve lisa por CSS.
+ */
+function usePlainOnSlowPhones(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const memory = (navigator as unknown as { deviceMemory?: number }).deviceMemory;
+    if (memory && memory <= 4 && ref.current) ref.current.dataset.lisa = "1";
+  }, [ref]);
 }
 
 /** Campos donde se escribe con el teclado del móvil (no casillas ni botones). */

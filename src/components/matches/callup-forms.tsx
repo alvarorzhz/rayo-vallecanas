@@ -151,7 +151,7 @@ export function CallupEditor({ action, match, roster, initial, cards = {}, suspe
         </section>
 
         {/* 4.48.0 · En el móvil, guardar siempre a mano (auditoría UX/UI, hallazgo 9). Publicar sigue abajo, junto a «Avisar». */}
-        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-20 flex items-center gap-3 rounded-2xl bg-negro p-2 pl-4 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:hidden">
+        <div className="sticky bottom-[var(--sobre-barra)] z-20 flex items-center gap-3 rounded-2xl bg-negro p-2 pl-4 text-sm text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] lg:hidden">
           <span className="min-w-0 flex-1 truncate"><b>{chosen.size}</b> {chosen.size === 1 ? "convocado" : "convocados"}</span>
           {published ? (
             <button type="submit" name="intent" value="publish" disabled={pending} className="btn-primary shrink-0">{pending ? "Guardando…" : "Guardar cambios"}</button>

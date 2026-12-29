@@ -76,7 +76,7 @@ export function InterviewAnswers({ action, name, photo, questions, status: initi
 
       <FormMessage state={msg} />
       {!locked && (
-        <div className="sticky bottom-20 z-10 flex flex-col-reverse gap-2 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-black/10 backdrop-blur sm:bottom-4 sm:flex-row sm:items-center sm:justify-end">
+        <div className="sticky bottom-[var(--sobre-barra)] z-10 flex flex-col-reverse gap-2 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-black/10 backdrop-blur sm:bottom-4 sm:flex-row sm:items-center sm:justify-end">
           <span className="text-sm text-negro/60 sm:mr-auto">{done} de {questions.length} contestadas</span>
           <button type="button" onClick={() => save(false)} disabled={pending} className="btn-ghost"><Save size={16} /> Guardar y seguir luego</button>
           <button type="button" onClick={() => save(true)} disabled={pending || done === 0} className="btn-primary"><Send size={16} /> {pending ? "Enviando…" : "Entregar"}</button>
