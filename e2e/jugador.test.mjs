@@ -6,6 +6,13 @@ import { BASE, PEOPLE, dismissOverlays, eventually, madridDayPlus, noJsErrors, p
 
 withBrowser();
 
+/**
+ * 5.47.2 · En Chrome, cerrar una pantalla mientras se guarda su copia puede dejar la caché sin contestar para siempre, y la
+ * prueba siguiente se quedaba colgada hasta los 20 minutos. Antes de cerrarla, se espera a que esté guardada.
+ */
+const copySaved = (page) =>
+  page.waitForFunction(async () => (await (await caches.open("rv-v2-pages")).match("/"))?.headers.get("x-rv-build") !== "vieja" && !!(await caches.match("/")), null, { timeout: 10_000, polling: 200 }).catch(() => {});
+
 describe("jugador", () => {
   let s;
   before(async () => { s = await signIn("dani@rayo.test"); });
@@ -83,11 +90,14 @@ describe("jugador", () => {
         return route.continue().catch(() => {});
       });
       await page.goto(BASE + "/");
+      // Primero, que se haya vuelto a pedir: la copia vieja también está «lista» hasta que se sabe que hay versión nueva
+      for (let i = 0; i < 44 && asked < 2; i++) await page.waitForTimeout(250);
       await page.waitForFunction(() => !window.__rvReloading && window.__rvReady && document.getElementById("splash")?.classList.contains("splash-gone"), null, { timeout: 11_000 });
       assert.equal(asked, 2, "se ha pedido dos veces, ni una más");
       assert.equal(await page.locator("#rv-atasco").count(), 0, "sin pantalla de error");
     } finally {
       await s.ctx.unroute(BASE + "/");
+      await copySaved(page);
       await page.close();
     }
   });
@@ -138,6 +148,7 @@ describe("jugador", () => {
       assert.deepEqual(seen, [{ fuera: false }, { fuera: true }], "la copia vieja no se destapa; la nueva sí");
     } finally {
       await s.ctx.unroute(BASE + "/");
+      await copySaved(page);
       await page.close();
     }
   });
