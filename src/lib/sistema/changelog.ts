@@ -11,6 +11,15 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.47.4",
+    date: "2026-12-30",
+    title: "Cada papeleta, con su nombre",
+    changes: [
+      "Si vendes varias papeletas con el mismo teléfono a nombres distintos (tu tía, tu primo…), cada una conserva el suyo. Antes todas pasaban a llevar el último nombre.",
+      { staff: "Las papeletas ya vendidas a las que les pasó recuperan el nombre con el que se vendieron, sacado de la auditoría. Números, importes y cobros no cambian. La ficha del comprador solo se reutiliza si coinciden el nombre (sin mirar tildes ni mayúsculas) y el teléfono o el correo. Con SQL: 20261230000560_buyer_names.sql." },
+    ],
+  },
+  {
     version: "5.47.3",
     date: "2026-12-30",
     title: "Repaso de lo importante",
