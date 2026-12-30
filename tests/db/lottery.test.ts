@@ -212,13 +212,23 @@ describe("quién puede vender", () => {
     assert.ok(error);
   });
 
-  test("el mismo comprador (mismo teléfono) no se duplica", async () => {
+  test("el mismo comprador (mismo teléfono y nombre) no se duplica, aunque cambien tildes, mayúsculas o espacios", async () => {
     const c = await campaign({ sellers: ["dani"] });
-    const a = await sale("dani", c.id, 1, { p_buyer_phone: "699 111 222" });
-    const b = await sale("dani", c.id, 1, { p_buyer_phone: "699111222", p_buyer_name: "Nombre corregido" });
+    const phoneNumber = String(phone++);
+    const a = await sale("dani", c.id, 1, { p_buyer_phone: `${phoneNumber.slice(0, 3)} ${phoneNumber.slice(3)}`, p_buyer_name: "José  Pérez" });
+    const b = await sale("dani", c.id, 1, { p_buyer_phone: phoneNumber, p_buyer_name: "jose perez " });
     assert.equal(a.buyer_id, b.buyer_id);
-    const buyer = ok(await admin.from("buyers").select("full_name, phone").eq("id", a.buyer_id).single()) as { full_name: string; phone: string };
-    assert.deepEqual(buyer, { full_name: "Nombre corregido", phone: "699111222" });
+  });
+
+  test("5.47.4 · con el mismo teléfono y otro nombre, cada papeleta conserva el suyo", async () => {
+    const c = await campaign({ sellers: ["dani"] });
+    const shared = String(phone++);
+    const names = ["Sergio", "Mi tía Feli", "Mi tío Paco", "Sergio"];
+    const sales: Sale[] = [];
+    for (const n of names) sales.push(await sale("dani", c.id, 1, { p_buyer_phone: shared, p_buyer_name: n }));
+    const rows = ok(await admin.from("lottery_sales").select("id, buyer:buyers(full_name, phone)").in("id", sales.map((s) => s.id))) as unknown as { id: string; buyer: { full_name: string; phone: string } }[];
+    assert.deepEqual(sales.map((s) => rows.find((r) => r.id === s.id)!.buyer), names.map((full_name) => ({ full_name, phone: shared })));
+    assert.equal(sales[0].buyer_id, sales[3].buyer_id);
   });
 });
 
