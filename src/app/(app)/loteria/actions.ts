@@ -153,13 +153,19 @@ export async function setRafflePublic(id: string, enabled: boolean) {
   revalidatePath(`/loteria/${id}`);
 }
 
-export async function setWinningPrize(id: string, f: FormData) {
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("lottery_campaigns")
-    .update({ winning_prize_cents: parseEuros(f.get("prize")), status: "drawn" })
-    .eq("id", id);
-  if (error) throw new Error(error.message);
+export async function setWinningPrize(id: string, _: ActionState, f: FormData): Promise<ActionState> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("lottery_campaigns")
+      .update({ winning_prize_cents: parseEuros(f.get("prize")), status: "drawn" })
+      .eq("id", id)
+      .select("id");
+    if (error) throw error;
+    if (!data?.length) throw new Error("No tienes permiso para cambiar este sorteo");
+  } catch (e) {
+    return { error: errMsg(e) }; // 5.47.3 · un importe mal escrito se dice en el formulario, no con la pantalla de fallo
+  }
   refreshPublic();
   revalidatePath(`/loteria/${id}`);
 }

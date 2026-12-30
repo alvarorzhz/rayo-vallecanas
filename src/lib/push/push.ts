@@ -76,7 +76,7 @@ export async function sendPush(userIds: string[], payload: PushPayload, perUser?
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             JSON.stringify({ icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", url: "/", ...payload, ...perUser?.(s.user_id as string), ...(pid ? { pid } : {}) }),
-            { TTL: how.ttl ?? 60 * 60 * 24, ...(how.topic ? { topic: how.topic } : {}), ...(how.urgent ? { urgency: "high" as const } : {}) },
+            { TTL: how.ttl ?? 60 * 60 * 24, timeout: 10_000, ...(how.topic ? { topic: how.topic } : {}), ...(how.urgent ? { urgency: "high" as const } : {}) },
           );
           ok++;
           reached.add(s.user_id as string);
@@ -85,6 +85,7 @@ export async function sendPush(userIds: string[], payload: PushPayload, perUser?
           const code = (e as { statusCode?: number }).statusCode;
           // El dispositivo ya no acepta avisos (desinstalada o permiso retirado): se borra
           if (code === 404 || code === 410) logDbError(await admin.from("push_subscriptions").delete().eq("id", s.id), "avisos (quitar móvil dado de baja)");
+          else console.error("[avisos] no enviado:", code ?? (e as Error).message);
         }
       }),
     );

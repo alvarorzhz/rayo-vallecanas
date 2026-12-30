@@ -241,7 +241,9 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
                       </div>
                     )}
                     {s.can("matches", "delete") && (
-                      <DeleteButton action={deleteMatch.bind(null, m.id)} label="Eliminar partido" confirmText={`¿Eliminar el partido contra ${m.rival.name}? No se puede deshacer.`} />
+                      <DeleteButton action={deleteMatch.bind(null, m.id)} label="Eliminar partido" confirmText={played
+                        ? `¿Eliminar el partido contra ${m.rival.name}? Ya está jugado: se borran también su acta, los goles, las tarjetas, el MVP, las notas y la porra, y cambian las estadísticas. No se puede deshacer.`
+                        : `¿Eliminar el partido contra ${m.rival.name}? Se borra también su convocatoria. No se puede deshacer.`} />
                     )}
                   </div>
                 </FoldCard>

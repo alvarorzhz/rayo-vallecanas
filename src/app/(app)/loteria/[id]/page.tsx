@@ -9,7 +9,7 @@ import { CampaignBadge, Empty, PageHeader, Progress, Stat } from "@/components/u
 import { SectionShortcuts } from "@/components/section-shortcuts";
 import { SalesTable } from "@/components/lottery/sales-table";
 import { fetchNumbers, fetchSales, fetchUnpaidNumbers, type NumberRow } from "@/lib/loteria/queries";
-import { DeleteCampaignForm, RaffleDrawForm } from "@/components/lottery/client-forms";
+import { DeleteCampaignForm, RaffleDrawForm, WinningPrizeForm } from "@/components/lottery/client-forms";
 import { ImportCampaignButton } from "@/components/finance/client-forms";
 import { importCampaign } from "@/app/(app)/finanzas/actions";
 import { archiveCampaign, deleteCampaign, drawRaffle, markPrizeDelivered, setCampaignStatus, setRafflePublic, setWinningPrize, undoPrizeDelivered } from "../actions";
@@ -285,13 +285,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               )}
             </div>
           ) : (
-            <form action={setWinningPrize.bind(null, id)} className="flex flex-wrap items-end gap-2">
-              <div>
-                <label className="label" htmlFor="prize">Premio por participación tras el sorteo (€)</label>
-                <input id="prize" name="prize" inputMode="decimal" className="input" placeholder="0,00" />
-              </div>
-              <button className="btn-dark">Registrar resultado</button>
-            </form>
+            <WinningPrizeForm action={setWinningPrize.bind(null, id)} />
           )}
         </div>
       )}

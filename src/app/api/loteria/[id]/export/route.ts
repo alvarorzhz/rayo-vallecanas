@@ -31,15 +31,15 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   };
 
   const sales = await fetchAll((a, b) =>
-    supabase.from("lottery_sales").select("*, buyer:buyers(full_name, phone, email)").eq("campaign_id", id).order("created_at").range(a, b),
+    supabase.from("lottery_sales").select("*, buyer:buyers(full_name, phone, email)").eq("campaign_id", id).order("created_at").order("id").range(a, b),
   );
   const shares = await fetchAll((a, b) =>
-    supabase.from("lottery_shares").select("share_number, sale_id").eq("campaign_id", id).not("sale_id", "is", null).range(a, b),
+    supabase.from("lottery_shares").select("share_number, sale_id").eq("campaign_id", id).not("sale_id", "is", null).order("share_number").range(a, b),
   );
-  const saleIds = sales.map((s) => s.id);
-  const payments = saleIds.length
-    ? await fetchAll((a, b) => supabase.from("lottery_payments").select("*").in("sale_id", saleIds).order("paid_at").range(a, b))
-    : [];
+  // 5.47.3 · Por el sorteo, no con la lista de ventas: con unas 400 la dirección era demasiado larga y el Excel fallaba
+  const payments = await fetchAll((a, b) =>
+    supabase.from("lottery_payments").select("*, sale:lottery_sales!inner(campaign_id)").eq("sale.campaign_id", id).order("paid_at").order("id").range(a, b),
+  );
   const { data: people } = must(await supabase.from("member_directory").select("id, full_name"), "No se han podido leer los vendedores");
   const name = new Map((people ?? []).map((p) => [p.id, p.full_name]));
   const sharesBySale = new Map<string, number[]>();

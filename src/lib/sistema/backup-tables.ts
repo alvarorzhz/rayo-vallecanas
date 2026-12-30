@@ -77,6 +77,46 @@ export const BACKUP_TABLES: [string, string][] = [
   ["gala_editions", "Rayos de Oro · galas"],
 ];
 
+/** Tablas cuya clave no es «id» (el resto, sí). */
+const BACKUP_KEYS: Record<string, string[]> = {
+  app_errors: ["day", "user_id", "sig"],
+  birthday_greetings: ["player_id", "year"],
+  birthday_wishes: ["player_id", "year", "user_id"],
+  capsule_predictions: ["season", "user_id", "question"],
+  custom_role_permissions: ["role_id", "module"],
+  gala_editions: ["year"],
+  league_competitions: ["competition"],
+  league_tables: ["competition"],
+  lottery_campaign_sellers: ["campaign_id", "user_id"],
+  lottery_external_sellers: ["profile_id"],
+  match_predictions: ["match_id", "user_id"],
+  match_weather: ["match_id"],
+  mvp_polls: ["match_id"],
+  mvp_votes: ["match_id", "voter_id"],
+  news_reactions: ["article_id", "user_id"],
+  news_reads: ["article_id", "user_id"],
+  player_private: ["player_id"],
+  player_ratings: ["match_id", "voter_id", "player_id"],
+  poll_votes: ["poll_id", "user_id"],
+  push_opens: ["log_id", "user_id"],
+  role_permissions: ["role", "module"],
+  session_activity: ["session_id"],
+  squad_fee_overrides: ["season", "player_id"],
+  squad_fee_plans: ["season"],
+  time_capsules: ["season"],
+  usage_daily: ["day", "user_id", "area"],
+  usage_hourly: ["day", "hour"],
+  user_activity: ["user_id"],
+  user_permissions: ["user_id", "module"],
+  web_visits: ["day", "page", "source", "device"],
+};
+
+/**
+ * 5.47.3 · Por qué columnas se ordena cada tabla al leerla de 1000 en 1000. Sin orden, Postgres puede dar las filas
+ * de otra manera en cada tanda: una saldría dos veces en la copia y otra ninguna.
+ */
+export const backupOrder = (table: string): string[] => BACKUP_KEYS[table] ?? ["id"];
+
 /**
  * 4.26.0 · Tablas bajo llave: la copia solo se lleva las filas de las cápsulas ya abiertas
  * (si no, el superadministrador podría leer en el Excel lo que aún no se puede leer en la app).

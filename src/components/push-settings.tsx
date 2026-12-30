@@ -14,7 +14,8 @@ export function PushSettings({ isManager, notifySales }: { isManager: boolean; n
     (async () => {
       if (!pushSupported()) return setState(isIOS() && !isStandalone() ? "ios" : "unsupported");
       if (Notification.permission === "denied") return setState("blocked");
-      setState((await currentSubscription()) && Notification.permission === "granted" ? "on" : "off");
+      // 5.47.3 · Si el móvil no contesta, «desactivados»: así queda el botón para volver a activarlos
+      setState((await currentSubscription().catch(() => null)) && Notification.permission === "granted" ? "on" : "off");
     })();
   }, []);
 
@@ -34,7 +35,10 @@ export function PushSettings({ isManager, notifySales }: { isManager: boolean; n
         {state === "on" && (
           <div className="flex gap-2">
             <button className="btn-ghost" disabled={pending} onClick={() => start(async () => setMsg(await sendTestPush()))}>Probar</button>
-            <button className="btn-ghost" disabled={pending} onClick={() => start(async () => { await disablePush(); setState("off"); setMsg({ ok: "Avisos desactivados" }); })}>Desactivar</button>
+            <button className="btn-ghost" disabled={pending} onClick={() => start(async () => {
+              try { await disablePush(); setState("off"); setMsg({ ok: "Avisos desactivados" }); }
+              catch { setMsg({ error: "No se han podido desactivar. Prueba otra vez." }); }
+            })}>Desactivar</button>
           </div>
         )}
       </div>
