@@ -1,6 +1,6 @@
 {
   "name": "rayo-vallecanas",
-  "version": "5.47.4",
+  "version": "5.47.5",
   "private": true,
   "scripts": {
     "dev": "next dev",

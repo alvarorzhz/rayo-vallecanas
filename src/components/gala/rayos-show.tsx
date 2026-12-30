@@ -290,7 +290,12 @@ export function RayosShow({ g, closeHref, onClose, rehearsal = false }: { g: Gal
             </div>
             {s.kind === "welcome"
               ? <SpeechBox text={g.welcome.text} line={line} talking={talking} title={`${PRESIDENT} · presentador`} />
-              : <p className="rounded-full bg-black/60 px-4 py-2 text-sm font-semibold">🔊 Sube el volumen: presenta {PRESIDENT}</p>}
+              : (
+                <div className="w-full max-w-xs rounded-2xl bg-black/70 px-4 py-3 ring-2 ring-dorado/70">
+                  <p className="sport text-2xl font-black leading-tight text-dorado">🔊 Activa el sonido</p>
+                  <p className="mt-1 text-sm font-semibold leading-snug">Habla {PRESIDENT} y hay música. Quita el silencio del móvil y sube el volumen.</p>
+                </div>
+              )}
           </div>
         )}
         {s.kind === "sealed" && <Sealed a={award!} n={s.award + 1} total={g.awards.length} />}

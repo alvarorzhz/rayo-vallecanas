@@ -11,6 +11,16 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.47.5",
+    date: "2026-12-30",
+    title: "La gala, con sonido",
+    quiet: true,
+    changes: [
+      "La gala de los Rayos de Oro avisa bien claro de que es con sonido: en la cuenta atrás, en el aviso del móvil y antes de empezar. Quita el silencio y sube el volumen.",
+      { staff: "Antes solo lo decía una línea pequeña en el telón. En el iPhone, con el silencio puesto, la música no suena. Sin SQL." },
+    ],
+  },
+  {
     version: "5.47.4",
     date: "2026-12-30",
     title: "Cada papeleta, con su nombre",
