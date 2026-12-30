@@ -20,15 +20,18 @@ export const PEOPLE = { superadmin: "alvaro@rayo.test", gestor: "ruben@rayo.test
 const ONLY = (process.env.E2E_PARTES ?? "").split(",").map((p) => p.trim()).filter(Boolean);
 /** ¿Hay que pasar esta prueba? Siempre, salvo que se pidan unas partes y la prueba diga (`toca`) que es de otras. */
 const wanted = (options) => !ONLY.length || !options?.toca || options.toca.some((p) => ONLY.includes(p));
-const picky = (register) => (name, options, fn) => {
-  if (typeof options === "function") return register(name, options);
+const picky = (register, limit) => (name, options, fn) => {
+  if (typeof options === "function") return register(name, limit, options);
   const { toca, ...rest } = options;
-  if (wanted({ toca })) register(name, rest, fn);
+  if (wanted({ toca })) register(name, { ...limit, ...rest }, fn);
 };
+/** 5.47.3 · Lo que puede tardar una prueba. Sin tope, una que se quede colgada (29-12) agota los 20 minutos de la
+ * tanda y GitHub la cancela sin decir cuál era ni pasar las demás. */
+const TEST_LIMIT = 3 * 60_000;
 /** Como los de node:test, con `{ toca: ["partidos"] }`: las partes de la app (PARTES en scripts/elegir-pruebas.mjs)
  * que repasa. Sin `toca`, la prueba se pasa siempre. */
-export const test = picky(nodeTest);
-export const describe = picky(nodeDescribe);
+export const test = picky(nodeTest, { timeout: TEST_LIMIT });
+export const describe = picky(nodeDescribe, {});
 
 /** La parte de la app a la que pertenece una dirección con sesión («/admin/uso» → gestion). */
 export function parteDeRuta(path) {

@@ -13,6 +13,23 @@ import { KeepForm } from "@/components/keep-form";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
+/** Premio por participación de una lotería, tras el sorteo. */
+export function WinningPrizeForm({ action }: { action: A }) {
+  const [state, formAction] = useActionState(action, undefined);
+  return (
+    <KeepForm action={formAction} state={state} className="space-y-2">
+      <div className="flex flex-wrap items-end gap-2">
+        <div>
+          <label className="label" htmlFor="prize">Premio por participación tras el sorteo (€)</label>
+          <input id="prize" name="prize" inputMode="decimal" className="input" placeholder="0,00" />
+        </div>
+        <SubmitButton className="btn-dark">Registrar resultado</SubmitButton>
+      </div>
+      <FormMessage state={state} />
+    </KeepForm>
+  );
+}
+
 export function ShareStatusForm({ action }: { action: A }) {
   const [state, formAction] = useActionState(action, undefined);
   return (

@@ -67,10 +67,13 @@ export function CreateAccessForm({ action, email }: { action: A; email: string |
 }
 
 /** Botón de eliminar ficha con confirmación. */
-export function DeletePlayerForm({ action }: { action: () => Promise<void> }) {
+export function DeletePlayerForm({ action }: { action: () => Promise<ActionState> }) {
+  const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={action} onSubmit={(e) => confirmSubmit(e, "¿Eliminar esta ficha y toda su historia? No se puede deshacer.")}>
+    <form action={formAction} className="space-y-2"
+      onSubmit={(e) => confirmSubmit(e, "¿Eliminar esta ficha y toda su historia (partidos, votos y notas)? No se puede deshacer.")}>
       <SubmitButton className="btn-ghost text-rojo" pendingText="Eliminando…">Eliminar ficha</SubmitButton>
+      <FormMessage state={state} />
     </form>
   );
 }

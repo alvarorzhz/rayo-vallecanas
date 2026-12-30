@@ -1,6 +1,6 @@
 // 5.28.0 · Los formularios no pierden lo escrito si el servidor dice que no, y los logos que pesan se reducen solos.
 import assert from "node:assert/strict";
-import { BASE, PEOPLE, eventually, noJsErrors, profileIds, serviceDb, signIn, withBrowser, describe, test } from "./helpers.mjs";
+import { BASE, PASSWORD, PEOPLE, confirmInApp, eventually, noJsErrors, profileIds, serviceDb, signIn, withBrowser, describe, test } from "./helpers.mjs";
 
 const db = serviceDb();
 withBrowser();
@@ -171,6 +171,98 @@ describe("formularios", { skip: !db && "sin Supabase local" }, () => {
     await s.page.goto(`${BASE}/perfil`, { waitUntil: "networkidle" });
     await s.page.getByText("En el iPhone y el iPad los avisos solo funcionan con la app instalada").waitFor({ state: "attached" });
     assert.equal(await s.page.getByText("Este navegador no admite avisos").count(), 0);
+    await s.ctx.close();
+  });
+
+  /** Un sorteo de prueba con `n` ventas de 1 número, cobradas. Se borra al acabar. */
+  async function lottery(t, n, extra = {}) {
+    const { [PEOPLE.superadmin]: seller } = await profileIds(db, [PEOPLE.superadmin]);
+    const { data: c, error } = await db.from("lottery_campaigns").insert({
+      name: `Sorteo e2e ${Date.now()}`, year: 2026, kind: "lottery", lottery_number: "12345", price_cents: 500, total_shares: Math.max(n, 5),
+      numbering_mode: "auto", ref_prefix: `E${Date.now().toString(36).slice(-6).toUpperCase()}`, status: "active", ...extra,
+    }).select("id, name").single();
+    assert.equal(error, null, error?.message);
+    // Se borra como en la app (las ventas no se pueden borrar a mano): con la función del superadministrador
+    t.after(async () => {
+      const { createClient } = await import("@supabase/supabase-js");
+      const { readFileSync } = await import("node:fs");
+      const env = Object.fromEntries(readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^"|"$/g, "")]));
+      const me = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+      await me.auth.signInWithPassword({ email: PEOPLE.superadmin, password: PASSWORD });
+      await me.rpc("lottery_delete_campaign", { p_campaign_id: c.id, p_confirm_name: c.name });
+      await me.auth.signOut({ scope: "local" });
+    });
+    if (!n) return c;
+    const { data: buyer } = await db.from("buyers").insert({ full_name: "Comprador e2e", phone: "600000001" }).select("id").single();
+    const { data: sales, error: e2 } = await db.from("lottery_sales").insert(Array.from({ length: n }, (_, i) => ({
+      campaign_id: c.id, reference: `${c.id.slice(0, 8)}-${i}`, buyer_id: buyer.id, seller_id: seller, quantity: 1, unit_price_cents: 500, total_cents: 500,
+    }))).select("id");
+    assert.equal(e2, null, e2?.message);
+    const { error: e3 } = await db.from("lottery_payments").insert(sales.map((s) => ({ sale_id: s.id, amount_cents: 500, method: "cash" })));
+    assert.equal(e3, null, e3?.message);
+    return c;
+  }
+
+  test("5.47.3 · el Excel de un sorteo con 450 ventas se descarga con todos los cobros", { toca: ["sorteos"] }, async (t) => {
+    const c = await lottery(t, 450);
+    const s = await signIn(PEOPLE.superadmin);
+    const res = await s.page.request.get(`${BASE}/api/loteria/${c.id}/export`);
+    assert.equal(res.status(), 200);
+    const { default: ExcelJS } = await import("exceljs");
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await res.body());
+    assert.equal(wb.getWorksheet("Ventas").rowCount, 451);
+    assert.equal(wb.getWorksheet("Cobros").rowCount, 451);
+    await s.ctx.close();
+  });
+
+  test("5.47.3 · un premio mal escrito se avisa en el formulario y no cierra el sorteo", { toca: ["sorteos"] }, async (t) => {
+    const c = await lottery(t, 0, { status: "closed" });
+    const s = await signIn(PEOPLE.superadmin);
+    await s.page.goto(`${BASE}/loteria/${c.id}`, { waitUntil: "networkidle" });
+    await s.page.fill("#prize", "veinte");
+    await s.page.getByRole("button", { name: "Registrar resultado" }).click();
+    await s.page.getByText(/Importe no válido/).waitFor({ timeout: 15_000 });
+    assert.equal(await s.page.inputValue("#prize"), "veinte");
+    const status = async () => (await db.from("lottery_campaigns").select("status, winning_prize_cents").eq("id", c.id).single()).data;
+    assert.equal((await status()).status, "closed");
+    await s.page.fill("#prize", "20");
+    await s.page.getByRole("button", { name: "Registrar resultado" }).click();
+    await eventually(async () => (await status()).winning_prize_cents === 2000, "no se ha apuntado el premio");
+    noJsErrors(s);
+    await s.ctx.close();
+  });
+
+  test("5.47.3 · eliminar una ficha con cuotas cobradas dice por qué no se puede", { toca: ["plantilla"] }, async (t) => {
+    const { data: p, error } = await db.from("players").insert({ first_name: `Ficha e2e ${Date.now()}` }).select("id").single();
+    assert.equal(error, null, error?.message);
+    const { [PEOPLE.superadmin]: me } = await profileIds(db, [PEOPLE.superadmin]);
+    const { data: cat } = await db.from("finance_categories").select("id").eq("kind", "income").limit(1).single();
+    const { data: mov, error: e2 } = await db.from("finance_movements").insert({ kind: "income", amount_cents: 1000, concept: "Cuota e2e", category_id: cat.id, op_date: "2026-12-01", player_id: p.id, method: "cash", created_by: me }).select("id").single();
+    assert.equal(e2, null, e2?.message);
+    t.after(async () => { await db.from("finance_movements").delete().eq("id", mov.id); await db.from("players").delete().eq("id", p.id); });
+    const s = await signIn(PEOPLE.superadmin);
+    await s.page.goto(`${BASE}/plantilla/${p.id}`, { waitUntil: "networkidle" });
+    await s.page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+    await s.page.getByRole("button", { name: "Eliminar ficha" }).click();
+    await confirmInApp(s.page);
+    await s.page.getByText(/Tiene cuotas cobradas en Finanzas/).waitFor({ timeout: 15_000 });
+    assert.equal((await db.from("players").select("id").eq("id", p.id)).data.length, 1);
+    noJsErrors(s);
+    await s.ctx.close();
+  });
+
+  test("5.47.3 · al eliminar un partido jugado se avisa de todo lo que se borra", { toca: ["partidos"] }, async () => {
+    const { data: m } = await db.from("matches").select("id").eq("status", "played").limit(1).single();
+    const s = await signIn(PEOPLE.superadmin);
+    await s.page.goto(`${BASE}/partidos/${m.id}`, { waitUntil: "networkidle" });
+    await s.page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+    await s.page.getByRole("button", { name: "Eliminar partido" }).click();
+    const question = s.page.locator("dialog[open] #rv-confirm-q");
+    await question.waitFor();
+    assert.match(await question.innerText(), /acta, los goles.*estadísticas/s);
+    await s.page.getByRole("button", { name: "Cancelar" }).click();
+    assert.equal((await db.from("matches").select("id").eq("id", m.id)).data.length, 1);
     await s.ctx.close();
   });
 });

@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { madridNow } from "@/lib/comun/dates";
 import { listBucketFiles } from "@/lib/comun/storage-files";
 import { compressVoices } from "@/lib/noticias/voice-store";
-import { BACKUP_SEALED, BACKUP_TABLES } from "@/lib/sistema/backup-tables";
+import { BACKUP_SEALED, BACKUP_TABLES, backupOrder } from "@/lib/sistema/backup-tables";
 import { APP_VERSION } from "@/lib/sistema/changelog";
 
 /**
@@ -21,13 +21,15 @@ const BUCKET = "backups";
 
 export type StoredBackup = { name: string; size: number; at: string; where: "blob" | "supabase" };
 
-/** Lee todas las tablas de la copia, de 1000 en 1000. */
+/** Lee todas las tablas de la copia, de 1000 en 1000 y siempre en el mismo orden. */
 export async function readTables(db: SupabaseClient) {
   const data: Record<string, Record<string, unknown>[]> = {};
   for (const [table] of BACKUP_TABLES) {
     const rows: Record<string, unknown>[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data: page, error } = await db.from(table).select("*").range(from, from + 999);
+      let q = db.from(table).select("*").range(from, from + 999);
+      for (const key of backupOrder(table)) q = q.order(key);
+      const { data: page, error } = await q;
       if (error) throw new Error(`No se pudo leer ${table}: ${error.message}`);
       rows.push(...(page ?? []));
       if (!page || page.length < 1000) break;

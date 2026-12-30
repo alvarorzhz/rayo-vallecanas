@@ -153,11 +153,12 @@ export async function updatePlayer(id: string, _: ActionState, f: FormData): Pro
   redirect(`/plantilla/${id}?temporada=${seasonSlug(str(f, "season"))}&ok=2`);
 }
 
-export async function deletePlayer(id: string) {
+export async function deletePlayer(id: string): Promise<ActionState> {
   const supabase = await createClient();
   const { data: p } = await supabase.from("players").select("photo_url").eq("id", id).single();
   const { data: gone, error } = await supabase.from("players").delete().eq("id", id).select("id");
-  if (error || !gone?.length) throw new Error(error ? errMsg(error) : "No tienes permiso para eliminar fichas");
+  // 5.47.3 · El motivo (p. ej. «tiene cuotas cobradas») se dice junto al botón, no con la pantalla de fallo
+  if (error || !gone?.length) return { error: error ? errMsg(error) : "No tienes permiso para eliminar fichas" };
   if (p?.photo_url) await removePhotos(supabase, id);
   refresh();
   redirect("/plantilla?ok=eliminado");

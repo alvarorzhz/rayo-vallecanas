@@ -11,6 +11,18 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.47.3",
+    date: "2026-12-30",
+    title: "Repaso de lo importante",
+    quiet: true,
+    changes: [
+      "Si algo va mal al ver tus avisos del móvil, ya no se queda en «Comprobando…»: puedes volver a activarlos.",
+      { staff: "Sorteos: el Excel de un sorteo con unas 400 ventas o más daba error; ahora se descarga entero. Un premio de lotería mal escrito se avisa en el formulario, en vez de salir la pantalla de fallo." },
+      { staff: "Eliminar una ficha con cuotas cobradas dice el motivo junto al botón. Al eliminar un partido ya jugado, la pregunta avisa de que se van también el acta, los goles, el MVP, las notas y la porra." },
+      { staff: "Copia de seguridad: las tablas se leen de 1000 en 1000 ordenadas por su clave (backupOrder), porque sin orden podía repetirse una fila y faltar otra en las que ya pasan de 1000 (números de sorteos, auditoría y uso). Cada aviso al móvil espera 10 s como mucho y, si falla, queda en los registros de Vercel. En las pruebas, tope de 3 minutos por prueba: la de la madrugada del 29-12 se quedó colgada y se canceló entera. Sin SQL." },
+    ],
+  },
+  {
     version: "5.47.2",
     date: "2026-12-29",
     title: "Actualizar sin quedarse a medias",
