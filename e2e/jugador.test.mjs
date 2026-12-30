@@ -6,12 +6,11 @@ import { BASE, PEOPLE, dismissOverlays, eventually, madridDayPlus, noJsErrors, p
 
 withBrowser();
 
-/**
- * 5.47.2 · En Chrome, cerrar una pantalla mientras se guarda su copia puede dejar la caché sin contestar para siempre, y la
- * prueba siguiente se quedaba colgada hasta los 20 minutos. Antes de cerrarla, se espera a que esté guardada.
+/*
+ * 5.48.0 · En Chrome, cerrar una pantalla mientras se guarda su copia puede dejar la caché sin contestar para siempre (la app
+ * lleva un tope para eso, sw.js), y la prueba siguiente que la lee se queda colgada. Las pruebas que cierran pantallas van
+ * en un navegador propio (signIn), que se cierra entero: su caché no la usa nadie más.
  */
-const copySaved = (page) =>
-  page.waitForFunction(async () => (await (await caches.open("rv-v2-pages")).match("/"))?.headers.get("x-rv-build") !== "vieja" && !!(await caches.match("/")), null, { timeout: 10_000, polling: 200 }).catch(() => {});
 
 describe("jugador", () => {
   let s;
@@ -66,7 +65,8 @@ describe("jugador", () => {
   });
 
   test("5.47.2 · si la recarga por versión nueva se pierde, la app la pide otra vez sola", { toca: ["marco", "novedades"] }, async () => {
-    const page = await s.ctx.newPage();
+    const own = await signIn("dani@rayo.test");
+    const page = own.page;
     try {
       await page.goto(BASE + "/", { waitUntil: "networkidle" });
       await page.evaluate(() => navigator.serviceWorker.ready);
@@ -83,7 +83,7 @@ describe("jugador", () => {
       assert.ok(marked, "la portada está guardada en el móvil");
       // La primera vez el servidor contesta, pero el navegador se queda en la página que tenía (un 204 hace justo eso)
       let asked = 0;
-      await s.ctx.route(BASE + "/", async (route) => {
+      await own.ctx.route(BASE + "/", async (route) => {
         const r = route.request();
         if (r.method() !== "GET" || r.headers()["x-rv-check"]) return route.continue().catch(() => {});
         if (++asked === 1) return route.fulfill({ status: 204 });
@@ -96,14 +96,13 @@ describe("jugador", () => {
       assert.equal(asked, 2, "se ha pedido dos veces, ni una más");
       assert.equal(await page.locator("#rv-atasco").count(), 0, "sin pantalla de error");
     } finally {
-      await s.ctx.unroute(BASE + "/");
-      await copySaved(page);
-      await page.close();
+      await own.ctx.close();
     }
   });
 
   test("5.31.1 · al abrir con versión nueva no se ve la antigua: un solo escudo hasta la nueva", { toca: ["marco", "novedades"] }, async () => {
-    const page = await s.ctx.newPage();
+    const own = await signIn("dani@rayo.test");
+    const page = own.page;
     try {
       await page.goto(BASE + "/", { waitUntil: "networkidle" });
       await page.evaluate(() => navigator.serviceWorker.ready);
@@ -121,7 +120,7 @@ describe("jugador", () => {
         return true;
       });
       assert.ok(marked, "la portada está guardada en el móvil");
-      await s.ctx.route(BASE + "/", async (route) => {
+      await own.ctx.route(BASE + "/", async (route) => {
         if (!route.request().headers()["x-rv-check"]) await new Promise((ok) => setTimeout(ok, 2500));
         await route.continue().catch(() => {});
       });
@@ -147,9 +146,7 @@ describe("jugador", () => {
       }
       assert.deepEqual(seen, [{ fuera: false }, { fuera: true }], "la copia vieja no se destapa; la nueva sí");
     } finally {
-      await s.ctx.unroute(BASE + "/");
-      await copySaved(page);
-      await page.close();
+      await own.ctx.close();
     }
   });
 

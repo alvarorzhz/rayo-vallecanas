@@ -356,7 +356,7 @@ export async function galaTick(now = new Date()): Promise<{ sent: string[] }> {
       sent.push("opened");
       await sendPush(await everyone(), {
         title: "🎬 ¡Empieza la gala Rayos de Oro!",
-        body: "Se abre el telón. Don Rayo tiene los sobres: entra y descubre si te llevas algo.",
+        body: "Don Rayo tiene los sobres: entra y descubre si te llevas algo. 🔊 Con sonido: quita el silencio y sube el volumen.",
         url: URL_GALA, tag: `rayos-oro-${e.year}`,
       });
     }
