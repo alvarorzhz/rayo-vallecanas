@@ -57,6 +57,7 @@ export function RayosHero({ h }: { h: GalaHome }) {
         {open
           ? <Enter />
           : <span className="mt-4 block"><Countdown to={e.opens_at} label="Cuenta atrás para la gala" done={<Enter />} /></span>}
+        <span className="mt-3 block text-sm font-semibold text-white/85">🔊 Con sonido: quita el silencio del móvil y sube el volumen.</span>
       </span>
     </GalaLink>
   );
