@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { euros } from "@/lib/comun/format";
 import { askConfirm } from "@/components/confirm-dialog";
 import { KeepForm } from "@/components/keep-form";
+import { useSaleAction } from "@/components/lottery/use-sale-action";
 
 type A = (s: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -59,11 +60,11 @@ export function SettleForm({ action, numbers, sold, sellerName, priceCents, acti
   active: boolean;
 }) {
   const [picked, setPicked] = useState<Set<number>>(new Set());
-  const [state, formAction] = useActionState(async (s: ActionState, f: FormData) => {
+  const [state, formAction] = useSaleAction(async (s: ActionState, f: FormData) => {
     const r = await action(s, f);
     if (r?.ok) setPicked(new Set());
     return r;
-  }, undefined);
+  }, "Apuntar");
   const [paid, setPaid] = useState(true);
   const soldSet = new Set(sold);
   const pending = numbers.filter((n) => !soldSet.has(n));

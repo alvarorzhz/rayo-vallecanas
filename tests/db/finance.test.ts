@@ -144,6 +144,9 @@ describe("pasar un sorteo a Finanzas", () => {
     ok(await gestor.db.rpc("lottery_add_payment", { p_sale_id: saleId, p_amount_cents: -600 }));
     ok(await gestor.db.rpc("finance_import_campaign", { p_campaign_id: c.id }));
 
+    // 5.48.0 · Con la fecha de Madrid, también de madrugada
+    const days = ok(await admin.from("finance_movements").select("op_date").eq("campaign_id", c.id)) as { op_date: string }[];
+    assert.ok(days.every((d) => d.op_date === new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" })), JSON.stringify(days));
     const rows = await movementsOf(c.id);
     assert.deepEqual(rows.map((r) => [r.kind, r.amount_cents]), [["income", 1000], ["income", 400], ["expense", 600]]);
     const status = ok(await gestor.db.rpc("finance_campaign_status", { p_campaign_id: c.id })) as { paid_cents: number; transferred_cents: number };

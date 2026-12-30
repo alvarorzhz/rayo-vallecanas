@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cardDecision, promptDecision } from "../push/push-prompt-rules.ts";
-import { pushWaText } from "../push/push-wa.ts";
+import { pushGroupWaText, pushWaText } from "../push/push-wa.ts";
 
 const base = { supported: true, permission: "default" as NotificationPermission, ios: false, standalone: false, lastAt: 0, times: 0, now: Date.UTC(2026, 10, 12) };
 const day = 864e5;
@@ -58,4 +58,10 @@ test("iPhone sin instalar: explica cómo instalarla", () => {
   assert.equal(promptDecision({ ...base, supported: false, permission: null, ios: true }), "ios");
   assert.equal(promptDecision({ ...base, supported: false, permission: null, ios: true, standalone: true }), null);
   assert.equal(promptDecision({ ...base, supported: false, permission: null }), null);
+});
+
+test("5.48.0 · el mensaje para el grupo lleva el enlace a los pasos", () => {
+  const t = pushGroupWaText("https://rayo.test");
+  assert.match(t, /https:\/\/rayo\.test\/perfil\/avisos/);
+  assert.match(t, /iPhone/);
 });

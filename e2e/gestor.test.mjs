@@ -247,6 +247,40 @@ describe("gestor", () => {
     noJsErrors(s);
   });
 
+  test("5.48.0 · si se corta la red al vender, lo escrito sigue y al repetir no sale otra venta", { toca: ["sorteos"], skip }, async () => {
+    const ids = await profileIds(db, [PEOPLE.gestor]);
+    const { data: c, error } = await db.from("lottery_campaigns").insert({
+      name: "Rifa sin cobertura (e2e)", year: new Date().getFullYear(), kind: "raffle", price_cents: 200, total_shares: 10,
+      numbering_mode: "auto", ref_prefix: Math.random().toString(36).slice(2, 8).toUpperCase(), status: "active", created_by: ids[PEOPLE.gestor],
+    }).select("id").single();
+    assert.ifError(error);
+    cleanup.push(() => db.from("lottery_campaigns").delete().eq("id", c.id));
+    const sales = async () => (await db.from("lottery_sales").select("id").eq("campaign_id", c.id)).data.length;
+
+    const page = s.page;
+    await page.goto(`${BASE}/loteria/${c.id}/vender`, { waitUntil: "networkidle" });
+    await page.fill("#buyer_name", "Comprador Sin Cobertura");
+    await page.fill("#buyer_phone", "600111333");
+    await page.getByText("No enviar", { exact: true }).click();
+    // El servidor guarda la venta, pero la respuesta no llega al móvil
+    let cut = false;
+    await page.route("**/vender", async (route) => {
+      if (cut || route.request().method() !== "POST") return route.fallback();
+      cut = true;
+      await route.fetch({ maxRedirects: 0 }).catch(() => {});
+      await route.abort("connectionreset");
+    });
+    const button = page.getByRole("button", { name: /Registrar venta/ });
+    await button.click();
+    await page.getByText("Se ha cortado la conexión").waitFor({ timeout: 20_000 });
+    assert.equal(await sales(), 1, "la venta del primer intento tenía que estar guardada");
+    assert.equal(await page.inputValue("#buyer_name"), "Comprador Sin Cobertura");
+    await button.click();
+    await page.waitForURL((u) => u.pathname.startsWith("/loteria/venta/"), { timeout: 20_000 });
+    await page.unroute("**/vender");
+    assert.equal(await sales(), 1, "al repetir ha salido otra venta");
+  });
+
   test("vende un número de rifa, no puede volver a venderlo y el comprador lo comprueba en la rifa pública", { toca: ["sorteos"], skip }, async () => {
     const ids = await profileIds(db, [PEOPLE.gestor]);
     const slug = `prueba-e2e-${Date.now()}`;

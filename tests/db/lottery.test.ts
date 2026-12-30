@@ -232,6 +232,65 @@ describe("quién puede vender", () => {
   });
 });
 
+describe("5.48.0 · venta repetida por un corte de red", () => {
+  const again = (extra: Record<string, unknown> = {}) => ({ p_buyer_name: "Ana", p_buyer_phone: "611222333", p_paid_cents: 1000, ...extra });
+
+  test("el mismo envío dos veces es una sola venta, con un solo cobro y sus números", async () => {
+    const c = await campaign({ sellers: ["dani"] });
+    const p_request_id = crypto.randomUUID();
+    const a = await sale("dani", c.id, 2, again({ p_request_id }));
+    const b = await sale("dani", c.id, 2, again({ p_request_id }));
+    assert.equal(b.id, a.id);
+    assert.equal(b.paid_cents, 1000);
+    assert.equal((await shareStatus(c.id)).filter((r) => r.status === "sold").length, 2);
+  });
+
+  test("a la vez, tampoco se repite", async () => {
+    const c = await campaign({ sellers: ["dani"] });
+    const p_request_id = crypto.randomUUID();
+    const all = await Promise.all(Array.from({ length: 6 }, () => sale("dani", c.id, 1, again({ p_request_id }))));
+    assert.equal(new Set(all.map((s) => s.id)).size, 1);
+    assert.equal((await shareStatus(c.id)).filter((r) => r.status === "sold").length, 1);
+  });
+
+  test("con números elegidos, repetir el envío no dice que están vendidos", async () => {
+    const c = await campaign({ sellers: ["dani"], mode: "manual" });
+    const extra = again({ p_request_id: crypto.randomUUID(), p_share_numbers: [4, 7] });
+    const a = await sale("dani", c.id, 2, extra);
+    assert.equal((await sale("dani", c.id, 2, extra)).id, a.id);
+  });
+
+  test("si entretanto se cierran las ventas, el reenvío encuentra la suya", async () => {
+    const c = await campaign({ sellers: ["dani"] });
+    const extra = again({ p_request_id: crypto.randomUUID() });
+    const a = await sale("dani", c.id, 1, extra);
+    ok(await admin.from("lottery_campaigns").update({ status: "closed" }).eq("id", c.id));
+    assert.equal((await sale("dani", c.id, 1, extra)).id, a.id);
+  });
+
+  test("si ha cambiado lo que se vende, no se calla: dice qué venta se guardó", async () => {
+    const c = await campaign({ sellers: ["dani"] });
+    const p_request_id = crypto.randomUUID();
+    const a = await sale("dani", c.id, 1, again({ p_request_id }));
+    await rejects(sell("dani", c.id, 3, again({ p_request_id })), new RegExp(`${a.reference} ya se guardó`));
+    await rejects(sell("dani", c.id, 1, again({ p_request_id, p_buyer_name: "Otra" })), /ya se guardó/);
+  });
+
+  test("otra persona no puede leer la venta con ese identificador", async () => {
+    const c = await campaign({ sellers: ["dani", "javi"] });
+    const p_request_id = crypto.randomUUID();
+    await sale("dani", c.id, 1, again({ p_request_id }));
+    await rejects(sell("javi", c.id, 1, again({ p_request_id })), /Vuelve a abrir/);
+  });
+
+  test("dos ventas iguales con envíos distintos son dos ventas", async () => {
+    const c = await campaign({ sellers: ["dani"] });
+    const a = await sale("dani", c.id, 1, again({ p_request_id: crypto.randomUUID() }));
+    const b = await sale("dani", c.id, 1, again({ p_request_id: crypto.randomUUID() }));
+    assert.notEqual(a.id, b.id);
+  });
+});
+
 describe("cobros", () => {
   test("el estado del pago sigue a lo cobrado: pendiente, a medias, pagado", async () => {
     const c = await campaign({ sellers: ["dani"] });

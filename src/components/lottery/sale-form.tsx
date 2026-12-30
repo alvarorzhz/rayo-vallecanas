@@ -1,11 +1,12 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Minus, Plus, Mail, MessageCircle, Ban, Check, Lock } from "lucide-react";
 import type { ActionState } from "@/app/(app)/loteria/actions";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { euros, parseRanges, ranges } from "@/lib/comun/format";
 import { KeepForm } from "@/components/keep-form";
+import { useSaleAction } from "@/components/lottery/use-sale-action";
 
 function Step({ n, title, help, done }: { n: number; title: string; help: React.ReactNode; done?: boolean }) {
   return (
@@ -71,7 +72,7 @@ type Props = {
 };
 
 export function SaleForm({ ticket, action, priceCents, available, mode, availableHint, sellers, currentUserId, whatsappApi, emailEnabled = false, raffle = false, availableNumbers, bookletNumbers, takenNumbers, bookletTaken }: Props) {
-  const [state, formAction] = useActionState(action, undefined);
+  const [state, formAction] = useSaleAction(action, "Registrar venta");
   const [qty, setQty] = useState(1);
   const [manual, setManual] = useState("");
   const [seller, setSeller] = useState(currentUserId);

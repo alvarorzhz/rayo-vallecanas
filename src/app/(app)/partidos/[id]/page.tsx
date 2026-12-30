@@ -240,11 +240,13 @@ export default async function MatchPage({ params, searchParams }: { params: Prom
                         <StatusForm action={setMatchStatus.bind(null, m.id)} match={m} />
                       </div>
                     )}
-                    {s.can("matches", "delete") && (
+                    {s.can("matches", "delete") && (played && s.profile.role !== "superadmin" ? (
+                      <p className="text-xs text-negro/65">Este partido ya está jugado: solo un superadministrador puede eliminarlo, porque se borraría también su historia.</p>
+                    ) : (
                       <DeleteButton action={deleteMatch.bind(null, m.id)} label="Eliminar partido" confirmText={played
                         ? `¿Eliminar el partido contra ${m.rival.name}? Ya está jugado: se borran también su acta, los goles, las tarjetas, el MVP, las notas y la porra, y cambian las estadísticas. No se puede deshacer.`
                         : `¿Eliminar el partido contra ${m.rival.name}? Se borra también su convocatoria. No se puede deshacer.`} />
-                    )}
+                    ))}
                   </div>
                 </FoldCard>
               )}

@@ -38,7 +38,7 @@ export default async function OfficeDesk() {
   const admin = createAdminClient();
   const none = Promise.resolve(null);
   const [people, defs, custom, subs, lastNotice, openPolls, todayLog, lastBackup, usage7, material, cronRuns, webOpen] = await Promise.all([
-    canUsers ? supabase.from("profiles").select("active").is("removed_at", null).or("email.is.null,email.not.like.*@externos.invalid") : none,
+    canUsers ? supabase.from("profiles").select("id, active").is("removed_at", null).or("email.is.null,email.not.like.*@externos.invalid") : none,
     canUsers ? fetchProfileDefs(supabase) : none,
     canUsers ? supabase.from("user_permissions").select("user_id") : none,
     canNotices ? admin.from("push_subscriptions").select("user_id") : none,
@@ -70,6 +70,10 @@ export default async function OfficeDesk() {
       detail: last ? `Último: ${last.title}` : "Manda un aviso o lanza una votación", parts: ["Aviso", "Votación", ...(canInbox ? ["Mensajes de la web"] : [])] });
     const mail = webOpen?.count ?? 0;
     if (mail) todo.push({ href: "/admin/mensajes", text: mail === 1 ? "Un mensaje de la web sin contestar" : `${mail} mensajes de la web sin contestar` });
+    // 5.48.0 · Quien no tiene avisos ni entra en la app solo se entera si alguien le escribe
+    const got = new Set((subs?.data ?? []).map((r) => r.user_id));
+    const without = canInbox ? (people?.data ?? []).filter((p) => p.active && !got.has(p.id)).length : 0;
+    if (without) todo.push({ href: "/admin/avisos", text: without === 1 ? "A una persona no le llegan los avisos: escríbele" : `A ${without} personas no les llegan los avisos: escríbeles` });
     if (polls) todo.push({ href: "/votaciones", text: `${polls} ${polls === 1 ? "votación abierta" : "votaciones abiertas"}` });
   }
   if (canMaterial && material) {

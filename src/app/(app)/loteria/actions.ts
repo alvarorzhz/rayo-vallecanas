@@ -370,9 +370,18 @@ export async function setShareStatus(campaignId: string, _: ActionState, f: Form
 }
 
 // ---------------------------------------------------------------- Ventas
+/** 5.48.0 · El identificador del envío (useSaleAction) y si esa venta ya se guardó en un intento anterior. */
+async function saleRequest(supabase: Awaited<ReturnType<typeof createClient>>, f: FormData) {
+  const id = str(f, "request_id");
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return { id: null, repeated: false };
+  const { data } = must(await supabase.from("lottery_sales").select("id").eq("request_id", id).limit(1), "No se ha podido comprobar la venta");
+  return { id, repeated: !!data?.length };
+}
+
 export async function registerSale(campaignId: string, _: ActionState, f: FormData): Promise<ActionState> {
   let saleId: string;
   let channel: string;
+  let repeated = false;
   try {
     const quantity = Number(str(f, "quantity"));
     const manual = str(f, "share_numbers");
@@ -383,6 +392,8 @@ export async function registerSale(campaignId: string, _: ActionState, f: FormDa
     channel = str(f, "channel");
 
     const supabase = await createClient();
+    const request = await saleRequest(supabase, f);
+    repeated = request.repeated;
     const { data, error } = await supabase.rpc("lottery_register_sale", {
       p_campaign_id: campaignId,
       p_buyer_name: str(f, "buyer_name"),
@@ -396,11 +407,13 @@ export async function registerSale(campaignId: string, _: ActionState, f: FormDa
       p_preferred_channel: channel === "email" || channel === "whatsapp" ? channel : null,
       p_notes: str(f, "notes") || null,
       p_marketing_consent: false,
+      p_request_id: request.id,
     });
     if (error) throw error;
     saleId = (data as { id: string }).id;
     const sid = saleId;
-    after(async () => {
+    // Si la venta es de un intento anterior, el aviso y el justificante ya salieron entonces
+    if (!repeated) after(async () => {
       const { data: sale } = await supabase
         .from("lottery_sales")
         .select("seller_id, quantity, total_cents, campaign:lottery_campaigns(name, kind)")
@@ -422,7 +435,7 @@ export async function registerSale(campaignId: string, _: ActionState, f: FormDa
 
   // Envío automático del justificante. Si falla, la venta ya está registrada y se puede reenviar.
   let sent = "";
-  if (channel === "email" || (channel === "whatsapp" && process.env.WHATSAPP_TOKEN)) {
+  if (!repeated && (channel === "email" || (channel === "whatsapp" && process.env.WHATSAPP_TOKEN))) {
     const r = await deliverReceipt(saleId, channel as "email" | "whatsapp");
     sent = r.ok ? `&enviado=${channel}` : `&envio_error=${encodeURIComponent(r.error ?? "")}`;
   }
@@ -635,6 +648,7 @@ export async function registerExternalSale(campaignId: string, sellerId: string,
     const method = HANDOVER_METHODS.includes(str(f, "payment_method")) ? str(f, "payment_method") : "cash";
     const { data: camp } = await supabase.from("lottery_campaigns").select("price_cents").eq("id", campaignId).single();
     const total = (camp?.price_cents ?? 0) * numbers.length;
+    const request = await saleRequest(supabase, f);
     const { data, error } = await supabase.rpc("lottery_register_sale", {
       p_campaign_id: campaignId,
       p_buyer_name: buyer,
@@ -648,14 +662,19 @@ export async function registerExternalSale(campaignId: string, sellerId: string,
       p_preferred_channel: null,
       p_notes: str(f, "notes") || `Papeletas impresas · ${seller?.full_name ?? "vendedor externo"}`,
       p_marketing_consent: false,
+      p_request_id: request.id,
     });
     if (error) throw error;
-    const sale = data as { id: string; paid_cents: number };
+    const sale = data as { id: string; reference: string; paid_cents: number };
     let extra = "";
     if (paid && f.get("handed") === "on" && sale.paid_cents > 0) {
-      const { error: hErr } = await supabase.rpc("lottery_add_handover", {
+      // 5.48.0 · La entrega lleva la referencia de la venta: si es un reenvío y ya se apuntó, no se apunta otra vez
+      const { data: handed } = request.repeated
+        ? must(await supabase.from("lottery_handovers").select("id").eq("campaign_id", campaignId).eq("seller_id", sellerId).like("notes", `%(${sale.reference})`).limit(1), "No se ha podido comprobar la entrega")
+        : { data: null };
+      const { error: hErr } = handed?.length ? { error: null } : await supabase.rpc("lottery_add_handover", {
         p_campaign_id: campaignId, p_seller_id: sellerId, p_amount_cents: sale.paid_cents, p_method: method,
-        p_notes: `Papeletas: ${numbers.length} ${numbers.length === 1 ? "número" : "números"}`,
+        p_notes: `Papeletas: ${numbers.length} ${numbers.length === 1 ? "número" : "números"} (${sale.reference})`,
       });
       extra = hErr ? ` (la entrega no se pudo apuntar: ${hErr.message})` : " y entregado al club";
     }
