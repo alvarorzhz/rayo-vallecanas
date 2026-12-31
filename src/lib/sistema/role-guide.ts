@@ -79,7 +79,7 @@ export const MODULE_GUIDE: Record<string, { title: string; soon?: boolean; acts:
       read: "Ver el calendario, los resultados, la clasificación y el historial contra cada rival, contestar a su convocatoria (Voy, No voy o Duda), jugar la porra, escribir en la cápsula del tiempo, votar al MVP, poner notas a los compañeros y ver las actas, las estadísticas y los resúmenes de temporada.",
       create: "Añadir partidos al calendario.",
       update: "Editar partidos y rivales, sincronizar con la liga, poner el resultado, aplazar o suspender (con aviso al equipo), preparar y publicar las convocatorias con la alineación, llevar el acta en vivo desde la banda, rellenar el acta y sacar las imágenes para compartir.",
-      delete: "Eliminar partidos y rivales creados por error.",
+      delete: "Eliminar partidos sin jugar y rivales creados por error (un partido jugado, solo un superadministrador).",
     },
   },
   news: {

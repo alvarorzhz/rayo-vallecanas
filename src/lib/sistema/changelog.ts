@@ -11,6 +11,17 @@ export { announceWindow, changeText, visibleChanges, type Change, type Release }
 
 export const CHANGELOG: Release[] = [
   {
+    version: "5.48.0",
+    date: "2026-12-31",
+    title: "Vender sin miedo a quedarte sin cobertura",
+    changes: [
+      "Si se corta la conexión justo al registrar una venta, ya no pierdes lo escrito ni la apuntas dos veces: la app te avisa y, al pulsar otra vez, encuentra la que ya estaba guardada.",
+      { staff: "Eliminar un partido ya jugado, o con acta, es ahora solo del superadministrador. Los que no se han jugado los sigue eliminando un gestor." },
+      { staff: "Gestión → Avisos: mensaje de WhatsApp ya escrito para el grupo, para quien no tiene los avisos activados. El despacho lo recuerda en «Mesa» y los superadministradores ven desde cuándo no entra cada uno." },
+      { staff: "Pasar un sorteo a Finanzas de madrugada lo apunta con la fecha de ese día, no la del anterior. Con SQL: 20261230000570_sale_retry.sql (lottery_sales.request_id, lottery_register_sale con p_request_id, política matches_delete y finance_import_campaign)." },
+    ],
+  },
+  {
     version: "5.47.5",
     date: "2026-12-30",
     title: "La gala, con sonido",

@@ -14,3 +14,18 @@ export function pushWaText(fullName: string, site: string): string {
     "📱 En iPhone, abre la app desde el escudo de tu pantalla de inicio. Si no lo tienes, en ese enlace te explica cómo ponerlo.",
   ].join("\n");
 }
+
+/** 5.48.0 · El mismo recado para el grupo del equipo, sin señalar a nadie: llega también a quien no abre la app. */
+export function pushGroupWaText(site: string): string {
+  return [
+    "⚡ *Avisos del Rayo* ⚡",
+    "",
+    "A varios no os llegan los avisos de la app: la convocatoria, los cambios de hora, el resultado…",
+    "",
+    `Se activan en un minuto desde el móvil: ${site}${PUSH_GUIDE_PATH}`,
+    "",
+    "📱 En iPhone, abrid la app desde el escudo de la pantalla de inicio. Si no lo tenéis, en ese enlace se explica cómo ponerlo.",
+    "",
+    "Si no os acordáis de la contraseña, decídselo a un gestor.",
+  ].join("\n");
+}

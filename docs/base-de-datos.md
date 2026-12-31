@@ -170,7 +170,7 @@ Casi todas son `security definer`: corren con permisos de dueño, así que **com
 
 | Función | Qué hace | Ojo |
 |---|---|---|
-| `lottery_register_sale(...)` | Registra una venta: comprador, números (automáticos, de talonario o elegidos), cobro inicial y referencia. | Bloquea la campaña y los números (`for update … skip locked`) y la referencia con `pg_advisory_xact_lock`: **es lo que evita números repetidos** cuando venden muchos a la vez. |
+| `lottery_register_sale(...)` | Registra una venta: comprador, números (automáticos, de talonario o elegidos), cobro inicial y referencia. | Bloquea la campaña y los números (`for update … skip locked`) y la referencia con `pg_advisory_xact_lock`: **es lo que evita números repetidos** cuando venden muchos a la vez. Con `p_request_id` (el identificador del envío, `lottery_sales.request_id`), un reenvío tras un corte de red devuelve la venta ya guardada. |
 | `lottery_add_payment`, `lottery_recalc_payment` | Cobros parciales o totales; recalcula el estado de pago de la venta. | Los cobros no se editan ni borran (`lottery_payments_immutable`). |
 | `lottery_cancel_sale(venta, motivo, liberar)` | Anula una venta: los números vuelven a estar libres o quedan anulados. | Las ventas no se borran (`lottery_sales_no_delete`). |
 | `lottery_sales_search(...)` | Buscador de ventas sin tildes (4.63.0). | Con `search_text()`, que también usa `finance_search()` (Movimientos, 4.70.0). |

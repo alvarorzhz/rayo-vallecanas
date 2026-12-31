@@ -35,7 +35,7 @@ jobs:
   e2e:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25  # unos 14 si va bien; con margen para que una prueba colgada salga con su nombre
     steps:
       - uses: actions/checkout@v4
         with:

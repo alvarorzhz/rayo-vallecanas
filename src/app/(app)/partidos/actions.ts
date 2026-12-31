@@ -202,8 +202,10 @@ export async function setMatchStatus(id: string, _: MatchState, f: FormData): Pr
 
 export async function deleteMatch(id: string): Promise<MatchState> {
   const supabase = await createClient();
-  const { error } = await supabase.from("matches").delete().eq("id", id);
+  const { data, error } = await supabase.from("matches").delete().eq("id", id).select("id");
   if (error) return { error: errMsg(error) };
+  // 5.48.0 · Lo decide la base de datos: jugado o con acta, solo un superadministrador
+  if (!data?.length) return { error: "No se ha eliminado. Si el partido ya se jugó o tiene acta, solo puede eliminarlo un superadministrador." };
   refresh();
   redirect("/partidos?eliminado=1");
 }

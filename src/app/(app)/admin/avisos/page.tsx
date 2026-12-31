@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BellRing, MessageCircle, Vote } from "lucide-react";
+import { BellRing, MessageCircle, MessagesSquare, Vote } from "lucide-react";
 import { getSession } from "@/lib/sistema/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -13,8 +13,10 @@ import { areaOf, type NoticeArea } from "@/lib/push/notifications";
 import { sendNotice } from "./actions";
 import { SITE_URL } from "@/lib/comun/site";
 import { phoneE164 } from "@/lib/comun/format";
+import { madridFormat } from "@/lib/comun/dates";
+import { logDbError } from "@/lib/comun/db-result";
 import { whatsappUrl } from "@/lib/loteria/winner";
-import { pushWaText } from "@/lib/push/push-wa";
+import { pushGroupWaText, pushWaText } from "@/lib/push/push-wa";
 
 export const metadata = { title: "Avisos" };
 
@@ -39,6 +41,12 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
   const { data: cards } = missing.length
     ? await supabase.from("players").select("user_id, priv:player_private(phone)").in("user_id", missing.map((p) => p.id)).returns<{ user_id: string; priv: { phone: string | null } | null }[]>()
     : { data: [] };
+  // 5.48.0 · Desde cuándo no entra (solo superadministradores, como en Usuarios): quien no abre la app no ve el recordatorio de Inicio
+  const seenRes = missing.length && s.profile.role === "superadmin"
+    ? await supabase.from("user_activity").select("user_id, last_seen_at").in("user_id", missing.map((p) => p.id))
+    : null;
+  if (seenRes) logDbError(seenRes, "avisos (última vez en la app)");
+  const seenOn = new Map((seenRes?.data ?? []).map((a) => [a.user_id as string, madridFormat({ day: "numeric", month: "short" }).format(new Date(a.last_seen_at as string))]));
   const cardPhone = new Map((cards ?? []).map((c) => [c.user_id, c.priv?.phone ?? null]));
 
   // Cada uno ve en el historial solo los avisos de lo que puede ver (los de ventas o patrocinios llevan importes)
@@ -70,7 +78,10 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
           {missing.length > 0 && (
             <div className="border-t border-black/5 pt-3">
               <h2 className="font-bold">Sin avisos ({missing.length})</h2>
-              <p className="mt-0.5 text-xs text-negro/65">Escríbeles: el mensaje va hecho, con el enlace para activarlos.</p>
+              <p className="mt-0.5 text-xs text-negro/65">Escríbeles: el mensaje va hecho, con el enlace para activarlos. Quien no abre la app no ve el recordatorio.</p>
+              <a href={whatsappUrl(null, pushGroupWaText(SITE_URL))} target="_blank" rel="noopener" className="btn-ghost mt-2 w-full text-sm">
+                <MessagesSquare size={16} className="text-green-700" aria-hidden /> Mensaje para el grupo
+              </a>
               <ul className="mt-1 divide-y divide-black/5">
                 {missing.map((p) => {
                   const phone = phoneE164(p.phone) ?? phoneE164(cardPhone.get(p.id));
@@ -78,6 +89,7 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
                     <li key={p.id} className="flex items-center gap-2 py-1">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{p.full_name}</span>
+                        {seenOn.has(p.id) && <span className="block text-xs text-negro/65">Última vez en la app: {seenOn.get(p.id)}</span>}
                         {!phone && <span className="block text-xs text-negro/65">Sin teléfono: eliges tú el chat</span>}
                       </span>
                       <a href={whatsappUrl(phone, pushWaText(p.full_name, SITE_URL))} target="_blank" rel="noopener" aria-label={`Escribir por WhatsApp a ${p.full_name}`}

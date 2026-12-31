@@ -265,7 +265,7 @@ const FIELD: Record<string, string> = {
 };
 
 /** Campos que no aportan nada al leer un cambio. */
-const NOISE = new Set(["updated_at", "sale_seq", "refresh_token_hmac_key"]);
+const NOISE = new Set(["updated_at", "sale_seq", "refresh_token_hmac_key", "request_id"]);
 /** 4.32.2 · Lo que guarda la base de datos en lugar de un dato privado del jugador (teléfono, email, notas…). */
 export const PRIVATE = "(dato privado)";
 /** 4.32.2 · Meses que se guarda la auditoría: la copia de los lunes borra lo anterior (decisión de Alvaro, dos temporadas). */

@@ -252,6 +252,15 @@ describe("formularios", { skip: !db && "sin Supabase local" }, () => {
     await s.ctx.close();
   });
 
+  test("5.48.0 · un gestor no tiene el botón de eliminar un partido jugado", { toca: ["partidos"] }, async () => {
+    const { data: m } = await db.from("matches").select("id").eq("status", "played").limit(1).single();
+    const s = await signIn(PEOPLE.gestor);
+    await s.page.goto(`${BASE}/partidos/${m.id}`, { waitUntil: "networkidle" });
+    await s.page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+    assert.ok(await s.page.getByText("solo un superadministrador puede eliminarlo").isVisible());
+    assert.equal(await s.page.getByRole("button", { name: "Eliminar partido" }).count(), 0);
+  });
+
   test("5.47.3 · al eliminar un partido jugado se avisa de todo lo que se borra", { toca: ["partidos"] }, async () => {
     const { data: m } = await db.from("matches").select("id").eq("status", "played").limit(1).single();
     const s = await signIn(PEOPLE.superadmin);
